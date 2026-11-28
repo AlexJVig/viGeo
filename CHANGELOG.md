@@ -5,6 +5,50 @@ been released yet.
 
 ## Unreleased
 
+### M2 Projection math
+
+Added
+
+- `core`: the projection interface. It converts whole slices of points,
+  forward and back. The list of a projection's parameters is renamed from
+  `Projection` to `ProjectionParameters` to free the name.
+- `proj`: Lambert Conformal Conic (two standard parallels, ellipsoid or
+  sphere) and Web Mercator (EPSG:3857), forward and inverse, ported from
+  PROJ 9.8.1. `projection_for` builds the projection a chart describes.
+- `scripts/proj-reference.sh` and seven reference grids made by PROJ 9.8.1.
+- `vigeo info` prints each corner's longitude and latitude, in gdalinfo's
+  layout. This was left over from M1.
+- THIRD-PARTY-NOTICES now lists PROJ, and two more GDAL files.
+- No new dependency.
+
+Verified
+
+- 3014 positions on seven grids agree with PROJ 9.8.1 within 3.8e-9 m
+  forward and 3.6e-14 degrees back. The tolerance written into the test is
+  one micrometre forward and 1e-11 degrees back, against a chart pixel of
+  42.3 m. Positions PROJ refuses come back as not-a-number.
+- The five corner lines of `vigeo info` are now identical to GDAL 3.13.3's
+  for the Washington sectional, longitude and latitude included.
+- Web Mercator matches EPSG:3857 as PROJ and GDAL compute it: the chart's
+  four corners taken to Web Mercator agree with GDAL within 1e-8 m.
+
+Found
+
+- PROJ's projection source files carry no copyright or permission notice of
+  their own. The ported files quote PROJ's COPYING file instead.
+- GDAL does not treat NAD83 and WGS 84 the same everywhere. The pinned image
+  holds the datum grid for Delaware and Maryland, and inside that area GDAL
+  moves positions by up to about 0.6 m, which is 0.014 of a chart pixel.
+  Elsewhere on the chart it applies no shift. With other grid files
+  installed, GDAL's answer would differ. viGeo applies no shift anywhere.
+  How the M5 comparison should handle this is still to be decided.
+
+Limits
+
+- No datum shifts, and no projections other than these two.
+- Identical results across platforms are not claimed yet. The math uses the
+  platform's own sin, tan, log and power functions. That is M13.
+
 ### M1 Read a chart
 
 Added

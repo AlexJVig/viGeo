@@ -8,8 +8,8 @@ PROJ, starting with only the functions the tiler needs.
 
 ## Status
 
-Early work. viGeo can read a chart and report on it. It cannot make tiles
-yet. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
+Early work. viGeo can read a chart, report on it and do the projection
+math. It cannot make tiles yet. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
 What works today:
@@ -22,6 +22,12 @@ cargo run --release -p vigeo-cli -- info "testdata/Washington/Washington SEC.tif
 size, corner coordinates and color table. The lines it shares with GDAL's
 `gdalinfo` use the same layout, and for the sample chart they are identical
 to GDAL 3.13.3's.
+
+The `proj` crate has the two projections the tiler needs, forward and
+inverse: Lambert Conformal Conic and Web Mercator. They are ported from
+PROJ 9.8.1 and agree with it to a few billionths of a metre on 3014 test
+positions. There is no datum handling: NAD83 and WGS 84 count as the same
+position.
 
 The reader handles what FAA sectionals have been seen to use: classic TIFF
 in strips, no compression or LZW, 8-bit palette pixels, and a Lambert
@@ -96,6 +102,15 @@ container image, pinned to version 3.13.3, so it needs a running Docker and
 installs nothing else. The saved report for the sample chart is in
 `crates/cli/tests/reference/`.
 
+```sh
+scripts/proj-reference.sh
+```
+
+This remakes the files the projection tests compare with, under
+`crates/proj/tests/reference/`. It runs PROJ 9.8.1 from the same image. The
+files are in the repo, so the tests themselves need neither Docker nor a
+chart.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
@@ -103,5 +118,5 @@ MIT, see [LICENSE](LICENSE).
 Files ported from another project start with that project's original
 copyright and permission notice.
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists those projects with
-their full license texts. So far that is GDAL, including its bundled copy of
-libgeotiff.
+their full license texts. So far that is GDAL, its bundled copy of libgeotiff,
+and PROJ.

@@ -41,12 +41,13 @@ the brief apply. Process rules from other projects on this machine do not.
 - Claude runs commands itself. It does not hand them to the owner to run.
 - The "one sectional I know well by sight" in the brief's sample set is
   Washington: the DC area with the BWI, IAD and DCA Class B airspace.
-- Packages are named `vigeo-<folder>`. The folders keep the brief's names, and
-  the program is `vigeo`.
-- CI can be read only after the owner's push. Before that it is "not checked".
-- GDAL 3.13.3 is the pinned reference and the version ported from. It runs
-  from the official container image (scripts/gdal-info.sh), not an install.
-- TIFF reading is our own reader on the `weezl` crate (decided for M1).
+- Packages are `vigeo-<folder>` in the brief's folders. The program is `vigeo`.
+- CI can be read only after a push. Before that it is "not checked".
+- GDAL 3.13.3 and PROJ 9.8.1 are the pinned references and the versions
+  ported from. Both run from GDAL's official container image (see scripts/).
+- TIFF reading and projection math are our own code. `weezl` does the LZW.
+- NAD83 and WGS 84 count as the same position, with no datum shift. GDAL
+  shifts by up to 0.6 m where it has a state's datum grid. Settle in M5.
 
 ## Commands
 
@@ -59,10 +60,8 @@ the brief apply. Process rules from other projects on this machine do not.
 ## Hard requirements
 
 1. Correct position: agrees with GDAL within the tolerance fixed in M5.
-2. Bounded memory: windowed reads; a whole chart is never held in memory.
-   The budget is set in M9, not earlier.
-3. Pure Rust by default: no C dependencies in the default build, so it
-   compiles for Linux, macOS, wasm32, iOS and Android.
+2. Bounded memory: windowed reads, never a whole chart. Budget set in M9.
+3. Pure Rust by default: no C code, so it builds for wasm32 and phones.
 4. Parallel by default: all cores, no flags.
 5. Deterministic: the same input and settings give identical bytes.
 
