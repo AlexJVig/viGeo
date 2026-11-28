@@ -7,14 +7,13 @@ other GDAL functions can be added later as separate crates.
 `docs/BRIEF.md` is the source of truth: goal, scope, requirements, pipeline,
 crate layout, test strategy and the milestones M0 to M14. Read it before any
 work. This file holds the working rules and a short form of the brief's
-conventions. Where the two differ, the brief wins.
+conventions. Where the two differ, the brief wins. CHANGELOG.md gets an entry
+for each finished milestone, so it shows which one is current.
 
 This is the owner's own open-source project. Only the rules in this file and
 the brief apply. Process rules from other projects on this machine do not.
 
-## Working rules
-
-Written by the owner. "I" is the owner, "you" is Claude.
+## Working rules (the owner's words: "I" is the owner, "you" is Claude)
 
 1. docs/BRIEF.md is the source of truth. If you think something in it is
    wrong, say so and wait for my answer before departing from it.
@@ -42,23 +41,27 @@ Written by the owner. "I" is the owner, "you" is Claude.
 - The "one sectional I know well by sight" in the brief's sample set is the
   Washington sectional: the DC area with the BWI, IAD and DCA Class B
   airspace.
+- Packages are named `vigeo-<folder>`. The folders keep the brief's names, and
+  the program is `vigeo`.
+- Rust is pinned in `rust-toolchain.toml`. LICENSE names Alex J Vig.
+- CI can be read only after the owner's push. Before that it is "not checked".
 
-## Milestones
+## Commands
 
-- M0 to M14, in the order the brief gives. CHANGELOG.md gets an entry for each
-  finished milestone, so it shows which one is current.
-- Thresholds and budgets are set in the milestone the brief names (comparison
-  tolerances in M5, the memory budget in M9), not earlier.
+    cargo fmt --all --check
+    cargo clippy --workspace --all-targets --locked -- -D warnings
+    cargo test --workspace --locked
+    scripts/fetch-sample.sh    # Washington sectional into testdata/
 
 ## Hard requirements
 
-1. Correct position. Output agrees with GDAL within the tolerance fixed in M5.
-2. Bounded memory. Reads are windowed, and a whole chart is never held in
-   memory.
-3. Pure Rust by default. No C dependencies in the default build, so it
+1. Correct position: agrees with GDAL within the tolerance fixed in M5.
+2. Bounded memory: windowed reads; a whole chart is never held in memory.
+   The budget is set in M9, not earlier.
+3. Pure Rust by default: no C dependencies in the default build, so it
    compiles for Linux, macOS, wasm32, iOS and Android.
-4. Parallel by default. It uses all cores without flags.
-5. Deterministic. The same input and settings give identical bytes.
+4. Parallel by default: all cores, no flags.
+5. Deterministic: the same input and settings give identical bytes.
 
 ## Pipeline
 
@@ -70,7 +73,7 @@ Written by the owner. "I" is the owner, "you" is Claude.
 6. Build the zoomed-out levels by downsampling.
 7. Pack everything into PMTiles.
 
-## Crate layout (one Cargo workspace)
+## Crate layout (one Cargo workspace, folders under `crates/`)
 
 | Crate | Job |
 |---|---|
@@ -95,8 +98,7 @@ Written by the owner. "I" is the owner, "you" is Claude.
    methods and pixel types. Nothing else is abstracted.
 
 Not in scope yet: vector data, cloud storage access, a run-time format
-registry, and formats other than GeoTIFF in and PMTiles out. Each gets its own
-crate if a need appears.
+registry, and formats other than GeoTIFF in and PMTiles out.
 
 ## FAA input facts
 
@@ -105,6 +107,8 @@ crate if a need appears.
   margins are not.
 - Sectionals use the Lambert Conformal Conic projection.
 - Sectionals are reissued every 56 days.
+- Found in M0 (docs/crates.md, the outside-crate evaluation): some strips
+  carry stray data after the row. Decode one row's bytes and stop.
 
 ## Licensing
 
@@ -138,7 +142,6 @@ equality is not expected.
 3. Structure. Both outputs contain the same tiles, zoom range and bounds.
 4. Snapshots. Any unexpected change from this tiler's previous output fails.
 
-Sample charts: one in Alaska, one in Hawaii, a terminal area chart, an IFR
-enroute chart, and the Washington sectional. The sample set runs on every
-change, the full chart set once per chart cycle. Publishing is blocked when
-the comparison fails.
+Sample charts: Alaska, Hawaii, a terminal area chart, an IFR enroute chart and
+the Washington sectional. The sample set runs on every change, the full set
+once per chart cycle. A failed comparison blocks publishing.
