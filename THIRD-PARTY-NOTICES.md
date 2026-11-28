@@ -3,20 +3,157 @@
 viGeo is ported in part from GDAL and PROJ. This file lists every project
 that code was ported from, with that project's full license text.
 
-No code has been ported yet, so the list is empty.
+Each ported file in this repo starts with an origin header: the project, its
+version, the path of the original file, and the original file's copyright
+notice copied word for word. When a file is ported, this file is updated in
+the same commit.
 
-When a file is ported, three things happen in the same commit:
+Nothing has been ported from PROJ yet.
 
-1. The ported file starts with the origin header: the project, its version,
-   the path of the original file, and the original copyright and permission
-   notice copied word for word.
-2. The project gets an entry below, with its full license text, if it does not
-   have one yet.
-3. If the original file carries terms that differ from its project's main
-   license (some GDAL files are BSD or similar, and bundled libraries such as
-   libtiff and libgeotiff have their own terms), those terms are added to the
-   entry too.
+## GDAL 3.13.3
 
-## Projects
+Source: <https://github.com/OSGeo/gdal>, tag `v3.13.3`.
 
-None yet.
+Files ported from, with the copyright lines of each:
+
+- `frmts/gtiff/gtiffdataset_read.cpp`, ported in `crates/format-geotiff/src/geotransform.rs`
+  - Copyright (c) 1998, 2002, Frank Warmerdam <warmerdam@pobox.com>
+  - Copyright (c) 2007-2015, Even Rouault <even dot rouault at spatialys dot com>
+- `frmts/gtiff/gt_wkt_srs.cpp`, ported in `crates/format-geotiff/src/srs.rs`
+  - Copyright (c) 1999, Frank Warmerdam
+  - Copyright (c) 2008-2014, Even Rouault <even dot rouault at spatialys.com>
+- `gcore/tiff_common.cpp`, ported in `crates/format-geotiff/src/color.rs`
+  - Copyright (c) 2024, Even Rouault <even dot rouault at spatialys.com>
+- `ogr/ogrspatialreference.cpp`, ported in `crates/format-geotiff/src/srs.rs`
+  - Copyright (c) 1999,  Les Technologies SoftMap Inc.
+  - Copyright (c) 2008-2018, Even Rouault <even.rouault at spatialys.com>
+
+Each of these files is marked `SPDX-License-Identifier: MIT`. The license
+text below is the "GDAL/OGR General" section of GDAL's `LICENSE.TXT`, word
+for word.
+
+```text
+GDAL/OGR General
+----------------
+
+In general GDAL/OGR is licensed under an MIT style license with the
+following terms:
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+
+## libgeotiff, as bundled in GDAL 3.13.3
+
+Source: the copy of libgeotiff inside GDAL's source tree, tag `v3.13.3`,
+folder `frmts/gtiff/libgeotiff`. libgeotiff's own home is
+<https://github.com/OSGeo/libgeotiff>.
+
+File ported from, with its copyright lines:
+
+- `frmts/gtiff/libgeotiff/geo_normalize.c`, ported in `crates/format-geotiff/src/srs.rs`
+  - Copyright (c) 1999, Frank Warmerdam
+  - Copyright (c) 2018, Even Rouault <even.rouault at spatialys.com>
+
+That file is marked `SPDX-License-Identifier: MIT`. The text below is the
+libgeotiff project's `LICENSE` file, word for word, as fetched from its
+repository on 2026-11-28. Its section on code by Frank Warmerdam is the one
+that applies to the file above.
+
+```text
+        libgeotiff Licensing
+        ====================
+
+All the source code in this toolkit are either in the public domain, or under
+the MIT License.  In any event it is all considered to be free to use
+for any purpose (including commercial software).  No credit is required
+though some of the code requires that the specific source code modules
+retain their existing copyright statements.  In
+particular, no part of this code is "copyleft", nor does it imply any
+requirement for users to disclose this or their own source code.
+
+All components not carrying their own copyright message, but distributed
+with libgeotiff should be considered to be under the same license as
+Niles' code.
+
+---------
+
+Code by Frank Warmerdam has this copyright notice (directly copied from
+X Consortium licence):
+
+ * Copyright (c) 1999, Frank Warmerdam
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a
+ * copy of this software and associated documentation files (the "Software"),
+ * to deal in the Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ * and/or sell copies of the Software, and to permit persons to whom the
+ * Software is furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included
+ * in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ * OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+ * THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ * DEALINGS IN THE SOFTWARE.
+
+-----------
+
+Code by Niles Ritter is under this licence:
+
+ *    Written By: Niles D. Ritter.
+ *
+ *  copyright (c) 1995   Niles D. Ritter
+ *
+ *  Permission granted to use this software, so long as this copyright
+ *  notice accompanies any products derived therefrom.
+
+----------
+
+The cmake/*.cmake macros are under the following BSD license.  This does
+not affect produced binaries or the library.
+
+--
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. The name of the author may not be used to endorse or promote products
+   derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
