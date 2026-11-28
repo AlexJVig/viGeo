@@ -2,6 +2,8 @@
 //!
 //! - [`warp_near`] fills a window of a target grid from a source raster in
 //!   another projection, with nearest neighbor resampling.
+//! - [`source_positions`] is that warp's position step on its own: where the
+//!   center of each target pixel falls in the source.
 //! - [`ExpandPalette`] turns a palette source into a full color source. Use
 //!   it before any resampling that mixes pixels, because palette indexes
 //!   cannot be averaged.
@@ -17,5 +19,5 @@ mod outline;
 
 pub use error::Error;
 pub use expand::ExpandPalette;
-pub use near::{Target, warp_near};
+pub use near::{Target, source_positions, warp_near};
 pub use outline::outline_bounds;

@@ -53,6 +53,38 @@ fn source_index(position: f64, size: u32) -> Option<u32> {
     Some(if index == size { size - 1 } else { index })
 }
 
+/// Where the center of each pixel of a target window falls in a source
+/// raster, as a pixel and line position, row by row.
+///
+/// This is the position step of [`warp_near`], on its own, so that it can
+/// be compared with another program's positions. Every pixel is projected.
+/// A position that cannot be projected comes back as not-a-number. Returns
+/// `None` when the source's geotransform cannot be inverted.
+pub fn source_positions(
+    source_geo_transform: &GeoTransform,
+    source_projection: &dyn Projection,
+    target_projection: &dyn Projection,
+    target: &Target,
+) -> Option<Vec<[f64; 2]>> {
+    let to_pixel = source_geo_transform.invert()?;
+    let mut positions = Vec::with_capacity(target.width as usize * target.height as usize);
+    for line in 0..target.height {
+        for pixel in 0..target.width {
+            let (x, y) = target
+                .geo_transform
+                .apply(f64::from(pixel) + 0.5, f64::from(line) + 0.5);
+            positions.push([x, y]);
+        }
+    }
+    target_projection.inverse(&mut positions);
+    source_projection.forward(&mut positions);
+    for position in &mut positions {
+        let (pixel, line) = to_pixel.apply(position[0], position[1]);
+        *position = [pixel, line];
+    }
+    Some(positions)
+}
+
 /// Fills a target window from a source raster, taking for each target pixel
 /// the source pixel that its center falls in.
 ///
@@ -80,34 +112,19 @@ pub fn warp_near<S: RasterSource>(
             found: out.len(),
         });
     }
-    let to_pixel = source
-        .geo_transform()
-        .ok_or(Error::NoGeoreferencing)?
-        .invert()
+    let geo_transform = source.geo_transform().ok_or(Error::NoGeoreferencing)?;
+    // Where the center of each target pixel falls in the source.
+    let positions = source_positions(&geo_transform, source_projection, target_projection, target)
         .ok_or(Error::NotInvertible)?;
     out.fill(0);
     if expected == 0 {
         return Ok(0);
     }
 
-    // Where the center of each target pixel falls in the source, as a pixel
-    // and line position.
-    let mut positions = Vec::with_capacity(target.width as usize * target.height as usize);
-    for line in 0..target.height {
-        for pixel in 0..target.width {
-            let (x, y) = target
-                .geo_transform
-                .apply(f64::from(pixel) + 0.5, f64::from(line) + 0.5);
-            positions.push([x, y]);
-        }
-    }
-    target_projection.inverse(&mut positions);
-    source_projection.forward(&mut positions);
     let pick = |position: &[f64; 2]| {
-        let (pixel, line) = to_pixel.apply(position[0], position[1]);
         Some((
-            source_index(pixel, source_width)?,
-            source_index(line, source_height)?,
+            source_index(position[0], source_width)?,
+            source_index(position[1], source_height)?,
         ))
     };
 

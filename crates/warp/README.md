@@ -5,6 +5,9 @@ Raster reprojection in pure Rust. Part of [viGeo](https://github.com/AlexJVig/vi
 - `warp_near` fills a window of a target grid from a source raster in another
   projection, with nearest neighbor resampling. It reads only the part of the
   source that the window needs, so memory follows the window.
+- `source_positions` is that warp's position step on its own: where the
+  center of each target pixel falls in the source, for comparing with another
+  program's positions.
 - `ExpandPalette` presents a palette raster as red, green, blue and alpha, so
   that colors are expanded before any resampling.
 - `outline_bounds` finds the box a raster covers in another projection.
