@@ -4,7 +4,7 @@
 ///
 /// Geographic positions are `[longitude, latitude]` in degrees. Projected
 /// positions are `[x, y]` in metres. Both methods work on a whole slice of
-/// points in place, because reprojecting a chart converts a great many
+/// points in place, because reprojecting a raster converts a great many
 /// points at once.
 ///
 /// A point that the projection cannot convert becomes `[NaN, NaN]`. The other

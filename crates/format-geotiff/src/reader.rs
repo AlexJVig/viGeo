@@ -43,7 +43,7 @@ enum Compression {
     Lzw,
 }
 
-/// A GeoTIFF chart, open for windowed reads.
+/// A GeoTIFF file, open for windowed reads.
 pub struct GeoTiffReader<R> {
     reader: R,
     width: u32,
@@ -244,7 +244,7 @@ impl<R: Read + Seek> GeoTiffReader<R> {
     /// wanted rows.
     ///
     /// Each row is decoded to exactly the image's width and no further.
-    /// FAA charts have strips that carry stray data after the last row, and
+    /// Some files, FAA charts among them, carry stray data after the last row, and
     /// stopping there is what makes them readable. libtiff does the same.
     fn read_lzw_strip(
         &mut self,

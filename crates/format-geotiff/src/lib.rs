@@ -1,11 +1,11 @@
-//! Reads charts from GeoTIFF files. Implements the raster source.
+//! Reads rasters from GeoTIFF files. Implements the raster source.
 //!
-//! The reader handles what FAA charts have been seen to use: classic TIFF,
+//! The reader handles what has been needed so far: classic TIFF,
 //! strips, no compression or LZW, 8-bit palette pixels, and georeferencing by
 //! pixel scale, tiepoint and GeoTIFF keys. Anything else is refused with a
 //! message that says what was found.
 //!
-//! Reads are windowed. A whole chart is never held in memory: reading a
+//! Reads are windowed. A whole image is never held in memory: reading a
 //! window needs the caller's buffer, one row of pixels and one compressed
 //! strip.
 

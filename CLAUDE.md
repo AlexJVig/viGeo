@@ -38,18 +38,19 @@ the brief apply. Process rules from other projects on this machine do not.
 ## Owner decisions made outside the brief
 
 - Claude runs commands itself. It does not hand them to the owner to run.
-- The "one sectional I know well by sight" in the brief's sample set is
-  Washington: the DC area with the BWI, IAD and DCA Class B airspace.
+- As thin as possible: every dependency must earn its place. TIFF reading,
+  projection math and PNG writing are our own code.
+- viGeo serves the owner's FAA tiling, but others must be able to take single
+  crates and build on them. Only `faa-charts` and the program know the FAA.
+- The sectional the owner knows by sight (brief's sample set) is Washington.
 - Packages are `vigeo-<folder>` in the brief's folders; the program's is `vigeo`.
 - CI can be read only after a push. Before that it is "not checked".
 - GDAL 3.13.3 and PROJ 9.8.1 are the pinned references and the versions
   ported from. Both run from GDAL's official container image (see scripts/).
-- TIFF reading and projection math are our own code. `weezl` does the LZW.
 - NAD83 and WGS 84 count as the same position, with no datum shift. GDAL
   shifts by up to 0.6 m where it has a state's datum grid. Settle in M5.
-- Full detail is the first zoom at least as fine as the chart everywhere:
-  zoom 12 for a sectional with 256-pixel tiles. M4 confirms it, and the tile
-  size, with real tiles.
+- Full detail is the first zoom at least as fine as the raster everywhere:
+  12 for a sectional with 256-pixel tiles. M4 confirms it and the tile size.
 
 ## Commands
 
@@ -101,8 +102,7 @@ the brief apply. Process rules from other projects on this machine do not.
 6. Seams exist for input formats, output formats, projections, resampling
    methods and pixel types. Nothing else is abstracted.
 
-Not in scope yet: vector data, cloud storage access, a run-time format
-registry, and formats other than GeoTIFF in and PMTiles out.
+Not in scope yet: vector data, cloud storage access, a format registry.
 
 ## FAA input facts
 

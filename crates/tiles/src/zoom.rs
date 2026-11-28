@@ -1,11 +1,11 @@
-//! The zoom level that matches a chart's own pixels.
+//! The zoom level that matches a raster's own pixels.
 //!
 //! "Full detail" is the first zoom whose pixels are at least as small as the
-//! chart's smallest pixels, measured on the tile grid. Nothing the chart
-//! shows is lost at that zoom, at the price of enlarging the chart a little.
+//! raster's smallest pixels, measured on the tile grid. Nothing the raster
+//! shows is lost at that zoom, at the price of enlarging the raster a little.
 //!
 //! This is not GDAL's default. `gdal raster tile` picks the zoom whose pixel
-//! size is nearest to the chart's, which can be the coarser neighbor. When
+//! size is nearest to the raster's, which can be the coarser neighbor. When
 //! comparing with GDAL, give it the zoom range explicitly.
 
 use vigeo_core::{GeoTransform, Projection};
@@ -39,7 +39,7 @@ const SAMPLES: u32 = 9;
 /// The smallest size of the raster's pixels once they are on the tile grid.
 ///
 /// A raster's pixels do not keep one size when it is reprojected: on Web
-/// Mercator a chart's pixels grow towards the pole. This measures one pixel
+/// Mercator a raster's pixels grow towards the pole. This measures one pixel
 /// step across and one down at a 9 by 9 lattice of points over the raster,
 /// corners and edges included, and returns the smallest, in the target
 /// projection's metres. It returns `None` when no sample can be projected.

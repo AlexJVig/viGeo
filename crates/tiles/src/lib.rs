@@ -8,7 +8,7 @@
 //! - [`TileGrid`] does the grid's arithmetic: pixel sizes, a tile's bounds,
 //!   the tile at a position, and the block of tiles that covers a box.
 //! - [`full_detail_zoom`] and [`finest_pixel_size`] find the zoom that
-//!   matches a chart's own pixels.
+//!   matches a raster's own pixels.
 //! - [`tile_id`] and [`tile_from_id`] convert between an address and a
 //!   PMTiles tile ID.
 

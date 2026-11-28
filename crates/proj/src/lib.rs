@@ -1,7 +1,7 @@
 //! Projection math. Implements the projection interface.
 //!
-//! Two projections, forward and inverse: Lambert Conformal Conic, which FAA
-//! sectionals use, and Web Mercator, which web maps use. Both are ported from
+//! Two projections, forward and inverse: Lambert Conformal Conic and Web
+//! Mercator, the projection of web maps. Both are ported from
 //! PROJ 9.8.1 and are tested against PROJ's own results.
 //!
 //! There is no datum handling here. A projection converts between a

@@ -53,7 +53,7 @@
 //! `GTIFGetOGISDefnAsOSR` in GDAL's `gt_wkt_srs.cpp`. The inverse flattening
 //! comes from `OSRCalcInvFlattening` in GDAL's `ogrspatialreference.cpp`.
 //!
-//! Only what the FAA sectional uses is handled: a user-defined projected
+//! Only what has been needed so far is handled: a user-defined projected
 //! system, Lambert Conformal Conic with two standard parallels, degrees and
 //! metres, a geographic system named by code, and an ellipsoid given by its
 //! own keys. GDAL looks everything else up in the EPSG database, which this
@@ -80,14 +80,14 @@ pub(crate) fn crs_from_geokeys(keys: &GeoKeys) -> Result<Crs, Error> {
     let model = keys.short(key::GT_MODEL_TYPE);
     if model != Some(MODEL_TYPE_PROJECTED) {
         return Err(unsupported(format!(
-            "only projected charts are read, and GTModelTypeGeoKey is {}",
+            "only projected rasters are read, and GTModelTypeGeoKey is {}",
             show(model)
         )));
     }
     let pcs = keys.short(key::PROJECTED_CS_TYPE);
     if pcs.is_some_and(|code| code != KV_USER_DEFINED) {
         return Err(unsupported(format!(
-            "the chart names its projected system by code {}, and looking codes up is not implemented",
+            "the file names its projected system by code {}, and looking codes up is not implemented",
             show(pcs)
         )));
     }
@@ -169,7 +169,7 @@ pub(crate) fn crs_from_geokeys(keys: &GeoKeys) -> Result<Crs, Error> {
         .filter(|code| *code != KV_USER_DEFINED)
     else {
         return Err(unsupported(
-            "the chart does not name its geographic system by code, and that case is not read"
+            "the file does not name its geographic system by code, and that case is not read"
                 .to_string(),
         ));
     };
@@ -182,7 +182,7 @@ pub(crate) fn crs_from_geokeys(keys: &GeoKeys) -> Result<Crs, Error> {
         keys.double(key::GEOG_INV_FLATTENING),
     ) else {
         return Err(unsupported(
-            "the chart does not give its ellipsoid's size and flattening, and looking an ellipsoid up by code is not implemented"
+            "the file does not give its ellipsoid's size and flattening, and looking an ellipsoid up by code is not implemented"
                 .to_string(),
         ));
     };

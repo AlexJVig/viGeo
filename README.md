@@ -1,8 +1,13 @@
 # viGeo
 
-viGeo turns FAA raster aeronautical charts (GeoTIFF) into web map tiles packed
-in a PMTiles file. It is written in Rust and ported in part from GDAL and
-PROJ, starting with only the functions the tiler needs.
+viGeo is a set of small Rust crates for turning rasters into web map tiles.
+It is ported in part from GDAL and PROJ, and it is kept thin: each crate does
+one job, has as few dependencies as it can, and can be used on its own.
+
+Its first use, and the reason it exists, is turning FAA raster aeronautical
+charts (GeoTIFF) into tiles packed in a PMTiles file, for the web and for
+phones. Only what that needs gets built. The crates are kept general, so
+that others can take the ones they need and build further.
 
 **The output is not certified for navigation.**
 
@@ -55,6 +60,10 @@ One Cargo workspace. Each folder under `crates/` holds a package named
 | `format-pmtiles` | writes the tile file |
 | `faa-charts` | chart list, crop boundaries, FAA quirks |
 | `cli` | the tiler program, `vigeo` |
+
+The crates that have code are on [crates.io](https://crates.io/crates/vigeo)
+under these names. Only `faa-charts` and the program know anything about the
+FAA.
 
 [docs/crates.md](docs/crates.md) evaluates the outside crates considered for
 TIFF reading, PMTiles writing and projection.
