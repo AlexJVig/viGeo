@@ -97,18 +97,16 @@ fn corner_coordinates_match_gdal() {
         "Lower Right",
         "Center",
     ] {
-        let find = |report: &'static str| {
+        // The whole line: the projected position, then the longitude and
+        // latitude that the inverse projection gives.
+        let line = |report: &str| {
             report
                 .lines()
                 .find(|line| line.starts_with(corner))
                 .unwrap()
+                .to_string()
         };
-        let ours_line = ours.lines().find(|line| line.starts_with(corner)).unwrap();
-        // GDAL adds longitude and latitude after the projected position.
-        // viGeo does not yet: that needs the inverse projection.
-        let gdal_line = find(GDAL_REPORT);
-        let projected = &gdal_line[..=gdal_line.find(')').unwrap()];
-        assert_eq!(ours_line, projected);
+        assert_eq!(line(&ours), line(GDAL_REPORT));
     }
 }
 

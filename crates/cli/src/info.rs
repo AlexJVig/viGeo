@@ -4,6 +4,10 @@
 //! coordinates, band and color table) use `gdalinfo`'s exact layout, so the
 //! two reports can be compared line by line. The coordinate system is listed
 //! as plain parameters with GDAL's names, not as WKT.
+//!
+//! Each corner is given in the chart's projected coordinates and, through
+//! the inverse projection, as longitude and latitude on the chart's own
+//! geographic system.
 
 use std::error::Error;
 use std::io::{self, BufWriter, Read, Seek, Write};
@@ -11,6 +15,9 @@ use std::path::Path;
 
 use vigeo_core::RasterSource;
 use vigeo_format_geotiff::GeoTiffReader;
+use vigeo_proj::projection_for;
+
+use crate::corner::corner_line;
 
 pub fn run(path: &Path) -> Result<(), Box<dyn Error>> {
     let reader = GeoTiffReader::open(path)?;
@@ -60,9 +67,17 @@ fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) 
             ("Lower Right", w, h),
             ("Center", w / 2.0, h / 2.0),
         ];
+        // Without math for the chart's projection, the corners are listed
+        // without longitude and latitude, as gdalinfo does in that case.
+        let projection = reader.crs().and_then(|crs| projection_for(crs).ok());
         for (name, pixel, line) in corners {
             let (x, y) = gt.apply(pixel, line);
-            writeln!(out, "{name:<11} ({x:12.3},{y:12.3})")?;
+            let long_lat = projection.as_ref().map(|projection| {
+                let mut point = [[x, y]];
+                projection.inverse(&mut point);
+                point[0]
+            });
+            writeln!(out, "{}", corner_line(name, x, y, long_lat))?;
         }
     }
 

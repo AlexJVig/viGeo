@@ -25,6 +25,13 @@ Files ported from, with the copyright lines of each:
 - `ogr/ogrspatialreference.cpp`, ported in `crates/format-geotiff/src/srs.rs`
   - Copyright (c) 1999,  Les Technologies SoftMap Inc.
   - Copyright (c) 2008-2018, Even Rouault <even.rouault at spatialys.com>
+- `apps/gdalinfo_lib.cpp`, ported in `crates/cli/src/corner.rs`
+  - Copyright (c) 1998, Frank Warmerdam
+  - Copyright (c) 2007-2015, Even Rouault <even.rouault at spatialys.com>
+  - Copyright (c) 2015, Faza Mahamood
+- `port/cpl_conv.cpp`, ported in `crates/cli/src/corner.rs`
+  - Copyright (c) 1998, Frank Warmerdam
+  - Copyright (c) 2007-2014, Even Rouault <even dot rouault at spatialys.com>
 
 Each of these files is marked `SPDX-License-Identifier: MIT`. The license
 text below is the "GDAL/OGR General" section of GDAL's `LICENSE.TXT`, word

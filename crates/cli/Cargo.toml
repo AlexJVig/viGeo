@@ -12,3 +12,4 @@ path = "src/main.rs"
 [dependencies]
 vigeo-core = { path = "../core" }
 vigeo-format-geotiff = { path = "../format-geotiff" }
+vigeo-proj = { path = "../proj" }

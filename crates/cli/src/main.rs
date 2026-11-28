@@ -2,6 +2,7 @@
 //!
 //! So far it has one command, `info`. Tiling arrives with later milestones.
 
+mod corner;
 mod info;
 
 use std::path::Path;
