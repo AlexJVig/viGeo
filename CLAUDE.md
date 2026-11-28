@@ -23,8 +23,8 @@ the brief apply. Process rules from other projects on this machine do not.
 4. A milestone is done when its "done when" check passes, tests pass,
    cargo fmt and cargo clippy are clean, CHANGELOG.md has an entry, and you
    have told me what to review.
-5. Commit locally in small, clearly described commits. Push only when I ask
-   (changed 2026-11-28; before, I pushed myself). I review each milestone.
+5. Commit locally in small, clearly described commits. Ask me before each
+   push, then run it yourself (changed 2026-11-28). I review each milestone.
 6. When you port code from GDAL or PROJ, put the origin header (template in
    the brief) at the top of that file and update THIRD-PARTY-NOTICES.md in the
    same commit. Check the license header of every source file you port from.
@@ -38,11 +38,11 @@ the brief apply. Process rules from other projects on this machine do not.
 ## Owner decisions made outside the brief
 
 - The project name is viGeo.
+- Claude runs commands itself. It does not hand them to the owner to run.
 - The "one sectional I know well by sight" in the brief's sample set is
   Washington: the DC area with the BWI, IAD and DCA Class B airspace.
 - Packages are named `vigeo-<folder>`. The folders keep the brief's names, and
   the program is `vigeo`.
-- Rust is pinned in `rust-toolchain.toml`. LICENSE names Alex J Vig.
 - CI can be read only after the owner's push. Before that it is "not checked".
 - GDAL 3.13.3 is the pinned reference and the version ported from. It runs
   from the official container image (scripts/gdal-info.sh), not an install.
