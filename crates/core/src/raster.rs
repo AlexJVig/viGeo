@@ -59,6 +59,9 @@ impl DataType {
 pub enum ColorInterp {
     /// GDAL's `GCI_PaletteIndex`: each value is an index into a color table.
     PaletteIndex,
+    /// GDAL's `GCI_RedBand`: the red band of a color image. A source with
+    /// four bands whose first is red holds red, green, blue and alpha.
+    Red,
 }
 
 impl ColorInterp {
@@ -66,6 +69,7 @@ impl ColorInterp {
     pub fn gdal_name(self) -> &'static str {
         match self {
             ColorInterp::PaletteIndex => "Palette",
+            ColorInterp::Red => "Red",
         }
     }
 }

@@ -36,6 +36,10 @@ Files ported from, with the copyright lines of each:
   - Copyright (c) 2020, Even Rouault <even dot rouault at spatialys.com>
 - `apps/gdalalg_raster_tile.cpp`, ported in `crates/tiles/src/grid.rs`
   - Copyright (c) 2025, Even Rouault <even dot rouault at spatialys.com>
+- `alg/gdaltransformer.cpp`, ported in `crates/core/src/geo_transform.rs`
+  - Copyright (c) 2002, i3 - information integration and imaging Fort Collin, CO
+  - Copyright (c) 2008-2013, Even Rouault <even dot rouault at spatialys.com>
+  - Copyright (c) 2021, CLS
 
 Each of these files is marked `SPDX-License-Identifier: MIT`. The license
 text below is the "GDAL/OGR General" section of GDAL's `LICENSE.TXT`, word
