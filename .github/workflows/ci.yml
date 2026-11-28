@@ -27,3 +27,31 @@ jobs:
 
       - name: Tests
         run: cargo test --workspace --locked
+
+  # viGeo against GDAL on the sample chart: docs/comparison.md.
+  compare:
+    name: GDAL comparison
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      # The chart is 58 MB and comes from the FAA. It is kept between runs,
+      # under a key that changes when the script names another chart.
+      - name: Keep the sample chart between runs
+        uses: actions/cache@v6
+        with:
+          path: testdata
+          key: sample-chart-${{ hashFiles('scripts/fetch-sample.sh') }}
+
+      - name: Fetch the sample chart
+        run: scripts/fetch-sample.sh
+
+      # GDAL runs from its pinned container image, which Docker pulls here.
+      - name: Compare with GDAL
+        run: scripts/compare.sh
+
+      - name: The other tests on the real chart
+        run: cargo test --release --workspace --locked -- --include-ignored
