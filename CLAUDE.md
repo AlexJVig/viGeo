@@ -23,8 +23,8 @@ the brief apply. Process rules from other projects on this machine do not.
 4. A milestone is done when its "done when" check passes, tests pass,
    cargo fmt and cargo clippy are clean, CHANGELOG.md has an entry, and you
    have told me what to review.
-5. Commit locally in small, clearly described commits. Never push. I review
-   and push each milestone myself.
+5. Commit locally in small, clearly described commits. Push only when I ask
+   (changed 2026-11-28; before, I pushed myself). I review each milestone.
 6. When you port code from GDAL or PROJ, put the origin header (template in
    the brief) at the top of that file and update THIRD-PARTY-NOTICES.md in the
    same commit. Check the license header of every source file you port from.
