@@ -32,6 +32,10 @@ Files ported from, with the copyright lines of each:
 - `port/cpl_conv.cpp`, ported in `crates/cli/src/corner.rs`
   - Copyright (c) 1998, Frank Warmerdam
   - Copyright (c) 2007-2014, Even Rouault <even dot rouault at spatialys.com>
+- `gcore/tilematrixset.cpp`, ported in `crates/tiles/src/grid.rs`
+  - Copyright (c) 2020, Even Rouault <even dot rouault at spatialys.com>
+- `apps/gdalalg_raster_tile.cpp`, ported in `crates/tiles/src/grid.rs`
+  - Copyright (c) 2025, Even Rouault <even dot rouault at spatialys.com>
 
 Each of these files is marked `SPDX-License-Identifier: MIT`. The license
 text below is the "GDAL/OGR General" section of GDAL's `LICENSE.TXT`, word

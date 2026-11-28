@@ -41,6 +41,9 @@ dependencies = [
 [[package]]
 name = "vigeo-tiles"
 version = "0.0.0"
+dependencies = [
+ "vigeo-core",
+]
 
 [[package]]
 name = "vigeo-warp"
