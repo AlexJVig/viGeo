@@ -1,0 +1,261 @@
+//! Test support: builds small TIFF files in memory, and finds the sample
+//! chart for the tests that need the real file.
+
+#![allow(dead_code)]
+
+use std::path::PathBuf;
+
+use weezl::{BitOrder, encode::Encoder};
+
+/// What to put after the last row of every LZW strip.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Stray {
+    Nothing,
+    /// A few extra pixels inside the LZW stream.
+    ExtraBytes,
+    /// Extra data whose end is cut off and replaced by garbage.
+    Garbage,
+    /// No stray data: instead, half of the strip's data is missing.
+    Truncated,
+}
+
+/// A small palette TIFF, described field by field.
+pub struct TestTiff {
+    pub width: u32,
+    pub height: u32,
+    pub rows_per_strip: u32,
+    pub lzw: bool,
+    pub big_endian: bool,
+    pub pixels: Vec<u8>,
+    /// 768 values: all reds, then all greens, then all blues.
+    pub color_map: Vec<u16>,
+    /// Write the Washington sectional's georeferencing tags.
+    pub georeferenced: bool,
+    /// Replace the value of a GeoTIFF key that is stored as a SHORT.
+    pub geo_key_overrides: Vec<(u16, u16)>,
+    pub stray: Stray,
+    /// Add or replace one-value SHORT tags: (tag, value).
+    pub short_tags: Vec<(u16, u16)>,
+}
+
+/// Deterministic pixels with some repetition, so LZW has work to do.
+pub fn pattern(width: u32, height: u32) -> Vec<u8> {
+    let mut state = 0x2545_f491_4f6c_dd1du64;
+    let mut pixels = Vec::with_capacity((width * height) as usize);
+    for y in 0..height {
+        for x in 0..width {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            let noise = (state % 7) as u32;
+            pixels.push(((x / 5 + y / 3 + noise) % 256) as u8);
+        }
+    }
+    pixels
+}
+
+impl TestTiff {
+    pub fn new(width: u32, height: u32) -> Self {
+        // Entry i is (i, 255 - i, i / 2), stored the way TIFF wants it: times 257.
+        let mut color_map = Vec::with_capacity(768);
+        color_map.extend((0..256u16).map(|i| i * 257));
+        color_map.extend((0..256u16).map(|i| (255 - i) * 257));
+        color_map.extend((0..256u16).map(|i| (i / 2) * 257));
+        TestTiff {
+            width,
+            height,
+            rows_per_strip: 1,
+            lzw: true,
+            big_endian: false,
+            pixels: pattern(width, height),
+            color_map,
+            georeferenced: false,
+            geo_key_overrides: Vec::new(),
+            stray: Stray::Nothing,
+            short_tags: Vec::new(),
+        }
+    }
+
+    pub fn build(&self) -> Vec<u8> {
+        let be = self.big_endian;
+        let b16 = |v: u16| if be { v.to_be_bytes() } else { v.to_le_bytes() };
+        let b32 = |v: u32| if be { v.to_be_bytes() } else { v.to_le_bytes() };
+        let b64 = |v: f64| if be { v.to_be_bytes() } else { v.to_le_bytes() };
+
+        let mut file = Vec::new();
+        file.extend_from_slice(if be { b"MM" } else { b"II" });
+        file.extend_from_slice(&b16(42));
+        file.extend_from_slice(&[0; 4]); // the directory offset, filled in at the end
+
+        // Strips.
+        let row_bytes = self.width as usize;
+        let mut offsets = Vec::new();
+        let mut counts = Vec::new();
+        for rows in self.pixels.chunks(row_bytes * self.rows_per_strip as usize) {
+            let data = if self.lzw {
+                let mut plain = rows.to_vec();
+                match self.stray {
+                    Stray::ExtraBytes => plain.extend_from_slice(&[1, 2, 3]),
+                    Stray::Garbage => plain.extend((0..64u32).map(|i| (i * 97 + 13) as u8)),
+                    Stray::Nothing | Stray::Truncated => {}
+                }
+                let mut packed = Encoder::with_tiff_size_switch(BitOrder::Msb, 8)
+                    .encode(&plain)
+                    .unwrap();
+                match self.stray {
+                    Stray::Garbage => {
+                        packed.truncate(packed.len() - 40);
+                        packed.extend_from_slice(&[0xff; 4]);
+                    }
+                    Stray::Truncated => packed.truncate(packed.len() / 2),
+                    Stray::Nothing | Stray::ExtraBytes => {}
+                }
+                packed
+            } else if self.stray == Stray::Truncated {
+                rows[..rows.len() / 2].to_vec()
+            } else {
+                rows.to_vec()
+            };
+            offsets.push(file.len() as u32);
+            counts.push(data.len() as u32);
+            file.extend_from_slice(&data);
+        }
+
+        // Tags as (tag, field type, count, value bytes), in file byte order.
+        const ASCII: u16 = 2;
+        const SHORT: u16 = 3;
+        const LONG: u16 = 4;
+        const DOUBLE: u16 = 12;
+        let shorts = |v: &[u16]| v.iter().flat_map(|x| b16(*x)).collect::<Vec<u8>>();
+        let longs = |v: &[u32]| v.iter().flat_map(|x| b32(*x)).collect::<Vec<u8>>();
+        let doubles = |v: &[f64]| v.iter().flat_map(|x| b64(*x)).collect::<Vec<u8>>();
+        let mut tags: Vec<(u16, u16, u32, Vec<u8>)> = vec![
+            (256, LONG, 1, longs(&[self.width])),
+            (257, LONG, 1, longs(&[self.height])),
+            (258, SHORT, 1, shorts(&[8])),
+            (259, SHORT, 1, shorts(&[if self.lzw { 5 } else { 1 }])),
+            (262, SHORT, 1, shorts(&[3])),
+            (273, LONG, offsets.len() as u32, longs(&offsets)),
+            (277, SHORT, 1, shorts(&[1])),
+            (278, LONG, 1, longs(&[self.rows_per_strip])),
+            (279, LONG, counts.len() as u32, longs(&counts)),
+            (320, SHORT, 768, shorts(&self.color_map)),
+        ];
+        if self.georeferenced {
+            let mut keys = washington_key_directory();
+            for (key, value) in &self.geo_key_overrides {
+                let at = keys.chunks(4).position(|k| k[0] == *key).unwrap() * 4;
+                keys[at + 3] = *value;
+            }
+            let ascii = b"Lambert Conformal Conic|NAD83|\0".to_vec();
+            tags.push((33550, DOUBLE, 3, doubles(&WASHINGTON_PIXEL_SCALE)));
+            tags.push((33922, DOUBLE, 6, doubles(&WASHINGTON_TIEPOINT)));
+            tags.push((34735, SHORT, keys.len() as u32, shorts(&keys)));
+            tags.push((34736, DOUBLE, 8, doubles(&WASHINGTON_GEO_DOUBLES)));
+            tags.push((34737, ASCII, ascii.len() as u32, ascii));
+        }
+        for (tag, value) in &self.short_tags {
+            tags.retain(|t| t.0 != *tag);
+            tags.push((*tag, SHORT, 1, shorts(&[*value])));
+        }
+        tags.sort_by_key(|t| t.0);
+
+        // Values longer than four bytes go before the directory.
+        let mut entries = Vec::new();
+        for (tag, field_type, count, value) in &tags {
+            let mut field = [0u8; 4];
+            if value.len() <= 4 {
+                field[..value.len()].copy_from_slice(value);
+            } else {
+                if file.len() % 2 == 1 {
+                    file.push(0);
+                }
+                field = b32(file.len() as u32);
+                file.extend_from_slice(value);
+            }
+            entries.extend_from_slice(&b16(*tag));
+            entries.extend_from_slice(&b16(*field_type));
+            entries.extend_from_slice(&b32(*count));
+            entries.extend_from_slice(&field);
+        }
+        if file.len() % 2 == 1 {
+            file.push(0);
+        }
+        let directory = file.len() as u32;
+        file.extend_from_slice(&b16(tags.len() as u16));
+        file.extend_from_slice(&entries);
+        file.extend_from_slice(&b32(0));
+        file[4..8].copy_from_slice(&b32(directory));
+        file
+    }
+}
+
+// The georeferencing tags of the Washington sectional, edition 99, copied
+// from the file.
+pub const WASHINGTON_PIXEL_SCALE: [f64; 3] = [42.33192632402879, 42.3307733461536, 0.0];
+pub const WASHINGTON_TIEPOINT: [f64; 6] =
+    [0.0, 0.0, 0.0, -379219.09883205785, 234667.26204626347, 0.0];
+pub const WASHINGTON_GEO_DOUBLES: [f64; 8] = [
+    38.16666666666666,
+    -75.5,
+    38.66666666666666,
+    33.33333333333334,
+    0.0,
+    0.0,
+    298.2572221010002,
+    6378137.0,
+];
+
+pub fn washington_key_directory() -> Vec<u16> {
+    #[rustfmt::skip]
+    let keys = vec![
+        1, 1, 0, 18,
+        1024, 0, 1, 1,
+        1025, 0, 1, 1,
+        1026, 34737, 24, 0,
+        2048, 0, 1, 4269,
+        2049, 34737, 6, 24,
+        2054, 0, 1, 9102,
+        2057, 34736, 1, 7,
+        2059, 34736, 1, 6,
+        3072, 0, 1, 32767,
+        3074, 0, 1, 32767,
+        3075, 0, 1, 8,
+        3076, 0, 1, 9001,
+        3078, 34736, 1, 2,
+        3079, 34736, 1, 3,
+        3084, 34736, 1, 1,
+        3085, 34736, 1, 0,
+        3086, 34736, 1, 4,
+        3087, 34736, 1, 5,
+    ];
+    keys
+}
+
+/// The Washington sectional in `testdata/`, for the tests that need the real
+/// chart. Their expected values belong to edition 99, so any other edition
+/// is refused.
+pub fn washington_chart() -> PathBuf {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/Washington");
+    let chart = dir.join("Washington SEC.tif");
+    assert!(
+        chart.exists(),
+        "the Washington chart is not in testdata/: run scripts/fetch-sample.sh"
+    );
+    let edition = std::fs::read_to_string(dir.join("edition.json")).unwrap_or_default();
+    assert!(
+        edition.contains("\"editionNumber\":99,"),
+        "testdata/ holds another edition than 99, which these expected values belong to: {edition}"
+    );
+    chart
+}
+
+/// FNV-1a, the hash used for the pixel reference values.
+pub fn fnv1a(hash: &mut u64, bytes: &[u8]) {
+    for byte in bytes {
+        *hash ^= u64::from(*byte);
+        *hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+}
+
+pub const FNV_START: u64 = 0xcbf2_9ce4_8422_2325;

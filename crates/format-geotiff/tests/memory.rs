@@ -1,0 +1,119 @@
+//! Reading a window must use memory in proportion to the window.
+//!
+//! The caller owns the window's buffer. So the check is that the reader
+//! itself allocates only a small, fixed amount, whatever the window's size
+//! and however large the image is. A counting allocator measures it.
+
+mod common;
+
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::fs::File;
+use std::path::PathBuf;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+
+use common::TestTiff;
+use vigeo_core::{RasterSource, Window};
+use vigeo_format_geotiff::GeoTiffReader;
+
+struct Counting;
+
+static CURRENT: AtomicUsize = AtomicUsize::new(0);
+static PEAK: AtomicUsize = AtomicUsize::new(0);
+
+// SAFETY: every call is passed straight to the system allocator. The
+// counters only observe the sizes.
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let pointer = unsafe { System.alloc(layout) };
+        if !pointer.is_null() {
+            let now = CURRENT.fetch_add(layout.size(), Relaxed) + layout.size();
+            PEAK.fetch_max(now, Relaxed);
+        }
+        pointer
+    }
+
+    unsafe fn dealloc(&self, pointer: *mut u8, layout: Layout) {
+        unsafe { System.dealloc(pointer, layout) };
+        CURRENT.fetch_sub(layout.size(), Relaxed);
+    }
+}
+
+#[global_allocator]
+static ALLOCATOR: Counting = Counting;
+
+/// The tests in this file share the counters, so they run one at a time.
+static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
+
+/// Runs `work` and returns the most memory that was allocated on top of what
+/// was already in use when it started.
+fn peak_during<T>(work: impl FnOnce() -> T) -> (T, usize) {
+    let before = CURRENT.load(Relaxed);
+    PEAK.store(before, Relaxed);
+    let result = work();
+    (result, PEAK.load(Relaxed).saturating_sub(before))
+}
+
+/// Opens the file, reads square windows of growing size, and returns what
+/// opening allocated and what each read allocated.
+fn measure(path: &PathBuf, sizes: &[u32]) -> (usize, Vec<usize>) {
+    let (mut reader, open_peak) =
+        peak_during(|| GeoTiffReader::new(File::open(path).unwrap()).unwrap());
+    let mut read_peaks = Vec::new();
+    for &size in sizes {
+        // The window's buffer is the caller's, and is made before measuring.
+        let mut buf = vec![0u8; (size * size) as usize];
+        let ((), peak) = peak_during(|| {
+            reader
+                .read_window(Window::new(100, 100, size, size), &mut buf)
+                .unwrap()
+        });
+        read_peaks.push(peak);
+    }
+    (open_peak, read_peaks)
+}
+
+#[test]
+fn reading_a_window_allocates_a_small_fixed_amount() {
+    let _guard = ONE_AT_A_TIME.lock().unwrap();
+
+    // A 2200 x 2200 image, 4.8 MB of pixels, LZW, one row per strip like an
+    // FAA chart.
+    let tiff = TestTiff::new(2200, 2200);
+    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("memory-test.tif");
+    std::fs::write(&path, tiff.build()).unwrap();
+    let image_bytes = 2200 * 2200;
+    drop(tiff);
+
+    let (open_peak, read_peaks) = measure(&path, &[16, 128, 512, 2048]);
+    std::fs::remove_file(&path).unwrap();
+
+    // Opening reads the tags and the strip tables, nothing per pixel.
+    assert!(
+        open_peak < 200_000,
+        "opening allocated {open_peak} bytes for a {image_bytes}-byte image"
+    );
+    // A read needs one row, one compressed strip and nothing else, so a
+    // window 16000 times larger costs the reader no more.
+    for peak in &read_peaks {
+        assert!(*peak < 32_000, "the reads allocated {read_peaks:?} bytes");
+    }
+}
+
+#[test]
+#[ignore = "needs the Washington chart: run scripts/fetch-sample.sh"]
+fn reading_the_washington_chart_allocates_a_small_fixed_amount() {
+    let _guard = ONE_AT_A_TIME.lock().unwrap();
+    let path = common::washington_chart();
+
+    let (open_peak, read_peaks) = measure(&path, &[256, 2048, 8192]);
+    println!(
+        "open: {open_peak} bytes; reads of 256, 2048 and 8192 pixels square: {read_peaks:?} bytes"
+    );
+
+    // 206 million pixels. The strip tables are 12341 offsets and counts.
+    assert!(open_peak < 600_000, "opening allocated {open_peak} bytes");
+    for peak in &read_peaks {
+        assert!(*peak < 64_000, "the reads allocated {read_peaks:?} bytes");
+    }
+}
