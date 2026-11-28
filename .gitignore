@@ -5,4 +5,10 @@
 # fills this folder.
 /testdata/
 
+# Tiles made by "vigeo tile".
+/out/
+
+# Local settings of the Claude Code app.
+/.claude/
+
 .DS_Store

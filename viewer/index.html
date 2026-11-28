@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>viGeo tile viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  A bare page for looking at tiles made by "vigeo tile".
+
+  Serve the repo's top folder with any static web server, for example
+      python3 -m http.server 8000
+  and open http://localhost:8000/viewer/
+
+  Settings, as query parameters:
+      tiles   the tile address pattern (default ../out/washington/{z}/{x}/{y}.png)
+      zoom    the zoom the tiles were cut at (default 12)
+      size    the tile size in pixels (default 256)
+      lib     where the map library is loaded from (default: a public CDN)
+
+  The map library is MapLibre GL JS. By default it comes from a public CDN,
+  so the page needs internet. To work without, put the library's
+  maplibre-gl.js and maplibre-gl.css in a folder and give that folder as
+  "lib". The library is used by this page only. Nothing in viGeo's code
+  depends on it.
+
+  The output is not certified for navigation.
+-->
+<style>
+  html, body, #map { height: 100%; margin: 0; }
+  body { font: 13px/1.4 system-ui, sans-serif; }
+  #panel {
+    position: absolute; top: 10px; left: 10px; z-index: 1;
+    background: rgba(255, 255, 255, 0.92); border-radius: 6px;
+    padding: 8px 10px; max-width: 250px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  }
+  #panel label { display: block; }
+  #panel button { margin: 2px 2px 0 0; font: inherit; cursor: pointer; }
+  #where { margin-top: 6px; font-variant-numeric: tabular-nums; }
+  #note { margin-top: 6px; color: #555; }
+  .airport { pointer-events: none; text-align: center; }
+  .airport .ring {
+    width: 26px; height: 26px; margin: 0 auto; box-sizing: border-box;
+    border: 2px solid #e6007e; border-radius: 50%;
+    background:
+      linear-gradient(#e6007e, #e6007e) center / 1px 9px no-repeat,
+      linear-gradient(#e6007e, #e6007e) center / 9px 1px no-repeat;
+  }
+  .airport .name {
+    display: inline-block; margin-top: 2px; padding: 0 4px; border-radius: 3px;
+    background: rgba(255, 255, 255, 0.85); color: #b00060; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <label><input type="checkbox" id="show-airports" checked> Airport markers</label>
+  <label><input type="checkbox" id="show-grid" checked> Latitude and longitude lines, every 30&prime;</label>
+  <div id="jump"></div>
+  <div id="where">&nbsp;</div>
+  <div id="note">Not certified for navigation.</div>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+
+// Load the map library, then draw the map.
+const library = params.get('lib') || 'https://unpkg.com/maplibre-gl@5.24.1/dist';
+const sheet = document.createElement('link');
+sheet.rel = 'stylesheet';
+sheet.href = library + '/maplibre-gl.css';
+document.head.appendChild(sheet);
+const script = document.createElement('script');
+script.src = library + '/maplibre-gl.js';
+script.onload = start;
+script.onerror = () => {
+  document.getElementById('note').textContent = 'The map library could not be loaded from ' + library;
+};
+document.head.appendChild(script);
+
+function start() {
+const tiles = new URL(params.get('tiles') || '../out/washington/{z}/{x}/{y}.png', location.href).href
+  .replaceAll('%7B', '{').replaceAll('%7D', '}');
+const tileZoom = Number(params.get('zoom') || 12);
+const tileSize = Number(params.get('size') || 256);
+
+// MapLibre counts zoom for 512-pixel tiles. At this map zoom one tile pixel
+// is one screen pixel.
+const nativeZoom = tileZoom - Math.log2(512 / tileSize);
+
+// Airport reference points from the FAA's airport data pages (nfdc.faa.gov),
+// data effective 11/26/2026 to 12/24/2026. Longitude, then latitude.
+const airports = [
+  ['GAI', -77.166000, 39.168333],
+  ['DMW', -77.007667, 39.608278],
+  ['FDK', -77.374732, 39.417021],
+  ['LNS', -76.294361, 40.122361],
+  ['MDT', -76.762619, 40.193192],
+  ['ESN', -76.068990, 38.804160],
+  ['DCA', -77.037721, 38.851440],
+  ['IAD', -77.459929, 38.947456],
+  ['BWI', -76.668991, 39.175728],
+  ['ORF', -76.198865, 36.895631],
+  ['ACY', -74.577155, 39.457576],
+  ['CHO', -78.452344, 38.139643],
+];
+
+// Lines of latitude and longitude every half degree. They are straight on
+// this map, and they must fall on the lines printed on the chart.
+const lines = [];
+for (let i = 0; i <= 28; i++) {
+  const longitude = -85 + i * 0.5;
+  lines.push([[longitude, 33], [longitude, 43]]);
+}
+for (let i = 0; i <= 20; i++) {
+  const latitude = 33 + i * 0.5;
+  lines.push([[-85, latitude], [-71, latitude]]);
+}
+
+const map = new maplibregl.Map({
+  container: 'map',
+  center: [-77.037721, 38.851440],
+  zoom: nativeZoom,
+  minZoom: nativeZoom,
+  maxZoom: nativeZoom + 3,
+  hash: true,
+  style: {
+    version: 8,
+    sources: {
+      chart: { type: 'raster', tiles: [tiles], tileSize: tileSize, minzoom: tileZoom, maxzoom: tileZoom },
+      grid: {
+        type: 'geojson',
+        data: { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: lines } },
+      },
+    },
+    layers: [
+      { id: 'paper', type: 'background', paint: { 'background-color': '#8c8c8c' } },
+      {
+        id: 'chart', type: 'raster', source: 'chart',
+        // No smoothing and no fade-in: the tiles are shown as they are.
+        paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0 },
+      },
+      { id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': '#00a0c8', 'line-width': 1 } },
+    ],
+  },
+});
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+map.addControl(new maplibregl.ScaleControl({ unit: 'nautical' }), 'bottom-left');
+
+const markers = airports.map(([name, longitude, latitude]) => {
+  const element = document.createElement('div');
+  element.className = 'airport';
+  element.innerHTML = '<div class="ring"></div><span class="name"></span>';
+  element.querySelector('.name').textContent = name;
+  // The ring's center, not the label, sits on the position.
+  const marker = new maplibregl.Marker({ element: element, anchor: 'top', offset: [0, -13] })
+    .setLngLat([longitude, latitude])
+    .addTo(map);
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.onclick = () => map.jumpTo({ center: [longitude, latitude], zoom: nativeZoom + 1 });
+  document.getElementById('jump').appendChild(button);
+  return marker;
+});
+
+document.getElementById('show-airports').onchange = (event) => {
+  for (const marker of markers) marker.getElement().style.display = event.target.checked ? '' : 'none';
+};
+document.getElementById('show-grid').onchange = (event) => {
+  map.setLayoutProperty('grid', 'visibility', event.target.checked ? 'visible' : 'none');
+};
+map.on('mousemove', (event) => {
+  const { lng, lat } = event.lngLat;
+  document.getElementById('where').textContent =
+    Math.abs(lat).toFixed(5) + (lat < 0 ? ' S  ' : ' N  ') + Math.abs(lng).toFixed(5) + (lng < 0 ? ' W' : ' E');
+});
+window.map = map;
+}
+</script>
+</body>
+</html>
