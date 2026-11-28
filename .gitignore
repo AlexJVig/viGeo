@@ -8,7 +8,8 @@
 # Tiles made by "vigeo tile".
 /out/
 
-# Local settings of the Claude Code app.
+# Local settings of the Claude Code app, and its scratch files.
 /.claude/
+/.scratch/
 
 .DS_Store

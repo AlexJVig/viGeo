@@ -11,7 +11,8 @@ conventions. Where the two differ, the brief wins. CHANGELOG.md gets an entry
 for each finished milestone, so it shows which one is current.
 
 This is the owner's own open-source project. Only the rules in this file and
-the brief apply. Process rules from other projects on this machine do not.
+the brief apply. Keep it apart from every other project on this machine, both
+ways: nothing of theirs in here, and no trace of this project in theirs.
 
 ## Working rules (the owner's words: "I" is the owner, "you" is Claude)
 
@@ -37,13 +38,13 @@ the brief apply. Process rules from other projects on this machine do not.
 
 ## Owner decisions made outside the brief
 
-- Claude runs commands itself. It does not hand them to the owner to run.
+- Claude runs commands itself; it does not hand them to the owner to run.
+  Scratch files go in the git-ignored `.scratch/`, local settings in `.claude/`.
 - As thin as possible: every dependency must earn its place. TIFF reading,
   projection math and PNG writing are our own code.
-- viGeo serves the owner's FAA tiling, but others must be able to take single
-  crates and build on them. Only `faa-charts` and the program know the FAA.
-- The sectional the owner knows by sight (brief's sample set) is Washington.
-- Packages are `vigeo-<folder>` in the brief's folders; the program's is `vigeo`.
+- Others must be able to take single crates and build on them.
+- The sectional the owner knows by sight is Washington. Packages are
+  `vigeo-<folder>` in the brief's folders; the program's is `vigeo`.
 - CI can be read only after a push. Before that it is "not checked".
 - GDAL 3.13.3 and PROJ 9.8.1 are the pinned references and the versions
   ported from. Both run from GDAL's official container image (see scripts/).
@@ -110,8 +111,7 @@ Not in scope yet: vector data, cloud storage access, a format registry.
 - Each chart is one TIFF at 300 dpi in 8-bit color.
 - Only the main body of the chart is accurately georeferenced. The legend and
   margins are not.
-- Sectionals use the Lambert Conformal Conic projection.
-- Sectionals are reissued every 56 days.
+- Sectionals use Lambert Conformal Conic and are reissued every 56 days.
 - Found in M0: some strips carry stray data after the row. Stop at one row.
 
 ## Licensing
