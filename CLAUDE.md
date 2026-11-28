@@ -38,13 +38,15 @@ the brief apply. Process rules from other projects on this machine do not.
 ## Owner decisions made outside the brief
 
 - The project name is viGeo.
-- The "one sectional I know well by sight" in the brief's sample set is the
-  Washington sectional: the DC area with the BWI, IAD and DCA Class B
-  airspace.
+- The "one sectional I know well by sight" in the brief's sample set is
+  Washington: the DC area with the BWI, IAD and DCA Class B airspace.
 - Packages are named `vigeo-<folder>`. The folders keep the brief's names, and
   the program is `vigeo`.
 - Rust is pinned in `rust-toolchain.toml`. LICENSE names Alex J Vig.
 - CI can be read only after the owner's push. Before that it is "not checked".
+- GDAL 3.13.3 is the pinned reference and the version ported from. It runs
+  from the official container image (scripts/gdal-info.sh), not an install.
+- TIFF reading is our own reader on the `weezl` crate (decided for M1).
 
 ## Commands
 
@@ -52,6 +54,7 @@ the brief apply. Process rules from other projects on this machine do not.
     cargo clippy --workspace --all-targets --locked -- -D warnings
     cargo test --workspace --locked
     scripts/fetch-sample.sh    # Washington sectional into testdata/
+    cargo test --release --workspace -- --include-ignored    # real chart too
 
 ## Hard requirements
 
@@ -130,10 +133,9 @@ registry, and formats other than GeoTIFF in and PMTiles out.
 
 ## Tests
 
-Every check compares this tiler with GDAL 3.12 or later ("gdal raster
-reproject", "gdal raster tile", "gdal raster compare"). GDAL's default
-reprojection accepts up to 0.125 pixel of approximation error, so exact
-equality is not expected.
+Every check compares this tiler with GDAL ("gdal raster reproject", "gdal
+raster tile", "gdal raster compare"). GDAL's default reprojection accepts up
+to 0.125 pixel of approximation error, so exact equality is not expected.
 
 1. Position math. The same grid of coordinates must land on the same source
    pixel in both, to a small fraction of a pixel.

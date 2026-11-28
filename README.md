@@ -8,9 +8,26 @@ PROJ, starting with only the functions the tiler needs.
 
 ## Status
 
-Early work. The workspace is a scaffold: the crates are empty and the `vigeo`
-program does nothing yet. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones,
-and [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
+Early work. viGeo can read a chart and report on it. It cannot make tiles
+yet. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
+[CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
+
+What works today:
+
+```sh
+cargo run --release -p vigeo-cli -- info "testdata/Washington/Washington SEC.tif"
+```
+
+`vigeo info` prints a chart's size, projection parameters, origin, pixel
+size, corner coordinates and color table. The lines it shares with GDAL's
+`gdalinfo` use the same layout, and for the sample chart they are identical
+to GDAL 3.13.3's.
+
+The reader handles what FAA sectionals have been seen to use: classic TIFF
+in strips, no compression or LZW, 8-bit palette pixels, and a Lambert
+Conformal Conic projection given by GeoTIFF keys. It refuses anything else
+with a message that says what it found. It reads windows, so a whole chart
+is never held in memory.
 
 ## Layout
 
@@ -45,6 +62,14 @@ cargo test --workspace --locked
 
 CI runs the last three on every push to `main` and on every pull request.
 
+Some tests need the real sample chart, which is not in the repo. They are
+skipped by default and in CI. To run them too, fetch the chart (next section)
+and then:
+
+```sh
+cargo test --release --workspace -- --include-ignored
+```
+
 ## Sample chart
 
 ```sh
@@ -56,6 +81,21 @@ This downloads the current edition of the Washington sectional from the FAA
 and unzip, and no account or key. Git ignores `testdata/`: chart files are
 never committed.
 
+The tests that use the chart expect edition 99, dated 10/29/2026. The FAA
+replaces the chart every 56 days, and those tests then refuse to run until
+their expected values are renewed.
+
+## Comparing with GDAL
+
+```sh
+scripts/gdal-info.sh "testdata/Washington/Washington SEC.tif"
+```
+
+This prints GDAL's own report on a chart. GDAL runs from its official
+container image, pinned to version 3.13.3, so it needs a running Docker and
+installs nothing else. The saved report for the sample chart is in
+`crates/cli/tests/reference/`.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
@@ -63,4 +103,5 @@ MIT, see [LICENSE](LICENSE).
 Files ported from another project start with that project's original
 copyright and permission notice.
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists those projects with
-their full license texts. Nothing has been ported yet.
+their full license texts. So far that is GDAL, including its bundled copy of
+libgeotiff.
