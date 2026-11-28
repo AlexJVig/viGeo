@@ -3,8 +3,8 @@
 version = 4
 
 [[package]]
-name = "vigeo-cli"
-version = "0.0.0"
+name = "vigeo"
+version = "0.0.1"
 dependencies = [
  "vigeo-core",
  "vigeo-format-geotiff",
@@ -13,15 +13,15 @@ dependencies = [
 
 [[package]]
 name = "vigeo-core"
-version = "0.0.0"
+version = "0.0.1"
 
 [[package]]
 name = "vigeo-faa-charts"
-version = "0.0.0"
+version = "0.0.1"
 
 [[package]]
 name = "vigeo-format-geotiff"
-version = "0.0.0"
+version = "0.0.1"
 dependencies = [
  "vigeo-core",
  "weezl",
@@ -29,18 +29,18 @@ dependencies = [
 
 [[package]]
 name = "vigeo-format-pmtiles"
-version = "0.0.0"
+version = "0.0.1"
 
 [[package]]
 name = "vigeo-proj"
-version = "0.0.0"
+version = "0.0.1"
 dependencies = [
  "vigeo-core",
 ]
 
 [[package]]
 name = "vigeo-tiles"
-version = "0.0.0"
+version = "0.0.1"
 dependencies = [
  "vigeo-core",
  "vigeo-format-geotiff",
@@ -49,7 +49,7 @@ dependencies = [
 
 [[package]]
 name = "vigeo-warp"
-version = "0.0.0"
+version = "0.0.1"
 
 [[package]]
 name = "weezl"

@@ -4,7 +4,9 @@ description = "viGeo: reads charts from GeoTIFF files."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+readme = "README.md"
 
 [dependencies]
-vigeo-core = { path = "../core" }
+vigeo-core = { path = "../core", version = "0.0.1" }
 weezl = "0.2.1"

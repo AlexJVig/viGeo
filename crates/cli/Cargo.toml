@@ -1,15 +1,17 @@
 [package]
-name = "vigeo-cli"
+name = "vigeo"
 description = "viGeo: the tiler program."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+readme = "README.md"
 
 [[bin]]
 name = "vigeo"
 path = "src/main.rs"
 
 [dependencies]
-vigeo-core = { path = "../core" }
-vigeo-format-geotiff = { path = "../format-geotiff" }
-vigeo-proj = { path = "../proj" }
+vigeo-core = { path = "../core", version = "0.0.1" }
+vigeo-format-geotiff = { path = "../format-geotiff", version = "0.0.1" }
+vigeo-proj = { path = "../proj", version = "0.0.1" }

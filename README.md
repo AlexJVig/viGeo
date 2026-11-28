@@ -43,7 +43,7 @@ is never held in memory.
 ## Layout
 
 One Cargo workspace. Each folder under `crates/` holds a package named
-`vigeo-<folder>`.
+`vigeo-<folder>`, except `cli`, whose package is `vigeo` itself.
 
 | Folder | Job |
 |---|---|

@@ -12,6 +12,10 @@ been released yet.
   its two standard parallels. It used to count a missing one as zero.
   libgeotiff does something else again, through a slip that dates from 1999,
   and none of the three gives a projection the file's author meant.
+- The crates that have code are prepared for crates.io: version 0.0.1, a link
+  to the repo, a short README each, and the license files inside each
+  package. The program's package is renamed from `vigeo-cli` to `vigeo`. The
+  three crates that are still empty are marked as not for publishing.
 
 ### M3 Tile grid
 

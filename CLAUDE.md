@@ -40,7 +40,7 @@ the brief apply. Process rules from other projects on this machine do not.
 - Claude runs commands itself. It does not hand them to the owner to run.
 - The "one sectional I know well by sight" in the brief's sample set is
   Washington: the DC area with the BWI, IAD and DCA Class B airspace.
-- Packages are `vigeo-<folder>` in the brief's folders. The program is `vigeo`.
+- Packages are `vigeo-<folder>` in the brief's folders; the program's is `vigeo`.
 - CI can be read only after a push. Before that it is "not checked".
 - GDAL 3.13.3 and PROJ 9.8.1 are the pinned references and the versions
   ported from. Both run from GDAL's official container image (see scripts/).
