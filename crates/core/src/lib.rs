@@ -1,3 +1,12 @@
 //! Shared types and interfaces only.
 //!
-//! Empty for now. The first interfaces arrive with milestone M1.
+//! Georeferencing follows GDAL's conventions and keeps GDAL's names, so that
+//! values can be compared with GDAL's directly.
+
+mod crs;
+mod geo_transform;
+mod raster;
+
+pub use crs::{Crs, Ellipsoid, GeographicCrs, Projection};
+pub use geo_transform::GeoTransform;
+pub use raster::{ColorInterp, ColorTable, DataType, RasterSource, Window};
