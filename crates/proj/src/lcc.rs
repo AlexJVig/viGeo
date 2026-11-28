@@ -1,0 +1,231 @@
+// Ported from PROJ 9.8.1, file src/projections/lcc.cpp.
+// That file carries no copyright or permission notice of its own. PROJ's
+// COPYING file covers it. It follows word for word, as required.
+// All source, data files and other contents of the PROJ package are
+// available under the following terms.  Note that the PROJ 4.3 and earlier
+// was "public domain" as is common with US government work, but apparently
+// this is not a well defined legal term in many countries. Frank Warmerdam placed
+// everything under the following MIT style license because he believed it is
+// effectively the same as public domain, allowing anyone to use the code as
+// they wish, including making proprietary derivatives.
+//
+// Initial PROJ 4.3 public domain code was put as Frank Warmerdam as copyright
+// holder, but he didn't mean to imply he did the work. Essentially all work was
+// done by Gerald Evenden.
+//
+// Copyright information can be found in source files.
+//
+//  --------------
+//
+//  Permission is hereby granted, free of charge, to any person obtaining a
+//  copy of this software and associated documentation files (the "Software"),
+//  to deal in the Software without restriction, including without limitation
+//  the rights to use, copy, modify, merge, publish, distribute, sublicense,
+//  and/or sell copies of the Software, and to permit persons to whom the
+//  Software is furnished to do so, subject to the following conditions:
+//
+//  The above copyright notice and this permission notice shall be included
+//  in all copies or substantial portions of the Software.
+//
+//  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+//  OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+//  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+//  THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+//  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+//  FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+//  DEALINGS IN THE SOFTWARE.
+
+//! Lambert Conformal Conic.
+//!
+//! Ported from PROJ's `lcc` projection: its set-up, its forward function and
+//! its inverse function, for the ellipsoid and for the sphere. The variable
+//! names are PROJ's: `n`, `rho0` and `c` are the cone constant, the radius at
+//! the latitude of origin and the scale constant.
+
+use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
+
+use vigeo_core::{Ellipsoid, Projection};
+
+use crate::Error;
+use crate::pj::{
+    Shape, fwd_finalize, fwd_prepare, inv_finalize, inv_prepare, pj_msfn, pj_phi2, pj_tsfn,
+};
+
+const EPS10: f64 = 1.0e-10;
+
+/// Lambert Conformal Conic with two standard parallels.
+///
+/// When both parallels are the same latitude, the cone touches the ellipsoid
+/// there instead of cutting it.
+#[derive(Clone, Debug)]
+pub struct LambertConformalConic {
+    shape: Shape,
+    /// Central meridian, in radians.
+    lam0: f64,
+    /// False easting and northing, in metres.
+    x0: f64,
+    y0: f64,
+    /// Scale factor. Always one for this form of the projection.
+    k0: f64,
+    n: f64,
+    rho0: f64,
+    c: f64,
+}
+
+impl LambertConformalConic {
+    /// The parameters carry GDAL's names. Angles are in degrees and lengths
+    /// in metres.
+    pub fn new(
+        ellipsoid: Ellipsoid,
+        standard_parallel_1: f64,
+        standard_parallel_2: f64,
+        latitude_of_origin: f64,
+        central_meridian: f64,
+        false_easting: f64,
+        false_northing: f64,
+    ) -> Result<Self, Error> {
+        let shape = Shape::new(ellipsoid.semi_major, ellipsoid.inv_flattening)?;
+        let phi1 = standard_parallel_1.to_radians();
+        let phi2 = standard_parallel_2.to_radians();
+        let phi0 = latitude_of_origin.to_radians();
+        let invalid = |what: &str| Err(Error::InvalidParameters(what.to_string()));
+
+        if (phi1 + phi2).abs() < EPS10 {
+            return invalid("the two standard parallels must not be opposite latitudes");
+        }
+        let mut sinphi = phi1.sin();
+        let mut n = sinphi;
+        let cosphi = phi1.cos();
+        if cosphi.abs() < EPS10 || phi1.abs() >= FRAC_PI_2 {
+            return invalid("the first standard parallel must be between -90 and 90 degrees");
+        }
+        if phi2.cos().abs() < EPS10 || phi2.abs() >= FRAC_PI_2 {
+            return invalid("the second standard parallel must be between -90 and 90 degrees");
+        }
+
+        let secant = (phi1 - phi2).abs() >= EPS10;
+        let (rho0, c) = if shape.es != 0.0 {
+            let m1 = pj_msfn(sinphi, cosphi, shape.es);
+            let ml1 = pj_tsfn(phi1, sinphi, shape.e);
+            if secant {
+                // Secant cone.
+                sinphi = phi2.sin();
+                n = (m1 / pj_msfn(sinphi, phi2.cos(), shape.es)).ln();
+                if n == 0.0 {
+                    return invalid("the eccentricity is too close to one");
+                }
+                let ml2 = pj_tsfn(phi2, sinphi, shape.e);
+                let denom = (ml1 / ml2).ln();
+                if denom == 0.0 {
+                    return invalid("the eccentricity is too close to one");
+                }
+                n /= denom;
+            }
+            let c = m1 * ml1.powf(-n) / n;
+            let rho0 = c * if (phi0.abs() - FRAC_PI_2).abs() < EPS10 {
+                0.0
+            } else {
+                pj_tsfn(phi0, phi0.sin(), shape.e).powf(n)
+            };
+            (rho0, c)
+        } else {
+            if secant {
+                n = (cosphi / phi2.cos()).ln()
+                    / ((FRAC_PI_4 + 0.5 * phi2).tan() / (FRAC_PI_4 + 0.5 * phi1).tan()).ln();
+            }
+            if n == 0.0 {
+                // The likely reason is that the parallels are too close to
+                // the equator.
+                return invalid("the two standard parallels must not be opposite latitudes");
+            }
+            let c = cosphi * (FRAC_PI_4 + 0.5 * phi1).tan().powf(n) / n;
+            let rho0 = if (phi0.abs() - FRAC_PI_2).abs() < EPS10 {
+                0.0
+            } else {
+                c * (FRAC_PI_4 + 0.5 * phi0).tan().powf(-n)
+            };
+            (rho0, c)
+        };
+
+        Ok(LambertConformalConic {
+            shape,
+            lam0: central_meridian.to_radians(),
+            x0: false_easting,
+            y0: false_northing,
+            k0: 1.0,
+            n,
+            rho0,
+            c,
+        })
+    }
+
+    /// PROJ's `lcc_e_forward`, between PROJ's forward steps.
+    fn forward_point(&self, longitude: f64, latitude: f64) -> Option<[f64; 2]> {
+        let (lam, phi) = fwd_prepare(longitude, latitude, self.lam0)?;
+
+        let rho = if (phi.abs() - FRAC_PI_2).abs() < EPS10 {
+            if phi * self.n <= 0.0 {
+                // The pole on the far side of the cone is at infinity.
+                return None;
+            }
+            0.0
+        } else {
+            self.c
+                * if self.shape.es != 0.0 {
+                    pj_tsfn(phi, phi.sin(), self.shape.e).powf(self.n)
+                } else {
+                    (FRAC_PI_4 + 0.5 * phi).tan().powf(-self.n)
+                }
+        };
+        let lam = lam * self.n;
+        let x = self.k0 * (rho * lam.sin());
+        let y = self.k0 * (self.rho0 - rho * lam.cos());
+
+        Some(fwd_finalize(x, y, &self.shape, self.x0, self.y0))
+    }
+
+    /// PROJ's `lcc_e_inverse`, between PROJ's inverse steps.
+    fn inverse_point(&self, x: f64, y: f64) -> Option<[f64; 2]> {
+        let (mut x, mut y) = inv_prepare(x, y, &self.shape, self.x0, self.y0);
+
+        x /= self.k0;
+        y /= self.k0;
+        y = self.rho0 - y;
+        let mut rho = x.hypot(y);
+        let (lam, phi) = if rho != 0.0 {
+            if self.n < 0.0 {
+                rho = -rho;
+                x = -x;
+                y = -y;
+            }
+            let phi = if self.shape.es != 0.0 {
+                pj_phi2((rho / self.c).powf(1.0 / self.n), self.shape.e)?
+            } else {
+                2.0 * (self.c / rho).powf(1.0 / self.n).atan() - FRAC_PI_2
+            };
+            (x.atan2(y) / self.n, phi)
+        } else {
+            (0.0, if self.n > 0.0 { FRAC_PI_2 } else { -FRAC_PI_2 })
+        };
+
+        Some(inv_finalize(lam, phi, self.lam0))
+    }
+}
+
+impl Projection for LambertConformalConic {
+    fn forward(&self, points: &mut [[f64; 2]]) {
+        for point in points {
+            *point = self
+                .forward_point(point[0], point[1])
+                .unwrap_or([f64::NAN; 2]);
+        }
+    }
+
+    fn inverse(&self, points: &mut [[f64; 2]]) {
+        for point in points {
+            *point = self
+                .inverse_point(point[0], point[1])
+                .unwrap_or([f64::NAN; 2]);
+        }
+    }
+}

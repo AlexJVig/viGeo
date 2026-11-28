@@ -8,8 +8,6 @@ version, the path of the original file, and the original file's copyright
 notice copied word for word. When a file is ported, this file is updated in
 the same commit.
 
-Nothing has been ported from PROJ yet.
-
 ## GDAL 3.13.3
 
 Source: <https://github.com/OSGeo/gdal>, tag `v3.13.3`.
@@ -156,4 +154,59 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
 THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+## PROJ 9.8.1
+
+Source: <https://github.com/OSGeo/PROJ>, tag `9.8.1`.
+
+Files ported from:
+
+- `src/projections/lcc.cpp`, ported in `crates/proj/src/lcc.rs`
+- `src/projections/merc.cpp`, ported in `crates/proj/src/merc.rs`
+- `src/ell_set.cpp`, `src/tsfn.cpp`, `src/msfn.cpp`, `src/phi2.cpp` and
+  `src/adjlon.cpp`, ported in `crates/proj/src/pj.rs`
+- `src/fwd.cpp` and `src/inv.cpp`, ported in `crates/proj/src/pj.rs`
+  - Copyright (c) 2000, Frank Warmerdam
+  - Copyright (c) 2018, Thomas Knudsen / SDFE
+
+Only `fwd.cpp` and `inv.cpp` carry a copyright and permission notice of their
+own. The other files carry none, and PROJ's `COPYING` file covers them. Its
+text follows, word for word. The permission notice in `fwd.cpp` and `inv.cpp`
+has the same wording.
+
+```text
+All source, data files and other contents of the PROJ package are
+available under the following terms.  Note that the PROJ 4.3 and earlier
+was "public domain" as is common with US government work, but apparently
+this is not a well defined legal term in many countries. Frank Warmerdam placed
+everything under the following MIT style license because he believed it is
+effectively the same as public domain, allowing anyone to use the code as
+they wish, including making proprietary derivatives.
+
+Initial PROJ 4.3 public domain code was put as Frank Warmerdam as copyright
+holder, but he didn't mean to imply he did the work. Essentially all work was
+done by Gerald Evenden.
+
+Copyright information can be found in source files.
+
+ --------------
+
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included
+ in all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ DEALINGS IN THE SOFTWARE.
 ```

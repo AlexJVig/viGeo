@@ -1,3 +1,47 @@
-//! Projection math. Will implement the projection interface.
+//! Projection math. Implements the projection interface.
 //!
-//! Empty for now. Built in milestone M2.
+//! Two projections, forward and inverse: Lambert Conformal Conic, which FAA
+//! sectionals use, and Web Mercator, which web maps use. Both are ported from
+//! PROJ 9.8.1 and are tested against PROJ's own results.
+//!
+//! There is no datum handling here. A projection converts between a
+//! geographic position and a projected position on one ellipsoid.
+
+mod error;
+mod lcc;
+mod merc;
+mod pj;
+
+use vigeo_core::{Crs, Projection, ProjectionParameters};
+
+pub use error::Error;
+pub use lcc::LambertConformalConic;
+pub use merc::WebMercator;
+
+/// Builds the projection that a coordinate system describes.
+pub fn projection_for(crs: &Crs) -> Result<Box<dyn Projection>, Error> {
+    match crs.projection {
+        ProjectionParameters::LambertConformalConic2SP {
+            standard_parallel_1,
+            standard_parallel_2,
+            latitude_of_origin,
+            central_meridian,
+            false_easting,
+            false_northing,
+        } => Ok(Box::new(LambertConformalConic::new(
+            crs.geographic.ellipsoid,
+            standard_parallel_1,
+            standard_parallel_2,
+            latitude_of_origin,
+            central_meridian,
+            false_easting,
+            false_northing,
+        )?)),
+        // The list of methods can grow in the core crate before this one
+        // learns the math.
+        other => Err(Error::Unsupported(format!(
+            "the projection method {} has no math yet",
+            other.gdal_name()
+        ))),
+    }
+}

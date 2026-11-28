@@ -33,6 +33,9 @@ version = "0.0.0"
 [[package]]
 name = "vigeo-proj"
 version = "0.0.0"
+dependencies = [
+ "vigeo-core",
+]
 
 [[package]]
 name = "vigeo-tiles"
