@@ -9,13 +9,17 @@
 //!   the tile at a position, and the block of tiles that covers a box.
 //! - [`full_detail_zoom`] and [`finest_pixel_size`] find the zoom that
 //!   matches a chart's own pixels.
+//! - [`tile_id`] and [`tile_from_id`] convert between an address and a
+//!   PMTiles tile ID.
 
 mod coord;
 mod error;
 mod grid;
+mod tile_id;
 mod zoom;
 
 pub use coord::{MAX_ZOOM, TileCoord};
 pub use error::Error;
 pub use grid::{TileGrid, TileRange};
+pub use tile_id::{tile_from_id, tile_id};
 pub use zoom::{finest_pixel_size, full_detail_zoom};
