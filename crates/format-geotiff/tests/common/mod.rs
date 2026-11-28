@@ -33,6 +33,8 @@ pub struct TestTiff {
     pub georeferenced: bool,
     /// Replace the value of a GeoTIFF key that is stored as a SHORT.
     pub geo_key_overrides: Vec<(u16, u16)>,
+    /// Leave these GeoTIFF keys out of the directory.
+    pub geo_keys_removed: Vec<u16>,
     pub stray: Stray,
     /// Add or replace one-value SHORT tags: (tag, value).
     pub short_tags: Vec<(u16, u16)>,
@@ -71,6 +73,7 @@ impl TestTiff {
             color_map,
             georeferenced: false,
             geo_key_overrides: Vec::new(),
+            geo_keys_removed: Vec::new(),
             stray: Stray::Nothing,
             short_tags: Vec::new(),
         }
@@ -146,6 +149,11 @@ impl TestTiff {
             for (key, value) in &self.geo_key_overrides {
                 let at = keys.chunks(4).position(|k| k[0] == *key).unwrap() * 4;
                 keys[at + 3] = *value;
+            }
+            for key in &self.geo_keys_removed {
+                let at = keys.chunks(4).position(|k| k[0] == *key).unwrap() * 4;
+                keys.drain(at..at + 4);
+                keys[3] -= 1;
             }
             let ascii = b"Lambert Conformal Conic|NAD83|\0".to_vec();
             tags.push((33550, DOUBLE, 3, doubles(&WASHINGTON_PIXEL_SCALE)));

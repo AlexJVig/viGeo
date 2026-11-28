@@ -125,12 +125,21 @@ pub(crate) fn crs_from_geokeys(keys: &GeoKeys) -> Result<Crs, Error> {
         .or_else(|| keys.double(key::PROJ_FALSE_ORIGIN_NORTHING))
         .unwrap_or(0.0);
 
-    // GTIFFetchProjParms, case CT_LambertConfConic_2SP. A missing key counts
-    // as zero there too. (When ProjStdParallel2GeoKey is missing, the
-    // original zeroes the first parallel instead of the second. That slip is
-    // not carried over.)
-    let std_parallel_1 = keys.double(key::PROJ_STD_PARALLEL_1).unwrap_or(0.0);
-    let std_parallel_2 = keys.double(key::PROJ_STD_PARALLEL_2).unwrap_or(0.0);
+    // GTIFFetchProjParms, case CT_LambertConfConic_2SP. The original counts
+    // a missing first parallel as zero. For a missing second parallel it
+    // zeroes the first one, where the neighboring cases zero the second: a
+    // slip that has been in libgeotiff since 1999, and that leaves both at
+    // zero. Neither result is a projection the file's author meant, so a
+    // file without both parallels is refused here instead.
+    let (Some(std_parallel_1), Some(std_parallel_2)) = (
+        keys.double(key::PROJ_STD_PARALLEL_1),
+        keys.double(key::PROJ_STD_PARALLEL_2),
+    ) else {
+        return Err(Error::Malformed(
+            "the file says Lambert Conformal Conic with two standard parallels, but does not give both"
+                .to_string(),
+        ));
+    };
     let nat_origin_long = keys
         .double(key::PROJ_NAT_ORIGIN_LONG)
         .or_else(|| keys.double(key::PROJ_FALSE_ORIGIN_LONG))

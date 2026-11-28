@@ -249,6 +249,25 @@ fn pixel_is_point_moves_the_origin_half_a_pixel() {
 }
 
 #[test]
+fn a_lambert_file_without_both_parallels_is_refused() {
+    // 3078 and 3079 are the two standard parallels.
+    for missing in [3078, 3079] {
+        let mut tiff = TestTiff::new(8, 8);
+        tiff.georeferenced = true;
+        tiff.geo_keys_removed.push(missing);
+        let error = open_error(&tiff);
+        assert!(matches!(error, Error::Malformed(_)), "{error}");
+        assert!(error.to_string().contains("does not give both"), "{error}");
+    }
+    // Leaving out a key that has a harmless default changes nothing: the
+    // false easting, 3086 in this file, counts as zero.
+    let mut tiff = TestTiff::new(8, 8);
+    tiff.georeferenced = true;
+    tiff.geo_keys_removed.push(3086);
+    assert!(open(&tiff).crs().is_some());
+}
+
+#[test]
 fn georeferencing_outside_the_supported_set_is_refused() {
     // (key, value, a word the message must contain)
     let cases = [
