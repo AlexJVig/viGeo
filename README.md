@@ -31,6 +31,11 @@ to full color and each tile is reprojected with nearest neighbor. The sample
 sectional gives 6391 tiles at zoom 12, 137 MB, in 75 seconds on one thread,
 with under 6 MB of memory. The legend and margins are still in the tiles.
 
+Those tiles are compared with GDAL's on every change. With GDAL set to the
+same resampling, exact positions and no datum shift, the two write the same
+6391 tiles and not one of their 419 million pixels differs.
+[docs/comparison.md](docs/comparison.md) has the setup and the numbers.
+
 `vigeo info` prints a chart's size, projection parameters, origin, pixel
 size, corner coordinates and color table. The lines it shares with GDAL's
 `gdalinfo` use the same layout, and for the sample chart they are identical
@@ -120,16 +125,30 @@ of the page lists its settings.
 scripts/fetch-sample.sh
 ```
 
-This downloads the current edition of the Washington sectional from the FAA
-(about 56 MB) and unpacks it into `testdata/Washington`. It needs bash, curl
-and unzip, and no account or key. Git ignores `testdata/`: chart files are
-never committed.
+This downloads edition 99 of the Washington sectional, dated 10/29/2026,
+from the FAA (about 58 MB), checks the chart file against its SHA-256 and
+unpacks it into `testdata/Washington`. It needs bash, curl and unzip, and no
+account or key. Git ignores `testdata/`: chart files are never committed.
 
-The tests that use the chart expect edition 99, dated 10/29/2026. The FAA
-replaces the chart every 56 days, and those tests then refuse to run until
-their expected values are renewed.
+The tests that use the chart, the saved GDAL reports and the snapshot all
+belong to that one edition, so the script fetches exactly that one. The FAA
+replaces the chart every 56 days. On 2026-11-28 it still served the edition
+before the current one but not the one before that, so edition 99 may stop
+being downloadable when edition 101 comes out, about 02/18/2027.
 
 ## Comparing with GDAL
+
+```sh
+scripts/compare.sh
+```
+
+This cuts viGeo's tiles and GDAL's reference tiles for the sample chart and
+compares them: positions, the set of tiles, every pixel, and viGeo's own
+earlier output. It also moves viGeo's side by one pixel and requires the
+comparison to fail. CI runs it on every change.
+[docs/comparison.md](docs/comparison.md) describes the setup, the results
+and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`
+make GDAL's side on their own.
 
 ```sh
 scripts/gdal-info.sh "testdata/Washington/Washington SEC.tif"

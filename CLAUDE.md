@@ -48,8 +48,16 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
 - CI can be read only after a push. Before that it is "not checked".
 - GDAL 3.13.3 and PROJ 9.8.1 are the pinned references and the versions
   ported from. Both run from GDAL's official container image (see scripts/).
-- NAD83 and WGS 84 count as the same position, with no datum shift. GDAL
-  shifts by up to 0.6 m where it has a state's datum grid. Settle in M5.
+- NAD83 and WGS 84 count as the same position, with no datum shift. Settled
+  in M5: GDAL's reference is made with one named operation that applies no
+  shift either. GDAL as shipped shifts by up to 0.9 m where it has a state's
+  datum grid.
+- The comparison's thresholds, set in M5 with nearest neighbor: positions
+  within a millionth of a chart pixel, and no differing pixel.
+- The sample chart is edition 99 of the Washington sectional, pinned by date
+  and checksum. A copy of our own is to be kept on GitHub as a release file,
+  with the owner's go of 2026-11-28. The FAA has said its digital products
+  are in the public domain.
 - Full detail is the first zoom at least as fine as the raster everywhere:
   12 for a sectional with 256-pixel tiles. The tile size is still open.
 
@@ -59,7 +67,10 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     cargo clippy --workspace --all-targets --locked -- -D warnings
     cargo test --workspace --locked
     scripts/fetch-sample.sh    # Washington sectional into testdata/
+    scripts/compare.sh         # both tile sets, then the GDAL comparison
     cargo test --release --workspace -- --include-ignored    # real chart too
+
+The last one needs the tiles that `scripts/compare.sh` leaves in `out/compare/`.
 
 ## Hard requirements
 
@@ -136,6 +147,8 @@ Not in scope yet: vector data, cloud storage access, a format registry.
 Every check compares this tiler with GDAL ("gdal raster reproject", "gdal
 raster tile", "gdal raster compare"). GDAL's default reprojection accepts up
 to 0.125 pixel of approximation error, so exact equality is not expected.
+Since M5 the reference is made with exact positions, and the comparing is
+our own test code: `docs/comparison.md` has the setup and the thresholds.
 
 1. Position math. The same grid of coordinates must land on the same source
    pixel in both, to a small fraction of a pixel.

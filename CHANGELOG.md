@@ -5,6 +5,77 @@ been released yet.
 
 ## Unreleased
 
+### M5 GDAL comparison
+
+Added
+
+- `scripts/gdal-tiles.sh`: GDAL's reference tiles for a chart, from the
+  pinned container image, set up to do what viGeo does.
+- `scripts/gdal-positions.sh` and the reference file it makes: 1,728
+  positions on the web map grid and the chart pixel GDAL puts at each.
+- `scripts/compare.sh`: both tile sets and the comparison, in one go.
+- `crates/cli/tests/against_gdal.rs`: the checks for position, structure,
+  pixels and the snapshot, with the thresholds as named constants. It needs
+  the `png` crate, for the tests only.
+- A snapshot: a checksum for each of viGeo's 6,391 tile files.
+- `warp`: `source_positions`, the warp's position step made callable on its
+  own, so that the position check runs the code the warp runs.
+- A second CI job, "GDAL comparison". It fetches the chart, runs the
+  comparison and also runs the other real-chart tests, which CI skipped
+  until now.
+- `docs/comparison.md`: the setup on both sides, the first results and the
+  thresholds.
+
+Changed
+
+- `scripts/fetch-sample.sh` fetches edition 99 of the Washington sectional
+  and nothing else, and checks the chart file against its SHA-256. It used
+  to fetch whichever edition was current.
+
+Decided
+
+- Datum: viGeo applies no shift between NAD83 and WGS 84. GDAL's reference
+  is made with one named operation that applies none either, so the
+  comparison does not depend on the grid files an image carries.
+- GDAL's side: nearest neighbor, every pixel projected, zoom 12 given
+  explicitly, 256-pixel tiles, blank tiles not written.
+- Thresholds, set after the first run: positions within a millionth of a
+  chart pixel, and no differing pixel.
+
+Verified, on the Washington sectional, edition 99
+
+- Position: viGeo's farthest from GDAL's is 2.6e-10 of a chart pixel.
+- Structure: both write the same 6,391 tiles.
+- Pixels: 0 of 418,840,576 differ. No edge ring had to be left out.
+- With viGeo's side moved one pixel the checks fail: every position is 1.0
+  pixel off, and 18.4 percent of the pixels differ.
+- The tiles are byte for byte the ones M4 wrote.
+- A fresh download from the pinned address has the pinned checksum.
+
+Found
+
+- `gdal raster tile` always interpolates positions within 0.125 pixel and
+  takes no coordinate operation. The reference is therefore made in two
+  steps: `gdal raster reproject` onto the tile grid, then `gdal raster tile`.
+- GDAL can leave out blank tiles only when they have transparency, and it
+  adds none for a palette chart. The palette is expanded first.
+- GDAL as shipped is close but not equal: 0.38 percent of the pixels differ,
+  and positions move by up to 0.021 of a chart pixel, or 0.88 m, inside the
+  rectangle its Delaware and Maryland grid covers (79.41 W to 75.10 W,
+  38.00 N to 39.82 N). The M2 entry said about 0.6 m.
+- Inside a PROJ operation, naming a datum moves positions by a tenth of a
+  millimetre. Naming the ellipsoid by its axes does not.
+- The FAA still serves the edition before the current one, but not the one
+  before that. Edition 99 may stop being downloadable about 02/18/2027.
+
+Limits
+
+- One chart, one zoom, nearest neighbor, PNG files in a folder.
+- The sample chart still comes from the FAA only. A copy of our own, kept
+  on GitHub as a release file, is the next step.
+- Whether the snapshot is the same on every platform is not claimed. That
+  is M13.
+
 ### After M4
 
 - Version 0.0.2 on crates.io, now with `vigeo-warp` and `vigeo-format-png`.
