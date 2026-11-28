@@ -8,3 +8,7 @@ license.workspace = true
 [[bin]]
 name = "vigeo"
 path = "src/main.rs"
+
+[dependencies]
+vigeo-core = { path = "../core" }
+vigeo-format-geotiff = { path = "../format-geotiff" }

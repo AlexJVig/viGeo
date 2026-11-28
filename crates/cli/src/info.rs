@@ -1,0 +1,122 @@
+//! The `info` command: a chart's size, georeferencing and color table.
+//!
+//! The lines that `gdalinfo` also prints (size, origin, pixel size, corner
+//! coordinates, band and color table) use `gdalinfo`'s exact layout, so the
+//! two reports can be compared line by line. The coordinate system is listed
+//! as plain parameters with GDAL's names, not as WKT.
+
+use std::error::Error;
+use std::io::{self, BufWriter, Read, Seek, Write};
+use std::path::Path;
+
+use vigeo_core::RasterSource;
+use vigeo_format_geotiff::GeoTiffReader;
+
+pub fn run(path: &Path) -> Result<(), Box<dyn Error>> {
+    let reader = GeoTiffReader::open(path)?;
+    let mut out = BufWriter::new(io::stdout().lock());
+    write_info(&mut out, &reader)?;
+    out.flush()?;
+    Ok(())
+}
+
+fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) -> io::Result<()> {
+    let (width, height) = reader.size();
+    writeln!(out, "Size is {width}, {height}")?;
+
+    if let Some(crs) = reader.crs() {
+        writeln!(out, "Coordinate System is:")?;
+        if let Some(name) = &crs.name {
+            writeln!(out, "  Name: {name}")?;
+        }
+        writeln!(out, "  Projection: {}", crs.projection.gdal_name())?;
+        for (name, value) in crs.projection.parameters() {
+            writeln!(out, "    {name} = {}", g15(value))?;
+        }
+        let geographic = &crs.geographic;
+        match (&geographic.name, geographic.epsg) {
+            (Some(name), Some(code)) => writeln!(out, "  Geographic system: {name} (EPSG:{code})")?,
+            (Some(name), None) => writeln!(out, "  Geographic system: {name}")?,
+            (None, Some(code)) => writeln!(out, "  Geographic system: EPSG:{code}")?,
+            (None, None) => {}
+        }
+        writeln!(
+            out,
+            "  Ellipsoid: semi-major axis {}, inverse flattening {}",
+            g15(geographic.ellipsoid.semi_major),
+            g15(geographic.ellipsoid.inv_flattening)
+        )?;
+    }
+
+    if let Some(gt) = reader.geo_transform() {
+        writeln!(out, "Origin = ({:.15},{:.15})", gt.xorig, gt.yorig)?;
+        writeln!(out, "Pixel Size = ({:.15},{:.15})", gt.xscale, gt.yscale)?;
+        writeln!(out, "Corner Coordinates:")?;
+        let (w, h) = (f64::from(width), f64::from(height));
+        let corners = [
+            ("Upper Left", 0.0, 0.0),
+            ("Lower Left", 0.0, h),
+            ("Upper Right", w, 0.0),
+            ("Lower Right", w, h),
+            ("Center", w / 2.0, h / 2.0),
+        ];
+        for (name, pixel, line) in corners {
+            let (x, y) = gt.apply(pixel, line);
+            writeln!(out, "{name:<11} ({x:12.3},{y:12.3})")?;
+        }
+    }
+
+    let (block_x, block_y) = reader.block_size();
+    writeln!(
+        out,
+        "Band 1 Block={block_x}x{block_y} Type={}, ColorInterp={}",
+        reader.data_type().gdal_name(),
+        reader.color_interp().gdal_name()
+    )?;
+    if let Some(table) = reader.color_table() {
+        writeln!(
+            out,
+            "  Color Table (RGB with {} entries)",
+            table.entries.len()
+        )?;
+        for (index, [red, green, blue, alpha]) in table.entries.iter().enumerate() {
+            writeln!(out, "  {index:3}: {red},{green},{blue},{alpha}")?;
+        }
+    }
+    Ok(())
+}
+
+/// Formats a number with 15 significant digits and no trailing zeros, like
+/// C's `%.15g`. That is how GDAL writes projection parameters.
+fn g15(value: f64) -> String {
+    if value == 0.0 || !value.is_finite() {
+        return format!("{value}");
+    }
+    let exponent = value.abs().log10().floor() as i32;
+    if !(-5..15).contains(&exponent) {
+        return format!("{value:.14e}");
+    }
+    let decimals = (14 - exponent).max(0) as usize;
+    let text = format!("{value:.decimals$}");
+    if text.contains('.') {
+        text.trim_end_matches('0').trim_end_matches('.').to_string()
+    } else {
+        text
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::g15;
+
+    #[test]
+    fn g15_matches_c_formatting() {
+        assert_eq!(g15(38.66666666666666), "38.6666666666667");
+        assert_eq!(g15(33.33333333333334), "33.3333333333333");
+        assert_eq!(g15(-75.5), "-75.5");
+        assert_eq!(g15(0.0), "0");
+        assert_eq!(g15(6378137.0), "6378137");
+        assert_eq!(g15(298.2572221010002), "298.257222101");
+        assert_eq!(g15(0.0174532925199433), "0.0174532925199433");
+    }
+}

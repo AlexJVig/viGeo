@@ -5,6 +5,10 @@ version = 4
 [[package]]
 name = "vigeo-cli"
 version = "0.0.0"
+dependencies = [
+ "vigeo-core",
+ "vigeo-format-geotiff",
+]
 
 [[package]]
 name = "vigeo-core"
