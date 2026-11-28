@@ -5,6 +5,14 @@ been released yet.
 
 ## Unreleased
 
+### After M3
+
+- The Rust pin moved from 1.98.1 to 1.100.1, the newest stable release.
+- The GeoTIFF reader refuses a Lambert Conformal Conic file that lacks one of
+  its two standard parallels. It used to count a missing one as zero.
+  libgeotiff does something else again, through a slip that dates from 1999,
+  and none of the three gives a projection the file's author meant.
+
 ### M3 Tile grid
 
 Added
