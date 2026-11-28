@@ -60,7 +60,7 @@
 //! reader does not have. Those cases are refused with a clear message
 //! instead of being guessed.
 
-use vigeo_core::{Crs, Ellipsoid, GeographicCrs, Projection};
+use vigeo_core::{Crs, Ellipsoid, GeographicCrs, ProjectionParameters};
 
 use crate::Error;
 use crate::geokeys::{self as key, GeoKeys};
@@ -144,7 +144,7 @@ pub(crate) fn crs_from_geokeys(keys: &GeoKeys) -> Result<Crs, Error> {
 
     // GTIFGetOGISDefnAsOSR: SetLCC(std parallel 1, std parallel 2, center
     // latitude, center longitude, false easting, false northing).
-    let projection = Projection::LambertConformalConic2SP {
+    let projection = ProjectionParameters::LambertConformalConic2SP {
         standard_parallel_1: std_parallel_1,
         standard_parallel_2: std_parallel_2,
         latitude_of_origin: nat_origin_lat,

@@ -5,8 +5,10 @@
 
 mod crs;
 mod geo_transform;
+mod projection;
 mod raster;
 
-pub use crs::{Crs, Ellipsoid, GeographicCrs, Projection};
+pub use crs::{Crs, Ellipsoid, GeographicCrs, ProjectionParameters};
 pub use geo_transform::GeoTransform;
+pub use projection::Projection;
 pub use raster::{ColorInterp, ColorTable, DataType, RasterSource, Window};

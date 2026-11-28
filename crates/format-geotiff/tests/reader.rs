@@ -5,7 +5,7 @@ mod common;
 use std::io::Cursor;
 
 use common::{Stray, TestTiff};
-use vigeo_core::{ColorInterp, DataType, Projection, RasterSource, Window};
+use vigeo_core::{ColorInterp, DataType, ProjectionParameters, RasterSource, Window};
 use vigeo_format_geotiff::{Error, GeoTiffReader};
 
 fn open(tiff: &TestTiff) -> GeoTiffReader<Cursor<Vec<u8>>> {
@@ -227,7 +227,7 @@ fn the_washington_tags_give_the_washington_georeferencing() {
     );
     assert_eq!(
         crs.projection,
-        Projection::LambertConformalConic2SP {
+        ProjectionParameters::LambertConformalConic2SP {
             standard_parallel_1: 38.66666666666666,
             standard_parallel_2: 33.33333333333334,
             latitude_of_origin: 38.16666666666666,

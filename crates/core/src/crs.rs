@@ -10,7 +10,7 @@ pub struct Crs {
     /// The name the source gives the projected system, if any.
     pub name: Option<String>,
     pub geographic: GeographicCrs,
-    pub projection: Projection,
+    pub projection: ProjectionParameters,
 }
 
 /// The geographic system under a projection.
@@ -32,10 +32,13 @@ pub struct Ellipsoid {
     pub inv_flattening: f64,
 }
 
-/// A map projection and its parameters, with GDAL's names.
+/// A map projection's method and parameters, with GDAL's names.
+///
+/// This only describes the projection. The [`Projection`](crate::Projection)
+/// interface does the math.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
-pub enum Projection {
+pub enum ProjectionParameters {
     /// GDAL's `SRS_PT_LAMBERT_CONFORMAL_CONIC_2SP`.
     LambertConformalConic2SP {
         standard_parallel_1: f64,
@@ -47,18 +50,18 @@ pub enum Projection {
     },
 }
 
-impl Projection {
+impl ProjectionParameters {
     /// GDAL's name for the projection method.
     pub fn gdal_name(&self) -> &'static str {
         match self {
-            Projection::LambertConformalConic2SP { .. } => "Lambert_Conformal_Conic_2SP",
+            ProjectionParameters::LambertConformalConic2SP { .. } => "Lambert_Conformal_Conic_2SP",
         }
     }
 
     /// The parameters with GDAL's names, in the order GDAL lists them.
     pub fn parameters(&self) -> Vec<(&'static str, f64)> {
         match *self {
-            Projection::LambertConformalConic2SP {
+            ProjectionParameters::LambertConformalConic2SP {
                 standard_parallel_1,
                 standard_parallel_2,
                 latitude_of_origin,
