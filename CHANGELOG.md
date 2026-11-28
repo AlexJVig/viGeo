@@ -30,7 +30,10 @@ Changed
 
 - `scripts/fetch-sample.sh` fetches edition 99 of the Washington sectional
   and nothing else, and checks the chart file against its SHA-256. It used
-  to fetch whichever edition was current.
+  to fetch whichever edition was current. It asks the FAA first and then
+  falls back to our own copy of the FAA's file, which is kept unaltered as
+  a release file on the GitHub repo, under the tag
+  `sample-chart-washington-99`.
 
 Decided
 
@@ -66,13 +69,16 @@ Found
 - Inside a PROJ operation, naming a datum moves positions by a tenth of a
   millimetre. Naming the ellipsoid by its axes does not.
 - The FAA still serves the edition before the current one, but not the one
-  before that. Edition 99 may stop being downloadable about 02/18/2027.
+  before that. It may stop serving edition 99 about 02/18/2027.
+- The FAA's charting FAQ said that all its digital products are in the
+  public domain, that no release or credit is needed to use them, and that
+  tailored versions are to keep all notations and symbology of the
+  originals. The page is no longer on the FAA's site. The Internet Archive
+  has it as it stood on 12/31/2025.
 
 Limits
 
 - One chart, one zoom, nearest neighbor, PNG files in a folder.
-- The sample chart still comes from the FAA only. A copy of our own, kept
-  on GitHub as a release file, is the next step.
 - Whether the snapshot is the same on every platform is not claimed. That
   is M13.
 

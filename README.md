@@ -133,8 +133,12 @@ account or key. Git ignores `testdata/`: chart files are never committed.
 The tests that use the chart, the saved GDAL reports and the snapshot all
 belong to that one edition, so the script fetches exactly that one. The FAA
 replaces the chart every 56 days. On 2026-11-28 it still served the edition
-before the current one but not the one before that, so edition 99 may stop
-being downloadable when edition 101 comes out, about 02/18/2027.
+before the current one but not the one before that, so it may stop serving
+edition 99 when edition 101 comes out, about 02/18/2027. The FAA's file is
+therefore also kept, unaltered, as a
+[release file](https://github.com/AlexJVig/viGeo/releases/tag/sample-chart-washington-99)
+on this repo, and the script falls back to that copy. The FAA has said that
+its digital products are in the public domain.
 
 ## Comparing with GDAL
 

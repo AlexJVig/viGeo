@@ -55,9 +55,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
 - The comparison's thresholds, set in M5 with nearest neighbor: positions
   within a millionth of a chart pixel, and no differing pixel.
 - The sample chart is edition 99 of the Washington sectional, pinned by date
-  and checksum. A copy of our own is to be kept on GitHub as a release file,
-  with the owner's go of 2026-11-28. The FAA has said its digital products
-  are in the public domain.
+  and checksum. The FAA's file is also kept, unaltered, as a release file on
+  GitHub (tag `sample-chart-washington-99`), and the fetch script falls back
+  to it.
 - Full detail is the first zoom at least as fine as the raster everywhere:
   12 for a sectional with 256-pixel tiles. The tile size is still open.
 
@@ -124,6 +124,11 @@ Not in scope yet: vector data, cloud storage access, a format registry.
   margins are not.
 - Sectionals use Lambert Conformal Conic and are reissued every 56 days.
 - Found in M0: some strips carry stray data after the row. Stop at one row.
+- The FAA has said that its digital products are in the public domain and
+  need no release or credit, and that tailored versions are to keep all
+  notations and symbology of the originals (its charting FAQ, as archived on
+  12/31/2025). Bear the second part in mind for cropping (M8) and for
+  publishing tiles (M12).
 
 ## Licensing
 
