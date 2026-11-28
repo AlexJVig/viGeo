@@ -29,8 +29,5 @@ Verified
   8-bit palette, LZW, one row per strip.
 - Ten of its 12341 strips carry stray data after the end of the row. A reader
   must stop decoding at the row's length, as libtiff does.
-
-Not yet checked
-
-- CI on GitHub. The workflow has only been run as local commands, because the
-  repo has no remote yet.
+- CI passed on GitHub on 2026-11-28, on the first push of `main` (commit
+  0b201be), with the pinned Rust 1.98.1.
