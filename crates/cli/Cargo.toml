@@ -14,4 +14,7 @@ path = "src/main.rs"
 [dependencies]
 vigeo-core = { path = "../core", version = "0.0.1" }
 vigeo-format-geotiff = { path = "../format-geotiff", version = "0.0.1" }
+vigeo-format-png = { path = "../format-png", version = "0.0.1" }
 vigeo-proj = { path = "../proj", version = "0.0.1" }
+vigeo-tiles = { path = "../tiles", version = "0.0.1" }
+vigeo-warp = { path = "../warp", version = "0.0.1" }

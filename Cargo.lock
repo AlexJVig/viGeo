@@ -94,7 +94,10 @@ version = "0.0.1"
 dependencies = [
  "vigeo-core",
  "vigeo-format-geotiff",
+ "vigeo-format-png",
  "vigeo-proj",
+ "vigeo-tiles",
+ "vigeo-warp",
 ]
 
 [[package]]
