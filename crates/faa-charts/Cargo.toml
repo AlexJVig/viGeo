@@ -1,0 +1,6 @@
+[package]
+name = "vigeo-faa-charts"
+description = "viGeo: FAA chart list, crop boundaries and chart quirks."
+version.workspace = true
+edition.workspace = true
+license.workspace = true

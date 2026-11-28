@@ -1,0 +1,6 @@
+[package]
+name = "vigeo-format-pmtiles"
+description = "viGeo: writes tiles into a PMTiles file."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
