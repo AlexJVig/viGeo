@@ -8,8 +8,8 @@ PROJ, starting with only the functions the tiler needs.
 
 ## Status
 
-Early work. viGeo can read a chart, report on it and do the projection
-math. It cannot make tiles yet. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
+Early work. viGeo can read a chart, report on it, do the projection math
+and work out which tiles a chart needs. It cannot make tiles yet. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
 What works today:
@@ -28,6 +28,11 @@ inverse: Lambert Conformal Conic and Web Mercator. They are ported from
 PROJ 9.8.1 and agree with it to a few billionths of a metre on 3014 test
 positions. There is no datum handling: NAD83 and WGS 84 count as the same
 position.
+
+The `tiles` crate has the web map grid: tile addresses, the block of tiles
+that covers a box (by the same rule GDAL uses), the zoom that keeps a
+chart's full detail, and PMTiles tile IDs. A sectional reaches full detail
+at zoom 12 with 256-pixel tiles.
 
 The reader handles what FAA sectionals have been seen to use: classic TIFF
 in strips, no compression or LZW, 8-bit palette pixels, and a Lambert

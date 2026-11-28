@@ -5,6 +5,53 @@ been released yet.
 
 ## Unreleased
 
+### M3 Tile grid
+
+Added
+
+- `core`: a bounding box type.
+- `tiles`: tile addresses (zoom 0 to 30, rows counted from the north), the
+  grid's arithmetic (pixel sizes, a tile's bounds, the tile at a position,
+  the block of tiles that covers a box), the full-detail zoom for a chart,
+  and PMTiles tile IDs. The tile size is a parameter with 256 as the default.
+- THIRD-PARTY-NOTICES lists two more GDAL files: the grid's constants and the
+  tile range rule are ported from GDAL 3.13.3.
+- No new dependency.
+
+Verified
+
+- Tile IDs match the table in the PMTiles specification, including
+  12/3423/1763, which is ID 19078479.
+- Washington DC falls in tiles 11/585/783 and 12/1171/1566. Those were worked
+  out by hand from PROJ's Web Mercator position for it.
+- `gdal raster tile` counts rows from the north, uses 256-pixel tiles, and
+  defines the grid for zooms 0 to 30.
+- The Washington sectional's pixels measure 52.0 m at its south edge and
+  55.3 m at its north edge on the web map grid. Its full-detail zoom is 12
+  with 256-pixel tiles and 11 with 512-pixel tiles.
+
+Found
+
+- GDAL's default deepest zoom is the one whose pixel size is nearest to the
+  chart's, not "never enlarge" as the M3 plan guessed. For the Washington
+  chart GDAL works with 53.69 m and would also pick zoom 12, though not by
+  much: above 54.05 m it would pick zoom 11.
+- GDAL nudges each edge of a box by a thousandth of a tile before it chooses
+  tiles. A box that barely reaches into a tile on its west or north side does
+  not get that tile, and a box that ends on a tile line also gets the tile
+  beyond it. The tile range here does the same, so both choose the same
+  tiles.
+- When GDAL reprojects this chart it warns that it is using several datum
+  operations and names the options that pin one. That is the M2 finding
+  again, and those options are what M5 needs.
+
+Limits
+
+- A box that crosses the 180 degree meridian is not handled. That belongs
+  with the Alaska chart in M10.
+- A chart's exact outline on the grid is not worked out here. It depends on
+  the warp (M4) and the crop (M8).
+
 ### M2 Projection math
 
 Added

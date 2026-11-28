@@ -37,7 +37,6 @@ the brief apply. Process rules from other projects on this machine do not.
 
 ## Owner decisions made outside the brief
 
-- The project name is viGeo.
 - Claude runs commands itself. It does not hand them to the owner to run.
 - The "one sectional I know well by sight" in the brief's sample set is
   Washington: the DC area with the BWI, IAD and DCA Class B airspace.
@@ -48,6 +47,9 @@ the brief apply. Process rules from other projects on this machine do not.
 - TIFF reading and projection math are our own code. `weezl` does the LZW.
 - NAD83 and WGS 84 count as the same position, with no datum shift. GDAL
   shifts by up to 0.6 m where it has a state's datum grid. Settle in M5.
+- Full detail is the first zoom at least as fine as the chart everywhere:
+  zoom 12 for a sectional with 256-pixel tiles. M4 confirms it, and the tile
+  size, with real tiles.
 
 ## Commands
 
@@ -109,8 +111,7 @@ registry, and formats other than GeoTIFF in and PMTiles out.
   margins are not.
 - Sectionals use the Lambert Conformal Conic projection.
 - Sectionals are reissued every 56 days.
-- Found in M0 (docs/crates.md, the outside-crate evaluation): some strips
-  carry stray data after the row. Decode one row's bytes and stop.
+- Found in M0: some strips carry stray data after the row. Stop at one row.
 
 ## Licensing
 
