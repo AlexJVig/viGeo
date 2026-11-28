@@ -1,0 +1,8 @@
+# Build output
+/target/
+
+# Chart files are large and are never committed. scripts/fetch-sample.sh
+# fills this folder.
+/testdata/
+
+.DS_Store
