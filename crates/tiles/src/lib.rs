@@ -7,11 +7,15 @@
 //! - [`TileCoord`] is a tile's address.
 //! - [`TileGrid`] does the grid's arithmetic: pixel sizes, a tile's bounds,
 //!   the tile at a position, and the block of tiles that covers a box.
+//! - [`full_detail_zoom`] and [`finest_pixel_size`] find the zoom that
+//!   matches a chart's own pixels.
 
 mod coord;
 mod error;
 mod grid;
+mod zoom;
 
 pub use coord::{MAX_ZOOM, TileCoord};
 pub use error::Error;
 pub use grid::{TileGrid, TileRange};
+pub use zoom::{finest_pixel_size, full_detail_zoom};
