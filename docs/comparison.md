@@ -110,7 +110,8 @@ ported from GDAL's warp kernel, and the two agree there too.
 
 `crates/cli/tests/reference/washington-ed99.tiles.txt` has one line per tile
 with a checksum of the PNG file's bytes. Any change in viGeo's output fails
-this check, whether or not GDAL would still agree. After a change that is
+this check, whether or not GDAL would still agree. The file was made on a
+Mac, and CI's Linux machine writes the same bytes. After a change that is
 meant, the file is remade with:
 
 ```sh
@@ -161,4 +162,5 @@ datum handling.
   edge ring may be needed then.
 - Tiles read back from a PMTiles file (M6).
 - The other sample charts (M10).
-- Whether the snapshot is the same on every platform (M13).
+- Whether the snapshot is the same on every platform (M13). It is on the
+  two tried so far.

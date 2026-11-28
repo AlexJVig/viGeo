@@ -53,7 +53,13 @@ Verified, on the Washington sectional, edition 99
 - With viGeo's side moved one pixel the checks fail: every position is 1.0
   pixel off, and 18.4 percent of the pixels differ.
 - The tiles are byte for byte the ones M4 wrote.
-- A fresh download from the pinned address has the pinned checksum.
+- A fresh download from the pinned address has the pinned checksum. With
+  the FAA's address replaced by one that is gone, the script fetched the
+  chart from the copy on GitHub.
+- CI: the "GDAL comparison" job passed on GitHub on 2026-11-28, on commit
+  2a3d5fc, in under three minutes. On its Linux machine the positions agree
+  within 2.2e-10 of a chart pixel, no pixel differs, and the snapshot made
+  on a Mac matches byte for byte.
 
 Found
 
@@ -79,8 +85,8 @@ Found
 Limits
 
 - One chart, one zoom, nearest neighbor, PNG files in a folder.
-- Whether the snapshot is the same on every platform is not claimed. That
-  is M13.
+- The snapshot is the same on the two platforms tried, a Mac and CI's
+  Linux. That it is the same on every platform is not claimed. That is M13.
 
 ### After M4
 
