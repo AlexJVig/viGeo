@@ -7,27 +7,13 @@
 //!     scripts/fetch-sample.sh
 //!     cargo test --release -- --include-ignored
 
-use std::path::PathBuf;
+mod common;
+
 use std::process::Command;
 
-const GDAL_REPORT: &str = include_str!("reference/washington-ed99.gdalinfo.txt");
+use common::chart;
 
-/// The chart in `testdata/`. The GDAL report belongs to edition 99, so any
-/// other edition is refused.
-fn chart() -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../testdata/Washington");
-    let chart = dir.join("Washington SEC.tif");
-    assert!(
-        chart.exists(),
-        "the Washington chart is not in testdata/: run scripts/fetch-sample.sh"
-    );
-    let edition = std::fs::read_to_string(dir.join("edition.json")).unwrap_or_default();
-    assert!(
-        edition.contains("\"editionNumber\":99,"),
-        "testdata/ holds another edition than 99, which the GDAL report belongs to: {edition}"
-    );
-    chart
-}
+const GDAL_REPORT: &str = include_str!("reference/washington-ed99.gdalinfo.txt");
 
 fn vigeo_info() -> String {
     let output = Command::new(env!("CARGO_BIN_EXE_vigeo"))

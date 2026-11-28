@@ -18,3 +18,7 @@ vigeo-format-png = { path = "../format-png", version = "0.0.2" }
 vigeo-proj = { path = "../proj", version = "0.0.2" }
 vigeo-tiles = { path = "../tiles", version = "0.0.2" }
 vigeo-warp = { path = "../warp", version = "0.0.2" }
+
+# For the tests only: it reads GDAL's tiles in the comparison.
+[dev-dependencies]
+png = "0.18.1"
