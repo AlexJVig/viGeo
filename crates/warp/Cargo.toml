@@ -6,3 +6,11 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 publish = false
+
+[dependencies]
+vigeo-core = { path = "../core", version = "0.0.1" }
+
+[dev-dependencies]
+vigeo-format-geotiff = { path = "../format-geotiff" }
+vigeo-proj = { path = "../proj" }
+vigeo-tiles = { path = "../tiles" }

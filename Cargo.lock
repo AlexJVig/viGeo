@@ -144,6 +144,12 @@ dependencies = [
 [[package]]
 name = "vigeo-warp"
 version = "0.0.1"
+dependencies = [
+ "vigeo-core",
+ "vigeo-format-geotiff",
+ "vigeo-proj",
+ "vigeo-tiles",
+]
 
 [[package]]
 name = "weezl"

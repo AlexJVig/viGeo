@@ -40,6 +40,9 @@ Files ported from, with the copyright lines of each:
   - Copyright (c) 2002, i3 - information integration and imaging Fort Collin, CO
   - Copyright (c) 2008-2013, Even Rouault <even dot rouault at spatialys.com>
   - Copyright (c) 2021, CLS
+- `alg/gdalwarpkernel.cpp`, ported in `crates/warp/src/near.rs`
+  - Copyright (c) 2003, Frank Warmerdam <warmerdam@pobox.com>
+  - Copyright (c) 2008-2013, Even Rouault <even dot rouault at spatialys.com>
 
 Each of these files is marked `SPDX-License-Identifier: MIT`. The license
 text below is the "GDAL/OGR General" section of GDAL's `LICENSE.TXT`, word
