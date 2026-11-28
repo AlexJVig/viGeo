@@ -7,3 +7,7 @@ license.workspace = true
 
 [dependencies]
 vigeo-core = { path = "../core" }
+
+[dev-dependencies]
+vigeo-format-geotiff = { path = "../format-geotiff" }
+vigeo-proj = { path = "../proj" }

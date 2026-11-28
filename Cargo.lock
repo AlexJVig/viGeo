@@ -43,6 +43,8 @@ name = "vigeo-tiles"
 version = "0.0.0"
 dependencies = [
  "vigeo-core",
+ "vigeo-format-geotiff",
+ "vigeo-proj",
 ]
 
 [[package]]
