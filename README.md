@@ -13,15 +13,23 @@ that others can take the ones they need and build further.
 
 ## Status
 
-Early work. viGeo can read a chart, report on it, do the projection math
-and work out which tiles a chart needs. It cannot make tiles yet. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
+Early work. viGeo can read a chart, report on it, and cut it into PNG
+map tiles at full detail. It does not yet make the zoomed-out levels or the
+PMTiles file. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
 What works today:
 
 ```sh
-cargo run --release -p vigeo-cli -- info "testdata/Washington/Washington SEC.tif"
+cargo run --release -p vigeo -- info "testdata/Washington/Washington SEC.tif"
+cargo run --release -p vigeo -- tile "testdata/Washington/Washington SEC.tif" out/washington
 ```
+
+`vigeo tile` cuts a chart into PNG tiles on the web map grid, at the zoom
+that keeps its full detail, as `zoom/column/row.png`. The palette is expanded
+to full color and each tile is reprojected with nearest neighbor. The sample
+sectional gives 6391 tiles at zoom 12, 137 MB, in 75 seconds on one thread,
+with under 6 MB of memory. The legend and margins are still in the tiles.
 
 `vigeo info` prints a chart's size, projection parameters, origin, pixel
 size, corner coordinates and color table. The lines it shares with GDAL's
@@ -58,6 +66,7 @@ One Cargo workspace. Each folder under `crates/` holds a package named
 | `warp` | reprojection and resampling |
 | `tiles` | tile grid and zoom levels |
 | `format-pmtiles` | writes the tile file |
+| `format-png` | writes PNG images |
 | `faa-charts` | chart list, crop boundaries, FAA quirks |
 | `cli` | the tiler program, `vigeo` |
 
@@ -89,6 +98,21 @@ and then:
 ```sh
 cargo test --release --workspace -- --include-ignored
 ```
+
+## Looking at the tiles
+
+`viewer/index.html` is a bare page that shows a folder of tiles. Serve the
+repo's top folder with any static web server and open the page:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then go to <http://localhost:8000/viewer/>. The page marks twelve airports
+at their published positions and draws lines of latitude and longitude, so
+you can see whether the chart sits where it should. It loads the MapLibre
+map library from a public CDN, so it needs internet. The comment at the top
+of the page lists its settings.
 
 ## Sample chart
 

@@ -5,6 +5,61 @@ been released yet.
 
 ## Unreleased
 
+### M4 First tiles
+
+Added
+
+- `format-png`, a ninth crate: a small PNG writer with one outside
+  dependency, `miniz_oxide`, for the compression.
+- `warp`: nearest neighbor reprojection of any raster source between any two
+  projections, palette expansion to full color, and the box a raster covers
+  in another projection.
+- `core`: the geotransform's inverse, ported from GDAL.
+- `vigeo tile <file> <folder>`: PNG tiles at the full-detail zoom, as
+  `zoom/column/row.png`, with a `--tile-size` option.
+- `viewer/index.html`, a bare MapLibre page with airport markers and
+  latitude and longitude lines.
+- The README says what viGeo is for: small crates that can be used one by
+  one and built on, kept thin, with FAA charts as the first use.
+
+Verified, on the Washington sectional, edition 99
+
+- In the viewer, twelve airports sit on their symbols: GAI, DMW, FDK, LNS,
+  MDT, ESN, DCA, IAD, BWI, ORF, ACY and CHO. Their positions are the FAA's,
+  from its airport data pages, effective 11/26/2026.
+- The latitude and longitude lines printed on the chart cross where the map
+  says they should, at 39 N 77 W, 36.5 N 76 W, 38 N 79 W and 39.5 N 74.5 W.
+- At each of the twelve airports the warp delivers the pixel that the
+  chart's own georeferencing puts there. This is an automated test.
+- What the PNG writer writes is read back unchanged by an independent
+  decoder. Its files are the same size as the `png` crate's or smaller.
+
+Measured
+
+- 256-pixel tiles: zoom 12, 6391 tiles written and 259 empty ones skipped,
+  137 MB, 75 seconds on one thread, under 6 MB of memory. A tile is 21 KB on
+  average and 66 KB at most.
+- 512-pixel tiles: zoom 11, 1641 tiles, the same 137 MB, 60 seconds. The
+  pixels are the same. There are a quarter as many files.
+- Zoom 12 keeps the chart's detail. With nearest neighbor, text looks
+  slightly blocky, as expected at 1.4 times enlargement.
+
+Found
+
+- The FAA lists LNS and MDT under the New York sectional, but the Washington
+  chart shows both in its northern strip.
+- `gdal raster tile` writes empty tiles unless it is told `--skip-blank`.
+  viGeo skips them. M5 has to account for that.
+- MapLibre GL JS 6 no longer ships a plain script. The viewer is pinned to
+  5.24.1, the newest release that does.
+
+Limits
+
+- Nearest neighbor only, one thread, and only the full-detail zoom.
+- The legend and margins are still in the tiles. Cropping is M8.
+- Nothing is compared with GDAL's tiles yet. That is M5.
+- The tile size is not decided: 256 is the default.
+
 ### After M3
 
 - The Rust pin moved from 1.98.1 to 1.100.1, the newest stable release.

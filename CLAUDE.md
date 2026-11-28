@@ -50,7 +50,7 @@ the brief apply. Process rules from other projects on this machine do not.
 - NAD83 and WGS 84 count as the same position, with no datum shift. GDAL
   shifts by up to 0.6 m where it has a state's datum grid. Settle in M5.
 - Full detail is the first zoom at least as fine as the raster everywhere:
-  12 for a sectional with 256-pixel tiles. M4 confirms it and the tile size.
+  12 for a sectional with 256-pixel tiles. The tile size is still open.
 
 ## Commands
 
@@ -88,6 +88,7 @@ the brief apply. Process rules from other projects on this machine do not.
 | warp | reprojection and resampling |
 | tiles | tile grid and zoom levels |
 | format-pmtiles | writes the tile file; implements "raster sink" |
+| format-png | writes PNG images (added in M4, with the owner's OK) |
 | faa-charts | chart list, crop boundaries, FAA quirks |
 | cli | the tiler program |
 
@@ -115,8 +116,7 @@ Not in scope yet: vector data, cloud storage access, a format registry.
 
 ## Licensing
 
-- The repo license is MIT.
-- Every file ported from GDAL or PROJ starts with this header:
+- The repo license is MIT. Every file ported from GDAL or PROJ starts with:
 
       // Ported from <project> <version>, file <path in that project>.
       // The original copyright and permission notice follows, as required.
