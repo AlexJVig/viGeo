@@ -14,4 +14,6 @@ Early work. This is version 0.0.x, and the interfaces will change.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. Some files are ported from other projects and start with
+the original copyright notice. `THIRD-PARTY-NOTICES.md` lists those projects
+with their license texts.

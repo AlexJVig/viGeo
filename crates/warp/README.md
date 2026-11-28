@@ -1,0 +1,26 @@
+# vigeo-warp
+
+Raster reprojection in pure Rust. Part of [viGeo](https://github.com/AlexJVig/viGeo).
+
+- `warp_near` fills a window of a target grid from a source raster in another
+  projection, with nearest neighbor resampling. It reads only the part of the
+  source that the window needs, so memory follows the window.
+- `ExpandPalette` presents a palette raster as red, green, blue and alpha, so
+  that colors are expanded before any resampling.
+- `outline_bounds` finds the box a raster covers in another projection.
+
+Everything works on any raster source and any pair of projections, through
+the interfaces in `vigeo-core`. The two projections are taken to be on the
+same datum. The sampling rules are ported from GDAL 3.13.3's warp kernel.
+
+No dependency besides `vigeo-core`.
+
+## Status
+
+Early work. This is version 0.0.x, and the interfaces will change.
+
+## License
+
+MIT. See `LICENSE`. Some files are ported from other projects and start with
+the original copyright notice. `THIRD-PARTY-NOTICES.md` lists those projects
+with their license texts.

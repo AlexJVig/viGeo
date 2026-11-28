@@ -8,5 +8,5 @@ repository.workspace = true
 readme = "README.md"
 
 [dependencies]
-vigeo-core = { path = "../core", version = "0.0.1" }
+vigeo-core = { path = "../core", version = "0.0.2" }
 weezl = "0.2.1"

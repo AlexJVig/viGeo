@@ -5,10 +5,10 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish = false
+readme = "README.md"
 
 [dependencies]
-vigeo-core = { path = "../core", version = "0.0.1" }
+vigeo-core = { path = "../core", version = "0.0.2" }
 
 [dev-dependencies]
 vigeo-format-geotiff = { path = "../format-geotiff" }

@@ -3,15 +3,19 @@
 The command line program of [viGeo](https://github.com/AlexJVig/viGeo), a set of small Rust crates for turning
 rasters into map tiles, ported in part from GDAL and PROJ.
 
-So far it has one command:
+So far it has two commands:
 
 ```sh
 vigeo info <file>
+vigeo tile <file> <folder>
 ```
 
-It prints a GeoTIFF's size, projection parameters, origin, pixel size, corner
-coordinates and color table, in the layout of GDAL's `gdalinfo`. Tiling is
-being built.
+`info` prints a GeoTIFF's size, projection parameters, origin, pixel size,
+corner coordinates and color table, in the layout of GDAL's `gdalinfo`.
+
+`tile` cuts a GeoTIFF into PNG map tiles on the web map grid, at the zoom
+that keeps its full detail, as `<folder>/<zoom>/<column>/<row>.png`. Zoomed-out
+levels and PMTiles output are being built.
 
 **The output is not certified for navigation.**
 

@@ -5,6 +5,12 @@ been released yet.
 
 ## Unreleased
 
+### After M4
+
+- Version 0.0.2 on crates.io, now with `vigeo-warp` and `vigeo-format-png`.
+- The project's local settings and scratch files are kept inside its own
+  folder, in `.claude/` and `.scratch/`, which git ignores.
+
 ### M4 First tiles
 
 Added
