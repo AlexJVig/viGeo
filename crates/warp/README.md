@@ -1,6 +1,6 @@
 # vigeo-warp
 
-Raster reprojection in pure Rust. Part of [viGeo](https://github.com/AlexJVig/viGeo).
+Raster reprojection and resampling in pure Rust. Part of [viGeo](https://github.com/AlexJVig/viGeo).
 
 - `warp_near` fills a window of a target grid from a source raster in another
   projection, with nearest neighbor resampling. It reads only the part of the
@@ -11,10 +11,14 @@ Raster reprojection in pure Rust. Part of [viGeo](https://github.com/AlexJVig/vi
 - `ExpandPalette` presents a palette raster as red, green, blue and alpha, so
   that colors are expanded before any resampling.
 - `outline_bounds` finds the box a raster covers in another projection.
+- `average_half_rgba8` halves a raster of red, green, blue and alpha pixels
+  by averaging, for zoom levels below full detail. Transparent pixels do
+  not darken their neighbors, and the arithmetic is in whole numbers.
 
-Everything works on any raster source and any pair of projections, through
+The warp works on any raster source and any pair of projections, through
 the interfaces in `vigeo-core`. The two projections are taken to be on the
-same datum. The sampling rules are ported from GDAL 3.13.3's warp kernel.
+same datum. The sampling rules are ported from GDAL 3.13.3's warp kernel,
+and the averaging rules from its overview code.
 
 No dependency besides `vigeo-core`.
 

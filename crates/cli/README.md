@@ -13,10 +13,15 @@ vigeo tile <file> <output>
 `info` prints a GeoTIFF's size, projection parameters, origin, pixel size,
 corner coordinates and color table, in the layout of GDAL's `gdalinfo`.
 
-`tile` cuts a GeoTIFF into PNG map tiles on the web map grid, at the zoom
-that keeps its full detail. An output whose name ends in `.pmtiles` becomes
-one PMTiles file. Any other output is a folder, filled as
-`<output>/<zoom>/<column>/<row>.png`. Zoomed-out levels are being built.
+`tile` cuts a GeoTIFF into PNG map tiles on the web map grid: the zoom that
+keeps its full detail, and every zoom below it, each averaged from the one
+above, down to the zoom at which the whole raster fits in one tile. An
+output whose name ends in `.pmtiles` becomes one PMTiles file. Any other
+output is a folder, filled as `<output>/<zoom>/<column>/<row>.png`.
+
+While a PMTiles file is being written, its tiles wait in a scratch file
+beside it, `<output>.scratch`, which grows as large as the output and is
+removed at the end.
 
 **The output is not certified for navigation.**
 

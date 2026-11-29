@@ -65,6 +65,17 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   only, until M8 and M12 settle attribution.
 - Full detail is the first zoom at least as fine as the raster everywhere:
   12 for a sectional with 256-pixel tiles. The tile size is still open.
+- Zoom levels (M7): each lower zoom is made from the one above with GDAL's
+  `average`, down to the zoom at which the whole chart fits in one tile (5
+  for a sectional). There is no option for the zoom range. On their way to
+  a PMTiles file the tiles are put in order through a scratch file beside
+  it, and that ordering lives in the program.
+- Thresholds for the lower zooms, set in M7: a value may lie above GDAL's by
+  at most one for each zoom below the highest, never below it, and never in
+  the alpha. GDAL's own tiles, averaged by viGeo, must give GDAL's tiles
+  but for means ending in exactly one half.
+- The file's size is accepted for now: the lower zooms weigh as much as the
+  top one. A smaller tile format is to be taken up with the tile size.
 
 ## Commands
 

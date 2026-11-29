@@ -14,8 +14,8 @@ that others can take the ones they need and build further.
 ## Status
 
 Early work. viGeo can read a chart, report on it, and cut it into PNG
-map tiles at full detail, packed into one PMTiles file. It does not yet make
-the zoomed-out levels. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
+map tiles, from full detail down through the zoomed-out levels, packed into
+one PMTiles file. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
 What works today:
@@ -25,19 +25,28 @@ cargo run --release -p vigeo -- info "testdata/Washington/Washington SEC.tif"
 cargo run --release -p vigeo -- tile "testdata/Washington/Washington SEC.tif" out/washington.pmtiles
 ```
 
-`vigeo tile` cuts a chart into PNG tiles on the web map grid, at the zoom
-that keeps its full detail, and packs them into one PMTiles file. Given an
-output name that does not end in `.pmtiles`, it writes a folder of
-`zoom/column/row.png` files instead. The palette is expanded to full color
-and each tile is reprojected with nearest neighbor. The sample sectional
-gives 6391 tiles at zoom 12, in a file of 137 MB, in 75 seconds on one
-thread, with about 6 MB of memory. The legend and margins are still in the
-tiles.
+`vigeo tile` cuts a chart into PNG tiles on the web map grid and packs them
+into one PMTiles file. Given an output name that does not end in
+`.pmtiles`, it writes a folder of `zoom/column/row.png` files instead.
+
+The highest zoom is the one that keeps the chart's full detail. There the
+palette is expanded to full color and each tile is reprojected with nearest
+neighbor. Every zoom below it is made from the zoom above by averaging,
+down to the zoom at which the whole chart fits in one tile. Chart text is
+still readable two zooms out: [docs/zoom-levels.md](docs/zoom-levels.md)
+has pictures.
+
+The sample sectional gives 8626 tiles over zooms 5 to 12, 6391 of them at
+zoom 12, in a file of 276 MB, in 90 seconds on one thread, with 14 MB of
+memory. The lower zooms take half of the file, because averaged tiles
+compress poorly as PNG. The legend and margins are still in the tiles.
 
 Those tiles are compared with GDAL's on every change. They are read back
 out of the PMTiles file by an independent reader. With GDAL set to the same
-resampling, exact positions and no datum shift, the two hold the same 6391
-tiles and not one of their 419 million pixels differs.
+resampling, exact positions and no datum shift, the two hold the same 8626
+tiles. At zoom 12 not one of 419 million pixels differs. Below it, 0.6
+percent of the pixels differ, by at most 2 of 255: GDAL takes some means
+that end in exactly one half down, and viGeo takes them all up.
 [docs/comparison.md](docs/comparison.md) has the setup and the numbers.
 
 `vigeo info` prints a chart's size, projection parameters, origin, pixel
@@ -53,8 +62,9 @@ position.
 
 The `tiles` crate has the web map grid: tile addresses, the block of tiles
 that covers a box (by the same rule GDAL uses), the zoom that keeps a
-chart's full detail, and PMTiles tile IDs. A sectional reaches full detail
-at zoom 12 with 256-pixel tiles.
+chart's full detail, the zoom where a set of zoom levels can stop, and
+PMTiles tile IDs. A sectional reaches full detail at zoom 12 with 256-pixel
+tiles.
 
 The reader handles what FAA sectionals have been seen to use: classic TIFF
 in strips, no compression or LZW, 8-bit palette pixels, and a Lambert
@@ -123,7 +133,7 @@ Then go to <http://localhost:8000/viewer/?pmtiles=../out/washington.pmtiles>.
 A PMTiles file is read a few bytes at a time, so the server must support
 byte range requests. Ruby's does. Python's `http.server` does not, and the
 page then says so. For a folder of tiles any server will do, and the address
-is <http://localhost:8000/viewer/>.
+is <http://localhost:8000/viewer/?minzoom=5>, with the folder's lowest zoom.
 
 The page marks twelve airports at their published positions and draws lines
 of latitude and longitude, so you can see whether the chart sits where it
@@ -132,12 +142,7 @@ for reading the file, from a public CDN, so it needs internet. The comment
 at the top of the page lists its settings.
 
 The PMTiles project has a viewer of its own at <https://pmtiles.io>, which
-takes a file dropped on its page. The file holds one zoom for now, and a map
-draws nothing from it until it is zoomed in to about that zoom, so that
-viewer starts out empty. Open it at a place on the chart instead, and then
-drop the file on it. For the Washington sectional,
-<https://pmtiles.io/#map=12/38.8512/-77.0402> starts at Washington National
-Airport at zoom 12.
+takes a file dropped on its page.
 
 ## Sample chart
 

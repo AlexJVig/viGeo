@@ -5,6 +5,109 @@ been released yet.
 
 ## Unreleased
 
+### M7 Zoom levels
+
+Added
+
+- `vigeo tile` writes every zoom from full detail down to the zoom at which
+  the whole chart fits in one tile: zooms 12 to 5 for a sectional. Each
+  lower zoom is made from the one above by averaging blocks of two by two
+  pixels.
+- `warp`: `average_half_rgba8`, which halves a raster as GDAL's `average`
+  does. A color is the mean of the pixels that are not transparent, and the
+  alpha is the mean of all four, so the chart's edge turns partly
+  transparent without getting darker. Ported from GDAL's overview and
+  raster I/O code, in whole numbers throughout.
+- `tiles`: a tile's parent, and `fitting_zoom`, the zoom at which a box fits
+  in one tile.
+- The program builds the lower zooms as it cuts the top one. In PMTiles ID
+  order a zoom's tiles finish one parent before they start the next, so a
+  parent is made as soon as its children are done, and about four tiles of
+  pixels are held per zoom.
+- A PMTiles file wants its low zooms first, and they are made last. So the
+  tiles wait in a scratch file beside the output, `<output>.scratch`, and
+  are copied into the file in ID order at the end. The file stays clustered.
+- The comparison covers every zoom, and has two new checks: GDAL's lower
+  zooms against viGeo's averaging of GDAL's own tiles, and three pictures
+  against the tiles they were cut from.
+- The viewer page zooms out to the file's lowest zoom and says which zoom's
+  tiles it is drawing.
+- `docs/zoom-levels.md`, with pictures of zooms 12, 11 and 10 around
+  Washington National Airport.
+
+Decided
+
+- The method is `average`. GDAL made a block of the chart in average,
+  bilinear, cubic and lanczos, and all four were readable two levels out.
+  Average gave the smallest tiles and no stray tiles, and it can be checked
+  against GDAL value by value.
+- The lowest zoom is the one at which the whole chart fits in one tile.
+  There is no option for the zoom range.
+- The ordering through a scratch file lives in the program, not in
+  `format-pmtiles`.
+- Thresholds for the lower zooms: a value may lie above GDAL's by at most
+  one for each zoom below the highest, no value may lie below GDAL's, and
+  no alpha value may differ. Zoom 12 stays at no differing pixel.
+- The pictures are in the repo, 1.3 MB together.
+- The file's size is accepted for now. A smaller tile format is to be taken
+  up later, with the tile size.
+
+Verified, on the Washington sectional, edition 99
+
+- 8,626 tiles over zooms 5 to 12, in a file of 276,312,209 bytes. Writing
+  it took 90 seconds on one thread, with a peak of 14 MB of memory.
+- viGeo and GDAL hold the same tiles at every zoom.
+- Zoom 12 is unchanged: no line of its snapshot moved, and still 0 of
+  418,840,576 pixels differ from GDAL's.
+- At the lower zooms 859,450 of 146,472,960 pixels differ from GDAL's, 0.6
+  percent, in 260 of 2,235 tiles. Every differing value is higher in
+  viGeo's tile, by 1 at zoom 11 and by at most 2 below. No alpha value
+  differs.
+- Given GDAL's own tiles of the zoom above, viGeo's averaging gives GDAL's
+  tile at every zoom but for means that end in exactly one half, which GDAL
+  has one lower in 894,773 of 2,141,137 cases. There is no other difference.
+- With viGeo's tiles moved one pixel east or south, every zoom fails by its
+  own thresholds.
+- Chart text is readable two levels out, at zoom 10, in the pictures and in
+  the example page.
+- The example page shows the file at every zoom from 12 to 5, with the
+  airport markers on their symbols.
+- GDAL's `overview.cpp` and `rasterio.cpp` are MIT, by their own headers.
+
+Found
+
+- GDAL builds each lower zoom from the tiles of the zoom above, not from the
+  chart. Left to itself it builds no lower zooms.
+- GDAL's `average` has two ways of working a color mean. Where a tile's
+  surroundings are all opaque it adds whole numbers, and a mean ending in
+  one half goes up. Elsewhere it works in floating point with weights a hair
+  off one, and such a mean goes up or down with the rounding errors. That is
+  why the lower zooms cannot match GDAL's pixel for pixel, and why viGeo's
+  value is never the lower one.
+- The lower zooms weigh as much as zoom 12: 140 MB of the 276 MB. Averaged
+  tiles hold many more colors and compress poorly as PNG. A zoom 11 tile is
+  57 KB on average, against 21 KB at zoom 12.
+- At zoom 5 the chart lies across a tile boundary, so it has two tiles
+  there, not one.
+- With bilinear, cubic or lanczos GDAL writes extra, nearly empty tiles one
+  tile beyond the data.
+- PMTiles has no field for the tile size, and a map takes a file's tiles as
+  512 pixels unless told. The PMTiles project's viewer therefore draws
+  these 256-pixel tiles twice as large.
+
+Not checked
+
+- The file in the PMTiles project's viewer at pmtiles.io. It should now
+  show the chart as soon as it opens. The owner checks it.
+- CI. It can be read only after a push.
+- Whether GDAL's own lower zooms are the same on CI's processor as on the
+  Mac's. The thresholds do not depend on it.
+
+Limits
+
+- One method for the lower zooms, and no option for the zoom range.
+- One thread. The scratch file needs as much disk space as the output.
+
 ### M6 PMTiles output
 
 Added
