@@ -6,6 +6,11 @@
 //! the zoom above by averaging, down to the zoom at which the whole raster
 //! fits in one tile. Tiles that the raster does not reach are not written.
 //!
+//! A chart that `vigeo-faa-charts` knows by its file's name is cropped to
+//! its main body: a pixel of the top zoom is kept when its center lies
+//! inside the chart's boundary, and is transparent otherwise. Any other
+//! raster is tiled whole.
+//!
 //! The tiles go to a tile sink: one PMTiles file when the output's name
 //! ends in `.pmtiles`, and otherwise a folder of `zoom/column/row.png`
 //! files. The top zoom is cut in PMTiles tile ID order, which lets the
@@ -26,8 +31,9 @@ use vigeo_proj::{WebMercator, projection_for};
 use vigeo_tiles::{
     TileCoord, TileGrid, finest_pixel_size, fitting_zoom, full_detail_zoom, tile_id,
 };
-use vigeo_warp::{ExpandPalette, Target, outline_bounds, warp_near};
+use vigeo_warp::{ExpandPalette, Region, Target, clear_outside, outline_bounds, warp_near};
 
+use crate::crop::{region_on_the_web_map, within_limits};
 use crate::folder::TileFolder;
 use crate::pyramid::{Counts, Pyramid};
 use crate::spool::Spool;
@@ -70,13 +76,31 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
     )
     .ok_or("the raster's pixels cannot be measured on the web map grid")?;
     let zoom = full_detail_zoom(&grid, pixel_size)?;
-    let bounds = outline_bounds(
+    let outline = outline_bounds(
         size,
         &geo_transform,
         source_projection.as_ref(),
         &web_mercator,
     )
     .ok_or("the raster's outline cannot be placed on the web map grid")?;
+
+    // A chart that is known by its file's name is cropped to its boundary.
+    let name = name_of(file);
+    let region = match vigeo_faa_charts::chart_named(&name) {
+        Some(chart) => {
+            eprintln!("cropped to the boundary of the chart {}", chart.name);
+            Some(region_on_the_web_map(&chart.boundary, &grid)?)
+        }
+        None => {
+            eprintln!("no boundary is known for a file named {name}: the whole raster is tiled");
+            None
+        }
+    };
+    let bounds = match &region {
+        Some(region) => within_limits(outline, region)
+            .ok_or("the chart's boundary leaves nothing of the raster")?,
+        None => outline,
+    };
     let range = grid
         .tile_range(bounds, zoom)?
         .ok_or("the raster lies outside the web map grid")?;
@@ -99,17 +123,18 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
             source_projection.as_ref(),
             &grid,
             &tiles,
+            region.as_ref(),
             min_zoom,
             folder,
         )?,
         None => {
-            // The box the raster covers, as longitudes and latitudes.
+            // The box the tiles cover, as longitudes and latitudes.
             let mut corners = [[bounds.min_x, bounds.min_y], [bounds.max_x, bounds.max_y]];
             web_mercator.inverse(&mut corners);
             let description = Description {
                 tile_type: TileType::Png,
                 bounds: Bounds::new(corners[0][0], corners[0][1], corners[1][0], corners[1][1]),
-                metadata: vec![("name".to_string(), name_of(file))],
+                metadata: vec![("name".to_string(), name)],
             };
             let scratch = scratch_beside(output);
             let result = File::create_new(output)
@@ -123,6 +148,7 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
                         source_projection.as_ref(),
                         &grid,
                         &tiles,
+                        region.as_ref(),
                         min_zoom,
                         sink,
                     )
@@ -161,22 +187,25 @@ fn scratch_beside(output: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// The raster's name for the metadata: its file name without the ending.
-fn name_of(file: &Path) -> String {
+/// The raster's name: its file name without the ending. The metadata gets
+/// it, and a chart's boundary is looked up by it.
+pub fn name_of(file: &Path) -> String {
     file.file_stem()
         .unwrap_or(file.as_os_str())
         .to_string_lossy()
         .into_owned()
 }
 
-/// Warps each tile of the top zoom in turn and hands it to a pyramid, which
-/// writes it and builds the zooms below. Also says how many tiles of the
-/// top zoom the raster did not reach.
+/// Warps each tile of the top zoom in turn, clears what lies outside the
+/// region if there is one, and hands the tile to a pyramid, which writes it
+/// and builds the zooms below. Also says how many tiles of the top zoom
+/// came out blank.
 fn cut<S, K>(
     source: &mut S,
     source_projection: &dyn Projection,
     grid: &TileGrid,
     tiles: &[TileCoord],
+    region: Option<&Region>,
     min_zoom: u8,
     sink: K,
 ) -> Result<(Counts, u64), Box<dyn Error>>
@@ -213,7 +242,13 @@ where
             &target,
             &mut pixels,
         )?;
-        if filled == 0 {
+        let mut blank = filled == 0;
+        if !blank && let Some(region) = region {
+            // A tile can lose all of its chart to the crop.
+            blank = clear_outside(region, &target, 4, &mut pixels) == 0
+                || pixels.as_chunks::<4>().0.iter().all(|pixel| pixel[3] == 0);
+        }
+        if blank {
             empty += 1;
             continue;
         }

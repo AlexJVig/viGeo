@@ -5,6 +5,7 @@
 //! one tile, as one PMTiles file or as a folder.
 
 mod corner;
+mod crop;
 mod folder;
 mod info;
 mod pyramid;
@@ -19,12 +20,15 @@ Usage: vigeo info <file>
        vigeo tile <file> <output> [--tile-size <pixels>]
 
 Commands:
-  info <file>            Print a GeoTIFF's size, georeferencing and color table
+  info <file>            Print a GeoTIFF's size, georeferencing and color table,
+                         and the crop boundary of a chart that is known
   tile <file> <output>   Cut a GeoTIFF into PNG map tiles: its full-detail
                          zoom, and every zoom below it down to the one where
-                         it fits in one tile. An output whose name ends in
-                         .pmtiles becomes one PMTiles file. Any other output
-                         is a folder, filled as
+                         it fits in one tile. An FAA chart that is known by
+                         its file's name is cropped to its main body, without
+                         legend, margins and insets. An output whose name
+                         ends in .pmtiles becomes one PMTiles file. Any other
+                         output is a folder, filled as
                          <output>/<zoom>/<column>/<row>.png
 
 Options for tile:

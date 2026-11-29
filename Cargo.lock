@@ -188,6 +188,7 @@ dependencies = [
  "pmtiles",
  "png",
  "vigeo-core",
+ "vigeo-faa-charts",
  "vigeo-format-geotiff",
  "vigeo-format-pmtiles",
  "vigeo-format-png",

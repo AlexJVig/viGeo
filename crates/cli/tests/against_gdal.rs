@@ -1,8 +1,8 @@
 //! viGeo against GDAL, on the real Washington sectional.
 //!
-//! Four comparisons with GDAL 3.13.3 and two with viGeo's own earlier
-//! output. `docs/comparison.md` says how both sides are set up and where
-//! the thresholds come from.
+//! Four comparisons with GDAL 3.13.3, one with the chart's crop boundary
+//! and two with viGeo's own earlier output. `docs/comparison.md` says how
+//! both sides are set up and where the thresholds come from.
 //!
 //! 1. Position. A grid of positions on the web map grid must land on the
 //!    same place in the chart as GDAL puts them, to a small fraction of a
@@ -19,15 +19,23 @@
 //! 5. Snapshot. Each tile's bytes, and the PMTiles file as a whole, must be
 //!    the ones in `reference/washington-ed99.tiles.txt`, so that any change
 //!    in viGeo's output is noticed.
-//! 6. Pictures. The pictures of three zooms in `docs/zoom-levels/` must be
-//!    what the tiles show now.
+//! 6. Pictures. The pictures of three zooms in `docs/zoom-levels/`, and of
+//!    the cropped chart in `docs/cropping/`, must be what the tiles show
+//!    now.
+//! 7. Boundary. At the highest zoom, no pixel that shows chart may have its
+//!    center outside the chart's crop boundary. GDAL's side is cropped to
+//!    the same boundary, so comparisons 2 to 4 also cover the crop. And
+//!    places measured on the sheet itself must be gone or still there: the
+//!    legend, the margins and the inset's frame on one side, the chart
+//!    right beside them on the other.
 //!
 //! viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes,
 //! through the `pmtiles` crate, which shares no code with viGeo's writer.
 //!
 //! The comparisons are themselves checked: with viGeo's side moved by one
 //! pixel, the position comparison must fail, and the pixel comparison must
-//! fail at every zoom.
+//! fail at every zoom. With the boundary moved by one pixel, the boundary
+//! comparison must fail.
 //!
 //! The chart and the tiles are not in the repo, so these tests only run on
 //! request. This makes both tile sets and then runs them:
@@ -870,6 +878,259 @@ fn the_same_tiles_as_the_snapshot() {
     );
 }
 
+// Boundary
+
+/// Where a longitude and latitude lie on a zoom's grid of pixels, counted
+/// from the grid's top left corner, by the web map grid's usual formulas.
+fn pixel_position(longitude: f64, latitude: f64, z: u8) -> [f64; 2] {
+    let side = f64::from(1u32 << z) * TILE as f64;
+    let latitude = latitude.to_radians();
+    [
+        (longitude + 180.0) / 360.0 * side,
+        (1.0 - (latitude.tan() + 1.0 / latitude.cos()).ln() / std::f64::consts::PI) / 2.0 * side,
+    ]
+}
+
+/// The Washington sectional's crop boundary on a zoom's grid of pixels. It
+/// is placed there by this file's own formulas, apart from the code that
+/// crops.
+#[derive(Clone)]
+struct PixelBoundary {
+    /// The limits. A side without one lies at the edge of the grid.
+    west: f64,
+    south: f64,
+    east: f64,
+    north: f64,
+    /// The corners of each cut-out. Its sides run straight between them.
+    cutouts: Vec<Vec<[f64; 2]>>,
+}
+
+impl PixelBoundary {
+    fn of_the_chart(z: u8) -> PixelBoundary {
+        let chart = vigeo_faa_charts::chart_named("Washington SEC")
+            .expect("the Washington sectional has a boundary");
+        let boundary = chart.boundary;
+        let side = f64::from(1u32 << z) * TILE as f64;
+        PixelBoundary {
+            west: boundary
+                .west
+                .map_or(0.0, |west| pixel_position(west, 0.0, z)[0]),
+            south: boundary
+                .south
+                .map_or(side, |south| pixel_position(0.0, south, z)[1]),
+            east: boundary
+                .east
+                .map_or(side, |east| pixel_position(east, 0.0, z)[0]),
+            north: boundary
+                .north
+                .map_or(0.0, |north| pixel_position(0.0, north, z)[1]),
+            cutouts: boundary
+                .cutouts
+                .iter()
+                .map(|corners| {
+                    corners
+                        .iter()
+                        .map(|[longitude, latitude]| pixel_position(*longitude, *latitude, z))
+                        .collect()
+                })
+                .collect(),
+        }
+    }
+
+    /// Whether a position lies within the limits and in no cut-out. Lines
+    /// count downward on the grid, so north is the smaller number.
+    fn holds(&self, x: f64, y: f64) -> bool {
+        let in_cutout = |corners: &Vec<[f64; 2]>| {
+            // A line from the position toward greater x crosses the
+            // cut-out's sides an odd number of times.
+            let mut inside = false;
+            let mut from = corners[corners.len() - 1];
+            for &to in corners {
+                if (from[1] > y) != (to[1] > y)
+                    && x < from[0] + (y - from[1]) * (to[0] - from[0]) / (to[1] - from[1])
+                {
+                    inside = !inside;
+                }
+                from = to;
+            }
+            inside
+        };
+        x >= self.west
+            && x <= self.east
+            && y >= self.north
+            && y <= self.south
+            && !self.cutouts.iter().any(in_cutout)
+    }
+}
+
+/// viGeo's pixels at the highest zoom against the boundary.
+struct BoundaryCount {
+    /// The pixels that show chart.
+    chart: u64,
+    /// Those of them whose centers lie outside the boundary.
+    outside: u64,
+    /// The same against boundaries that are one pixel tighter on one side:
+    /// what was moved, and the count.
+    outside_moved: Vec<(&'static str, u64)>,
+}
+
+static BOUNDARY: LazyLock<BoundaryCount> = LazyLock::new(|| {
+    let vigeo = vigeo_file();
+    let top = vigeo.zooms.1;
+    let listed = PixelBoundary::of_the_chart(top);
+    assert!(
+        !listed.cutouts.is_empty(),
+        "the chart's boundary has no cut-out to check"
+    );
+
+    // Each limit one pixel farther in, and the cut-out one pixel to the
+    // east, where it then covers a strip of chart.
+    let mut west = listed.clone();
+    west.west += 1.0;
+    let mut south = listed.clone();
+    south.south -= 1.0;
+    let mut cutout = listed.clone();
+    for corner in cutout.cutouts.iter_mut().flatten() {
+        corner[0] += 1.0;
+    }
+    let moved = [
+        ("the west limit", west),
+        ("the south limit", south),
+        ("the cut-out", cutout),
+    ];
+
+    let mut count = BoundaryCount {
+        chart: 0,
+        outside: 0,
+        outside_moved: moved.iter().map(|(what, _)| (*what, 0)).collect(),
+    };
+    for &address in vigeo.tiles.iter().filter(|(z, _, _)| *z == top) {
+        let (_, column, row) = address;
+        let tile = decode(
+            &(vigeo.read)(address),
+            &format!("viGeo's {}", name(address)),
+        );
+        for (index, pixel) in tile.as_chunks::<4>().0.iter().enumerate() {
+            if pixel[3] == 0 {
+                continue;
+            }
+            // The pixel's center on the zoom's grid.
+            let x = column as f64 * TILE as f64 + (index % TILE) as f64 + 0.5;
+            let y = row as f64 * TILE as f64 + (index / TILE) as f64 + 0.5;
+            count.chart += 1;
+            count.outside += u64::from(!listed.holds(x, y));
+            for ((_, boundary), (_, outside)) in moved.iter().zip(&mut count.outside_moved) {
+                *outside += u64::from(!boundary.holds(x, y));
+            }
+        }
+    }
+    count
+});
+
+#[test]
+#[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
+fn no_pixel_of_the_chart_lies_outside_its_boundary() {
+    let count = &*BOUNDARY;
+    println!(
+        "boundary: {} of {} chart pixels at the highest zoom lie outside it",
+        count.outside, count.chart
+    );
+    assert!(count.chart > 0, "viGeo's tiles show no chart at all");
+    assert_eq!(
+        count.outside, 0,
+        "pixels of the legend, the margins or the inset are in the tiles"
+    );
+}
+
+#[test]
+#[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
+fn a_boundary_one_pixel_tighter_is_noticed() {
+    for (what, outside) in &BOUNDARY.outside_moved {
+        println!("boundary: with {what} moved by one pixel, {outside} pixels lie outside");
+        assert!(
+            *outside > 0,
+            "the boundary comparison passes with {what} moved by one pixel"
+        );
+    }
+}
+
+/// Places on the sheet that are not part of the chart's body, as longitude
+/// and latitude. They were measured on edition 99 in chart pixels and
+/// converted with the chart's own georeferencing. The points on the inset's
+/// frame are on its black line. The two margin points are three chart
+/// pixels outside the body's border lines.
+const NOT_CHART: [(&str, f64, f64); 13] = [
+    ("the legend", -79.43132, 37.92975),
+    ("the tables below the chart", -75.94911, 35.77736),
+    ("the margin west of the border line", -79.0016, 37.6),
+    ("the margin south of the border line", -76.0, 35.9988),
+    ("the middle of the inset", -72.47031, 37.26796),
+    ("the north side of the inset's frame", -72.45086, 37.76466),
+    ("the south side of the inset's frame", -72.48923, 36.77874),
+    ("the west side of the inset's frame", -73.06720, 37.28133),
+    ("the east side of the inset's frame", -71.87294, 37.25164),
+    (
+        "the north-west corner of the inset's frame",
+        -73.05430,
+        37.77569,
+    ),
+    (
+        "the north-east corner of the inset's frame",
+        -71.85243,
+        37.75043,
+    ),
+    (
+        "the south-east corner of the inset's frame",
+        -71.89169,
+        36.76451,
+    ),
+    (
+        "the south-west corner of the inset's frame",
+        -73.07985,
+        36.78988,
+    ),
+];
+
+/// Places that are part of the chart's body and close to its boundary: three
+/// chart pixels inside each border line, and thirteen or fourteen outside
+/// each side of the inset's frame, which is seven beyond the cut-out.
+const CHART: [(&str, f64, f64); 7] = [
+    ("the chart east of the west border line", -78.9984, 37.6),
+    ("the chart north of the south border line", -76.0, 36.0012),
+    ("the ocean north of the inset", -72.45065, 37.77000),
+    ("the ocean south of the inset", -72.48944, 36.77340),
+    ("the ocean west of the inset", -73.07389, 37.28146),
+    ("the ocean east of the inset", -71.86602, 37.25143),
+    (
+        "Washington National Airport",
+        PICTURE_CENTER.0,
+        PICTURE_CENTER.1,
+    ),
+];
+
+#[test]
+#[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
+fn the_legend_the_margins_and_the_inset_are_gone() {
+    let vigeo = vigeo_file();
+    let top = vigeo.zooms.1;
+    // Whether the pixel that holds a place shows chart.
+    let shows_chart = |longitude: f64, latitude: f64| {
+        let [x, y] = pixel_position(longitude, latitude, top);
+        pixels_at(&vigeo, top, (x as usize, y as usize), (1, 1))[3] != 0
+    };
+    for (what, longitude, latitude) in NOT_CHART {
+        assert!(!shows_chart(longitude, latitude), "{what} is in the tiles");
+    }
+    for (what, longitude, latitude) in CHART {
+        assert!(shows_chart(longitude, latitude), "{what} is cut away");
+    }
+    println!(
+        "boundary: {} places off the chart's body are gone, and {} beside them are there",
+        NOT_CHART.len(),
+        CHART.len()
+    );
+}
+
 // Pictures
 
 /// Where the pictures of the zoom levels are centered: Washington National
@@ -879,41 +1140,128 @@ const PICTURE_CENTER: (f64, f64) = (-77.037721, 38.851440);
 /// The width and height of a picture, in pixels: two tiles.
 const PICTURE: usize = 2 * TILE;
 
-/// A square of the map at one zoom, cut out of viGeo's tiles as they are
-/// and written as one PNG file.
-fn picture(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
-    // The center's place on the zoom's grid of pixels, by the web map
-    // grid's usual formulas.
-    let side = f64::from(1u32 << z) * TILE as f64;
-    let latitude = PICTURE_CENTER.1.to_radians();
-    let x = (PICTURE_CENTER.0 + 180.0) / 360.0 * side;
-    let y =
-        (1.0 - (latitude.tan() + 1.0 / latitude.cos()).ln() / std::f64::consts::PI) / 2.0 * side;
-    let (left, top) = (
-        x.round() as usize - PICTURE / 2,
-        y.round() as usize - PICTURE / 2,
-    );
-
-    let mut tiles: BTreeMap<(u32, u32), Vec<u8>> = BTreeMap::new();
-    let mut pixels = vec![0u8; PICTURE * PICTURE * 4];
-    for line in 0..PICTURE {
-        for pixel in 0..PICTURE {
+/// A rectangle of the map at one zoom, cut out of viGeo's tiles as they
+/// are: red, green, blue and alpha. `left` and `top` are its corner on the
+/// zoom's grid of pixels. Where the file has no tile, it is transparent.
+fn pixels_at(
+    vigeo: &VigeoFile,
+    z: u8,
+    (left, top): (usize, usize),
+    (width, height): (usize, usize),
+) -> Vec<u8> {
+    let mut tiles: BTreeMap<(u32, u32), Option<Vec<u8>>> = BTreeMap::new();
+    let mut pixels = vec![0u8; width * height * 4];
+    for line in 0..height {
+        for pixel in 0..width {
             let (at_x, at_y) = (left + pixel, top + line);
             let tile = ((at_x / TILE) as u32, (at_y / TILE) as u32);
             let decoded = tiles.entry(tile).or_insert_with(|| {
                 let address = (z, tile.0, tile.1);
-                assert!(vigeo.tiles.contains(&address), "{}", name(address));
-                decode(
-                    &(vigeo.read)(address),
-                    &format!("viGeo's {}", name(address)),
-                )
+                vigeo.tiles.contains(&address).then(|| {
+                    decode(
+                        &(vigeo.read)(address),
+                        &format!("viGeo's {}", name(address)),
+                    )
+                })
             });
-            let from = ((at_y % TILE) * TILE + at_x % TILE) * 4;
-            let to = (line * PICTURE + pixel) * 4;
-            pixels[to..to + 4].copy_from_slice(&decoded[from..from + 4]);
+            if let Some(decoded) = decoded {
+                let from = ((at_y % TILE) * TILE + at_x % TILE) * 4;
+                let to = (line * width + pixel) * 4;
+                pixels[to..to + 4].copy_from_slice(&decoded[from..from + 4]);
+            }
         }
     }
+    pixels
+}
+
+/// A square of the map at one zoom around the picture center, written as
+/// one PNG file. The chart must fill it.
+fn picture(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
+    let [x, y] = pixel_position(PICTURE_CENTER.0, PICTURE_CENTER.1, z);
+    let corner = (
+        x.round() as usize - PICTURE / 2,
+        y.round() as usize - PICTURE / 2,
+    );
+    let pixels = pixels_at(vigeo, z, corner, (PICTURE, PICTURE));
+    assert!(
+        pixels.as_chunks::<4>().0.iter().all(|pixel| pixel[3] != 0),
+        "the chart does not fill the picture of zoom {z}"
+    );
     vigeo_format_png::encode_rgba8(PICTURE as u32, PICTURE as u32, &pixels).unwrap()
+}
+
+/// The whole chart at one zoom as the tiles show it, with a few pixels of
+/// nothing around it, written as one PNG file.
+fn picture_of_the_whole(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
+    const AROUND: usize = 8;
+    let at_zoom: Vec<&Address> = vigeo.tiles.iter().filter(|tile| tile.0 == z).collect();
+    let columns = at_zoom.iter().map(|tile| tile.1 as usize);
+    let rows = at_zoom.iter().map(|tile| tile.2 as usize);
+    let corner = (
+        columns.clone().min().unwrap() * TILE,
+        rows.clone().min().unwrap() * TILE,
+    );
+    let size = (
+        (columns.max().unwrap() + 1) * TILE - corner.0,
+        (rows.max().unwrap() + 1) * TILE - corner.1,
+    );
+    let block = pixels_at(vigeo, z, corner, size);
+
+    // The box around the pixels that show chart.
+    let shown = |pixel: usize, line: usize| block[(line * size.0 + pixel) * 4 + 3] != 0;
+    let lines: Vec<usize> = (0..size.1)
+        .filter(|line| (0..size.0).any(|pixel| shown(pixel, *line)))
+        .collect();
+    let pixels: Vec<usize> = (0..size.0)
+        .filter(|pixel| (0..size.1).any(|line| shown(*pixel, line)))
+        .collect();
+    let (first, last) = (
+        (pixels[0], lines[0]),
+        (pixels[pixels.len() - 1], lines[lines.len() - 1]),
+    );
+    let (width, height) = (
+        last.0 - first.0 + 1 + 2 * AROUND,
+        last.1 - first.1 + 1 + 2 * AROUND,
+    );
+    let mut out = vec![0u8; width * height * 4];
+    for line in first.1..=last.1 {
+        let from = (line * size.0 + first.0) * 4;
+        let to = ((line - first.1 + AROUND) * width + AROUND) * 4;
+        let length = (last.0 - first.0 + 1) * 4;
+        out[to..to + length].copy_from_slice(&block[from..from + length]);
+    }
+    vigeo_format_png::encode_rgba8(width as u32, height as u32, &out).unwrap()
+}
+
+/// The chart's south-west corner at one zoom, where its two limits meet:
+/// a square with the corner a quarter of the way in from the left and from
+/// the bottom, written as one PNG file.
+fn picture_of_the_corner(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
+    let boundary = PixelBoundary::of_the_chart(z);
+    let corner = (
+        boundary.west.round() as usize - PICTURE / 4,
+        boundary.south.round() as usize - PICTURE * 3 / 4,
+    );
+    let pixels = pixels_at(vigeo, z, corner, (PICTURE, PICTURE));
+    vigeo_format_png::encode_rgba8(PICTURE as u32, PICTURE as u32, &pixels).unwrap()
+}
+
+/// Holds a picture against its saved file, or saves it when the snapshot
+/// is being remade.
+fn check_picture(path: &Path, now: &[u8], what: &str) {
+    if std::env::var_os("VIGEO_REMAKE_SNAPSHOT").is_some() {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, now).unwrap();
+        println!("pictures: remade {} of {} bytes", path.display(), now.len());
+        return;
+    }
+    let saved = fs::read(path).unwrap_or_else(|_| panic!("{} is missing", path.display()));
+    println!("pictures: {what}, {} bytes", now.len());
+    assert!(
+        saved == now,
+        "{} no longer shows the tiles: remake the snapshot",
+        path.display()
+    );
 }
 
 #[test]
@@ -921,23 +1269,27 @@ fn picture(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
 fn the_pictures_of_the_zoom_levels_show_the_tiles() {
     let vigeo = vigeo_file();
     let top = vigeo.zooms.1;
-    let remake = std::env::var_os("VIGEO_REMAKE_SNAPSHOT").is_some();
     // Full detail, and one and two levels out.
     for z in [top, top - 1, top - 2] {
         let path = repo().join(format!("docs/zoom-levels/washington-zoom-{z}.png"));
-        let now = picture(&vigeo, z);
-        if remake {
-            fs::create_dir_all(path.parent().unwrap()).unwrap();
-            fs::write(&path, &now).unwrap();
-            println!("pictures: remade {} of {} bytes", path.display(), now.len());
-            continue;
-        }
-        let saved = fs::read(&path).unwrap_or_else(|_| panic!("{} is missing", path.display()));
-        println!("pictures: zoom {z}, {} bytes", now.len());
-        assert!(
-            saved == now,
-            "{} no longer shows the tiles: remake the snapshot",
-            path.display()
-        );
+        check_picture(&path, &picture(&vigeo, z), &format!("zoom {z}"));
     }
+}
+
+#[test]
+#[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
+fn the_pictures_of_the_crop_show_the_tiles() {
+    let vigeo = vigeo_file();
+    let top = vigeo.zooms.1;
+    // The whole chart five levels out, and one corner at full detail.
+    check_picture(
+        &repo().join("docs/cropping/washington-cropped.png"),
+        &picture_of_the_whole(&vigeo, top - 5),
+        "the cropped chart",
+    );
+    check_picture(
+        &repo().join("docs/cropping/washington-south-west-corner.png"),
+        &picture_of_the_corner(&vigeo, top),
+        "the south-west corner",
+    );
 }

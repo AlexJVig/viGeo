@@ -3,7 +3,8 @@
 #
 # It has viGeo write its PMTiles file and GDAL cut its reference tiles into
 # the git-ignored out/compare/, then runs the comparison tests: position,
-# structure, pixels, the snapshot, and the one-pixel offsets that must fail.
+# structure, pixels, the crop boundary, the snapshot, and the one-pixel
+# offsets that must fail.
 # docs/comparison.md says how both sides are set up. CI runs this same
 # script.
 #
@@ -38,6 +39,14 @@ if [[ -z "${zooms}" ]]; then
   echo "error: vigeo did not say which zooms it chose" >&2
   exit 1
 fi
-scripts/gdal-tiles.sh "${chart}" "${zooms% *}" "${zooms#* }" "${out}/gdal"
+
+# viGeo crops a chart it knows to its boundary, and reports that boundary as
+# a polygon on the web map. GDAL crops its raster to the same polygon.
+boundary="$(target/release/vigeo info "${chart}" | sed -n 's/^  On the web map: //p')"
+if [[ -z "${boundary}" ]]; then
+  echo "error: vigeo did not report a crop boundary for the chart" >&2
+  exit 1
+fi
+scripts/gdal-tiles.sh "${chart}" "${zooms% *}" "${zooms#* }" "${out}/gdal" "${boundary}"
 
 cargo test --release --locked -p vigeo --test against_gdal -- --include-ignored --nocapture
