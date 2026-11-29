@@ -8,11 +8,15 @@
 //!    same place in the chart as GDAL puts them, to a small fraction of a
 //!    pixel. GDAL's answers are in `reference/washington-ed99.positions.txt`,
 //!    made by `scripts/gdal-positions.sh`.
-//! 2. Structure. `vigeo tile` and GDAL must write the same set of tiles.
+//! 2. Structure. viGeo's PMTiles file and GDAL's folder must hold the same
+//!    set of tiles.
 //! 3. Pixels. Each tile's decoded pixels must be the same as GDAL's.
-//! 4. Snapshot. Each tile file must be the one in
-//!    `reference/washington-ed99.tiles.txt`, so that any change in viGeo's
-//!    output is noticed.
+//! 4. Snapshot. Each tile's bytes, and the PMTiles file as a whole, must be
+//!    the ones in `reference/washington-ed99.tiles.txt`, so that any change
+//!    in viGeo's output is noticed.
+//!
+//! viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes,
+//! through the `pmtiles` crate, which shares no code with viGeo's writer.
 //!
 //! The comparisons are themselves checked: with viGeo's side moved by one
 //! pixel, the position and the pixel comparison must both fail.
@@ -29,12 +33,14 @@
 
 mod common;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::fs;
+use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
+use pmtiles::PmTilesReader;
 use vigeo_core::{GeoTransform, RasterSource};
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_proj::{WebMercator, projection_for};
@@ -182,14 +188,103 @@ fn a_one_pixel_offset_in_position_fails() {
 /// A tile's zoom, column and row.
 type Address = (u8, u32, u32);
 
-fn tile_folder(side: &str) -> PathBuf {
-    let folder = repo().join("out/compare").join(side);
+/// GDAL's tiles, a folder.
+fn gdal_folder() -> PathBuf {
+    let folder = repo().join("out/compare/gdal");
     assert!(
         folder.is_dir(),
         "{} is missing: run scripts/compare.sh",
         folder.display()
     );
     folder
+}
+
+/// viGeo's tiles, one PMTiles file.
+fn vigeo_path() -> PathBuf {
+    let path = repo().join("out/compare/vigeo.pmtiles");
+    assert!(
+        path.is_file(),
+        "{} is missing: run scripts/compare.sh",
+        path.display()
+    );
+    path
+}
+
+/// viGeo's PMTiles file as the independent reader sees it.
+struct VigeoFile {
+    /// Every tile in the file.
+    tiles: BTreeSet<Address>,
+    /// The lowest and the highest zoom, from the file's header.
+    zooms: (u8, u8),
+    /// One tile's bytes.
+    read: Box<dyn Fn(Address) -> Vec<u8>>,
+}
+
+/// The tile that holds a longitude and latitude, by the web map grid's usual
+/// formulas.
+fn tile_at(longitude: f64, latitude: f64, z: u8) -> (u32, u32) {
+    let side = f64::from(1u32 << z);
+    let latitude = latitude.to_radians();
+    let x = (longitude + 180.0) / 360.0 * side;
+    let y =
+        (1.0 - (latitude.tan() + 1.0 / latitude.cos()).ln() / std::f64::consts::PI) / 2.0 * side;
+    (
+        x.floor().clamp(0.0, side - 1.0) as u32,
+        y.floor().clamp(0.0, side - 1.0) as u32,
+    )
+}
+
+fn vigeo_file() -> VigeoFile {
+    let path = vigeo_path();
+    let reader = PmTilesReader::new_with_path(&path).unwrap();
+    let header = reader.get_header();
+    assert_eq!(header.tile_type, pmtiles::TileType::Png);
+    assert_eq!(header.tile_compression, pmtiles::Compression::None);
+    let zooms = (header.min_zoom, header.max_zoom);
+    let (west, north) = (header.min_longitude, header.max_latitude);
+    let (east, south) = (header.max_longitude, header.min_latitude);
+
+    // The reader cannot list a file's tiles. So every address inside the
+    // bounds the file gives for itself is asked for, and one tile beyond
+    // them on every side.
+    let mut tiles = BTreeSet::new();
+    for z in zooms.0..=zooms.1 {
+        let last = (1u32 << z) - 1;
+        let (x0, y0) = tile_at(west, north, z);
+        let (x1, y1) = tile_at(east, south, z);
+        for x in x0.saturating_sub(1)..=(x1 + 1).min(last) {
+            for y in y0.saturating_sub(1)..=(y1 + 1).min(last) {
+                let address = pmtiles::TileCoord::new(z, x, y).unwrap();
+                if reader.get_tile(address).unwrap().is_some() {
+                    tiles.insert((z, x, y));
+                }
+            }
+        }
+    }
+    // The file's own count of its tiles, at byte 72 of its header, shows
+    // that none lies outside the area that was searched.
+    let mut start = [0u8; 80];
+    fs::File::open(&path)
+        .unwrap()
+        .read_exact(&mut start)
+        .unwrap();
+    let counted = u64::from_le_bytes(start[72..80].try_into().unwrap());
+    assert_eq!(
+        tiles.len() as u64,
+        counted,
+        "the file counts {counted} tiles, and {} were found inside its bounds",
+        tiles.len()
+    );
+
+    VigeoFile {
+        tiles,
+        zooms,
+        read: Box::new(move |(z, x, y)| {
+            let address = pmtiles::TileCoord::new(z, x, y).unwrap();
+            let tile = reader.get_tile(address).unwrap();
+            tile.expect("a tile that was found before").to_vec()
+        }),
+    }
 }
 
 /// Every tile in a folder laid out as `zoom/column/row.png`. Anything else
@@ -225,18 +320,17 @@ fn tiles_in(folder: &Path) -> BTreeMap<Address, PathBuf> {
 
 /// A tile's pixels as red, green, blue and alpha. GDAL leaves the alpha out
 /// of a tile that the chart fills.
-fn decode(path: &Path) -> Vec<u8> {
-    let decoder = png::Decoder::new(std::io::Cursor::new(fs::read(path).unwrap()));
+fn decode(file: &[u8], what: &str) -> Vec<u8> {
+    let decoder = png::Decoder::new(std::io::Cursor::new(file));
     let mut reader = decoder.read_info().unwrap();
     let mut pixels = vec![0u8; reader.output_buffer_size().unwrap()];
     let info = reader.next_frame(&mut pixels).unwrap();
     pixels.truncate(info.buffer_size());
-    assert_eq!(info.bit_depth, png::BitDepth::Eight, "{}", path.display());
+    assert_eq!(info.bit_depth, png::BitDepth::Eight, "{what}");
     assert_eq!(
         (info.width as usize, info.height as usize),
         (TILE, TILE),
-        "{}",
-        path.display()
+        "{what}"
     );
     match info.color_type {
         png::ColorType::Rgba => pixels,
@@ -246,7 +340,7 @@ fn decode(path: &Path) -> Vec<u8> {
             .iter()
             .flat_map(|&[red, green, blue]| [red, green, blue, 255])
             .collect(),
-        other => panic!("{} is {other:?}, not full color", path.display()),
+        other => panic!("{what} is {other:?}, not full color"),
     }
 }
 
@@ -275,6 +369,9 @@ impl Count {
 
 /// viGeo's tiles against GDAL's.
 struct Comparison {
+    /// The lowest and the highest zoom on each side.
+    vigeo_zooms: (u8, u8),
+    gdal_zooms: (u8, u8),
     only_vigeo: Vec<Address>,
     only_gdal: Vec<Address>,
     /// The tiles both have, and their pixels as they are.
@@ -294,17 +391,21 @@ struct Comparison {
 /// Made once, for all the tests that need it: it reads every tile of both
 /// sets.
 static COMPARISON: LazyLock<Comparison> = LazyLock::new(|| {
-    let vigeo = tiles_in(&tile_folder("vigeo"));
-    let gdal = tiles_in(&tile_folder("gdal"));
+    let vigeo = vigeo_file();
+    let gdal = tiles_in(&gdal_folder());
+    let gdal_zoom = |pick: fn(u8, u8) -> u8| gdal.keys().map(|tile| tile.0).reduce(pick).unwrap();
     let mut comparison = Comparison {
+        vigeo_zooms: vigeo.zooms,
+        gdal_zooms: (gdal_zoom(u8::min), gdal_zoom(u8::max)),
         only_vigeo: vigeo
-            .keys()
+            .tiles
+            .iter()
             .filter(|tile| !gdal.contains_key(tile))
             .copied()
             .collect(),
         only_gdal: gdal
             .keys()
-            .filter(|tile| !vigeo.contains_key(tile))
+            .filter(|tile| !vigeo.tiles.contains(tile))
             .copied()
             .collect(),
         shared: 0,
@@ -315,13 +416,16 @@ static COMPARISON: LazyLock<Comparison> = LazyLock::new(|| {
         moved_south: Count::default(),
     };
 
-    for (&tile, ours_file) in &vigeo {
+    for &tile in &vigeo.tiles {
         let Some(theirs_file) = gdal.get(&tile) else {
             continue;
         };
         comparison.shared += 1;
-        let ours = decode(ours_file);
-        let theirs = decode(theirs_file);
+        let ours = decode(&(vigeo.read)(tile), &format!("viGeo's {}", name(tile)));
+        let theirs = decode(
+            &fs::read(theirs_file).unwrap(),
+            &theirs_file.display().to_string(),
+        );
         let pixel = |pixels: &[u8], x: usize, y: usize| {
             let at = (y * TILE + x) * 4;
             [pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]]
@@ -369,8 +473,12 @@ fn names(tiles: &[Address]) -> String {
 #[ignore = "needs both tile sets: run scripts/compare.sh"]
 fn the_same_tiles_as_gdal() {
     let comparison = &*COMPARISON;
-    println!("structure: {} tiles on both sides", comparison.shared);
+    println!(
+        "structure: {} tiles on both sides, zoom {} to {}",
+        comparison.shared, comparison.vigeo_zooms.0, comparison.vigeo_zooms.1
+    );
     assert!(comparison.shared > 0, "there are no tiles to compare");
+    assert_eq!(comparison.vigeo_zooms, comparison.gdal_zooms);
     assert!(
         comparison.only_vigeo.is_empty() && comparison.only_gdal.is_empty(),
         "only viGeo has {}, only GDAL has {}",
@@ -427,37 +535,65 @@ fn a_one_pixel_offset_in_the_tiles_fails() {
 
 // Snapshot
 
-/// FNV-1a, 64 bits: enough to notice a changed file.
-fn checksum(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, &byte| {
+/// FNV-1a, 64 bits: enough to notice a changed file. `hash` is the sum so
+/// far, so that a large file can be taken piece by piece.
+fn checksum_more(hash: u64, bytes: &[u8]) -> u64 {
+    bytes.iter().fold(hash, |hash, &byte| {
         (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
     })
+}
+
+const CHECKSUM_START: u64 = 0xcbf2_9ce4_8422_2325;
+
+fn checksum(bytes: &[u8]) -> u64 {
+    checksum_more(CHECKSUM_START, bytes)
+}
+
+/// The length and the checksum of a whole file, read a piece at a time.
+fn file_checksum(path: &Path) -> (u64, u64) {
+    let mut file = fs::File::open(path).unwrap();
+    let mut piece = vec![0u8; 1 << 20];
+    let (mut length, mut hash) = (0u64, CHECKSUM_START);
+    loop {
+        let read = file.read(&mut piece).unwrap();
+        if read == 0 {
+            return (length, hash);
+        }
+        length += read as u64;
+        hash = checksum_more(hash, &piece[..read]);
+    }
 }
 
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_same_tiles_as_the_snapshot() {
-    let now: BTreeMap<String, String> = tiles_in(&tile_folder("vigeo"))
-        .into_iter()
-        .map(|(tile, file)| {
-            let sum = checksum(&fs::read(file).unwrap());
+    let vigeo = vigeo_file();
+    let mut now: BTreeMap<String, String> = vigeo
+        .tiles
+        .iter()
+        .map(|&tile| {
+            let sum = checksum(&(vigeo.read)(tile));
             (name(tile), format!("{sum:016x}"))
         })
         .collect();
+    let tiles = now.len();
+    let (length, sum) = file_checksum(&vigeo_path());
+    now.insert("file".to_string(), format!("{length} {sum:016x}"));
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(SNAPSHOT);
 
     if std::env::var_os("VIGEO_REMAKE_SNAPSHOT").is_some() {
         let mut text = String::from(
             "# viGeo's tiles for the Washington sectional, edition 99, as \"vigeo tile\"\n\
              # writes them with its defaults. One line per tile: zoom/column/row, then a\n\
-             # checksum of the PNG file's bytes (FNV-1a, 64 bits).\n\
+             # checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for\n\
+             # the PMTiles file as a whole: its length in bytes, then its checksum.\n\
              # Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh\n",
         );
         for (tile, sum) in &now {
             writeln!(text, "{tile} {sum}").unwrap();
         }
         fs::write(&path, text).unwrap();
-        println!("snapshot: remade with {} tiles", now.len());
+        println!("snapshot: remade with {tiles} tiles and the file");
         return;
     }
 
@@ -482,7 +618,7 @@ fn the_same_tiles_as_the_snapshot() {
         .filter(|(tile, sum)| saved.get(*tile).is_some_and(|saved| saved != *sum))
         .map(|(tile, _)| tile)
         .collect();
-    println!("snapshot: {} tiles", now.len());
+    println!("snapshot: {tiles} tiles and the file of {length} bytes");
     assert!(
         added.is_empty() && gone.is_empty() && changed.is_empty(),
         "against the snapshot: new {}, gone {}, changed {}",

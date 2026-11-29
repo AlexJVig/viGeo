@@ -1,6 +1,7 @@
 # viGeo's tiles for the Washington sectional, edition 99, as "vigeo tile"
 # writes them with its defaults. One line per tile: zoom/column/row, then a
-# checksum of the PNG file's bytes (FNV-1a, 64 bits).
+# checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for
+# the PMTiles file as a whole: its length in bytes, then its checksum.
 # Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
 12/1138/1547 791187076a54efb8
 12/1138/1548 248871078d344ba4
@@ -6393,3 +6394,4 @@
 12/1232/1565 5d345f4d843a86aa
 12/1232/1566 dab24f3263aa02a0
 12/1232/1567 569341e58a179600
+file 136632466 5c94597e9fcc951b
