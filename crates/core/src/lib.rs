@@ -8,9 +8,11 @@ mod crs;
 mod geo_transform;
 mod projection;
 mod raster;
+mod sink;
 
 pub use bounds::Bounds;
 pub use crs::{Crs, Ellipsoid, GeographicCrs, ProjectionParameters};
 pub use geo_transform::GeoTransform;
 pub use projection::Projection;
 pub use raster::{ColorInterp, ColorTable, DataType, RasterSource, Window};
+pub use sink::TileSink;
