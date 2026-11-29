@@ -5,6 +5,81 @@ been released yet.
 
 ## Unreleased
 
+### M6 PMTiles output
+
+Added
+
+- `format-pmtiles`: a PMTiles version 3 writer, written from the
+  specification. Tiles are added in tile ID order and go straight to the
+  file, so only a small record of each stays in memory. The directory is
+  split into leaf directories when it outgrows the root. The same tiles give
+  the same bytes. One dependency: `miniz_oxide`, for the deflate inside
+  gzip.
+- `core`: the tile sink interface, which the brief calls the raster sink.
+  Finished tiles go in, each with its zoom, column and row.
+- `vigeo tile`: an output whose name ends in `.pmtiles` becomes one PMTiles
+  file. Any other output is a folder, as before. An existing file is not
+  overwritten. Tiles are now cut in tile ID order for both.
+- The viewer page opens a PMTiles file, with its `pmtiles` setting.
+- The GDAL comparison reads viGeo's tiles out of the PMTiles file, through
+  the `pmtiles` crate as an independent reader. That crate is a dependency
+  of the tests only. The snapshot has one more line, for the file as a
+  whole.
+
+Decided
+
+- Our own writer, not the `pmtiles` crate that M0 recommended.
+- Directories and metadata are gzip, as other PMTiles writers make them.
+- The output is chosen by its name.
+- The metadata holds the chart's name only. Attribution and the "not for
+  navigation" wording wait for M8 and M12.
+- The example page loads the PMTiles project's browser library from a
+  public CDN by default, as it does MapLibre.
+
+Verified, on the Washington sectional, edition 99
+
+- The file is 136,632,466 bytes and holds 6,391 tiles. Writing it took 73
+  seconds on one thread, with a peak of 5.0 MB of memory.
+- Every tile in the file is byte for byte the tile the folder output gave in
+  M5: no line of the per-tile snapshot changed.
+- The comparison passes when viGeo's tiles are read from the file: the same
+  6,391 tiles as GDAL, and 0 of 418,840,576 pixels differ.
+- In the writer's own tests the independent reader reads back every tile,
+  also from a file with leaf directories.
+- The example page shows the chart from the file, with the markers for DCA
+  and ORF on their symbols. The PMTiles project's browser library, version
+  4.5.0, reads the header, the metadata and the tiles.
+- Ruby's built-in web server serves byte ranges. Python's does not.
+- The PMTiles specification is in the public domain, and no code was ported,
+  so THIRD-PARTY-NOTICES does not change.
+
+Found
+
+- The directory for 6,391 tiles is 13,901 bytes, under the root's limit of
+  16,257. So this chart needs no leaf directories yet, though the plan
+  expected it to. They are built and tested with made-up tiles.
+- Asked for a second byte range of a file, Ruby's server can answer "not
+  modified", and the PMTiles browser library takes that as an error. The
+  viewer page therefore fetches the ranges itself, without the browser's
+  cache.
+- The `pmtiles` crate can list a file's tiles only with nine more packages.
+  The test searches the file's own bounds instead and checks the number
+  found against the file's count.
+- 723 of the 6,391 tiles repeat one of two contents. Storing those once
+  would save 0.6 MB of 137 MB, so it is left out.
+
+Not checked
+
+- The file in the PMTiles project's own viewer at pmtiles.io. The browser
+  used for these checks does not let a public site read a local address.
+  The owner checks it by dropping the file on that page.
+
+Limits
+
+- One zoom. Identical tiles are each stored in full. There is no PMTiles
+  reader in the library.
+- `vigeo-format-pmtiles` is not on crates.io yet.
+
 ### M5 GDAL comparison
 
 Added

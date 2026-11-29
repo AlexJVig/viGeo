@@ -8,7 +8,7 @@ reading, PMTiles writing and projection.
 | Area | Recommendation |
 |---|---|
 | TIFF reading | Write our own small reader, with the `weezl` crate for LZW. Look at `tiff` again when its version 0.12 is released. |
-| PMTiles writing | Use `pmtiles`, with only its `write` feature. |
+| PMTiles writing | Use `pmtiles`, with only its `write` feature. Decided otherwise in M6: our own writer. |
 | Projection | Write our own, ported from PROJ. `proj4rs` is good and stays as the fallback. |
 
 These are recommendations. Each one is decided in the plan of the milestone
@@ -172,6 +172,14 @@ Writing our own would be a few hundred lines and would still need a crate for
 gzip. Nothing found gives a reason to do that. The brief puts PMTiles tile IDs
 in our `tiles` crate (M3). `pmtiles` has its own, which M3's tests could be
 compared with.
+
+### Decided in M6: our own writer
+
+The owner chose our own writer, as with the TIFF reader and the PNG writer:
+the project is kept thin, the format is small, and the tile IDs were already
+ours. It is under 600 lines with its comments, with `miniz_oxide` for the deflate inside gzip,
+which the PNG writer already used. `pmtiles` stays, as a dependency of the
+tests only: its reader checks what our writer writes.
 
 ## Projection
 

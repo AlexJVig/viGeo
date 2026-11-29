@@ -14,26 +14,30 @@ that others can take the ones they need and build further.
 ## Status
 
 Early work. viGeo can read a chart, report on it, and cut it into PNG
-map tiles at full detail. It does not yet make the zoomed-out levels or the
-PMTiles file. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
+map tiles at full detail, packed into one PMTiles file. It does not yet make
+the zoomed-out levels. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
 What works today:
 
 ```sh
 cargo run --release -p vigeo -- info "testdata/Washington/Washington SEC.tif"
-cargo run --release -p vigeo -- tile "testdata/Washington/Washington SEC.tif" out/washington
+cargo run --release -p vigeo -- tile "testdata/Washington/Washington SEC.tif" out/washington.pmtiles
 ```
 
 `vigeo tile` cuts a chart into PNG tiles on the web map grid, at the zoom
-that keeps its full detail, as `zoom/column/row.png`. The palette is expanded
-to full color and each tile is reprojected with nearest neighbor. The sample
-sectional gives 6391 tiles at zoom 12, 137 MB, in 75 seconds on one thread,
-with under 6 MB of memory. The legend and margins are still in the tiles.
+that keeps its full detail, and packs them into one PMTiles file. Given an
+output name that does not end in `.pmtiles`, it writes a folder of
+`zoom/column/row.png` files instead. The palette is expanded to full color
+and each tile is reprojected with nearest neighbor. The sample sectional
+gives 6391 tiles at zoom 12, in a file of 137 MB, in 75 seconds on one
+thread, with about 6 MB of memory. The legend and margins are still in the
+tiles.
 
-Those tiles are compared with GDAL's on every change. With GDAL set to the
-same resampling, exact positions and no datum shift, the two write the same
-6391 tiles and not one of their 419 million pixels differs.
+Those tiles are compared with GDAL's on every change. They are read back
+out of the PMTiles file by an independent reader. With GDAL set to the same
+resampling, exact positions and no datum shift, the two hold the same 6391
+tiles and not one of their 419 million pixels differs.
 [docs/comparison.md](docs/comparison.md) has the setup and the numbers.
 
 `vigeo info` prints a chart's size, projection parameters, origin, pixel
@@ -76,8 +80,8 @@ One Cargo workspace. Each folder under `crates/` holds a package named
 | `cli` | the tiler program, `vigeo` |
 
 The crates that have code are on [crates.io](https://crates.io/crates/vigeo)
-under these names. Only `faa-charts` and the program know anything about the
-FAA.
+under these names, except `format-pmtiles`, which is new and not released
+yet. Only `faa-charts` and the program know anything about the FAA.
 
 [docs/crates.md](docs/crates.md) evaluates the outside crates considered for
 TIFF reading, PMTiles writing and projection.
@@ -97,7 +101,8 @@ cargo test --workspace --locked
 CI runs the last three on every push to `main` and on every pull request.
 
 Some tests need the real sample chart, which is not in the repo. They are
-skipped by default and in CI. To run them too, fetch the chart (next section)
+skipped by default. CI runs them in a second job, "GDAL comparison". To run
+them yourself, fetch the chart and run the comparison once (both below),
 and then:
 
 ```sh
@@ -106,18 +111,28 @@ cargo test --release --workspace -- --include-ignored
 
 ## Looking at the tiles
 
-`viewer/index.html` is a bare page that shows a folder of tiles. Serve the
-repo's top folder with any static web server and open the page:
+`viewer/index.html` is a bare page that shows a PMTiles file or a folder of
+tiles. Serve the repo's top folder with a static web server and open the
+page:
 
 ```sh
-python3 -m http.server 8000
+ruby -run -e httpd . -p 8000
 ```
 
-Then go to <http://localhost:8000/viewer/>. The page marks twelve airports
-at their published positions and draws lines of latitude and longitude, so
-you can see whether the chart sits where it should. It loads the MapLibre
-map library from a public CDN, so it needs internet. The comment at the top
-of the page lists its settings.
+Then go to <http://localhost:8000/viewer/?pmtiles=../out/washington.pmtiles>.
+A PMTiles file is read a few bytes at a time, so the server must support
+byte range requests. Ruby's does. Python's `http.server` does not, and the
+page then says so. For a folder of tiles any server will do, and the address
+is <http://localhost:8000/viewer/>.
+
+The page marks twelve airports at their published positions and draws lines
+of latitude and longitude, so you can see whether the chart sits where it
+should. It loads the MapLibre map library, and the PMTiles project's library
+for reading the file, from a public CDN, so it needs internet. The comment
+at the top of the page lists its settings.
+
+The PMTiles project has a viewer of its own at <https://pmtiles.io>, which
+takes a file dropped on its page.
 
 ## Sample chart
 
@@ -146,9 +161,9 @@ its digital products are in the public domain.
 scripts/compare.sh
 ```
 
-This cuts viGeo's tiles and GDAL's reference tiles for the sample chart and
-compares them: positions, the set of tiles, every pixel, and viGeo's own
-earlier output. It also moves viGeo's side by one pixel and requires the
+This has viGeo write its PMTiles file and GDAL cut its reference tiles for
+the sample chart, and compares them: positions, the set of tiles, every
+pixel, and viGeo's own earlier output. It also moves viGeo's side by one pixel and requires the
 comparison to fail. CI runs it on every change.
 [docs/comparison.md](docs/comparison.md) describes the setup, the results
 and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`

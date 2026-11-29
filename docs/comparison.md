@@ -6,7 +6,7 @@ come from. The checks are in `crates/cli/tests/against_gdal.rs`.
 
 So far the comparison covers one chart (the Washington sectional, edition
 99), one zoom (12, the chart's full detail), nearest neighbor resampling,
-and tiles written as PNG files in a folder.
+and PNG tiles packed into one PMTiles file.
 
 ## Running it
 
@@ -15,8 +15,8 @@ scripts/fetch-sample.sh
 scripts/compare.sh
 ```
 
-`compare.sh` builds viGeo, cuts its tiles into `out/compare/vigeo`, has GDAL
-make its reference tiles in `out/compare/gdal`, and runs the checks. It
+`compare.sh` builds viGeo, has it write `out/compare/vigeo.pmtiles`, has
+GDAL make its reference tiles in `out/compare/gdal`, and runs the checks. It
 needs cargo and a running Docker, and takes about two minutes. CI runs the
 same script in its "GDAL comparison" job.
 
@@ -67,6 +67,19 @@ its tiles have transparency, and it adds none for a palette chart. So the
 palette is expanded first, with `gdal raster color-map --add-alpha`. viGeo
 also expands the palette before it reprojects.
 
+## How viGeo's side is read
+
+viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes, so
+the comparison covers the file and not only the tiles that went into it. The
+reading is done by the `pmtiles` crate, which shares no code with viGeo's
+writer. It is a dependency of the tests only.
+
+That reader cannot list a file's tiles without bringing in more packages.
+So the test asks it for every address inside the bounds the file gives for
+itself, and one tile beyond them on every side, and then requires the number
+it found to equal the file's own count of its tiles. A tile somewhere else
+would make the two numbers differ.
+
 ## The checks and their thresholds
 
 The thresholds were set after the first real runs, on 2026-11-28.
@@ -84,7 +97,7 @@ answers are saved in `crates/cli/tests/reference/washington-ed99.positions.txt`
 
 ### 2. Structure
 
-Both sides must write the same set of tiles.
+Both sides must hold the same set of tiles, over the same zooms.
 
 - Measured: the same 6,391 tiles at zoom 12. Both leave out the same 259
   blank ones.
@@ -109,9 +122,12 @@ ported from GDAL's warp kernel, and the two agree there too.
 ### 4. Snapshot
 
 `crates/cli/tests/reference/washington-ed99.tiles.txt` has one line per tile
-with a checksum of the PNG file's bytes. Any change in viGeo's output fails
-this check, whether or not GDAL would still agree. The file was made on a
-Mac, and CI's Linux machine writes the same bytes. After a change that is
+with a checksum of the tile's PNG bytes, and one line for the PMTiles file
+as a whole. Any change in viGeo's output fails this check, whether or not
+GDAL would still agree. The per-tile lines were made on a Mac, and CI's
+Linux machine writes the same bytes. They did not change when the tiles
+moved from a folder into the PMTiles file in M6: every tile in the file is
+byte for byte the tile the folder had. After a change that is
 meant, the file is remade with:
 
 ```sh
@@ -160,7 +176,6 @@ datum handling.
 
 - Other zooms and other resampling methods (M7). A color tolerance and the
   edge ring may be needed then.
-- Tiles read back from a PMTiles file (M6).
 - The other sample charts (M10).
 - Whether the snapshot is the same on every platform (M13). It is on the
   two tried so far.

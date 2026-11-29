@@ -58,6 +58,11 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   and checksum. The FAA's file is also kept, unaltered, as a release file on
   GitHub (tag `sample-chart-washington-99`), and the fetch script falls back
   to it.
+- PMTiles (M6): our own writer, written from the specification, with gzip
+  directories. The `pmtiles` crate is used by tests only, as an independent
+  reader. `vigeo tile` writes one file when the output's name ends in
+  `.pmtiles`, and a folder otherwise. The metadata holds the chart's name
+  only, until M8 and M12 settle attribution.
 - Full detail is the first zoom at least as fine as the raster everywhere:
   12 for a sectional with 256-pixel tiles. The tile size is still open.
 
@@ -99,7 +104,7 @@ The last one needs the tiles that `scripts/compare.sh` leaves in `out/compare/`.
 | proj | projection math; implements "projection" |
 | warp | reprojection and resampling |
 | tiles | tile grid and zoom levels |
-| format-pmtiles | writes the tile file; implements "raster sink" |
+| format-pmtiles | writes the tile file; implements "raster sink" (`TileSink` in core) |
 | format-png | writes PNG images (added in M4, with the owner's OK) |
 | faa-charts | chart list, crop boundaries, FAA quirks |
 | cli | the tiler program |
