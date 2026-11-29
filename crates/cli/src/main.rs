@@ -1,9 +1,10 @@
 //! The viGeo tiler program.
 //!
 //! Two commands so far: `info` reports on a GeoTIFF, and `tile` cuts it into
-//! map tiles at its full-detail zoom.
+//! map tiles at its full-detail zoom, as one PMTiles file or as a folder.
 
 mod corner;
+mod folder;
 mod info;
 mod tile;
 
@@ -12,12 +13,14 @@ use std::process::ExitCode;
 
 const USAGE: &str = "\
 Usage: vigeo info <file>
-       vigeo tile <file> <folder> [--tile-size <pixels>]
+       vigeo tile <file> <output> [--tile-size <pixels>]
 
 Commands:
   info <file>            Print a GeoTIFF's size, georeferencing and color table
-  tile <file> <folder>   Cut a GeoTIFF into PNG map tiles at its full-detail
-                         zoom, as <folder>/<zoom>/<column>/<row>.png
+  tile <file> <output>   Cut a GeoTIFF into PNG map tiles at its full-detail
+                         zoom. An output whose name ends in .pmtiles becomes
+                         one PMTiles file. Any other output is a folder,
+                         filled as <output>/<zoom>/<column>/<row>.png
 
 Options for tile:
   --tile-size <pixels>   The width and height of a tile. The default is 256
@@ -36,14 +39,14 @@ fn main() -> ExitCode {
 
     let (subject, result) = match args.as_slice() {
         ["info", file] => (*file, info::run(Path::new(file))),
-        ["tile", file, folder] => (
+        ["tile", file, output] => (
             *file,
-            tile::run(Path::new(file), &PathBuf::from(folder), 256),
+            tile::run(Path::new(file), &PathBuf::from(output), 256),
         ),
-        ["tile", file, folder, "--tile-size", size] => match size.parse::<u32>() {
+        ["tile", file, output, "--tile-size", size] => match size.parse::<u32>() {
             Ok(size) => (
                 *file,
-                tile::run(Path::new(file), &PathBuf::from(folder), size),
+                tile::run(Path::new(file), &PathBuf::from(output), size),
             ),
             Err(_) => return usage_error(),
         },

@@ -7,15 +7,16 @@ So far it has two commands:
 
 ```sh
 vigeo info <file>
-vigeo tile <file> <folder>
+vigeo tile <file> <output>
 ```
 
 `info` prints a GeoTIFF's size, projection parameters, origin, pixel size,
 corner coordinates and color table, in the layout of GDAL's `gdalinfo`.
 
 `tile` cuts a GeoTIFF into PNG map tiles on the web map grid, at the zoom
-that keeps its full detail, as `<folder>/<zoom>/<column>/<row>.png`. Zoomed-out
-levels and PMTiles output are being built.
+that keeps its full detail. An output whose name ends in `.pmtiles` becomes
+one PMTiles file. Any other output is a folder, filled as
+`<output>/<zoom>/<column>/<row>.png`. Zoomed-out levels are being built.
 
 **The output is not certified for navigation.**
 
