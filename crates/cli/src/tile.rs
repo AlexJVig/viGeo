@@ -1,35 +1,36 @@
 //! The `tile` command: a GeoTIFF cut into PNG map tiles.
 //!
-//! The tiles are on the web map grid, at the zoom that keeps the raster's
-//! full detail. The palette is expanded to full color before the raster is
-//! reprojected. Tiles that the raster does not reach are not written.
+//! The tiles are on the web map grid. The top zoom is the one that keeps
+//! the raster's full detail: the palette is expanded to full color, and the
+//! raster is reprojected into each tile. Every zoom below it is made from
+//! the zoom above by averaging, down to the zoom at which the whole raster
+//! fits in one tile. Tiles that the raster does not reach are not written.
 //!
 //! The tiles go to a tile sink: one PMTiles file when the output's name
 //! ends in `.pmtiles`, and otherwise a folder of `zoom/column/row.png`
-//! files. They are cut in PMTiles tile ID order for both.
+//! files. The top zoom is cut in PMTiles tile ID order, which lets the
+//! lower zooms be built along the way. A PMTiles file wants all its tiles
+//! in that order, low zooms first, so on their way to it the tiles wait in
+//! a scratch file beside it.
 
 use std::error::Error;
 use std::fs::{self, File};
 use std::io::{self, BufWriter};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use vigeo_core::{Bounds, GeoTransform, Projection, RasterSource, TileSink};
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_format_pmtiles::{Description, PmTilesWriter, TileType};
-use vigeo_format_png::encode_rgba8;
 use vigeo_proj::{WebMercator, projection_for};
-use vigeo_tiles::{TileCoord, TileGrid, finest_pixel_size, full_detail_zoom, tile_id};
+use vigeo_tiles::{
+    TileCoord, TileGrid, finest_pixel_size, fitting_zoom, full_detail_zoom, tile_id,
+};
 use vigeo_warp::{ExpandPalette, Target, outline_bounds, warp_near};
 
 use crate::folder::TileFolder;
-
-/// What a run did, for the summary line.
-struct Counts {
-    written: u64,
-    empty: u64,
-    bytes: u64,
-}
+use crate::pyramid::{Counts, Pyramid};
+use crate::spool::Spool;
 
 pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Error>> {
     let started = Instant::now();
@@ -81,9 +82,10 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
         .ok_or("the raster lies outside the web map grid")?;
     let mut tiles: Vec<TileCoord> = range.tiles().collect();
     tiles.sort_by_key(|tile| tile_id(*tile));
+    let min_zoom = fitting_zoom(&grid, bounds, zoom)?;
 
     eprintln!(
-        "{} by {} pixels of {:.1} m on the grid: zoom {zoom}, {} tiles of {tile_size} pixels to try",
+        "{} by {} pixels of {:.1} m on the grid: zoom {zoom}, {} tiles of {tile_size} pixels to try, then the zooms down to {min_zoom}",
         size.0,
         size.1,
         pixel_size,
@@ -91,12 +93,13 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
     );
 
     let mut source = ExpandPalette::new(reader)?;
-    let counts = match folder {
+    let (counts, empty) = match folder {
         Some(folder) => cut(
             &mut source,
             source_projection.as_ref(),
             &grid,
             &tiles,
+            min_zoom,
             folder,
         )?,
         None => {
@@ -108,11 +111,21 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
                 bounds: Bounds::new(corners[0][0], corners[0][1], corners[1][0], corners[1][1]),
                 metadata: vec![("name".to_string(), name_of(file))],
             };
+            let scratch = scratch_beside(output);
             let result = File::create_new(output)
                 .map_err(|e| -> Box<dyn Error> { e.into() })
                 .and_then(|created| {
-                    let sink = PmTilesWriter::new(BufWriter::new(created), description)?;
-                    cut(&mut source, source_projection.as_ref(), &grid, &tiles, sink)
+                    let writer = PmTilesWriter::new(BufWriter::new(created), description)?;
+                    let sink = Spool::create(&scratch, writer)
+                        .map_err(|e| format!("the scratch file {}: {e}", scratch.display()))?;
+                    cut(
+                        &mut source,
+                        source_projection.as_ref(),
+                        &grid,
+                        &tiles,
+                        min_zoom,
+                        sink,
+                    )
                 });
             if result.is_err() {
                 // A file without its header is of no use to anyone. It was
@@ -128,14 +141,24 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
         }
     };
 
+    for (z, (tiles, bytes)) in counts.zooms.iter().rev() {
+        eprintln!("zoom {z}: {tiles} tiles, {:.1} MB", *bytes as f64 / 1e6);
+    }
     println!(
-        "zoom {zoom}, {tile_size}-pixel tiles: {} written, {} empty and skipped, {:.1} MB, {:.1} s",
-        counts.written,
-        counts.empty,
-        counts.bytes as f64 / 1e6,
+        "zooms {min_zoom} to {zoom}, {tile_size}-pixel tiles: {} written, {} empty and skipped, {:.1} MB, {:.1} s",
+        counts.written(),
+        empty + counts.empty,
+        counts.bytes() as f64 / 1e6,
         started.elapsed().as_secs_f64()
     );
     Ok(())
+}
+
+/// The scratch file for a PMTiles file: beside it, with one more ending.
+fn scratch_beside(output: &Path) -> PathBuf {
+    let mut name = output.as_os_str().to_os_string();
+    name.push(".scratch");
+    PathBuf::from(name)
 }
 
 /// The raster's name for the metadata: its file name without the ending.
@@ -146,14 +169,17 @@ fn name_of(file: &Path) -> String {
         .into_owned()
 }
 
-/// Warps and encodes each tile in turn and hands it to the sink.
+/// Warps each tile of the top zoom in turn and hands it to a pyramid, which
+/// writes it and builds the zooms below. Also says how many tiles of the
+/// top zoom the raster did not reach.
 fn cut<S, K>(
     source: &mut S,
     source_projection: &dyn Projection,
     grid: &TileGrid,
     tiles: &[TileCoord],
-    mut sink: K,
-) -> Result<Counts, Box<dyn Error>>
+    min_zoom: u8,
+    sink: K,
+) -> Result<(Counts, u64), Box<dyn Error>>
 where
     S: RasterSource,
     S::Error: 'static,
@@ -163,11 +189,8 @@ where
     let web_mercator = WebMercator::new();
     let tile_size = grid.tile_size();
     let mut pixels = vec![0u8; tile_size as usize * tile_size as usize * 4];
-    let mut counts = Counts {
-        written: 0,
-        empty: 0,
-        bytes: 0,
-    };
+    let mut pyramid = Pyramid::new(sink, tile_size, min_zoom);
+    let mut empty = 0u64;
     for &tile in tiles {
         let tile_bounds = grid.tile_bounds(tile);
         let resolution = grid.resolution(tile.z())?;
@@ -191,14 +214,10 @@ where
             &mut pixels,
         )?;
         if filled == 0 {
-            counts.empty += 1;
+            empty += 1;
             continue;
         }
-        let png = encode_rgba8(tile_size, tile_size, &pixels)?;
-        sink.put_tile(tile.z(), tile.x(), tile.y(), &png)?;
-        counts.written += 1;
-        counts.bytes += png.len() as u64;
+        pyramid.add(tile, &pixels)?;
     }
-    sink.finish()?;
-    Ok(counts)
+    Ok((pyramid.finish()?, empty))
 }

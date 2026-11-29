@@ -1,11 +1,14 @@
 //! The viGeo tiler program.
 //!
 //! Two commands so far: `info` reports on a GeoTIFF, and `tile` cuts it into
-//! map tiles at its full-detail zoom, as one PMTiles file or as a folder.
+//! map tiles, from its full-detail zoom down to the zoom where it fits in
+//! one tile, as one PMTiles file or as a folder.
 
 mod corner;
 mod folder;
 mod info;
+mod pyramid;
+mod spool;
 mod tile;
 
 use std::path::{Path, PathBuf};
@@ -17,10 +20,12 @@ Usage: vigeo info <file>
 
 Commands:
   info <file>            Print a GeoTIFF's size, georeferencing and color table
-  tile <file> <output>   Cut a GeoTIFF into PNG map tiles at its full-detail
-                         zoom. An output whose name ends in .pmtiles becomes
-                         one PMTiles file. Any other output is a folder,
-                         filled as <output>/<zoom>/<column>/<row>.png
+  tile <file> <output>   Cut a GeoTIFF into PNG map tiles: its full-detail
+                         zoom, and every zoom below it down to the one where
+                         it fits in one tile. An output whose name ends in
+                         .pmtiles becomes one PMTiles file. Any other output
+                         is a folder, filled as
+                         <output>/<zoom>/<column>/<row>.png
 
 Options for tile:
   --tile-size <pixels>   The width and height of a tile. The default is 256
