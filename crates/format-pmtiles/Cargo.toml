@@ -5,4 +5,13 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-publish = false
+readme = "README.md"
+
+[dependencies]
+vigeo-core = { path = "../core", version = "0.0.2" }
+vigeo-tiles = { path = "../tiles", version = "0.0.2" }
+miniz_oxide = "0.9.1"
+
+# For the tests only: an independent reader checks what this crate writes.
+[dev-dependencies]
+pmtiles = { version = "0.28.1", default-features = false, features = ["write"] }
