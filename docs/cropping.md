@@ -8,16 +8,21 @@ viGeo crops a chart it knows to its body. This page says how.
 ![The cropped Washington sectional](cropping/washington-cropped.png)
 
 The Washington sectional as viGeo's tiles show it, at zoom 7. The legend on
-the west side and the tables along the bottom are gone. The hole in the
-ocean is where the sheet has its inset map of Norfolk.
+the west side and the tables along the bottom are gone, and so is a thin
+strip of blank paper along the east edge. The hole in the ocean is where the
+sheet has its inset map of Norfolk.
 
 ## What the Washington sheet holds
 
 - A legend down the west side, a tenth of the sheet's width.
 - Tables and notes along the bottom.
 - The chart's body, with a printed border line on those two sides only. On
-  the north and east the chart is printed to the paper's edge, past its
-  round limits of 40°N and 72°W.
+  the north and east it has no border line and runs to the edge of the
+  sheet, past its round limits of 40°N and 72°W.
+- A strip of blank paper where the chart's tint stops short of the file's
+  edge: 17 to 38 pixels wide along the whole east side, and up to 12 pixels
+  high along the north side east of 73°50'W. A few of the chart's lines run
+  on across it.
 - An inset map of Norfolk at 1:250,000, in a frame of its own, printed over
   the open ocean about 340 km east of Norfolk.
 
@@ -35,19 +40,21 @@ sectional's entry:
 chart Washington SEC
 west -79
 south 36
-cutout -73.0573 37.7786, -72.7552 37.7734, -72.4532 37.7674, -72.1511 37.7607, -71.8492 37.7532, -71.8887 36.7619, -72.1873 36.7693, -72.4860 36.7760, -72.7847 36.7819, -73.0835 36.7871
+cutout -73.8257 40.2910, -73.8264 40.2617, -73.5557 40.2584, (14 more corners)
+cutout -73.0573 37.7786, -72.7552 37.7734, -72.4532 37.7674, (7 more corners)
 ```
 
 A boundary is the area between up to four limits, each a longitude or a
 latitude, less any number of cut-outs, each a polygon. A side without a
-limit is left as the file has it.
+limit is left as the file has it. A cut-out may reach past the limits and
+past the sheet.
 
 - **The limits.** The two border lines lie on 79°W and 36°N. Each is two
   pixels wide, and the round value runs down its middle: the pixels of the
   west line are centered on 79.0002°W and 78.9997°W, and those of the south
   line on 36.0002°N and 35.9998°N. So the limits are the round values, and
   the inner half of each line stays in the tiles.
-- **The cut-out.** The inset's frame is a rectangle on the sheet, turned by
+- **The inset.** The inset's frame is a rectangle on the sheet, turned by
   a quarter of a degree against the chart's pixels. Its four corners were
   measured in chart pixels, moved six pixels outward, and converted to
   longitude and latitude with the chart's own georeferencing. Six pixels
@@ -55,6 +62,15 @@ limit is left as the file has it.
   leave room for the next edition to sit a pixel or two differently. The
   north and south sides have three more corners each, for the reason given
   below.
+- **The blank paper.** The edge of the chart's tint was traced along the
+  east and north sides, row by row and column by column. It is nearly
+  straight, with steps of a few pixels where the sheet seems to have been
+  put together from pieces: the strip along the north side begins all at
+  once, 11 pixels high, at one column. The cut-out follows the edge three
+  pixels inside the tint, in thirteen pieces for the same reason, and
+  reaches well past the sheet on the outside and past the south limit.
+  Where the tint steps outward, up to twelve pixels of ocean go with the
+  blank paper.
 
 A chart is found by the name of its file as the FAA publishes it, here
 `Washington SEC.tif`. A file with any other name is tiled whole, and
@@ -106,7 +122,9 @@ originals. The cropped tiles leave out:
 - the legend, the tables and the notes in the margins,
 - the Norfolk inset,
 - the parts of labels that hang over the border line into the margin, such
-  as the box for Durham's weather station below 36°N.
+  as the box for Durham's weather station below 36°N,
+- the ends of the few lines that run on across the blank paper at the east
+  edge, and a strip of ocean beside it, three to twelve pixels wide.
 
 Everything inside the boundary is unchanged. What to do about the rest, for
 tiles that are published, is still to be decided (M12 in the brief).
@@ -114,9 +132,15 @@ tiles that are published, is still to be decided (M12 in the brief).
 ## Compared with GDAL
 
 GDAL's reference tiles are cropped to the same boundary. `vigeo info`
-prints it as one polygon on the web map, and `scripts/gdal-tiles.sh` hands
-that polygon to GDAL's warper as a cutline, on the pixel grid of the highest
-zoom. [comparison.md](comparison.md) has the results.
+prints it as polygons on the web map: the box of the limits, and then, for
+each cut-out, the whole web map with that cut-out as a hole. A pixel is kept
+when its center is inside every one of them. `scripts/gdal-tiles.sh` hands
+the polygons to GDAL's warper as cutlines, one after another, on the pixel
+grid of the highest zoom. [comparison.md](comparison.md) has the results.
+
+One polygon with all the cut-outs as holes would not do. GDAL refuses a
+cutline whose hole reaches outside it, and the cut-out for the blank paper
+reaches past the south limit.
 
 GDAL has two rules for which pixels a polygon keeps, and they were tried on
 a small raster before the reference was set up:
@@ -124,7 +148,7 @@ a small raster before the reference was set up:
 | GDAL command | Keeps a pixel when | Against viGeo's rule |
 |---|---|---|
 | `gdalwarp -cutline` | its center is inside | the same pixels |
-| `gdal raster clip --geometry` | the polygon touches it | 46 more pixels of 807 |
+| `gdal raster clip --geometry` | the polygon touches it | 853 pixels, against 807 |
 
 The newer `clip` command passes the warper an option that makes it take
 every pixel the polygon touches, and has no way to turn that off. That would
@@ -135,8 +159,8 @@ the warper directly.
 
 | | Whole sheet | Cropped |
 |---|---|---|
-| Tiles, zooms 5 to 12 | 8,626 | 6,880 |
-| Tiles at zoom 12 | 6,391 | 5,050 |
+| Tiles, zooms 5 to 12 | 8,626 | 6,866 |
+| Tiles at zoom 12 | 6,391 | 5,039 |
 | PMTiles file | 276 MB | 244 MB |
 | Time, one thread | 90 s | 70 s |
 

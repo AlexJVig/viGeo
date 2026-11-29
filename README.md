@@ -45,7 +45,7 @@ Washington sectional. Any other file is tiled whole.
 [docs/cropping.md](docs/cropping.md) has pictures, and says what is left
 out.
 
-The sample sectional gives 6880 tiles over zooms 5 to 12, 5050 of them at
+The sample sectional gives 6866 tiles over zooms 5 to 12, 5039 of them at
 zoom 12, in a file of 244 MB, in 70 seconds on one thread, with 14 MB of
 memory. The lower zooms take half of the file, because averaged tiles
 compress poorly as PNG.
@@ -53,7 +53,7 @@ compress poorly as PNG.
 Those tiles are compared with GDAL's on every change. They are read back
 out of the PMTiles file by an independent reader. With GDAL set to the same
 resampling, exact positions, no datum shift and the same crop boundary, the
-two hold the same 6880 tiles. At zoom 12 not one of 331 million pixels
+two hold the same 6866 tiles. At zoom 12 not one of 330 million pixels
 differs. Below it, 0.7 percent of the pixels differ, by at most 2 of 255:
 GDAL takes some means that end in exactly one half down, and viGeo takes
 them all up. [docs/comparison.md](docs/comparison.md) has the setup and the

@@ -80,15 +80,17 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   and latitudes, in `crates/faa-charts/charts.txt`. A chart is found by its
   file's name, and a file with an unknown name is tiled whole, with a
   notice. The Washington sectional is cut at its two border lines, 79°W and
-  36°N, keeps all it prints on the north and east, and has the Norfolk inset
-  cut out.
+  36°N, and has the Norfolk inset cut out. On the north and east it keeps
+  all it prints. Only a strip of blank paper at the sheet's edge is cut
+  away there. That strip was found while building M8, and the owner has not
+  ruled on it yet.
 - The crop is applied to the tile's pixels, not to the chart's before
   reprojecting, which is where the brief's pipeline has it: a pixel of the
   top zoom is kept when its center lies inside the boundary. The thresholds
   stay as they are.
 - GDAL's reference is cropped with `gdalwarp -cutline`, which keeps the same
-  pixels. `gdal raster clip` keeps every pixel the boundary touches, and is
-  not used.
+  pixels, one polygon of the boundary after another. `gdal raster clip`
+  keeps every pixel the boundary touches, and is not used.
 - The crop leaves out the legend, the margin notes, the inset and the parts
   of labels that hang over the border. That is accepted for the tiles, and
   the FAA's line about keeping all notations is taken up again in M12.
