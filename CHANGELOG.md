@@ -80,6 +80,11 @@ Verified, on the Washington sectional, edition 99
 - A small file from viGeo's writer, zooms 5 to 8, shows in the PMTiles
   project's viewer at pmtiles.io as soon as it is dropped on a freshly
   opened page.
+- The real file shows in that viewer too, as soon as it is dropped on a page
+  with no map position in its address. The owner checked it, since the
+  browser used for the other checks cannot give that page a local file of
+  276 MB. With old coordinates left in the address it came up empty at
+  first.
 
 Found
 
@@ -108,9 +113,6 @@ Found
 
 Not checked
 
-- The real file in the PMTiles project's viewer at pmtiles.io. The browser
-  used for these checks cannot give that page a local file of 276 MB. The
-  owner checks it.
 - CI. It can be read only after a push.
 - Whether GDAL's own lower zooms are the same on CI's processor as on the
   Mac's. The thresholds do not depend on it.
