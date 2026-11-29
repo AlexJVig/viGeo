@@ -158,6 +158,10 @@ ported from GDAL's warp kernel, and the two agree there too.
   percent of the lower zooms' pixels and 0.15 percent of all pixels. Every
   differing value is higher in viGeo's tile, by 1 or 2 of 255. No alpha
   value differs, and no pixel has chart on one side only.
+- These counts are from a Mac. On CI's Linux machine 859,537 pixels differ,
+  in the same 260 tiles. viGeo's tiles are the same on both machines, and
+  GDAL's are not: its floating-point rounding takes slightly different
+  halves down on another processor.
 - Thresholds: a value may lie above GDAL's by at most one for each zoom
   below the highest, so by 1 at zoom 11, 2 at zoom 10, and so on. No value
   may lie below GDAL's. No alpha value may differ.
@@ -262,6 +266,9 @@ datum handling.
 - GDAL's `average` rounds a mean that ends in exactly one half in two ways,
   depending on whether a tile's surroundings hold a transparent pixel. "The
   lower zooms" above has the detail.
+- GDAL's lower zooms are not the same on every processor: the halves it
+  takes down differ a little between a Mac and CI's Linux machine. The
+  thresholds do not depend on it.
 - With bilinear, cubic or lanczos for the lower zooms, GDAL writes extra,
   nearly empty tiles one tile beyond the data: 600 tiles against 566 in a
   trial block. With `average` it does not.
@@ -272,6 +279,3 @@ datum handling.
 - The other sample charts (M10).
 - Whether the snapshot is the same on every platform (M13). It is on the
   two tried so far.
-- Whether GDAL's own lower zooms are the same on every processor. Its
-  floating-point averaging may round differently on another one. The
-  thresholds do not depend on it.

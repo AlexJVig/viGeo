@@ -73,6 +73,9 @@ Verified, on the Washington sectional, edition 99
 - The example page shows the file at every zoom from 12 to 5, with the
   airport markers on their symbols.
 - GDAL's `overview.cpp` and `rasterio.cpp` are MIT, by their own headers.
+- CI passed on GitHub on commit 0ed08e9, on 2026-11-28. On its Linux machine
+  viGeo writes the same 8,626 tiles and the same file, byte for byte, as on
+  the Mac, and every zoom passes the comparison.
 - This is the first real file with leaf directories: its root holds three
   entries, all pointing at leaves. The independent reader and the PMTiles
   project's browser library both find every tile through them, the library
@@ -96,6 +99,11 @@ Found
   off one, and such a mean goes up or down with the rounding errors. That is
   why the lower zooms cannot match GDAL's pixel for pixel, and why viGeo's
   value is never the lower one.
+- GDAL's own lower zooms are not the same on every processor. Of zoom 11's
+  means ending in one half it has 341,015 one lower on CI's Linux machine,
+  and 340,986 on the Mac. So the number of pixels that differ from viGeo's
+  moves with the machine GDAL runs on: 859,537 on CI and 859,450 on the Mac.
+  Both are within the thresholds, which do not depend on it.
 - The lower zooms weigh as much as zoom 12: 140 MB of the 276 MB. Averaged
   tiles hold many more colors and compress poorly as PNG. A zoom 11 tile is
   57 KB on average, against 21 KB at zoom 12.
@@ -110,12 +118,6 @@ Found
   position. Opened with an old position, or given a second file, it stays
   where it was. At a view of the whole world it then shows nothing, because
   the file's lowest zoom is 5, and "fit to bounds" brings the chart up.
-
-Not checked
-
-- CI. It can be read only after a push.
-- Whether GDAL's own lower zooms are the same on CI's processor as on the
-  Mac's. The thresholds do not depend on it.
 
 Limits
 
