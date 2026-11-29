@@ -77,7 +77,7 @@ pub fn average_half_rgba8(source: &[u8], width: usize, height: usize, target: &m
     for (line, out_row) in target.chunks_exact_mut(width * BPP).enumerate() {
         let upper = &source[2 * line * source_row..][..source_row];
         let lower = &source[(2 * line + 1) * source_row..][..source_row];
-        for (pixel, out) in out_row.chunks_exact_mut(BPP).enumerate() {
+        for (pixel, out) in out_row.as_chunks_mut::<BPP>().0.iter_mut().enumerate() {
             let at = 2 * pixel * BPP;
             let block = [
                 &upper[at..at + BPP],
