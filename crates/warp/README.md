@@ -14,6 +14,10 @@ Raster reprojection and resampling in pure Rust. Part of [viGeo](https://github.
 - `average_half_rgba8` halves a raster of red, green, blue and alpha pixels
   by averaging, for zoom levels below full detail. Transparent pixels do
   not darken their neighbors, and the arithmetic is in whole numbers.
+- `clear_outside` clears the pixels of a target window whose centers lie
+  outside a `Region`, which is a box less any number of polygon holes. This
+  is how a raster is cropped to a boundary. GDAL's warper keeps the same
+  pixels for a cutline.
 
 The warp works on any raster source and any pair of projections, through
 the interfaces in `vigeo-core`. The two projections are taken to be on the

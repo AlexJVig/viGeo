@@ -10,6 +10,8 @@
 //! - [`outline_bounds`] finds the box a raster covers in another projection.
 //! - [`average_half_rgba8`] halves a raster by averaging, for the zoom levels
 //!   below full detail.
+//! - [`clear_outside`] clears the pixels of a target window that lie outside
+//!   a [`Region`], which is how a raster is cropped to a boundary.
 //!
 //! Everything here works on any raster source and any pair of projections.
 //! The two projections are taken to be on the same datum.
@@ -19,9 +21,11 @@ mod error;
 mod expand;
 mod near;
 mod outline;
+mod region;
 
 pub use average::average_half_rgba8;
 pub use error::Error;
 pub use expand::ExpandPalette;
 pub use near::{Target, source_positions, warp_near};
 pub use outline::outline_bounds;
+pub use region::{Region, clear_outside};
