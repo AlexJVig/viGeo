@@ -52,6 +52,9 @@ Verified, on the Washington sectional, edition 99
 - Ruby's built-in web server serves byte ranges. Python's does not.
 - The PMTiles specification is in the public domain, and no code was ported,
   so THIRD-PARTY-NOTICES does not change.
+- CI passed on GitHub on commit 9e775eb, on 2026-11-28. On its Linux machine
+  the comparison passes with the tiles read from the PMTiles file, and the
+  file is byte for byte the one a Mac writes.
 
 Found
 

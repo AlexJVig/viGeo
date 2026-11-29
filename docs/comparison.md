@@ -124,8 +124,9 @@ ported from GDAL's warp kernel, and the two agree there too.
 `crates/cli/tests/reference/washington-ed99.tiles.txt` has one line per tile
 with a checksum of the tile's PNG bytes, and one line for the PMTiles file
 as a whole. Any change in viGeo's output fails this check, whether or not
-GDAL would still agree. The per-tile lines were made on a Mac, and CI's
-Linux machine writes the same bytes. They did not change when the tiles
+GDAL would still agree. The lines were made on a Mac, and CI's Linux machine
+writes the same bytes, tile by tile and for the file as a whole. The
+per-tile lines did not change when the tiles
 moved from a folder into the PMTiles file in M6: every tile in the file is
 byte for byte the tile the folder had. After a change that is
 meant, the file is remade with:
