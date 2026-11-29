@@ -70,6 +70,12 @@ Found
   found against the file's count.
 - 723 of the 6,391 tiles repeat one of two contents. Storing those once
   would save 0.6 MB of 137 MB, so it is left out.
+- A MapLibre map that is given only the file's address draws nothing from it
+  below zoom 11.5, because the file holds zoom 12 only. The PMTiles
+  project's viewer is such a map, and it moves to the file's whole area,
+  about zoom 6 for this chart. So it starts out empty. Opened with a map
+  position in its address it stays there, and the README gives such an
+  address. M7's zoomed-out levels will end this.
 
 Not checked
 

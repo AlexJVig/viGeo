@@ -132,7 +132,12 @@ for reading the file, from a public CDN, so it needs internet. The comment
 at the top of the page lists its settings.
 
 The PMTiles project has a viewer of its own at <https://pmtiles.io>, which
-takes a file dropped on its page.
+takes a file dropped on its page. The file holds one zoom for now, and a map
+draws nothing from it until it is zoomed in to about that zoom, so that
+viewer starts out empty. Open it at a place on the chart instead, and then
+drop the file on it. For the Washington sectional,
+<https://pmtiles.io/#map=12/38.8512/-77.0402> starts at Washington National
+Airport at zoom 12.
 
 ## Sample chart
 
