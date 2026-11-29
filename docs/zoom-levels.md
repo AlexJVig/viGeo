@@ -41,18 +41,19 @@ Lanczos was slightly crisper, with tiles about a quarter larger.
 ## What the lower zooms cost
 
 Averaged tiles hold many more colors than the chart's own palette, and
-compress poorly as PNG. For the Washington sectional:
+compress poorly as PNG. For the Washington sectional, cropped to its main
+body:
 
 | Zoom | Tiles | Size |
 |---|---|---|
-| 12 | 6,391 | 136.6 MB |
-| 11 | 1,641 | 94.3 MB |
-| 10 | 431 | 32.3 MB |
-| 9 | 111 | 9.4 MB |
-| 8 | 32 | 2.6 MB |
-| 7 | 12 | 0.7 MB |
+| 12 | 5,050 | 120.9 MB |
+| 11 | 1,319 | 83.6 MB |
+| 10 | 357 | 28.2 MB |
+| 9 | 102 | 8.1 MB |
+| 8 | 32 | 2.2 MB |
+| 7 | 12 | 0.6 MB |
 | 6 | 6 | 0.2 MB |
-| 5 | 2 | 0.1 MB |
+| 5 | 2 | 0.0 MB |
 
-The lower zooms together are about 140 MB, as much again as zoom 12. A
+The lower zooms together are about 123 MB, as much again as zoom 12. A
 smaller tile format is a question for a later milestone.

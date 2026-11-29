@@ -13,9 +13,10 @@ that others can take the ones they need and build further.
 
 ## Status
 
-Early work. viGeo can read a chart, report on it, and cut it into PNG
-map tiles, from full detail down through the zoomed-out levels, packed into
-one PMTiles file. [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
+Early work. viGeo can read a chart, report on it, crop it to the chart's
+main body, and cut it into PNG map tiles, from full detail down through the
+zoomed-out levels, packed into one PMTiles file.
+[docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
 What works today:
@@ -36,23 +37,32 @@ down to the zoom at which the whole chart fits in one tile. Chart text is
 still readable two zooms out: [docs/zoom-levels.md](docs/zoom-levels.md)
 has pictures.
 
-The sample sectional gives 8626 tiles over zooms 5 to 12, 6391 of them at
-zoom 12, in a file of 276 MB, in 90 seconds on one thread, with 14 MB of
+An FAA chart file shows the whole printed sheet: the chart, a legend,
+tables and notes around it, and sometimes an inset map printed over it. A
+chart that viGeo knows by its file's name is cropped to its main body, and
+the tiles are transparent everywhere else. So far it knows one chart, the
+Washington sectional. Any other file is tiled whole.
+[docs/cropping.md](docs/cropping.md) has pictures, and says what is left
+out.
+
+The sample sectional gives 6880 tiles over zooms 5 to 12, 5050 of them at
+zoom 12, in a file of 244 MB, in 70 seconds on one thread, with 14 MB of
 memory. The lower zooms take half of the file, because averaged tiles
-compress poorly as PNG. The legend and margins are still in the tiles.
+compress poorly as PNG.
 
 Those tiles are compared with GDAL's on every change. They are read back
 out of the PMTiles file by an independent reader. With GDAL set to the same
-resampling, exact positions and no datum shift, the two hold the same 8626
-tiles. At zoom 12 not one of 419 million pixels differs. Below it, 0.6
-percent of the pixels differ, by at most 2 of 255: GDAL takes some means
-that end in exactly one half down, and viGeo takes them all up.
-[docs/comparison.md](docs/comparison.md) has the setup and the numbers.
+resampling, exact positions, no datum shift and the same crop boundary, the
+two hold the same 6880 tiles. At zoom 12 not one of 331 million pixels
+differs. Below it, 0.7 percent of the pixels differ, by at most 2 of 255:
+GDAL takes some means that end in exactly one half down, and viGeo takes
+them all up. [docs/comparison.md](docs/comparison.md) has the setup and the
+numbers.
 
 `vigeo info` prints a chart's size, projection parameters, origin, pixel
 size, corner coordinates and color table. The lines it shares with GDAL's
 `gdalinfo` use the same layout, and for the sample chart they are identical
-to GDAL 3.13.3's.
+to GDAL 3.13.3's. For a chart whose boundary it knows, it prints that too.
 
 The `proj` crate has the two projections the tiler needs, forward and
 inverse: Lambert Conformal Conic and Web Mercator. They are ported from
@@ -89,9 +99,9 @@ One Cargo workspace. Each folder under `crates/` holds a package named
 | `faa-charts` | chart list, crop boundaries, FAA quirks |
 | `cli` | the tiler program, `vigeo` |
 
-The crates that have code are on [crates.io](https://crates.io/crates/vigeo)
-under these names, except `format-pmtiles`, which is new and not released
-yet. Only `faa-charts` and the program know anything about the FAA.
+The crates are on [crates.io](https://crates.io/crates/vigeo) under these
+names, except `format-pmtiles` and `faa-charts`, which are new and not
+released yet. Only `faa-charts` and the program know anything about the FAA.
 
 [docs/crates.md](docs/crates.md) evaluates the outside crates considered for
 TIFF reading, PMTiles writing and projection.
@@ -177,8 +187,9 @@ scripts/compare.sh
 
 This has viGeo write its PMTiles file and GDAL cut its reference tiles for
 the sample chart, and compares them: positions, the set of tiles, every
-pixel, and viGeo's own earlier output. It also moves viGeo's side by one pixel and requires the
-comparison to fail. CI runs it on every change.
+pixel, the crop boundary, and viGeo's own earlier output. It also moves
+viGeo's side by one pixel and requires the comparison to fail. CI runs it
+on every change.
 [docs/comparison.md](docs/comparison.md) describes the setup, the results
 and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`
 make GDAL's side on their own.

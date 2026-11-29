@@ -1,13 +1,13 @@
 # Comparing viGeo with GDAL
 
 viGeo's tiles are checked against GDAL's on every change. This page says how
-both sides are set up, what the first runs showed, and where the thresholds
-come from. The checks are in `crates/cli/tests/against_gdal.rs`.
+both sides are set up, what the runs showed, and where the thresholds come
+from. The checks are in `crates/cli/tests/against_gdal.rs`.
 
 So far the comparison covers one chart (the Washington sectional, edition
-99), its zooms from 12 (the chart's full detail) down to 5, nearest neighbor
-resampling at zoom 12 and averaging below it, and PNG tiles packed into one
-PMTiles file.
+99), cropped to its main body, its zooms from 12 (the chart's full detail)
+down to 5, nearest neighbor resampling at zoom 12 and averaging below it,
+and PNG tiles packed into one PMTiles file.
 
 ## Running it
 
@@ -41,18 +41,20 @@ this.
 | Lower zooms | each from the tiles of the zoom above, with the highest zoom's method | each from the tiles of the zoom above, with `average` |
 | Blank tiles | written | not written (`--skip-blank`) |
 | Tile size | 256 pixels | 256 pixels |
+| Crop | none | the chart's boundary, a pixel kept when its center is inside |
 
-Four of these need a word.
+Five of these need a word.
 
 **Positions.** `gdal raster tile` always interpolates positions within an
 eighth of a pixel. The number is fixed in its code, and the command has no
 option for it. viGeo projects every pixel. With nearest neighbor a position
 that is off by a fraction of a pixel can pick the neighboring chart pixel,
 so the two cannot be compared pixel by pixel that way. The reference is
-therefore made in two steps. `gdal raster reproject` with an error threshold
+therefore made in steps. `gdal raster reproject` with an error threshold
 of 0 makes one raster that lies exactly on zoom 12's pixel grid, over whole
-tiles. `gdal raster tile` then only cuts it. For the Washington chart that
-raster is 24,320 by 17,920 pixels: 95 by 70 tiles.
+tiles. That raster is cropped, as described below. `gdal raster tile` then
+only cuts it. For the Washington chart the raster is 24,320 by 17,920
+pixels: 95 by 70 tiles.
 
 **Datum.** The chart is on NAD83 and the web map grid is on WGS 84. viGeo
 takes the two as the same position. GDAL picks among several operations, and
@@ -86,6 +88,28 @@ exactly one half goes up or down with the weights' rounding errors, and
 about four in ten go down. viGeo works in whole numbers everywhere, and such
 a mean always goes up. Check 4 below pins this down.
 
+**The crop.** viGeo crops a chart it knows to the chart's main body:
+[cropping.md](cropping.md) says how. `vigeo info` prints the boundary as one
+polygon on the web map, and `compare.sh` hands that polygon to GDAL, which
+crops its zoom 12 raster to it before cutting tiles. Both sides keep a pixel
+when its center lies inside the polygon.
+
+GDAL has two commands for this, and they keep different pixels. They were
+tried on a small raster with a polygon that has a hole. `gdalwarp -cutline`
+kept exactly the pixels whose centers are inside. `gdal raster clip
+--geometry` kept every pixel the polygon touches, 853 against 807: it sets
+the warper's `CUTLINE_ALL_TOUCHED` option in its code, and has no way to
+turn it off. The reference uses `gdalwarp`, on the raster's own pixel grid,
+so that no pixel moves.
+
+The warper adds a corner to a cutline at every pixel along its sides, for
+projections that bend them. This cutline is on the raster's own projection,
+where its sides are straight, so that is turned off
+(`GDALWARP_DENSIFY_CUTLINE=NO`). Left on, it made millions of corners out
+of the sides that run to the edge of the web map, and the crop ran for more
+than three minutes before it was stopped. Turned off, the whole of GDAL's
+side takes under a minute.
+
 ## How viGeo's side is read
 
 viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes, so
@@ -102,7 +126,8 @@ would make the two numbers differ.
 ## The checks and their thresholds
 
 The thresholds were set after the first real runs, on 2026-11-28: those of
-zoom 12 in M5, and those of the lower zooms in M7.
+zoom 12 in M5, and those of the lower zooms in M7. The crop in M8 left them
+as they are. The numbers below are for the cropped chart.
 
 ### 1. Position
 
@@ -119,9 +144,11 @@ answers are saved in `crates/cli/tests/reference/washington-ed99.positions.txt`
 
 Both sides must hold the same set of tiles, over the same zooms.
 
-- Measured: the same 8,626 tiles over zooms 5 to 12. From zoom 12 down they
-  number 6,391, 1,641, 431, 111, 32, 12, 6 and 2. Both leave out the same
-  259 blank tiles at zoom 12, and neither has a blank one below.
+- Measured: the same 6,880 tiles over zooms 5 to 12. From zoom 12 down they
+  number 5,050, 1,319, 357, 102, 32, 12, 6 and 2. GDAL's raster covers
+  6,650 tiles at zoom 12, and both sides write the same 5,050 of them: the
+  rest are blank, most of them outside the boundary. Neither has a blank
+  tile below zoom 12.
 - Threshold: no tile on one side only.
 
 ### 3. Pixels
@@ -132,7 +159,8 @@ all agree.
 
 **Zoom 12, the highest.**
 
-- Measured: 0 of 418,840,576 pixels differ.
+- Measured: 0 of 330,956,800 pixels differ. Before the crop it was 0 of
+  418,840,576.
 - Threshold: none may differ.
 
 With nearest neighbor a tolerance on color would mean nothing: a pixel is
@@ -140,37 +168,41 @@ either the same chart pixel or another one. So the threshold is a count.
 
 The brief expected the outermost ring of pixels at the chart's edge to need
 leaving out. It does not, with nearest neighbor: viGeo's rule for the edge is
-ported from GDAL's warp kernel, and the two agree there too.
+ported from GDAL's warp kernel, and the two agree there too. They also agree
+on every pixel along the crop boundary and around its cut-out.
 
 **The lower zooms.**
 
 | Zoom | Tiles | Pixels that differ | Share | Largest difference |
 |---|---|---|---|---|
-| 11 | 1,641 | 245,020 of 107,544,576 | 0.23 % | 1 |
-| 10 | 431 | 171,989 of 28,246,016 | 0.61 % | 2 |
-| 9 | 111 | 221,058 of 7,274,496 | 3.0 % | 2 |
-| 8 | 32 | 129,891 of 2,097,152 | 6.2 % | 2 |
-| 7 | 12 | 55,541 of 786,432 | 7.1 % | 2 |
-| 6 | 6 | 25,759 of 393,216 | 6.6 % | 2 |
-| 5 | 2 | 10,192 of 131,072 | 7.8 % | 2 |
+| 11 | 1,319 | 316,163 of 86,441,984 | 0.37 % | 1 |
+| 10 | 357 | 211,088 of 23,396,352 | 0.90 % | 2 |
+| 9 | 102 | 189,176 of 6,684,672 | 2.8 % | 2 |
+| 8 | 32 | 82,703 of 2,097,152 | 3.9 % | 2 |
+| 7 | 12 | 42,344 of 786,432 | 5.4 % | 2 |
+| 6 | 6 | 22,486 of 393,216 | 5.7 % | 2 |
+| 5 | 2 | 8,910 of 131,072 | 6.8 % | 2 |
 
-- Measured: 859,450 pixels differ, in 260 of the 2,235 tiles. That is 0.6
-  percent of the lower zooms' pixels and 0.15 percent of all pixels. Every
+- Measured: 872,870 pixels differ, in 299 of the 1,830 tiles. That is 0.7
+  percent of the lower zooms' pixels and 0.19 percent of all pixels. Every
   differing value is higher in viGeo's tile, by 1 or 2 of 255. No alpha
   value differs, and no pixel has chart on one side only.
-- These counts are from a Mac. On CI's Linux machine 859,537 pixels differ,
-  in the same 260 tiles. viGeo's tiles are the same on both machines, and
-  GDAL's are not: its floating-point rounding takes slightly different
-  halves down on another processor.
+- These counts are from a Mac. On CI's Linux machine the count comes out a
+  little different. viGeo's tiles are the same on both machines, and GDAL's
+  are not: its floating-point rounding takes slightly different halves down
+  on another processor. Before the crop the counts were 859,537 on CI and
+  859,450 on the Mac.
 - Thresholds: a value may lie above GDAL's by at most one for each zoom
   below the highest, so by 1 at zoom 11, 2 at zoom 10, and so on. No value
   may lie below GDAL's. No alpha value may differ.
 
 The differences are the means ending in one half that GDAL takes down. They
 appear only in tiles that GDAL averages in floating point, which are the
-ones with transparent pixels in or beside them: the chart's edge. The share
-grows towards the low zooms because more of each zoom's tiles touch the
-edge, until at zoom 5 the whole chart is in two such tiles.
+ones with transparent pixels in or beside them: the chart's edge, the crop
+boundary and the cut-out. The share grows towards the low zooms because
+more of each zoom's tiles touch an edge, until at zoom 5 the whole chart is
+in two such tiles. The crop gave the chart longer edges, so slightly more
+pixels differ than before it, although there are fewer tiles.
 
 The threshold grows by one per zoom because the differences can add up. A
 tile made from tiles that are up to 1 higher has a mean up to 1 higher, and
@@ -186,13 +218,13 @@ is left is the difference between the two ways of averaging.
 
 | Zoom | From GDAL's zoom | Means ending in one half | GDAL has one lower | Other differences |
 |---|---|---|---|---|
-| 11 | 12 | 718,564 | 340,986 | 0 |
-| 10 | 11 | 485,041 | 159,370 | 0 |
-| 9 | 10 | 492,922 | 249,371 | 0 |
-| 8 | 9 | 260,063 | 95,427 | 0 |
-| 7 | 8 | 118,020 | 27,375 | 0 |
-| 6 | 7 | 51,698 | 16,154 | 0 |
-| 5 | 6 | 14,829 | 6,090 | 0 |
+| 11 | 12 | 847,973 | 402,190 | 0 |
+| 10 | 11 | 497,227 | 169,446 | 0 |
+| 9 | 10 | 363,428 | 185,031 | 0 |
+| 8 | 9 | 156,010 | 47,295 | 0 |
+| 7 | 8 | 84,526 | 27,375 | 0 |
+| 6 | 7 | 41,262 | 16,154 | 0 |
+| 5 | 6 | 11,690 | 5,343 | 0 |
 
 The third column counts the color values whose exact mean ends in one half,
 in the tiles whose four tiles above hold a transparent pixel.
@@ -210,8 +242,11 @@ as a whole. Any change in viGeo's output fails this check, whether or not
 GDAL would still agree. The zoom 12 lines were made on a Mac in M5, and CI's
 Linux machine writes the same bytes. They did not change when the tiles
 moved from a folder into the PMTiles file in M6, nor when the lower zooms
-were added in M7: every zoom 12 tile is byte for byte what it was. After a
-change that is meant, the file is remade with:
+were added in M7: every zoom 12 tile was byte for byte what it had been.
+The crop in M8 changed the snapshot, as it was meant to. Of zoom 12's 6,391
+tiles, 1,341 are gone and 199 changed, which are the ones the boundary
+crosses. The other 4,851 are byte for byte what they were. After a change
+that is meant, the file is remade with:
 
 ```sh
 VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
@@ -220,22 +255,56 @@ VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
 ### 6. Pictures
 
 `docs/zoom-levels/` holds three pictures cut out of viGeo's tiles around
-Washington National Airport, at zooms 12, 11 and 10. The check requires them
-to be what the tiles show now, so they cannot go stale. The same command
-remakes them.
+Washington National Airport, at zooms 12, 11 and 10. `docs/cropping/` holds
+two of the cropped chart: the whole of it at zoom 7, and its south-west
+corner at zoom 12. The check requires them to be what the tiles show now,
+so they cannot go stale. The same command remakes them.
+
+### 7. Boundary
+
+The comparison with GDAL shows that viGeo crops to the polygon as GDAL
+does. This check shows that the polygon is where it should be, without
+GDAL.
+
+First, every zoom 12 pixel that shows chart must have its center inside the
+chart's boundary. The test places the boundary on the pixel grid with its
+own formulas, apart from the code that crops.
+
+- Measured: 0 of 320,505,254 chart pixels lie outside.
+- Threshold: none may.
+
+Second, places measured on the sheet itself must be gone or still there.
+They were measured in chart pixels on edition 99 and converted with the
+chart's own georeferencing, so they do not depend on the listed boundary.
+
+- Gone, 13 places: a point in the legend, one in the tables below the
+  chart, one in the margin three chart pixels outside each border line, the
+  middle of the Norfolk inset, and eight points on the black line of its
+  frame, four on the sides and four at the corners.
+- Still there, 7 places: a point three chart pixels inside each border
+  line, a point in the ocean just outside each side of the inset's frame,
+  and Washington National Airport.
+
+The lower zooms are not held against the boundary by their pixel centers. A
+pixel there is the mean of the zoom 12 pixels under it, and where it
+straddles the boundary it shows the ones that were kept. The comparison
+with GDAL covers them.
 
 ### The checks, checked
 
-A comparison that cannot fail proves nothing. So every run also repeats two
-of the checks with viGeo's side moved by one pixel, and requires them to
+A comparison that cannot fail proves nothing. So every run also repeats
+three of the checks with one side moved by one pixel, and requires them to
 fail.
 
 - Position, with the chart laid one pixel too far east: every position is
   1.0 pixel from GDAL's, a million times the threshold.
 - Pixels, with viGeo's tiles moved one pixel east or south: every zoom must
-  fail by its own thresholds, and does. At zoom 12, 18.4 percent of the
-  pixels differ moved east and 18.5 percent moved south. At the lower zooms
-  between 16 and 44 percent differ.
+  fail by its own thresholds, and does. At zoom 12, 20.7 percent of the
+  pixels differ moved east and 20.6 percent moved south. At the lower zooms
+  between 12 and 40 percent differ.
+- Boundary, with the boundary one zoom 12 pixel tighter: the west limit
+  moved east leaves 15,672 chart pixels outside, the south limit moved
+  north 20,806, and the cut-out moved east 3,721.
 
 ## GDAL as shipped
 
@@ -272,6 +341,10 @@ datum handling.
 - With bilinear, cubic or lanczos for the lower zooms, GDAL writes extra,
   nearly empty tiles one tile beyond the data: 600 tiles against 566 in a
   trial block. With `average` it does not.
+- GDAL's two ways of cropping to a polygon keep different pixels. The
+  warper's cutline keeps those whose centers are inside, and the newer
+  `gdal raster clip` keeps all that the polygon touches. "The crop" above
+  has the detail.
 
 ## Not compared yet
 

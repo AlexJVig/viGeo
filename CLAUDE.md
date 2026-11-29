@@ -76,6 +76,22 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   but for means ending in exactly one half.
 - The file's size is accepted for now: the lower zooms weigh as much as the
   top one. A smaller tile format is to be taken up with the tile size.
+- Cropping (M8): a chart's boundary is limits and cut-outs, as longitudes
+  and latitudes, in `crates/faa-charts/charts.txt`. A chart is found by its
+  file's name, and a file with an unknown name is tiled whole, with a
+  notice. The Washington sectional is cut at its two border lines, 79°W and
+  36°N, keeps all it prints on the north and east, and has the Norfolk inset
+  cut out.
+- The crop is applied to the tile's pixels, not to the chart's before
+  reprojecting, which is where the brief's pipeline has it: a pixel of the
+  top zoom is kept when its center lies inside the boundary. The thresholds
+  stay as they are.
+- GDAL's reference is cropped with `gdalwarp -cutline`, which keeps the same
+  pixels. `gdal raster clip` keeps every pixel the boundary touches, and is
+  not used.
+- The crop leaves out the legend, the margin notes, the inset and the parts
+  of labels that hang over the border. That is accepted for the tiles, and
+  the FAA's line about keeping all notations is taken up again in M12.
 
 ## Commands
 
@@ -100,7 +116,8 @@ The last one needs the tiles that `scripts/compare.sh` leaves in `out/compare/`.
 
 1. Read the chart and its georeferencing.
 2. Expand the 8-bit palette to full color before any resampling.
-3. Crop the legend and margins.
+3. Crop the legend and margins. (Since M8 this is done on each tile's
+   pixels, right after step 4. See the owner decisions above.)
 4. Reproject from the chart's projection to the web map grid (Web Mercator).
 5. Cut tiles at the chart's full-detail zoom level.
 6. Build the zoomed-out levels by downsampling.

@@ -5,6 +5,129 @@ been released yet.
 
 ## Unreleased
 
+### M8 Cropping
+
+Added
+
+- `vigeo tile` crops a chart it knows to the chart's main body. The legend,
+  the margins and any inset map are left out, and the tiles are transparent
+  there. Tiles with nothing left are not written, and the PMTiles file gives
+  the cropped area as its bounds. A file it does not know is tiled whole,
+  and the program says so.
+- `faa-charts`: crop boundaries, one entry per chart, in the text file
+  `charts.txt`, which is built into the crate and explains its own format.
+  A boundary is up to four limits, each a longitude or a latitude, and any
+  number of cut-outs, each a polygon. A chart is found by the name of its
+  file. The reader is our own, and the crate has no dependencies.
+- One chart is listed, the Washington sectional: a west limit at 79°W, a
+  south limit at 36°N, no limit on the north and east, and one cut-out for
+  the Norfolk inset.
+- `warp`: `Region`, a box less any number of polygon holes, and
+  `clear_outside`, which clears the pixels of a target window whose centers
+  lie outside a region.
+- `vigeo info` prints a known chart's boundary: its limits and cut-outs as
+  listed, and the whole of it as one polygon on the web map.
+- The comparison crops GDAL's side to the same polygon, and has three new
+  checks: no chart pixel outside the boundary, places measured on the sheet
+  that must be gone or still there, and two pictures against the tiles they
+  were cut from. A boundary one pixel tighter must fail.
+- `docs/cropping.md`, with pictures of the cropped chart and of its
+  south-west corner.
+
+Decided
+
+- North and east, the Washington sectional keeps all it prints, to the
+  paper's edge. It is not cut at its round limits of 40°N and 72°W.
+- The Norfolk inset is cut out. It would show Norfolk 340 km out to sea.
+- The crop is applied to each tile's pixels as the tile is reprojected, not
+  to the chart's pixels before, which is where the brief's pipeline has it.
+  A pixel of the highest zoom is kept when its center lies inside the
+  boundary. On the web map the two limits are then exact rows and columns,
+  and GDAL can be given the very same boundary.
+- Boundaries live in a text file inside `faa-charts`, with a reader of our
+  own. A chart is found by its file's name.
+- The thresholds stay as they are.
+- The crop leaves out the legend, the notes in the margins, the inset, and
+  the parts of labels that hang over the border line. That is accepted for
+  the tiles. The FAA's line about keeping all notations is to be taken up
+  again when tiles are published, in M12.
+- Two pictures are in the repo, 0.7 MB together.
+
+Verified, on the Washington sectional, edition 99
+
+- No legend, margin or inset pixel is in the tiles. Of 320,505,254 pixels
+  that show chart at zoom 12, none has its center outside the boundary.
+  Thirteen places measured on the sheet are gone: in the legend, in the
+  tables, in the margin beside each border line, in the inset and on its
+  frame. Seven places right beside them are still there.
+- 6,880 tiles over zooms 5 to 12, in a file of 243,852,153 bytes. Before
+  the crop it was 8,626 tiles and 276,312,209 bytes. Writing it took 70
+  seconds on one thread, against 90, with a peak of 14 MB of memory.
+- viGeo and GDAL hold the same tiles at every zoom.
+- At zoom 12, 0 of 330,956,800 pixels differ from GDAL's, the boundary and
+  the cut-out's edge included.
+- At the lower zooms 872,870 of 119,930,880 pixels differ from GDAL's, 0.7
+  percent, in 299 of 1,830 tiles. Every differing value is higher in
+  viGeo's tile, by 1 at zoom 11 and by at most 2 below. No alpha value
+  differs. The thresholds are the ones set in M7.
+- Given GDAL's own tiles of the zoom above, viGeo's averaging gives GDAL's
+  tile at every zoom but for means that end in exactly one half, which GDAL
+  has one lower in 852,834 of 2,002,116 cases. There is no other difference.
+- Of zoom 12's 6,391 tiles before the crop, 1,341 are gone and 199 changed,
+  which are the ones the boundary crosses. The other 4,851 are byte for
+  byte what they were.
+- With the boundary one pixel tighter, the boundary check fails: 15,672
+  chart pixels lie outside with the west limit moved, 20,806 with the south
+  limit, and 3,721 with the cut-out.
+- The lowest zoom is still 5, and the whole chart still fits two tiles
+  there.
+- The border lines lie on the round values. Each is two pixels wide and
+  centered on 79°W or 36°N within a third of a pixel, so the limit runs down
+  its middle and about one pixel's width of line stays in the tiles.
+- The example page shows the cropped chart: the legend and the tables are
+  gone, and the inset is a hole in the ocean.
+
+Found
+
+- GDAL has two rules for which pixels a polygon keeps. Its warper's cutline
+  keeps a pixel when its center is inside, as viGeo does. The newer
+  `gdal raster clip` keeps every pixel the polygon touches, by an option set
+  in its code that cannot be turned off: 853 pixels against 807 in a trial.
+  The plan was to use `clip`. The reference uses `gdalwarp -cutline`
+  instead, so that both sides have the rule the plan chose.
+- Four corners are not enough for the inset's cut-out. A cut-out's sides are
+  straight on the web map, and the frame's are straight on the sheet. Over
+  the frame's north and south sides, 106 km each, those two lines are 5.4
+  pixels apart in the middle, nearly the whole margin of six. Each of those
+  sides is now listed in four pieces, which brings the lines within half a
+  pixel. The west and east sides were within 0.2 of a pixel as they were.
+- The inset's frame is turned by a quarter of a degree against the chart's
+  pixels.
+- The inset lies 340 km east of Norfolk. The plan said 250 km.
+- The FAA's metadata file gives the bounds of the whole sheet, not of the
+  chart's body, so it cannot supply the boundary.
+- GDAL's warper adds a corner to a cutline at every pixel along its sides.
+  With sides that run to the edge of the web map that made millions of
+  corners, and the crop ran for more than three minutes before it was
+  stopped. On the raster's own projection the corners are not needed, and
+  with them turned off GDAL's whole side takes under a minute.
+- The crop gives the chart longer edges, and GDAL averages tiles beside an
+  edge in floating point. So slightly more pixels differ at the lower zooms
+  than before, 872,870 against 859,450, although there are fewer tiles.
+
+Limits
+
+- One chart has a boundary. The others get theirs with the sample set, in
+  M10.
+- Where two neighboring charts overlap is not settled. That is M11.
+- There is no option to give a boundary of your own.
+- A new edition of a chart may sit a pixel or two differently. The limits
+  are longitudes and latitudes and do not move. The cut-out has six pixels
+  of room around the inset's frame.
+- `vigeo-faa-charts` is not on crates.io, and the program now needs it. The
+  next release has to publish it too.
+- Not checked in CI yet: this is not pushed.
+
 ### M7 Zoom levels
 
 Added
