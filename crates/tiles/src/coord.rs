@@ -46,6 +46,17 @@ impl TileCoord {
     pub fn y(&self) -> u32 {
         self.y
     }
+
+    /// The tile one zoom out that covers this one. The tile of zoom 0 has
+    /// none.
+    pub fn parent(&self) -> Option<TileCoord> {
+        let z = self.z.checked_sub(1)?;
+        Some(TileCoord {
+            z,
+            x: self.x / 2,
+            y: self.y / 2,
+        })
+    }
 }
 
 #[cfg(test)]
@@ -80,5 +91,17 @@ mod tests {
         assert!(TileCoord::new(5, u32::MAX, 0).is_err());
         assert_eq!(TileCoord::new(31, 0, 0), Err(Error::InvalidZoom(31)));
         assert_eq!(TileCoord::new(255, 0, 0), Err(Error::InvalidZoom(255)));
+    }
+
+    #[test]
+    fn a_tile_has_one_parent_and_the_world_tile_has_none() {
+        let tile = |z, x, y| TileCoord::new(z, x, y).unwrap();
+        assert_eq!(tile(0, 0, 0).parent(), None);
+        // The four tiles of a block share their parent.
+        for (x, y) in [(1170, 1546), (1171, 1546), (1170, 1547), (1171, 1547)] {
+            assert_eq!(tile(12, x, y).parent(), Some(tile(11, 585, 773)));
+        }
+        assert_eq!(tile(12, 1172, 1546).parent(), Some(tile(11, 586, 773)));
+        assert_eq!(tile(1, 1, 0).parent(), Some(tile(0, 0, 0)));
     }
 }

@@ -128,6 +128,30 @@ mod tests {
     }
 
     #[test]
+    fn the_four_children_of_a_tile_have_four_ids_in_a_row() {
+        // Position p of a zoom lies in the tile at position p / 4 of the
+        // zoom before. So a zoom's tiles, taken in ID order, finish one
+        // parent before they start the next, and the parents come in ID
+        // order too.
+        for z in 1..=7u8 {
+            let count = 1u64 << (2 * u32::from(z));
+            for position in 0..count {
+                let child = tile_from_id(first_id(z) + position).unwrap();
+                let parent = tile_from_id(first_id(z - 1) + position / 4).unwrap();
+                assert_eq!(
+                    child.parent(),
+                    Some(parent),
+                    "position {position} of zoom {z}"
+                );
+            }
+        }
+        // And at the chart's own zoom, for one tile of the Washington chart.
+        let id = tile_id(tile(12, 1171, 1567));
+        let position = id - first_id(12);
+        assert_eq!(tile_id(tile(11, 585, 783)), first_id(11) + position / 4,);
+    }
+
+    #[test]
     fn the_corners_of_every_zoom_go_there_and_back() {
         for z in 0..=MAX_ZOOM {
             let last = (1u32 << z) - 1;

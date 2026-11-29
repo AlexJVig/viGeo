@@ -8,7 +8,8 @@
 //! - [`TileGrid`] does the grid's arithmetic: pixel sizes, a tile's bounds,
 //!   the tile at a position, and the block of tiles that covers a box.
 //! - [`full_detail_zoom`] and [`finest_pixel_size`] find the zoom that
-//!   matches a raster's own pixels.
+//!   matches a raster's own pixels, and [`fitting_zoom`] the zoom where a
+//!   set of zoom levels can stop.
 //! - [`tile_id`] and [`tile_from_id`] convert between an address and a
 //!   PMTiles tile ID.
 
@@ -22,4 +23,4 @@ pub use coord::{MAX_ZOOM, TileCoord};
 pub use error::Error;
 pub use grid::{TileGrid, TileRange};
 pub use tile_id::{tile_from_id, tile_id};
-pub use zoom::{finest_pixel_size, full_detail_zoom};
+pub use zoom::{finest_pixel_size, fitting_zoom, full_detail_zoom};
