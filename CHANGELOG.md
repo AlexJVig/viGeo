@@ -49,6 +49,10 @@ Verified, on the Washington sectional, edition 99
 - The example page shows the chart from the file, with the markers for DCA
   and ORF on their symbols. The PMTiles project's browser library, version
   4.5.0, reads the header, the metadata and the tiles.
+- The file opens in the PMTiles project's own viewer at pmtiles.io. The
+  owner dropped it on that page, opened at Washington National Airport at
+  zoom 12, and the chart shows. The browser used for the other checks does
+  not let a public site read a local address, so this one was his.
 - Ruby's built-in web server serves byte ranges. Python's does not.
 - The PMTiles specification is in the public domain, and no code was ported,
   so THIRD-PARTY-NOTICES does not change.
@@ -76,12 +80,6 @@ Found
   about zoom 6 for this chart. So it starts out empty. Opened with a map
   position in its address it stays there, and the README gives such an
   address. M7's zoomed-out levels will end this.
-
-Not checked
-
-- The file in the PMTiles project's own viewer at pmtiles.io. The browser
-  used for these checks does not let a public site read a local address.
-  The owner checks it by dropping the file on that page.
 
 Limits
 
