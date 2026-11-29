@@ -16,8 +16,10 @@
       pmtiles  a PMTiles file to show, for example ../out/washington.pmtiles
       tiles    without "pmtiles": the tile address pattern of a folder of
                tiles (default ../out/washington/{z}/{x}/{y}.png)
-      zoom     the zoom a folder's tiles were cut at (default 12). A PMTiles
-               file says its own zoom
+      zoom     the highest zoom of a folder's tiles (default 12)
+      minzoom  the lowest zoom of a folder's tiles (default: the same as
+               "zoom", so that only that zoom is shown). A PMTiles file says
+               its own zooms
       size     the tile size in pixels (default 256)
       lib      where the map library is loaded from (default: a public CDN)
       pmlib    where the PMTiles library is loaded from (default: a public CDN)
@@ -48,6 +50,7 @@
   #panel label { display: block; }
   #panel button { margin: 2px 2px 0 0; font: inherit; cursor: pointer; }
   #where { margin-top: 6px; font-variant-numeric: tabular-nums; }
+  #shown { font-variant-numeric: tabular-nums; }
   #note { margin-top: 6px; color: #555; }
   .airport { pointer-events: none; text-align: center; }
   .airport .ring {
@@ -70,6 +73,7 @@
   <label><input type="checkbox" id="show-grid" checked> Latitude and longitude lines, every 30&prime;</label>
   <div id="jump"></div>
   <div id="where">&nbsp;</div>
+  <div id="shown">&nbsp;</div>
   <div id="note">Not certified for navigation.</div>
 </div>
 <script>
@@ -96,7 +100,7 @@ sheet.href = library + '/maplibre-gl.css';
 document.head.appendChild(sheet);
 load(library + '/maplibre-gl.js', params.get('pmtiles') ? openFile : () => start(null), 'The map library');
 
-// Opens the PMTiles file far enough to learn its zoom, and lets the map
+// Opens the PMTiles file far enough to learn its zooms, and lets the map
 // library fetch tiles from it under addresses that begin with "pmtiles://".
 function openFile() {
   const pmLibrary = params.get('pmlib') || 'https://unpkg.com/pmtiles@4.5.0/dist';
@@ -126,7 +130,7 @@ function openFile() {
     const file = new pmtiles.PMTiles(source);
     protocol.add(file);
     file.getHeader().then(
-      (header) => start({ address: address, zoom: header.maxZoom }),
+      (header) => start({ address: address, zoom: header.maxZoom, minZoom: header.minZoom }),
       (error) => note('The PMTiles file could not be read: ' + error.message),
     );
   }, 'The PMTiles library');
@@ -137,14 +141,17 @@ function start(file) {
 const tiles = new URL(params.get('tiles') || '../out/washington/{z}/{x}/{y}.png', location.href).href
   .replaceAll('%7B', '{').replaceAll('%7D', '}');
 const tileZoom = file ? file.zoom : Number(params.get('zoom') || 12);
+const lowestTileZoom = file ? file.minZoom : Number(params.get('minzoom') || tileZoom);
 const tileSize = Number(params.get('size') || 256);
 const chart = file
   ? { type: 'raster', url: 'pmtiles://' + file.address, tileSize: tileSize }
-  : { type: 'raster', tiles: [tiles], tileSize: tileSize, minzoom: tileZoom, maxzoom: tileZoom };
+  : { type: 'raster', tiles: [tiles], tileSize: tileSize, minzoom: lowestTileZoom, maxzoom: tileZoom };
 
-// MapLibre counts zoom for 512-pixel tiles. At this map zoom one tile pixel
-// is one screen pixel.
-const nativeZoom = tileZoom - Math.log2(512 / tileSize);
+// MapLibre counts zoom for 512-pixel tiles. At "nativeZoom" one pixel of a
+// tile of the highest zoom is one screen pixel, and each zoom below it is
+// one map zoom further out.
+const mapZoomOffset = Math.log2(512 / tileSize);
+const nativeZoom = tileZoom - mapZoomOffset;
 
 // Airport reference points from the FAA's airport data pages (nfdc.faa.gov),
 // data effective 11/26/2026 to 12/24/2026. Longitude, then latitude.
@@ -179,7 +186,7 @@ const map = new maplibregl.Map({
   container: 'map',
   center: [-77.037721, 38.851440],
   zoom: nativeZoom,
-  minZoom: nativeZoom,
+  minZoom: lowestTileZoom - mapZoomOffset,
   maxZoom: nativeZoom + 3,
   hash: true,
   style: {
@@ -232,6 +239,16 @@ map.on('mousemove', (event) => {
   document.getElementById('where').textContent =
     Math.abs(lat).toFixed(5) + (lat < 0 ? ' S  ' : ' N  ') + Math.abs(lng).toFixed(5) + (lng < 0 ? ' W' : ' E');
 });
+// Which zoom's tiles the map is drawing: the nearest to the map's own zoom,
+// within the zooms there are.
+function showZoom() {
+  const wanted = Math.round(map.getZoom() + mapZoomOffset);
+  const drawn = Math.min(tileZoom, Math.max(lowestTileZoom, wanted));
+  document.getElementById('shown').textContent = 'Tiles of zoom ' + drawn
+    + (drawn === tileZoom ? ', full detail' : ', ' + (tileZoom - drawn) + ' out');
+}
+map.on('zoom', showZoom);
+showZoom();
 window.map = map;
 }
 </script>
