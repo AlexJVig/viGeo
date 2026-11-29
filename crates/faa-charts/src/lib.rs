@@ -1,3 +1,303 @@
 //! FAA chart list, crop boundaries and FAA quirks.
 //!
-//! Empty for now. Built in milestone M8.
+//! So far this holds crop boundaries. An FAA chart file shows more than the
+//! chart: a legend, tables and notes around it, and sometimes an inset map
+//! printed over it. Only the chart's main body is georeferenced. A
+//! [`Boundary`] says which part of a file is that body.
+//!
+//! The boundaries are kept in `charts.txt`, which is built into the crate
+//! and explains its own format. [`chart_named`] finds a chart by the name of
+//! its file, [`charts`] gives the whole list, and [`parse`] reads the same
+//! format from any text.
+//!
+//! Positions are longitudes and latitudes in degrees on the chart's own
+//! geographic system, with west and south negative.
+
+use std::fmt;
+
+/// The list that is built into the crate.
+const CHARTS: &str = include_str!("../charts.txt");
+
+/// One chart of the list.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Chart {
+    /// The name of the chart's file as the FAA publishes it, without the
+    /// ending. For example `Washington SEC`.
+    pub name: String,
+    pub boundary: Boundary,
+}
+
+/// The part of a chart file that is the chart's main body.
+///
+/// It is the area between up to four limits, less any cut-outs. A limit
+/// that is `None` leaves that side as the file has it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Boundary {
+    /// The western limit, a longitude.
+    pub west: Option<f64>,
+    /// The southern limit, a latitude.
+    pub south: Option<f64>,
+    /// The eastern limit, a longitude.
+    pub east: Option<f64>,
+    /// The northern limit, a latitude.
+    pub north: Option<f64>,
+    /// Areas inside the limits that are not part of the body, such as an
+    /// inset map. Each is a polygon, given by its corners in order as
+    /// `[longitude, latitude]`. The last corner joins the first.
+    pub cutouts: Vec<Vec<[f64; 2]>>,
+}
+
+/// Why a chart list could not be read.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Error {
+    /// The line at fault, counted from one.
+    pub line: usize,
+    /// What is wrong with it.
+    pub message: String,
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "line {}: {}", self.line, self.message)
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// The charts that are built into the crate.
+pub fn charts() -> Vec<Chart> {
+    parse(CHARTS).expect("a test reads the built-in list")
+}
+
+/// The built-in chart whose file has this name, without the ending. Upper
+/// and lower case count as the same. `None` when the list has no such chart.
+pub fn chart_named(name: &str) -> Option<Chart> {
+    charts()
+        .into_iter()
+        .find(|chart| chart.name.eq_ignore_ascii_case(name))
+}
+
+/// Reads a chart list in the format that `charts.txt` describes.
+pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
+    let mut charts: Vec<Chart> = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        let fail = |message: String| Error {
+            line: index + 1,
+            message,
+        };
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (word, rest) = match line.split_once(char::is_whitespace) {
+            Some((word, rest)) => (word, rest.trim()),
+            None => (line, ""),
+        };
+        if word == "chart" {
+            if rest.is_empty() {
+                return Err(fail("a chart needs a name".to_string()));
+            }
+            if charts
+                .iter()
+                .any(|chart| chart.name.eq_ignore_ascii_case(rest))
+            {
+                return Err(fail(format!("the chart {rest} is listed twice")));
+            }
+            charts.push(Chart {
+                name: rest.to_string(),
+                boundary: Boundary::default(),
+            });
+            continue;
+        }
+        let Some(chart) = charts.last_mut() else {
+            return Err(fail(format!("\"{word}\" comes before any chart")));
+        };
+        let boundary = &mut chart.boundary;
+        match word {
+            "west" | "east" => {
+                let value = number(rest, 180.0).map_err(fail)?;
+                let side = if word == "west" {
+                    &mut boundary.west
+                } else {
+                    &mut boundary.east
+                };
+                if side.replace(value).is_some() {
+                    return Err(fail(format!("the {word} limit is given twice")));
+                }
+                if let (Some(west), Some(east)) = (boundary.west, boundary.east)
+                    && west >= east
+                {
+                    return Err(fail("the west limit is not west of the east".to_string()));
+                }
+            }
+            "south" | "north" => {
+                let value = number(rest, 90.0).map_err(fail)?;
+                let side = if word == "south" {
+                    &mut boundary.south
+                } else {
+                    &mut boundary.north
+                };
+                if side.replace(value).is_some() {
+                    return Err(fail(format!("the {word} limit is given twice")));
+                }
+                if let (Some(south), Some(north)) = (boundary.south, boundary.north)
+                    && south >= north
+                {
+                    return Err(fail(
+                        "the south limit is not south of the north".to_string(),
+                    ));
+                }
+            }
+            "cutout" => boundary.cutouts.push(corners(rest).map_err(fail)?),
+            _ => return Err(fail(format!("\"{word}\" is not a word of this format"))),
+        }
+    }
+    Ok(charts)
+}
+
+/// One number of degrees, no farther from zero than `most`.
+fn number(text: &str, most: f64) -> Result<f64, String> {
+    match text.parse::<f64>() {
+        Ok(value) if value.abs() <= most => Ok(value),
+        Ok(_) => Err(format!("{text} is outside -{most} to {most} degrees")),
+        Err(_) => Err(format!("\"{text}\" is not a number")),
+    }
+}
+
+/// The corners of a cut-out: pairs of numbers with commas between them.
+fn corners(text: &str) -> Result<Vec<[f64; 2]>, String> {
+    let mut corners = Vec::new();
+    for corner in text.split(',') {
+        let mut numbers = corner.split_whitespace();
+        match (numbers.next(), numbers.next(), numbers.next()) {
+            (Some(longitude), Some(latitude), None) => {
+                corners.push([number(longitude, 180.0)?, number(latitude, 90.0)?]);
+            }
+            _ => {
+                return Err(format!(
+                    "the corner \"{}\" is not a longitude and a latitude",
+                    corner.trim()
+                ));
+            }
+        }
+    }
+    if corners.len() < 3 {
+        return Err("a cut-out needs three corners or more".to_string());
+    }
+    Ok(corners)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Boundary, Chart, chart_named, charts, parse};
+
+    #[test]
+    fn the_built_in_list_has_the_washington_sectional() {
+        let chart = chart_named("Washington SEC").expect("the chart is listed");
+        assert_eq!(chart.name, "Washington SEC");
+        assert_eq!(chart.boundary.west, Some(-79.0));
+        assert_eq!(chart.boundary.south, Some(36.0));
+        // The chart is printed to the paper's edge on these two sides.
+        assert_eq!(chart.boundary.east, None);
+        assert_eq!(chart.boundary.north, None);
+        // The Norfolk inset, which lies inside the limits.
+        assert_eq!(chart.boundary.cutouts.len(), 1);
+        assert_eq!(chart.boundary.cutouts[0].len(), 10);
+        for [longitude, latitude] in &chart.boundary.cutouts[0] {
+            assert!(*longitude > -79.0 && *latitude > 36.0);
+        }
+    }
+
+    #[test]
+    fn every_built_in_chart_has_a_boundary_that_crops() {
+        let charts = charts();
+        assert!(!charts.is_empty());
+        for chart in charts {
+            assert_ne!(chart.boundary, Boundary::default(), "{}", chart.name);
+        }
+    }
+
+    #[test]
+    fn a_chart_is_found_whatever_the_case_of_its_name() {
+        assert!(chart_named("washington sec").is_some());
+        assert!(chart_named("WASHINGTON SEC").is_some());
+        assert!(chart_named("Washington").is_none());
+        assert!(chart_named("Washington SEC.tif").is_none());
+        assert!(chart_named("").is_none());
+    }
+
+    #[test]
+    fn a_list_is_read_with_its_comments_and_empty_lines() {
+        let text = "\
+# Two charts.
+
+chart First One
+  west -10.5
+north 60
+
+chart Second
+cutout 1 2, 3 4 , 5 6
+cutout -1 -2,-3 -4,-5 -6,-7 -8
+";
+        assert_eq!(
+            parse(text).unwrap(),
+            vec![
+                Chart {
+                    name: "First One".to_string(),
+                    boundary: Boundary {
+                        west: Some(-10.5),
+                        north: Some(60.0),
+                        ..Boundary::default()
+                    },
+                },
+                Chart {
+                    name: "Second".to_string(),
+                    boundary: Boundary {
+                        cutouts: vec![
+                            vec![[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]],
+                            vec![[-1.0, -2.0], [-3.0, -4.0], [-5.0, -6.0], [-7.0, -8.0]],
+                        ],
+                        ..Boundary::default()
+                    },
+                },
+            ]
+        );
+        assert_eq!(parse("").unwrap(), vec![]);
+    }
+
+    #[test]
+    fn a_mistake_is_reported_with_its_line() {
+        let cases = [
+            ("west -79", 1, "before any chart"),
+            ("chart", 1, "needs a name"),
+            ("chart A\nchart a", 2, "listed twice"),
+            ("chart A\nwest -79\nwest -78", 3, "given twice"),
+            ("chart A\nwest seventy", 2, "not a number"),
+            ("chart A\nwest", 2, "not a number"),
+            ("chart A\nwest -181", 2, "outside"),
+            ("chart A\nsouth 91", 2, "outside"),
+            ("chart A\nsouth NaN", 2, "outside"),
+            ("chart A\nwest 5\neast 5", 3, "not west of"),
+            ("chart A\nnorth 30\nsouth 40", 3, "not south of"),
+            ("chart A\ncutout 1 2, 3 4", 2, "three corners"),
+            (
+                "chart A\ncutout 1 2, 3, 5 6",
+                2,
+                "not a longitude and a latitude",
+            ),
+            (
+                "chart A\ncutout 1 2 3, 4 5, 6 7",
+                2,
+                "not a longitude and a latitude",
+            ),
+            ("chart A\ncutout 1 2, 3 4, 5 95", 2, "outside"),
+            ("chart A\n\n# note\nsouthwest 3", 4, "not a word"),
+        ];
+        for (text, line, part) in cases {
+            let error = parse(text).expect_err(text);
+            assert_eq!(error.line, line, "{text}");
+            assert!(error.message.contains(part), "{text}: {}", error.message);
+            assert!(error.to_string().starts_with(&format!("line {line}: ")));
+        }
+    }
+}

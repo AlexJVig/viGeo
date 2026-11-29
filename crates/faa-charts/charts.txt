@@ -1,0 +1,38 @@
+# Crop boundaries of FAA charts.
+#
+# A chart file shows more than the chart: a legend, tables and notes around
+# it, and sometimes an inset map printed over it. A boundary says which part
+# of the file is the chart's main body.
+#
+# An entry starts with a "chart" line. It gives the chart's name, which is
+# the name of its file as the FAA publishes it, without the ending. The
+# lines after it belong to that chart:
+#
+#   west, south, east, north
+#       A limit, as a longitude or a latitude in degrees. A side that has no
+#       line here is left as the file has it.
+#   cutout
+#       An area inside the limits to leave out. It is a polygon, written as
+#       its corners in order, each a longitude and a latitude, with commas
+#       between the corners. A chart may have several. A side runs straight
+#       from corner to corner on the web map, so a long side that is
+#       straight on the sheet needs corners along the way.
+#
+# Positions are on the chart's own geographic system, with west and south
+# negative. Lines that start with "#" and empty lines are skipped.
+
+chart Washington SEC
+# The body's printed border lines lie on these two round values. Each line
+# is two pixels wide, and the limit runs down its middle.
+west -79
+south 36
+# On the north and east the chart is printed to the paper's edge, so those
+# sides have no limit.
+#
+# The Norfolk inset, a map at 1:250,000 printed over the ocean. The cut-out
+# runs six chart pixels outside the inset's frame, as measured on edition
+# 99. The frame's sides are straight on the sheet, and a cut-out's sides are
+# straight on the web map, which is not the same line. So the long north and
+# south sides are each given in four pieces: first the north side from west
+# to east, then the south side from east to west.
+cutout -73.0573 37.7786, -72.7552 37.7734, -72.4532 37.7674, -72.1511 37.7607, -71.8492 37.7532, -71.8887 36.7619, -72.1873 36.7693, -72.4860 36.7760, -72.7847 36.7819, -73.0835 36.7871

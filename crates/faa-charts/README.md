@@ -1,0 +1,32 @@
+# vigeo-faa-charts
+
+What [viGeo](https://github.com/AlexJVig/viGeo) knows about FAA raster
+charts. So far that is their crop boundaries.
+
+An FAA chart file shows more than the chart: a legend, tables and notes
+around it, and sometimes an inset map printed over it. A boundary says which
+part of the file is the chart's main body.
+
+- `charts.txt` lists the boundaries, one entry per chart, and explains its
+  own format. It is built into the crate.
+- `chart_named` finds a chart by the name of its file, without the ending.
+- `charts` gives the whole list, and `parse` reads the same format from any
+  text.
+
+A boundary is the area between up to four limits, each a longitude or a
+latitude, less any number of cut-outs, each a polygon of longitudes and
+latitudes. The crate only holds these numbers. Applying them to a raster is
+the job of `vigeo-warp` and the program.
+
+One chart is listed so far: the Washington sectional.
+
+No dependencies.
+
+## Status
+
+Early work. This is version 0.0.x, and the interfaces will change. The crate
+is not on crates.io yet.
+
+## License
+
+MIT. See `LICENSE`.
