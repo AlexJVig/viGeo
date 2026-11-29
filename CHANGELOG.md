@@ -73,6 +73,13 @@ Verified, on the Washington sectional, edition 99
 - The example page shows the file at every zoom from 12 to 5, with the
   airport markers on their symbols.
 - GDAL's `overview.cpp` and `rasterio.cpp` are MIT, by their own headers.
+- This is the first real file with leaf directories: its root holds three
+  entries, all pointing at leaves. The independent reader and the PMTiles
+  project's browser library both find every tile through them, the library
+  also when it reads the file as a local file, the way pmtiles.io does.
+- A small file from viGeo's writer, zooms 5 to 8, shows in the PMTiles
+  project's viewer at pmtiles.io as soon as it is dropped on a freshly
+  opened page.
 
 Found
 
@@ -94,11 +101,16 @@ Found
 - PMTiles has no field for the tile size, and a map takes a file's tiles as
   512 pixels unless told. The PMTiles project's viewer therefore draws
   these 256-pixel tiles twice as large.
+- That viewer moves to a file's area only when its address holds no map
+  position. Opened with an old position, or given a second file, it stays
+  where it was. At a view of the whole world it then shows nothing, because
+  the file's lowest zoom is 5, and "fit to bounds" brings the chart up.
 
 Not checked
 
-- The file in the PMTiles project's viewer at pmtiles.io. It should now
-  show the chart as soon as it opens. The owner checks it.
+- The real file in the PMTiles project's viewer at pmtiles.io. The browser
+  used for these checks cannot give that page a local file of 276 MB. The
+  owner checks it.
 - CI. It can be read only after a push.
 - Whether GDAL's own lower zooms are the same on CI's processor as on the
   Mac's. The thresholds do not depend on it.

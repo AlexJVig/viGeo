@@ -142,7 +142,11 @@ for reading the file, from a public CDN, so it needs internet. The comment
 at the top of the page lists its settings.
 
 The PMTiles project has a viewer of its own at <https://pmtiles.io>, which
-takes a file dropped on its page.
+takes a file dropped on its page. It moves to the file's area only when it
+is opened fresh. If its address holds a map position from an earlier visit,
+or a file is dropped on a page that already shows one, the map stays where
+it was and can come up empty: its "fit to bounds" button then brings the
+chart up.
 
 ## Sample chart
 
