@@ -8,15 +8,19 @@
 //!   it before any resampling that mixes pixels, because palette indexes
 //!   cannot be averaged.
 //! - [`outline_bounds`] finds the box a raster covers in another projection.
+//! - [`average_half_rgba8`] halves a raster by averaging, for the zoom levels
+//!   below full detail.
 //!
 //! Everything here works on any raster source and any pair of projections.
 //! The two projections are taken to be on the same datum.
 
+mod average;
 mod error;
 mod expand;
 mod near;
 mod outline;
 
+pub use average::average_half_rgba8;
 pub use error::Error;
 pub use expand::ExpandPalette;
 pub use near::{Target, source_positions, warp_near};

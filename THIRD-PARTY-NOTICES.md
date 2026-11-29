@@ -43,6 +43,12 @@ Files ported from, with the copyright lines of each:
 - `alg/gdalwarpkernel.cpp`, ported in `crates/warp/src/near.rs`
   - Copyright (c) 2003, Frank Warmerdam <warmerdam@pobox.com>
   - Copyright (c) 2008-2013, Even Rouault <even dot rouault at spatialys.com>
+- `gcore/overview.cpp`, ported in `crates/warp/src/average.rs`
+  - Copyright (c) 2000, Frank Warmerdam
+  - Copyright (c) 2007-2010, Even Rouault <even dot rouault at spatialys.com>
+- `gcore/rasterio.cpp`, ported in `crates/warp/src/average.rs`
+  - Copyright (c) 1998, Frank Warmerdam
+  - Copyright (c) 2007-2014, Even Rouault <even dot rouault at spatialys.com>
 
 Each of these files is marked `SPDX-License-Identifier: MIT`. The license
 text below is the "GDAL/OGR General" section of GDAL's `LICENSE.TXT`, word
