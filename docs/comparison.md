@@ -18,8 +18,8 @@ scripts/compare.sh
 
 `compare.sh` builds viGeo, has it write `out/compare/vigeo.pmtiles`, has
 GDAL make its reference tiles in `out/compare/gdal`, and runs the checks. It
-needs cargo and a running Docker, and takes about four minutes. CI runs the
-same script in its "GDAL comparison" job.
+needs cargo and a running Docker, and takes about two and a half minutes on
+a recent Mac. CI runs the same script in its "GDAL comparison" job.
 
 GDAL is version 3.13.3 with PROJ 9.8.1, from the container image
 `ghcr.io/osgeo/gdal:alpine-small-3.13.3`. On 2026-11-28 that tag's digest
