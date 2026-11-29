@@ -9,15 +9,17 @@
 # - every pixel projected, with no interpolation of positions,
 # - the one no-shift operation that scripts/gdal-no-shift.sh describes,
 # - the palette expanded to full color with transparency,
-# - one zoom, given here, in 256-pixel tiles,
+# - the zooms given here, in 256-pixel tiles,
+# - each zoom below the highest made from the zoom above it by averaging,
 # - blank tiles not written.
 #
 # "gdal raster tile" always interpolates positions within an eighth of a
 # pixel and takes no coordinate operation, so the work is done in two steps.
 # "gdal raster reproject" first makes one raster that lies exactly on the
-# zoom's pixel grid, over whole tiles. "gdal raster tile" then only cuts it.
+# highest zoom's pixel grid, over whole tiles. "gdal raster tile" then only
+# cuts it, and builds the lower zooms from those tiles.
 #
-# Usage: scripts/gdal-tiles.sh <chart.tif> <zoom> <folder>
+# Usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <folder>
 # Needs: bash and a running Docker. The folder must be new or empty.
 
 set -euo pipefail
@@ -25,26 +27,27 @@ set -euo pipefail
 image="ghcr.io/osgeo/gdal:alpine-small-3.13.3"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-if [[ $# -ne 3 || ! -f "$1" || ! "$2" =~ ^[0-9]+$ ]]; then
-  echo "usage: scripts/gdal-tiles.sh <chart.tif> <zoom> <folder>" >&2
+if [[ $# -ne 4 || ! -f "$1" || ! "$2" =~ ^[0-9]+$ || ! "$3" =~ ^[0-9]+$ || "$2" -gt "$3" ]]; then
+  echo "usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <folder>" >&2
   exit 2
 fi
 
 dir="$(cd "$(dirname "$1")" && pwd)"
 file="$(basename "$1")"
-zoom="$2"
+min_zoom="$2"
+zoom="$3"
 
 # An old run's tiles must not be mixed with this run's.
-if [[ -d "$3" && -n "$(ls -A "$3")" ]]; then
-  echo "error: the folder $3 is not empty: choose a new one or remove it first" >&2
+if [[ -d "$4" && -n "$(ls -A "$4")" ]]; then
+  echo "error: the folder $4 is not empty: choose a new one or remove it first" >&2
   exit 1
 fi
-mkdir -p "$3"
-out="$(cd "$3" && pwd)"
+mkdir -p "$4"
+out="$(cd "$4" && pwd)"
 
 # The tiles belong to whoever runs this, not to the container's root.
 docker run --rm -i --network none --user "$(id -u):$(id -g)" \
-  --env CHART="/data/${file}" --env ZOOM="${zoom}" \
+  --env CHART="/data/${file}" --env ZOOM="${zoom}" --env MIN_ZOOM="${min_zoom}" \
   --volume "${dir}:/data:ro" \
   --volume "${root}/scripts:/scripts:ro" \
   --volume "${out}:/out" \
@@ -94,9 +97,10 @@ gdal raster pipeline \
     --bbox "${box% *}" --size "${box#* }" ! \
   write /tmp/reference.tif --co COMPRESS=LZW --co TILED=YES >&2
 
-# Step 2: cut it into tiles.
+# Step 2: cut it into tiles, and average them down to the lowest zoom.
 gdal raster tile /tmp/reference.tif /out --resampling nearest \
-  --min-zoom "${ZOOM}" --max-zoom "${ZOOM}" --tile-size 256 \
+  --overview-resampling average \
+  --min-zoom "${MIN_ZOOM}" --max-zoom "${ZOOM}" --tile-size 256 \
   --skip-blank --webviewer none >&2
 
 echo "$(find /out -name '*.png' | wc -l) tiles"

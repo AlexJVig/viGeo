@@ -1,6 +1,6 @@
 //! viGeo against GDAL, on the real Washington sectional.
 //!
-//! Three comparisons with GDAL 3.13.3 and one with viGeo's own earlier
+//! Four comparisons with GDAL 3.13.3 and two with viGeo's own earlier
 //! output. `docs/comparison.md` says how both sides are set up and where
 //! the thresholds come from.
 //!
@@ -9,25 +9,33 @@
 //!    pixel. GDAL's answers are in `reference/washington-ed99.positions.txt`,
 //!    made by `scripts/gdal-positions.sh`.
 //! 2. Structure. viGeo's PMTiles file and GDAL's folder must hold the same
-//!    set of tiles.
-//! 3. Pixels. Each tile's decoded pixels must be the same as GDAL's.
-//! 4. Snapshot. Each tile's bytes, and the PMTiles file as a whole, must be
+//!    set of tiles, at every zoom.
+//! 3. Pixels. At the highest zoom each tile's decoded pixels must be the
+//!    same as GDAL's. At each lower zoom a value may lie above GDAL's by one
+//!    for every zoom below the highest, and nothing else may differ.
+//! 4. Averaging. GDAL's tiles of each lower zoom must be what viGeo's
+//!    averaging makes of GDAL's own tiles of the zoom above, but for means
+//!    that end in exactly one half, which GDAL sometimes takes down.
+//! 5. Snapshot. Each tile's bytes, and the PMTiles file as a whole, must be
 //!    the ones in `reference/washington-ed99.tiles.txt`, so that any change
 //!    in viGeo's output is noticed.
+//! 6. Pictures. The pictures of three zooms in `docs/zoom-levels/` must be
+//!    what the tiles show now.
 //!
 //! viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes,
 //! through the `pmtiles` crate, which shares no code with viGeo's writer.
 //!
 //! The comparisons are themselves checked: with viGeo's side moved by one
-//! pixel, the position and the pixel comparison must both fail.
+//! pixel, the position comparison must fail, and the pixel comparison must
+//! fail at every zoom.
 //!
 //! The chart and the tiles are not in the repo, so these tests only run on
 //! request. This makes both tile sets and then runs them:
 //!
 //!     scripts/compare.sh
 //!
-//! After a change in viGeo's output that is meant, the snapshot is remade
-//! with:
+//! After a change in viGeo's output that is meant, the snapshot and the
+//! pictures are remade with:
 //!
 //!     VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
 
@@ -44,7 +52,7 @@ use pmtiles::PmTilesReader;
 use vigeo_core::{GeoTransform, RasterSource};
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_proj::{WebMercator, projection_for};
-use vigeo_warp::{Target, source_positions};
+use vigeo_warp::{Target, average_half_rgba8, source_positions};
 
 use common::{chart, repo};
 
@@ -53,9 +61,19 @@ use common::{chart, repo};
 /// run measured 2.6e-10.
 const POSITION_TOLERANCE: f64 = 1e-6;
 
-/// The number of tile pixels that may differ from GDAL's, over all tiles.
-/// The first run measured none in 418,840,576.
+/// The number of tile pixels that may differ from GDAL's at the highest
+/// zoom, the one cut from the chart. The first run measured none in
+/// 418,840,576.
 const MAX_DIFFERENT_PIXELS: u64 = 0;
+
+/// How far one of a pixel's values may lie above GDAL's at a lower zoom, for
+/// each zoom below the highest: 1 at the first, 2 at the second, and so on.
+/// GDAL takes some means that end in exactly one half down where viGeo takes
+/// them up, and a zoom made from tiles that differ by so much can differ by
+/// one more. Nothing else may differ: no value may be lower than GDAL's, and
+/// no alpha value may differ at all. The first run measured 1 at zoom 11 and
+/// 2 at each zoom from 10 down to 5.
+const MAX_VALUE_DIFFERENCE_PER_ZOOM: u8 = 1;
 
 /// Whether a count of differing pixels is within the threshold. It says "at
 /// most", so that it stays right if the threshold is ever raised above zero.
@@ -350,20 +368,79 @@ fn same(a: &[u8], b: &[u8]) -> bool {
     (a[3] == 0 && b[3] == 0) || a == b
 }
 
+/// One zoom's pixels against GDAL's.
 #[derive(Clone, Copy, Default)]
-struct Count {
+struct ZoomCount {
+    tiles: u64,
     compared: u64,
     different: u64,
+    /// Of the differing pixels, those where one side has chart and the
+    /// other has none.
+    chart_on_one_side: u64,
+    /// The largest difference in any one of a pixel's four values.
+    largest: u8,
+    /// Of the differing pixels' values: how many are higher in viGeo's
+    /// tile, how many lower, and how many of either are alpha values.
+    higher: u64,
+    lower: u64,
+    alpha: u64,
 }
 
-impl Count {
-    fn add(&mut self, a: &[u8], b: &[u8]) {
+impl ZoomCount {
+    fn add(&mut self, ours: &[u8; 4], theirs: &[u8; 4]) {
         self.compared += 1;
-        self.different += u64::from(!same(a, b));
+        if same(ours, theirs) {
+            return;
+        }
+        self.different += 1;
+        self.chart_on_one_side += u64::from(ours[3] == 0 || theirs[3] == 0);
+        for (band, (ours, theirs)) in ours.iter().zip(theirs).enumerate() {
+            self.largest = self.largest.max(ours.abs_diff(*theirs));
+            self.higher += u64::from(ours > theirs);
+            self.lower += u64::from(ours < theirs);
+            self.alpha += u64::from(band == 3 && ours != theirs);
+        }
     }
 
     fn share(&self) -> f64 {
         100.0 * self.different as f64 / self.compared as f64
+    }
+
+    /// Whether this zoom is within the thresholds, and if not, why not.
+    /// `top` is the highest zoom, the one with full detail.
+    fn verdict(&self, z: u8, top: u8) -> Result<(), String> {
+        if self.compared == 0 {
+            return Err("there are no pixels to compare".to_string());
+        }
+        if z == top {
+            return match within_threshold(self.different) {
+                true => Ok(()),
+                false => Err(format!(
+                    "{} pixels differ, and {MAX_DIFFERENT_PIXELS} may",
+                    self.different
+                )),
+            };
+        }
+        let allowed = (top - z).saturating_mul(MAX_VALUE_DIFFERENCE_PER_ZOOM);
+        if self.chart_on_one_side > 0 {
+            return Err(format!(
+                "{} pixels have chart on one side only",
+                self.chart_on_one_side
+            ));
+        }
+        if self.alpha > 0 {
+            return Err(format!("{} alpha values differ", self.alpha));
+        }
+        if self.lower > 0 {
+            return Err(format!("{} values are lower than GDAL's", self.lower));
+        }
+        if self.largest > allowed {
+            return Err(format!(
+                "a value differs by {}, and {allowed} is allowed",
+                self.largest
+            ));
+        }
+        Ok(())
     }
 }
 
@@ -374,18 +451,15 @@ struct Comparison {
     gdal_zooms: (u8, u8),
     only_vigeo: Vec<Address>,
     only_gdal: Vec<Address>,
-    /// The tiles both have, and their pixels as they are.
+    /// The tiles both have, and their pixels as they are, zoom by zoom.
     shared: usize,
-    as_they_are: Count,
-    /// Of the differing pixels, those where one side has chart and the
-    /// other has none.
-    chart_on_one_side: u64,
+    as_they_are: BTreeMap<u8, ZoomCount>,
     /// The tiles with differing pixels, and how many each has.
     tiles_that_differ: Vec<(Address, u64)>,
     /// The same pixels with viGeo's tiles moved one pixel east, and one
     /// pixel south.
-    moved_east: Count,
-    moved_south: Count,
+    moved_east: BTreeMap<u8, ZoomCount>,
+    moved_south: BTreeMap<u8, ZoomCount>,
 }
 
 /// Made once, for all the tests that need it: it reads every tile of both
@@ -409,11 +483,10 @@ static COMPARISON: LazyLock<Comparison> = LazyLock::new(|| {
             .copied()
             .collect(),
         shared: 0,
-        as_they_are: Count::default(),
-        chart_on_one_side: 0,
+        as_they_are: BTreeMap::new(),
         tiles_that_differ: Vec::new(),
-        moved_east: Count::default(),
-        moved_south: Count::default(),
+        moved_east: BTreeMap::new(),
+        moved_south: BTreeMap::new(),
     };
 
     for &tile in &vigeo.tiles {
@@ -430,29 +503,25 @@ static COMPARISON: LazyLock<Comparison> = LazyLock::new(|| {
             let at = (y * TILE + x) * 4;
             [pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]]
         };
-        let before = comparison.as_they_are.different;
+        let as_they_are = comparison.as_they_are.entry(tile.0).or_default();
+        let moved_east = comparison.moved_east.entry(tile.0).or_default();
+        let moved_south = comparison.moved_south.entry(tile.0).or_default();
+        as_they_are.tiles += 1;
+        let before = as_they_are.different;
         for y in 0..TILE {
             for x in 0..TILE {
                 let theirs_here = pixel(&theirs, x, y);
-                let ours_here = pixel(&ours, x, y);
-                comparison.as_they_are.add(&ours_here, &theirs_here);
-                if !same(&ours_here, &theirs_here) && (ours_here[3] == 0 || theirs_here[3] == 0) {
-                    comparison.chart_on_one_side += 1;
-                }
+                as_they_are.add(&pixel(&ours, x, y), &theirs_here);
                 // Moved east, a pixel shows what was one place to its west.
                 if x > 0 {
-                    comparison
-                        .moved_east
-                        .add(&pixel(&ours, x - 1, y), &theirs_here);
+                    moved_east.add(&pixel(&ours, x - 1, y), &theirs_here);
                 }
                 if y > 0 {
-                    comparison
-                        .moved_south
-                        .add(&pixel(&ours, x, y - 1), &theirs_here);
+                    moved_south.add(&pixel(&ours, x, y - 1), &theirs_here);
                 }
             }
         }
-        let different = comparison.as_they_are.different - before;
+        let different = as_they_are.different - before;
         if different > 0 {
             comparison.tiles_that_differ.push((tile, different));
         }
@@ -491,46 +560,219 @@ fn the_same_tiles_as_gdal() {
 #[ignore = "needs both tile sets: run scripts/compare.sh"]
 fn the_same_pixels_as_gdal() {
     let comparison = &*COMPARISON;
-    let count = comparison.as_they_are;
+    let top = comparison.vigeo_zooms.1;
+    let all =
+        |pick: fn(&ZoomCount) -> u64| -> u64 { comparison.as_they_are.values().map(pick).sum() };
     println!(
         "pixels: {} of {} differ from GDAL's, in {} tiles; {} of them have chart on one side only",
-        count.different,
-        count.compared,
+        all(|zoom| zoom.different),
+        all(|zoom| zoom.compared),
         comparison.tiles_that_differ.len(),
-        comparison.chart_on_one_side
+        all(|zoom| zoom.chart_on_one_side)
     );
+    for (z, zoom) in comparison.as_they_are.iter().rev() {
+        println!(
+            "  zoom {z}: {} tiles, {} of {} pixels differ, {:.4} percent, by at most {}; \
+             values higher than GDAL's {}, lower {}, alpha values {}",
+            zoom.tiles,
+            zoom.different,
+            zoom.compared,
+            zoom.share(),
+            zoom.largest,
+            zoom.higher,
+            zoom.lower,
+            zoom.alpha
+        );
+    }
     let mut worst = comparison.tiles_that_differ.clone();
     worst.sort_by_key(|&(_, different)| std::cmp::Reverse(different));
     for (tile, different) in worst.iter().take(8) {
         println!("  {}: {different}", name(*tile));
     }
-    assert!(count.compared > 0, "there are no pixels to compare");
-    assert!(
-        within_threshold(count.different),
-        "{} pixels differ, and {MAX_DIFFERENT_PIXELS} may",
-        count.different
-    );
+    assert!(comparison.as_they_are.contains_key(&top));
+    for (z, zoom) in &comparison.as_they_are {
+        if let Err(why) = zoom.verdict(*z, top) {
+            panic!("zoom {z}: {why}");
+        }
+    }
 }
 
 #[test]
 #[ignore = "needs both tile sets: run scripts/compare.sh"]
 fn a_one_pixel_offset_in_the_tiles_fails() {
     let comparison = &*COMPARISON;
-    for (direction, count) in [
-        ("east", comparison.moved_east),
-        ("south", comparison.moved_south),
+    let top = comparison.vigeo_zooms.1;
+    for (direction, moved) in [
+        ("east", &comparison.moved_east),
+        ("south", &comparison.moved_south),
     ] {
-        println!(
-            "pixels, one pixel {direction}: {} of {} differ from GDAL's, {:.1} percent",
-            count.different,
-            count.compared,
-            count.share()
-        );
-        assert!(
-            !within_threshold(count.different),
-            "moved one pixel {direction}, the comparison still passes"
-        );
+        assert_eq!(moved.len(), comparison.as_they_are.len());
+        // Every zoom must fail on its own, by its own thresholds.
+        for (z, zoom) in moved.iter().rev() {
+            println!(
+                "pixels, one pixel {direction}, zoom {z}: {} of {} differ from GDAL's, {:.1} percent",
+                zoom.different,
+                zoom.compared,
+                zoom.share()
+            );
+            assert!(
+                zoom.verdict(*z, top).is_err(),
+                "moved one pixel {direction}, zoom {z} still passes"
+            );
+        }
     }
+}
+
+// The lower zooms
+
+/// GDAL's tiles of one lower zoom against viGeo's averaging of GDAL's own
+/// tiles of the zoom above.
+#[derive(Clone, Copy, Default)]
+struct AverageCount {
+    tiles: u64,
+    /// Color values whose exact mean ends in one half, in tiles that GDAL
+    /// averages in floating point: those with transparent pixels in or
+    /// beside them.
+    halves: u64,
+    /// Of those, the ones GDAL has one lower than viGeo's averaging.
+    halves_lower: u64,
+    /// Every other difference. None is expected.
+    other: u64,
+}
+
+/// Four tiles of the zoom above laid two by two, as red, green, blue and
+/// alpha. A tile GDAL did not write is transparent.
+fn gdal_mosaic(gdal: &BTreeMap<Address, PathBuf>, (z, x, y): Address) -> Vec<u8> {
+    let mut mosaic = vec![0u8; 4 * TILE * TILE * 4];
+    for (slot, child) in [(0, 0), (1, 0), (0, 1), (1, 1)].into_iter().enumerate() {
+        let Some(file) = gdal.get(&(z + 1, 2 * x + child.0, 2 * y + child.1)) else {
+            continue;
+        };
+        let pixels = decode(&fs::read(file).unwrap(), &file.display().to_string());
+        let (column, line) = (slot % 2, slot / 2);
+        for row in 0..TILE {
+            let to = ((line * TILE + row) * 2 * TILE + column * TILE) * 4;
+            mosaic[to..to + TILE * 4].copy_from_slice(&pixels[row * TILE * 4..][..TILE * 4]);
+        }
+    }
+    mosaic
+}
+
+#[test]
+#[ignore = "needs GDAL's tiles: run scripts/compare.sh"]
+fn gdals_lower_zooms_are_vigeos_average_of_the_zoom_above() {
+    let gdal = tiles_in(&gdal_folder());
+    let top = gdal.keys().map(|tile| tile.0).max().unwrap();
+    let mut by_zoom: BTreeMap<u8, AverageCount> = BTreeMap::new();
+
+    // Every tile that has a tile above it in GDAL's set, whether or not
+    // GDAL wrote it.
+    let parents: BTreeSet<Address> = gdal
+        .keys()
+        .filter(|tile| tile.0 > 0)
+        .map(|&(z, x, y)| (z - 1, x / 2, y / 2))
+        .collect();
+    let lowest = gdal.keys().map(|tile| tile.0).min().unwrap();
+    let mut ours = vec![0u8; TILE * TILE * 4];
+    for &tile in parents.iter().filter(|tile| tile.0 >= lowest) {
+        let mosaic = gdal_mosaic(&gdal, tile);
+        average_half_rgba8(&mosaic, TILE, TILE, &mut ours);
+        let blank = ours.as_chunks::<4>().0.iter().all(|pixel| pixel[3] == 0);
+        // The same tiles are written: all but the ones with nothing in them.
+        assert_eq!(
+            gdal.contains_key(&tile),
+            !blank,
+            "{}: GDAL and viGeo's averaging disagree on whether it is blank",
+            name(tile)
+        );
+        let Some(file) = gdal.get(&tile) else {
+            continue;
+        };
+        let theirs = decode(&fs::read(file).unwrap(), &file.display().to_string());
+        let count = by_zoom.entry(tile.0).or_default();
+        count.tiles += 1;
+
+        for line in 0..TILE {
+            for pixel in 0..TILE {
+                let at = (line * TILE + pixel) * 4;
+                let (ours, theirs) = (&ours[at..at + 4], &theirs[at..at + 4]);
+                // The four pixels this one is the mean of.
+                let block = [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| {
+                    let from = ((2 * line + dy) * 2 * TILE + 2 * pixel + dx) * 4;
+                    &mosaic[from..from + 4]
+                });
+                let counted = block.iter().filter(|source| source[3] != 0).count() as u32;
+                for band in 0..4 {
+                    let sum: u32 = block
+                        .iter()
+                        .filter(|source| source[3] != 0)
+                        .map(|source| u32::from(source[band]))
+                        .sum();
+                    let half = band < 3 && counted > 0 && 2 * (sum % counted) == counted;
+                    if ours[band] == theirs[band] {
+                        continue;
+                    }
+                    if half && theirs[band] + 1 == ours[band] {
+                        count.halves_lower += 1;
+                    } else {
+                        count.other += 1;
+                    }
+                }
+            }
+        }
+        // How many such halves this tile has, if GDAL can have taken any
+        // of them down. A tile it averages in whole numbers never does.
+        count.halves += halves_in(&mosaic);
+    }
+
+    for (z, count) in by_zoom.iter().rev() {
+        println!(
+            "averaging, zoom {z} from GDAL's zoom {}: {} tiles; of {} means ending in one half, \
+             GDAL has {} one lower; other differences {}",
+            z + 1,
+            count.tiles,
+            count.halves,
+            count.halves_lower,
+            count.other
+        );
+        assert_eq!(count.other, 0, "zoom {z}");
+    }
+    assert_eq!(
+        by_zoom.keys().copied().collect::<Vec<u8>>(),
+        (lowest..top).collect::<Vec<u8>>()
+    );
+}
+
+/// The number of color values in a tile whose exact mean ends in one half,
+/// counted only when the tile's four tiles above hold a transparent pixel.
+fn halves_in(mosaic: &[u8]) -> u64 {
+    if mosaic
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .all(|pixel| pixel[3] == 255)
+    {
+        return 0;
+    }
+    let mut halves = 0;
+    for line in 0..TILE {
+        for pixel in 0..TILE {
+            let block = [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| {
+                let from = ((2 * line + dy) * 2 * TILE + 2 * pixel + dx) * 4;
+                &mosaic[from..from + 4]
+            });
+            let counted = block.iter().filter(|source| source[3] != 0).count() as u32;
+            for band in 0..3 {
+                let sum: u32 = block
+                    .iter()
+                    .filter(|source| source[3] != 0)
+                    .map(|source| u32::from(source[band]))
+                    .sum();
+                halves += u64::from(counted > 0 && 2 * (sum % counted) == counted);
+            }
+        }
+    }
+    halves
 }
 
 // Snapshot
@@ -626,4 +868,76 @@ fn the_same_tiles_as_the_snapshot() {
         list(gone),
         list(changed)
     );
+}
+
+// Pictures
+
+/// Where the pictures of the zoom levels are centered: Washington National
+/// Airport, by its longitude and latitude.
+const PICTURE_CENTER: (f64, f64) = (-77.037721, 38.851440);
+
+/// The width and height of a picture, in pixels: two tiles.
+const PICTURE: usize = 2 * TILE;
+
+/// A square of the map at one zoom, cut out of viGeo's tiles as they are
+/// and written as one PNG file.
+fn picture(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
+    // The center's place on the zoom's grid of pixels, by the web map
+    // grid's usual formulas.
+    let side = f64::from(1u32 << z) * TILE as f64;
+    let latitude = PICTURE_CENTER.1.to_radians();
+    let x = (PICTURE_CENTER.0 + 180.0) / 360.0 * side;
+    let y =
+        (1.0 - (latitude.tan() + 1.0 / latitude.cos()).ln() / std::f64::consts::PI) / 2.0 * side;
+    let (left, top) = (
+        x.round() as usize - PICTURE / 2,
+        y.round() as usize - PICTURE / 2,
+    );
+
+    let mut tiles: BTreeMap<(u32, u32), Vec<u8>> = BTreeMap::new();
+    let mut pixels = vec![0u8; PICTURE * PICTURE * 4];
+    for line in 0..PICTURE {
+        for pixel in 0..PICTURE {
+            let (at_x, at_y) = (left + pixel, top + line);
+            let tile = ((at_x / TILE) as u32, (at_y / TILE) as u32);
+            let decoded = tiles.entry(tile).or_insert_with(|| {
+                let address = (z, tile.0, tile.1);
+                assert!(vigeo.tiles.contains(&address), "{}", name(address));
+                decode(
+                    &(vigeo.read)(address),
+                    &format!("viGeo's {}", name(address)),
+                )
+            });
+            let from = ((at_y % TILE) * TILE + at_x % TILE) * 4;
+            let to = (line * PICTURE + pixel) * 4;
+            pixels[to..to + 4].copy_from_slice(&decoded[from..from + 4]);
+        }
+    }
+    vigeo_format_png::encode_rgba8(PICTURE as u32, PICTURE as u32, &pixels).unwrap()
+}
+
+#[test]
+#[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
+fn the_pictures_of_the_zoom_levels_show_the_tiles() {
+    let vigeo = vigeo_file();
+    let top = vigeo.zooms.1;
+    let remake = std::env::var_os("VIGEO_REMAKE_SNAPSHOT").is_some();
+    // Full detail, and one and two levels out.
+    for z in [top, top - 1, top - 2] {
+        let path = repo().join(format!("docs/zoom-levels/washington-zoom-{z}.png"));
+        let now = picture(&vigeo, z);
+        if remake {
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, &now).unwrap();
+            println!("pictures: remade {} of {} bytes", path.display(), now.len());
+            continue;
+        }
+        let saved = fs::read(&path).unwrap_or_else(|_| panic!("{} is missing", path.display()));
+        println!("pictures: zoom {z}, {} bytes", now.len());
+        assert!(
+            saved == now,
+            "{} no longer shows the tiles: remake the snapshot",
+            path.display()
+        );
+    }
 }

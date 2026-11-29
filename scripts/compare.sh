@@ -29,15 +29,15 @@ cargo build --release --locked -p vigeo
 rm -rf "${out}/vigeo.pmtiles" "${out}/vigeo" "${out}/gdal"
 mkdir -p "${out}"
 
-# viGeo writes one PMTiles file. Its last line of output names the zoom it
-# chose, and GDAL is given that zoom.
+# viGeo writes one PMTiles file. Its last line of output names the zooms it
+# chose, and GDAL is given the same ones.
 summary="$(target/release/vigeo tile "${chart}" "${out}/vigeo.pmtiles")"
 echo "${summary}"
-zoom="$(printf '%s\n' "${summary}" | sed -n 's/^zoom \([0-9]*\),.*/\1/p')"
-if [[ -z "${zoom}" ]]; then
-  echo "error: vigeo did not say which zoom it chose" >&2
+zooms="$(printf '%s\n' "${summary}" | sed -n 's/^zooms \([0-9]*\) to \([0-9]*\),.*/\1 \2/p')"
+if [[ -z "${zooms}" ]]; then
+  echo "error: vigeo did not say which zooms it chose" >&2
   exit 1
 fi
-scripts/gdal-tiles.sh "${chart}" "${zoom}" "${out}/gdal"
+scripts/gdal-tiles.sh "${chart}" "${zooms% *}" "${zooms#* }" "${out}/gdal"
 
 cargo test --release --locked -p vigeo --test against_gdal -- --include-ignored --nocapture
