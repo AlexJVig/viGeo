@@ -5,23 +5,35 @@
 <title>viGeo tile viewer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--
-  A bare page for looking at tiles made by "vigeo tile".
+  A bare page for looking at tiles made by "vigeo tile", as one PMTiles file
+  or as a folder.
 
   Serve the repo's top folder with any static web server, for example
       python3 -m http.server 8000
   and open http://localhost:8000/viewer/
 
   Settings, as query parameters:
-      tiles   the tile address pattern (default ../out/washington/{z}/{x}/{y}.png)
-      zoom    the zoom the tiles were cut at (default 12)
-      size    the tile size in pixels (default 256)
-      lib     where the map library is loaded from (default: a public CDN)
+      pmtiles  a PMTiles file to show, for example ../out/washington.pmtiles
+      tiles    without "pmtiles": the tile address pattern of a folder of
+               tiles (default ../out/washington/{z}/{x}/{y}.png)
+      zoom     the zoom a folder's tiles were cut at (default 12). A PMTiles
+               file says its own zoom
+      size     the tile size in pixels (default 256)
+      lib      where the map library is loaded from (default: a public CDN)
+      pmlib    where the PMTiles library is loaded from (default: a public CDN)
 
-  The map library is MapLibre GL JS. By default it comes from a public CDN,
-  so the page needs internet. To work without, put the library's
+  A PMTiles file is read a few bytes at a time, with byte range requests, so
+  the web server must support those. Python's http.server does not. Ruby's
+  does:
+      ruby -run -e httpd . -p 8000
+
+  The map library is MapLibre GL JS, and a PMTiles file is read with the
+  pmtiles library from the PMTiles project. By default both come from a
+  public CDN, so the page needs internet. To work without, put MapLibre's
   maplibre-gl.js and maplibre-gl.css in a folder and give that folder as
-  "lib". The library is used by this page only. Nothing in viGeo's code
-  depends on it.
+  "lib", and put pmtiles.js in a folder and give that as "pmlib". The
+  libraries are used by this page only. Nothing in viGeo's code depends on
+  them.
 
   The output is not certified for navigation.
 -->
@@ -63,25 +75,72 @@
 <script>
 const params = new URLSearchParams(location.search);
 
-// Load the map library, then draw the map.
+function note(text) {
+  document.getElementById('note').textContent = text;
+}
+
+function load(address, then, what) {
+  const script = document.createElement('script');
+  script.src = address;
+  script.onload = then;
+  script.onerror = () => note(what + ' could not be loaded from ' + address);
+  document.head.appendChild(script);
+}
+
+// Load the map library, then the PMTiles library if a PMTiles file is asked
+// for, then draw the map.
 const library = params.get('lib') || 'https://unpkg.com/maplibre-gl@5.24.1/dist';
 const sheet = document.createElement('link');
 sheet.rel = 'stylesheet';
 sheet.href = library + '/maplibre-gl.css';
 document.head.appendChild(sheet);
-const script = document.createElement('script');
-script.src = library + '/maplibre-gl.js';
-script.onload = start;
-script.onerror = () => {
-  document.getElementById('note').textContent = 'The map library could not be loaded from ' + library;
-};
-document.head.appendChild(script);
+load(library + '/maplibre-gl.js', params.get('pmtiles') ? openFile : () => start(null), 'The map library');
 
-function start() {
+// Opens the PMTiles file far enough to learn its zoom, and lets the map
+// library fetch tiles from it under addresses that begin with "pmtiles://".
+function openFile() {
+  const pmLibrary = params.get('pmlib') || 'https://unpkg.com/pmtiles@4.5.0/dist';
+  load(pmLibrary + '/pmtiles.js', () => {
+    const address = new URL(params.get('pmtiles'), location.href).href;
+    // Fetches a byte range of the file. The browser's cache is kept out of
+    // it: asked for a second range of a file, some simple web servers
+    // answer "not modified", and the library's own fetching takes that as
+    // an error.
+    const source = {
+      getKey: () => address,
+      getBytes: async (offset, length, signal) => {
+        const response = await fetch(address, {
+          signal: signal,
+          cache: 'no-store',
+          headers: { range: 'bytes=' + offset + '-' + (offset + length - 1) },
+        });
+        if (response.status !== 206) {
+          throw new Error('the web server answered a byte range request with status '
+            + response.status + '. It must support byte ranges');
+        }
+        return { data: await response.arrayBuffer() };
+      },
+    };
+    const protocol = new pmtiles.Protocol();
+    maplibregl.addProtocol('pmtiles', protocol.tile);
+    const file = new pmtiles.PMTiles(source);
+    protocol.add(file);
+    file.getHeader().then(
+      (header) => start({ address: address, zoom: header.maxZoom }),
+      (error) => note('The PMTiles file could not be read: ' + error.message),
+    );
+  }, 'The PMTiles library');
+}
+
+// "file" is the opened PMTiles file, or null for a folder of tiles.
+function start(file) {
 const tiles = new URL(params.get('tiles') || '../out/washington/{z}/{x}/{y}.png', location.href).href
   .replaceAll('%7B', '{').replaceAll('%7D', '}');
-const tileZoom = Number(params.get('zoom') || 12);
+const tileZoom = file ? file.zoom : Number(params.get('zoom') || 12);
 const tileSize = Number(params.get('size') || 256);
+const chart = file
+  ? { type: 'raster', url: 'pmtiles://' + file.address, tileSize: tileSize }
+  : { type: 'raster', tiles: [tiles], tileSize: tileSize, minzoom: tileZoom, maxzoom: tileZoom };
 
 // MapLibre counts zoom for 512-pixel tiles. At this map zoom one tile pixel
 // is one screen pixel.
@@ -126,7 +185,7 @@ const map = new maplibregl.Map({
   style: {
     version: 8,
     sources: {
-      chart: { type: 'raster', tiles: [tiles], tileSize: tileSize, minzoom: tileZoom, maxzoom: tileZoom },
+      chart: chart,
       grid: {
         type: 'geojson',
         data: { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: lines } },
