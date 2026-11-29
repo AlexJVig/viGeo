@@ -12,11 +12,12 @@
 #       A limit, as a longitude or a latitude in degrees. A side that has no
 #       line here is left as the file has it.
 #   cutout
-#       An area inside the limits to leave out. It is a polygon, written as
-#       its corners in order, each a longitude and a latitude, with commas
-#       between the corners. A chart may have several. A side runs straight
-#       from corner to corner on the web map, so a long side that is
-#       straight on the sheet needs corners along the way.
+#       An area to leave out. It is a polygon, written as its corners in
+#       order, each a longitude and a latitude, with commas between the
+#       corners. A chart may have several, and one may reach past the limits
+#       or past the sheet. A side runs straight from corner to corner on the
+#       web map, so a long side that is straight on the sheet needs corners
+#       along the way.
 #
 # Positions are on the chart's own geographic system, with west and south
 # negative. Lines that start with "#" and empty lines are skipped.
@@ -26,8 +27,17 @@ chart Washington SEC
 # is two pixels wide, and the limit runs down its middle.
 west -79
 south 36
-# On the north and east the chart is printed to the paper's edge, so those
-# sides have no limit.
+# On the north and east the chart has no border line and runs to the edge
+# of the sheet, so those sides have no limit. But the chart's tint stops
+# short of the file's edge there, and leaves a strip of blank paper: 17 to
+# 38 pixels wide along the east side, and up to 12 pixels high along the
+# north side east of 73 50 W. This cut-out takes the strip away. It runs
+# three pixels inside the tint's edge, as measured on edition 99, and well
+# past the sheet on the outside. Its long sides are in pieces: first the
+# north side from west to east in eight, then the east side from north to
+# south in five. A few of the chart's lines run on across the blank paper,
+# and go with it.
+cutout -73.8257 40.2910, -73.8264 40.2617, -73.5557 40.2584, -73.2850 40.2545, -73.0143 40.2500, -72.7437 40.2450, -72.4732 40.2393, -72.2026 40.2331, -71.9321 40.2264, -71.6617 40.2190, -71.7082 39.3461, -71.7537 38.4700, -71.7982 37.5932, -71.8397 36.7540, -71.8804 35.9145, -71.8316 35.9130, -71.6192 40.2428
 #
 # The Norfolk inset, a map at 1:250,000 printed over the ocean. The cut-out
 # runs six chart pixels outside the inset's frame, as measured on edition

@@ -41,9 +41,10 @@ pub struct Boundary {
     pub east: Option<f64>,
     /// The northern limit, a latitude.
     pub north: Option<f64>,
-    /// Areas inside the limits that are not part of the body, such as an
-    /// inset map. Each is a polygon, given by its corners in order as
-    /// `[longitude, latitude]`. The last corner joins the first.
+    /// Areas that are not part of the body, such as an inset map or blank
+    /// paper along an edge. Each is a polygon, given by its corners in
+    /// order as `[longitude, latitude]`. The last corner joins the first.
+    /// A cut-out may reach past the limits.
     pub cutouts: Vec<Vec<[f64; 2]>>,
 }
 
@@ -200,10 +201,13 @@ mod tests {
         // The chart is printed to the paper's edge on these two sides.
         assert_eq!(chart.boundary.east, None);
         assert_eq!(chart.boundary.north, None);
-        // The Norfolk inset, which lies inside the limits.
-        assert_eq!(chart.boundary.cutouts.len(), 1);
-        assert_eq!(chart.boundary.cutouts[0].len(), 10);
-        for [longitude, latitude] in &chart.boundary.cutouts[0] {
+        // The blank paper along the north and east edges, which reaches
+        // past the south limit, and the Norfolk inset, which lies inside
+        // the limits.
+        assert_eq!(chart.boundary.cutouts.len(), 2);
+        assert_eq!(chart.boundary.cutouts[0].len(), 17);
+        assert_eq!(chart.boundary.cutouts[1].len(), 10);
+        for [longitude, latitude] in &chart.boundary.cutouts[1] {
             assert!(*longitude > -79.0 && *latitude > 36.0);
         }
     }

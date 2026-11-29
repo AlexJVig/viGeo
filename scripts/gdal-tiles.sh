@@ -13,7 +13,7 @@
 # - each zoom below the highest made from the zoom above it by averaging,
 # - blank tiles not written,
 # - cropped to a boundary, if one is given: a pixel of the highest zoom is
-#   kept when its center lies inside.
+#   kept when its center lies inside every polygon of the boundary.
 #
 # "gdal raster tile" always interpolates positions within an eighth of a
 # pixel and takes no coordinate operation, so the work is done in steps.
@@ -22,10 +22,10 @@
 # raster on the same grid. "gdal raster tile" then only cuts it, and builds
 # the lower zooms from those tiles.
 #
-# The boundary is a polygon on the web map (EPSG:3857) in well-known text,
-# as "vigeo info" prints it for a chart it knows.
+# The boundary is one or more polygons on the web map (EPSG:3857) in
+# well-known text, as "vigeo info" prints them for a chart it knows.
 #
-# Usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <folder> [<boundary>]
+# Usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <folder> [<polygon>...]
 # Needs: bash and a running Docker. The folder must be new or empty.
 
 set -euo pipefail
@@ -33,8 +33,8 @@ set -euo pipefail
 image="ghcr.io/osgeo/gdal:alpine-small-3.13.3"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-if [[ $# -lt 4 || $# -gt 5 || ! -f "$1" || ! "$2" =~ ^[0-9]+$ || ! "$3" =~ ^[0-9]+$ || "$2" -gt "$3" ]]; then
-  echo "usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <folder> [<boundary>]" >&2
+if [[ $# -lt 4 || ! -f "$1" || ! "$2" =~ ^[0-9]+$ || ! "$3" =~ ^[0-9]+$ || "$2" -gt "$3" ]]; then
+  echo "usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <folder> [<polygon>...]" >&2
   exit 2
 fi
 
@@ -42,7 +42,8 @@ dir="$(cd "$(dirname "$1")" && pwd)"
 file="$(basename "$1")"
 min_zoom="$2"
 zoom="$3"
-boundary="${5:-}"
+# The boundary's polygons, one to a line.
+boundary="$(printf '%s\n' "${@:5}")"
 
 # An old run's tiles must not be mixed with this run's.
 if [[ -d "$4" && -n "$(ls -A "$4")" ]]; then
@@ -105,20 +106,22 @@ gdal raster pipeline \
     --bbox "${box% *}" --size "${box#* }" ! \
   write /tmp/reference.tif --co COMPRESS=LZW --co TILED=YES >&2
 
-# Step 2, with a boundary: crop to it, on the very same pixel grid. The
-# warper keeps a pixel when its center lies inside the cutline. The newer
-# "gdal raster clip" is not used: it keeps every pixel the cutline touches.
-# The warper would add a corner to the cutline at every pixel along its
-# sides, for projections that bend them. Here the cutline is on the raster's
-# own projection, so its sides are used as they are.
-if [ -n "${BOUNDARY}" ]; then
-  gdalwarp -q -r near -et 0 --config GDALWARP_DENSIFY_CUTLINE NO \
-    -cutline "${BOUNDARY}" -cutline_srs EPSG:3857 \
-    -te $(echo "${box% *}" | tr ',' ' ') -ts $(echo "${box#* }" | tr ',' ' ') \
-    -co COMPRESS=LZW -co TILED=YES /tmp/reference.tif /tmp/cropped.tif >&2
-  mv /tmp/cropped.tif /tmp/reference.tif
-  echo "GDAL's raster is cropped to the boundary" >&2
-fi
+# Step 2, with a boundary: crop to each of its polygons in turn, on the very
+# same pixel grid. The warper keeps a pixel when its center lies inside the
+# cutline. The newer "gdal raster clip" is not used: it keeps every pixel
+# the cutline touches. The warper would add a corner to the cutline at every
+# pixel along its sides, for projections that bend them. Here the cutline is
+# on the raster's own projection, so its sides are used as they are.
+printf '%s\n' "${BOUNDARY}" | while IFS= read -r polygon; do
+  if [ -n "${polygon}" ]; then
+    gdalwarp -q -r near -et 0 --config GDALWARP_DENSIFY_CUTLINE NO \
+      -cutline "${polygon}" -cutline_srs EPSG:3857 \
+      -te $(echo "${box% *}" | tr ',' ' ') -ts $(echo "${box#* }" | tr ',' ' ') \
+      -co COMPRESS=LZW -co TILED=YES /tmp/reference.tif /tmp/cropped.tif >&2
+    mv /tmp/cropped.tif /tmp/reference.tif
+    echo "GDAL's raster is cropped to a polygon of the boundary" >&2
+  fi
+done
 
 # Step 3: cut it into tiles, and average them down to the lowest zoom.
 gdal raster tile /tmp/reference.tif /out --resampling nearest \

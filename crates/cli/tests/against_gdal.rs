@@ -26,8 +26,8 @@
 //!    center outside the chart's crop boundary. GDAL's side is cropped to
 //!    the same boundary, so comparisons 2 to 4 also cover the crop. And
 //!    places measured on the sheet itself must be gone or still there: the
-//!    legend, the margins and the inset's frame on one side, the chart
-//!    right beside them on the other.
+//!    legend, the margins, the blank paper along two edges and the inset's
+//!    frame on one side, the chart right beside them on the other.
 //!
 //! viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes,
 //! through the `pmtiles` crate, which shares no code with viGeo's writer.
@@ -979,24 +979,24 @@ static BOUNDARY: LazyLock<BoundaryCount> = LazyLock::new(|| {
     let top = vigeo.zooms.1;
     let listed = PixelBoundary::of_the_chart(top);
     assert!(
-        !listed.cutouts.is_empty(),
-        "the chart's boundary has no cut-out to check"
+        listed.cutouts.len() == 2,
+        "the chart's boundary should have two cut-outs to check"
     );
 
-    // Each limit one pixel farther in, and the cut-out one pixel to the
-    // east, where it then covers a strip of chart.
+    // Each limit one pixel farther in, and the cut-outs one pixel to the
+    // west, where they then cover a strip of chart.
     let mut west = listed.clone();
     west.west += 1.0;
     let mut south = listed.clone();
     south.south -= 1.0;
-    let mut cutout = listed.clone();
-    for corner in cutout.cutouts.iter_mut().flatten() {
-        corner[0] += 1.0;
+    let mut cutouts = listed.clone();
+    for corner in cutouts.cutouts.iter_mut().flatten() {
+        corner[0] -= 1.0;
     }
     let moved = [
         ("the west limit", west),
         ("the south limit", south),
-        ("the cut-out", cutout),
+        ("the cut-outs", cutouts),
     ];
 
     let mut count = BoundaryCount {
@@ -1058,12 +1058,29 @@ fn a_boundary_one_pixel_tighter_is_noticed() {
 /// and latitude. They were measured on edition 99 in chart pixels and
 /// converted with the chart's own georeferencing. The points on the inset's
 /// frame are on its black line. The two margin points are three chart
-/// pixels outside the body's border lines.
-const NOT_CHART: [(&str, f64, f64); 13] = [
+/// pixels outside the body's border lines. The four on blank paper are
+/// between the edge of the chart's tint and the edge of the file.
+const NOT_CHART: [(&str, f64, f64); 17] = [
     ("the legend", -79.43132, 37.92975),
     ("the tables below the chart", -75.94911, 35.77736),
     ("the margin west of the border line", -79.0016, 37.6),
     ("the margin south of the border line", -76.0, 35.9988),
+    (
+        "the blank paper along the east edge, in the north",
+        -71.71375,
+        39.07912,
+    ),
+    (
+        "the blank paper along the east edge, in the south",
+        -71.82583,
+        36.79157,
+    ),
+    ("the blank paper along the north edge", -72.99512, 40.25284),
+    (
+        "the blank paper along the north edge, near the corner",
+        -72.00225,
+        40.23054,
+    ),
     ("the middle of the inset", -72.47031, 37.26796),
     ("the north side of the inset's frame", -72.45086, 37.76466),
     ("the south side of the inset's frame", -72.48923, 36.77874),
@@ -1092,11 +1109,28 @@ const NOT_CHART: [(&str, f64, f64); 13] = [
 ];
 
 /// Places that are part of the chart's body and close to its boundary: three
-/// chart pixels inside each border line, and thirteen or fourteen outside
-/// each side of the inset's frame, which is seven beyond the cut-out.
-const CHART: [(&str, f64, f64); 7] = [
+/// chart pixels inside each border line, thirteen or fourteen outside each
+/// side of the inset's frame, which is seven beyond the cut-out, and ten or
+/// more inside the line where the blank paper is cut away.
+const CHART: [(&str, f64, f64); 11] = [
     ("the chart east of the west border line", -78.9984, 37.6),
     ("the chart north of the south border line", -76.0, 36.0012),
+    (
+        "the ocean inside the east edge, in the north",
+        -71.72743,
+        39.07953,
+    ),
+    (
+        "the ocean inside the east edge, in the south",
+        -71.84243,
+        36.79207,
+    ),
+    ("the ocean inside the north edge", -72.99539, 40.24485),
+    (
+        "the chart's top row west of the blank paper",
+        -73.83943,
+        40.26705,
+    ),
     ("the ocean north of the inset", -72.45065, 37.77000),
     ("the ocean south of the inset", -72.48944, 36.77340),
     ("the ocean west of the inset", -73.07389, 37.28146),

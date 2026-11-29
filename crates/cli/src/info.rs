@@ -11,8 +11,8 @@
 //!
 //! For a chart that `vigeo-faa-charts` knows by its file's name, the report
 //! ends with the chart's crop boundary: its limits and cut-outs as they are
-//! listed, and the whole boundary as one polygon on the web map, which is
-//! what `vigeo tile` crops to.
+//! listed, and the whole boundary as polygons on the web map, which is what
+//! `vigeo tile` crops to.
 
 use std::error::Error;
 use std::io::{self, BufWriter, Read, Seek, Write};
@@ -23,33 +23,33 @@ use vigeo_faa_charts::Chart;
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_proj::projection_for;
 use vigeo_tiles::TileGrid;
-use vigeo_warp::Region;
 
 use crate::corner::corner_line;
-use crate::crop::{region_on_the_web_map, well_known_text};
+use crate::crop::{region_on_the_web_map, well_known_texts};
 use crate::tile::name_of;
 
 pub fn run(path: &Path) -> Result<(), Box<dyn Error>> {
     let reader = GeoTiffReader::open(path)?;
     let chart = match vigeo_faa_charts::chart_named(&name_of(path)) {
         Some(chart) => {
-            let region = region_on_the_web_map(&chart.boundary, &TileGrid::default())?;
-            Some((chart, region))
+            let grid = TileGrid::default();
+            let region = region_on_the_web_map(&chart.boundary, &grid)?;
+            Some((chart, well_known_texts(&region, &grid)?))
         }
         None => None,
     };
     let mut out = BufWriter::new(io::stdout().lock());
     write_info(&mut out, &reader)?;
-    if let Some((chart, region)) = &chart {
-        write_boundary(&mut out, chart, region)?;
+    if let Some((chart, polygons)) = &chart {
+        write_boundary(&mut out, chart, polygons)?;
     }
     out.flush()?;
     Ok(())
 }
 
 /// The chart's crop boundary: as it is listed, in degrees, and as the
-/// polygon on the web map that `vigeo tile` crops to.
-fn write_boundary<W: Write>(out: &mut W, chart: &Chart, region: &Region) -> io::Result<()> {
+/// polygons on the web map that `vigeo tile` crops to.
+fn write_boundary<W: Write>(out: &mut W, chart: &Chart, polygons: &[String]) -> io::Result<()> {
     let boundary = &chart.boundary;
     writeln!(out, "Crop boundary of the chart {}:", chart.name)?;
     let limits = [
@@ -70,7 +70,14 @@ fn write_boundary<W: Write>(out: &mut W, chart: &Chart, region: &Region) -> io::
             .collect();
         writeln!(out, "  Cut-out: {}", corners.join(", "))?;
     }
-    writeln!(out, "  On the web map: {}", well_known_text(region))
+    writeln!(
+        out,
+        "  On the web map, a pixel is kept when its center is inside every one of:"
+    )?;
+    for polygon in polygons {
+        writeln!(out, "    {polygon}")?;
+    }
+    Ok(())
 }
 
 fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) -> io::Result<()> {
@@ -168,9 +175,7 @@ fn g15(value: f64) -> String {
 
 #[cfg(test)]
 mod tests {
-    use vigeo_core::Bounds;
     use vigeo_faa_charts::{Boundary, Chart};
-    use vigeo_warp::Region;
 
     use super::{g15, write_boundary};
 
@@ -185,20 +190,23 @@ mod tests {
                 ..Boundary::default()
             },
         };
-        // The region is printed as it is given, whatever the boundary says.
-        let region = Region {
-            limits: Bounds::new(1.0, 2.0, 3.0, 4.0),
-            holes: vec![],
-        };
+        // The polygons are printed as they are given.
+        let polygons = [
+            "POLYGON ((1 2, 3 2, 3 4, 1 2))",
+            "POLYGON ((5 6, 7 6, 7 8, 5 6))",
+        ]
+        .map(String::from);
         let mut out = Vec::new();
-        write_boundary(&mut out, &chart, &region).unwrap();
+        write_boundary(&mut out, &chart, &polygons).unwrap();
         assert_eq!(
             String::from_utf8(out).unwrap(),
             "Crop boundary of the chart Somewhere SEC:\n  \
              West limit: -79\n  \
              North limit: 40.5\n  \
              Cut-out: -73.5 37, -72 37.25, -72 36\n  \
-             On the web map: POLYGON ((1 2, 3 2, 3 4, 1 4, 1 2))\n"
+             On the web map, a pixel is kept when its center is inside every one of:\n    \
+             POLYGON ((1 2, 3 2, 3 4, 1 2))\n    \
+             POLYGON ((5 6, 7 6, 7 8, 5 6))\n"
         );
     }
 

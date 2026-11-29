@@ -13,9 +13,9 @@ use crate::Target;
 pub struct Region {
     /// The box. Give a side as an infinity to leave it open.
     pub limits: Bounds,
-    /// Areas inside the box that are not part of the region. Each is a
-    /// polygon, given by its corners in order. The last corner joins the
-    /// first, and the sides between corners are straight.
+    /// Areas that are not part of the region. Each is a polygon, given by
+    /// its corners in order. The last corner joins the first, and the sides
+    /// between corners are straight. A hole may reach past the box.
     pub holes: Vec<Vec<[f64; 2]>>,
 }
 

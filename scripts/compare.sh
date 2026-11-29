@@ -41,12 +41,16 @@ if [[ -z "${zooms}" ]]; then
 fi
 
 # viGeo crops a chart it knows to its boundary, and reports that boundary as
-# a polygon on the web map. GDAL crops its raster to the same polygon.
-boundary="$(target/release/vigeo info "${chart}" | sed -n 's/^  On the web map: //p')"
-if [[ -z "${boundary}" ]]; then
+# polygons on the web map: a pixel is kept when its center is inside every
+# one of them. GDAL crops its raster to the same polygons.
+boundary=()
+while IFS= read -r polygon; do
+  boundary+=("${polygon}")
+done < <(target/release/vigeo info "${chart}" | sed -n 's/^    \(POLYGON .*\)$/\1/p')
+if [[ ${#boundary[@]} -eq 0 ]]; then
   echo "error: vigeo did not report a crop boundary for the chart" >&2
   exit 1
 fi
-scripts/gdal-tiles.sh "${chart}" "${zooms% *}" "${zooms#* }" "${out}/gdal" "${boundary}"
+scripts/gdal-tiles.sh "${chart}" "${zooms% *}" "${zooms#* }" "${out}/gdal" "${boundary[@]}"
 
 cargo test --release --locked -p vigeo --test against_gdal -- --include-ignored --nocapture

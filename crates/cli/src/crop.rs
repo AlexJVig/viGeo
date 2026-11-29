@@ -4,6 +4,10 @@
 //! of longitude and latitude are straight and run along the grid, so the
 //! boundary's limits become a box there. A cut-out's corners are placed
 //! one by one, and its sides run straight between them on the web map.
+//!
+//! A cut-out may reach past the limits, as one for blank paper along a
+//! sheet's edge does. The region does not mind: a position is inside when
+//! it is within the limits and in no cut-out.
 
 use vigeo_core::{Bounds, Projection};
 use vigeo_faa_charts::Boundary;
@@ -51,6 +55,15 @@ pub fn region_on_the_web_map(boundary: &Boundary, grid: &TileGrid) -> Result<Reg
     if !numbers.into_iter().all(f64::is_finite) {
         return Err("the chart's boundary cannot be placed on the web map".to_string());
     }
+    let on_the_map = |corner: &[f64; 2]| {
+        corner[0] > world.min_x
+            && corner[0] < world.max_x
+            && corner[1] > world.min_y
+            && corner[1] < world.max_y
+    };
+    if !holes.iter().flatten().all(on_the_map) {
+        return Err("a cut-out of the chart's boundary reaches off the web map".to_string());
+    }
     Ok(Region { limits, holes })
 }
 
@@ -67,9 +80,16 @@ pub fn within_limits(bounds: Bounds, region: &Region) -> Option<Bounds> {
     (part.min_x < part.max_x && part.min_y < part.max_y).then_some(part)
 }
 
-/// A region as one polygon in well-known text: the box, then each hole.
+/// A region as polygons in well-known text. A position is in the region
+/// when it is inside every one of them: the first is the box of the limits,
+/// and each of the others is the whole web map with one hole in it.
+///
+/// One polygon with every hole in it would say the same only while each
+/// hole lies inside the box, and a program that is handed a polygon may
+/// refuse one whose hole does not.
+///
 /// The numbers are written so that they read back as the very same values.
-pub fn well_known_text(region: &Region) -> String {
+pub fn well_known_texts(region: &Region, grid: &TileGrid) -> Result<Vec<String>, String> {
     let ring = |corners: &[[f64; 2]]| {
         let mut text = String::from("(");
         // A ring ends where it began.
@@ -82,15 +102,24 @@ pub fn well_known_text(region: &Region) -> String {
         text.push(')');
         text
     };
-    let limits = &region.limits;
-    let mut rings = vec![ring(&[
-        [limits.min_x, limits.min_y],
-        [limits.max_x, limits.min_y],
-        [limits.max_x, limits.max_y],
-        [limits.min_x, limits.max_y],
-    ])];
-    rings.extend(region.holes.iter().map(|hole| ring(hole)));
-    format!("POLYGON ({})", rings.join(", "))
+    let corners_of = |bounds: &Bounds| {
+        [
+            [bounds.min_x, bounds.min_y],
+            [bounds.max_x, bounds.min_y],
+            [bounds.max_x, bounds.max_y],
+            [bounds.min_x, bounds.max_y],
+        ]
+    };
+    let world = grid.tile_bounds(TileCoord::new(0, 0, 0).map_err(|e| e.to_string())?);
+    let mut polygons = vec![format!("POLYGON ({})", ring(&corners_of(&region.limits)))];
+    for hole in &region.holes {
+        polygons.push(format!(
+            "POLYGON ({}, {})",
+            ring(&corners_of(&world)),
+            ring(hole)
+        ));
+    }
+    Ok(polygons)
 }
 
 #[cfg(test)]
@@ -100,7 +129,7 @@ mod tests {
     use vigeo_tiles::TileGrid;
     use vigeo_warp::Region;
 
-    use super::{region_on_the_web_map, well_known_text, within_limits};
+    use super::{region_on_the_web_map, well_known_texts, within_limits};
 
     /// Half the equator on the web map, as GDAL has it.
     const EDGE: f64 = 20037508.342789244;
@@ -175,19 +204,35 @@ mod tests {
     }
 
     #[test]
-    fn the_text_is_the_box_and_then_each_hole() {
+    fn the_texts_are_the_box_and_then_the_web_map_less_each_hole() {
         let region = Region {
             limits: Bounds::new(-1.5, 2.0, 30.0, 40.25),
             holes: vec![
                 vec![[1.0, 3.0], [2.0, 3.0], [2.0, 4.0]],
-                vec![[5.0, 6.0], [7.0, 6.5], [7.0, 8.0], [5.0, 8.0]],
+                // This one reaches past the box, which is why each hole
+                // gets a polygon of its own.
+                vec![[5.0, 6.0], [70.0, 6.5], [70.0, 8.0], [5.0, 8.0]],
             ],
         };
+        let world = format!("({0} {0}, {1} {0}, {1} {1}, {0} {1}, {0} {0})", -EDGE, EDGE);
         assert_eq!(
-            well_known_text(&region),
-            "POLYGON ((-1.5 2, 30 2, 30 40.25, -1.5 40.25, -1.5 2), \
-             (1 3, 2 3, 2 4, 1 3), (5 6, 7 6.5, 7 8, 5 8, 5 6))"
+            well_known_texts(&region, &TileGrid::default()).unwrap(),
+            [
+                "POLYGON ((-1.5 2, 30 2, 30 40.25, -1.5 40.25, -1.5 2))".to_string(),
+                format!("POLYGON ({world}, (1 3, 2 3, 2 4, 1 3))"),
+                format!("POLYGON ({world}, (5 6, 70 6.5, 70 8, 5 8, 5 6))"),
+            ]
         );
+    }
+
+    #[test]
+    fn a_cut_out_off_the_web_map_is_refused() {
+        // 89 degrees north is beyond the web map, which ends near 85.
+        let boundary = Boundary {
+            cutouts: vec![vec![[-73.0, 89.0], [-72.0, 80.0], [-74.0, 80.0]]],
+            ..Boundary::default()
+        };
+        assert!(region_on_the_web_map(&boundary, &TileGrid::default()).is_err());
     }
 
     #[test]
@@ -197,7 +242,8 @@ mod tests {
             limits: Bounds::new(x, 0.1 + 0.2, EDGE, EDGE),
             holes: vec![],
         };
-        let text = well_known_text(&region);
+        let texts = well_known_texts(&region, &TileGrid::default()).unwrap();
+        let text = &texts[0];
         let first = text
             .trim_start_matches("POLYGON ((")
             .split([' ', ','])
