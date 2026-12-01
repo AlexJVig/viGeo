@@ -228,6 +228,39 @@ mod tests {
     }
 
     #[test]
+    fn the_built_in_list_has_the_other_sample_charts() {
+        // Point Barrow is built like Washington: two limits and a cut-out
+        // for blank paper.
+        let chart = chart_named("Point Barrow SEC").expect("the chart is listed");
+        assert_eq!(chart.boundary.west, Some(-157.0));
+        assert_eq!(chart.boundary.south, Some(68.0));
+        assert_eq!((chart.boundary.east, chart.boundary.north), (None, None));
+        assert!(chart.boundary.body.is_none());
+        assert_eq!(chart.boundary.cutouts.len(), 1);
+
+        // The other two have a body of their own and nothing else.
+        for (name, corners) in [
+            ("Hawaiian Islands SEC", 112),
+            ("Baltimore-Washington TAC", 76),
+        ] {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = chart.boundary;
+            assert_eq!(
+                boundary.body.as_ref().map(Vec::len),
+                Some(corners),
+                "{name}"
+            );
+            assert!(boundary.cutouts.is_empty(), "{name}");
+            assert_eq!(
+                (boundary.west, boundary.south, boundary.east, boundary.north),
+                (None, None, None, None),
+                "{name}"
+            );
+        }
+        assert_eq!(charts().len(), 4);
+    }
+
+    #[test]
     fn every_built_in_chart_has_a_boundary_that_crops() {
         let charts = charts();
         assert!(!charts.is_empty());
