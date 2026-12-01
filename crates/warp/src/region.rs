@@ -73,6 +73,65 @@ fn box_around(positions: &[[f64; 2]]) -> Bounds {
     bounds
 }
 
+/// How a box lies against a polygon.
+#[derive(Debug, PartialEq)]
+enum Lies {
+    /// All of the box is inside the polygon.
+    Inside,
+    /// All of the box is outside the polygon.
+    Outside,
+    /// A side of the polygon may pass through the box.
+    Across,
+}
+
+/// Where a box lies against a polygon.
+///
+/// The test for a side passing through the box is a quick one. It can say
+/// `Across` for a side that only comes near, and never misses one that
+/// does pass through.
+fn box_against(polygon: &[[f64; 2]], bounds: &Bounds) -> Lies {
+    let Some(&last) = polygon.last() else {
+        return Lies::Outside;
+    };
+    let corners = [
+        [bounds.min_x, bounds.min_y],
+        [bounds.max_x, bounds.min_y],
+        [bounds.min_x, bounds.max_y],
+        [bounds.max_x, bounds.max_y],
+    ];
+    let mut from = last;
+    for &to in polygon {
+        // A side cannot pass through when the box around it misses the
+        // box, or when the box's corners all lie to one hand of its line.
+        let apart = from[0].max(to[0]) < bounds.min_x
+            || from[0].min(to[0]) > bounds.max_x
+            || from[1].max(to[1]) < bounds.min_y
+            || from[1].min(to[1]) > bounds.max_y;
+        if !apart {
+            let hand = |[x, y]: [f64; 2]| {
+                (to[0] - from[0]) * (y - from[1]) - (to[1] - from[1]) * (x - from[0])
+            };
+            let to_the_left = corners.iter().all(|corner| hand(*corner) > 0.0);
+            let to_the_right = corners.iter().all(|corner| hand(*corner) < 0.0);
+            if !(to_the_left || to_the_right) {
+                return Lies::Across;
+            }
+        }
+        from = to;
+    }
+    // No side passes through, so the box is all in or all out: its middle
+    // tells which.
+    let middle = [
+        (bounds.min_x + bounds.max_x) / 2.0,
+        (bounds.min_y + bounds.max_y) / 2.0,
+    ];
+    if in_polygon(polygon, middle[0], middle[1]) {
+        Lies::Inside
+    } else {
+        Lies::Outside
+    }
+}
+
 /// Sets to zero every pixel of a target window whose center lies outside a
 /// region, and returns the number of pixels whose center lies inside.
 ///
@@ -99,8 +158,9 @@ pub fn clear_outside(
         return count;
     }
 
-    // Most windows lie well inside the region. The box around such a window
-    // is inside the limits and meets the box around no hole.
+    // Most windows lie well inside the region or well outside it, and the
+    // box around the window tells. Only a window that a limit or a hole's
+    // side passes through is looked at pixel by pixel.
     let (w, h) = (f64::from(target.width), f64::from(target.height));
     let window = box_around(
         &[(0.0, 0.0), (w, 0.0), (0.0, h), (w, h)].map(|(pixel, line)| {
@@ -113,15 +173,26 @@ pub fn clear_outside(
         && window.max_x <= limits.max_x
         && window.min_y >= limits.min_y
         && window.max_y <= limits.max_y;
-    let clear_of_holes = region.holes.iter().all(|hole| {
-        let hole = box_around(hole);
-        window.max_x < hole.min_x
-            || window.min_x > hole.max_x
-            || window.max_y < hole.min_y
-            || window.min_y > hole.max_y
-    });
     // Centers lie half a pixel inside the window, so none is on a limit.
-    if within_limits && clear_of_holes {
+    let beyond_limits = window.max_x <= limits.min_x
+        || window.min_x >= limits.max_x
+        || window.max_y <= limits.min_y
+        || window.min_y >= limits.max_y;
+    // The holes with a side that may pass through the window.
+    let mut across: Vec<&[[f64; 2]]> = Vec::new();
+    let mut in_a_hole = false;
+    for hole in &region.holes {
+        match box_against(hole, &window) {
+            Lies::Inside => in_a_hole = true,
+            Lies::Outside => {}
+            Lies::Across => across.push(hole),
+        }
+    }
+    if beyond_limits || in_a_hole {
+        pixels.fill(0);
+        return 0;
+    }
+    if within_limits && across.is_empty() {
         return count;
     }
 
@@ -131,7 +202,13 @@ pub fn clear_outside(
             let (x, y) = target
                 .geo_transform
                 .apply(pixel as f64 + 0.5, line as f64 + 0.5);
-            if region.contains(x, y) {
+            let kept = (within_limits
+                || (x >= limits.min_x
+                    && x < limits.max_x
+                    && y >= limits.min_y
+                    && y < limits.max_y))
+                && !across.iter().any(|hole| in_polygon(hole, x, y));
+            if kept {
                 inside += 1;
             } else {
                 values.fill(0);
@@ -145,7 +222,7 @@ pub fn clear_outside(
 mod tests {
     use vigeo_core::{Bounds, GeoTransform};
 
-    use super::{Region, clear_outside, in_polygon};
+    use super::{Lies, Region, box_against, clear_outside, in_polygon};
     use crate::Target;
 
     /// A window of `width` by `height` pixels of 10 units, with its top
@@ -320,6 +397,101 @@ mod tests {
             holes: vec![],
         };
         clear_outside(&region, &window(2, 2), 4, &mut [0u8; 15]);
+    }
+
+    #[test]
+    fn a_box_is_inside_outside_or_across_a_polygon() {
+        // An L: a square of 100 with its upper right quarter taken out.
+        let polygon = [
+            [0.0, 0.0],
+            [100.0, 0.0],
+            [100.0, 50.0],
+            [50.0, 50.0],
+            [50.0, 100.0],
+            [0.0, 100.0],
+        ];
+        let lies = |min_x, min_y, max_x, max_y| {
+            box_against(&polygon, &Bounds::new(min_x, min_y, max_x, max_y))
+        };
+        assert_eq!(lies(10.0, 10.0, 40.0, 40.0), Lies::Inside);
+        assert_eq!(lies(60.0, 10.0, 90.0, 40.0), Lies::Inside);
+        assert_eq!(lies(120.0, 10.0, 150.0, 40.0), Lies::Outside);
+        // In the quarter that was taken out: inside the box around the
+        // polygon, and outside the polygon.
+        assert_eq!(lies(60.0, 60.0, 90.0, 90.0), Lies::Outside);
+        assert_eq!(lies(40.0, 40.0, 60.0, 60.0), Lies::Across);
+        assert_eq!(lies(-10.0, 20.0, 10.0, 30.0), Lies::Across);
+        // A box that holds the whole polygon has its sides passing through.
+        assert_eq!(lies(-10.0, -10.0, 110.0, 110.0), Lies::Across);
+        assert_eq!(
+            box_against(&[], &Bounds::new(0.0, 0.0, 1.0, 1.0)),
+            Lies::Outside
+        );
+    }
+
+    #[test]
+    fn the_quick_test_gives_what_each_pixel_on_its_own_would() {
+        // A hole with a dent in it and a slanted side, and limits that cut
+        // through some windows. Windows of several sizes are laid all over
+        // it, and each must come out as its pixels' centers say.
+        let region = Region {
+            limits: Bounds::new(1012.0, 2037.0, 1391.0, 2288.0),
+            holes: vec![
+                vec![
+                    [1100.0, 2100.0],
+                    [1230.0, 2090.0],
+                    [1225.0, 2160.0],
+                    [1170.0, 2150.0],
+                    [1180.0, 2215.0],
+                    [1095.0, 2222.0],
+                ],
+                vec![[1300.0, 2250.0], [1380.0, 2262.0], [1340.0, 2190.0]],
+            ],
+        };
+        let mut windows = 0;
+        let mut untouched = 0;
+        let mut cleared = 0;
+        for size in [1u32, 2, 3, 5, 8] {
+            for column in 0..(40 / size) {
+                for line in 0..(30 / size) {
+                    let mut target = window(size, size);
+                    target.geo_transform.xorig += f64::from(column * size) * 10.0;
+                    target.geo_transform.yorig -= f64::from(line * size) * 10.0;
+                    let expected: Vec<u8> = (0..size * size)
+                        .map(|index| {
+                            let (x, y) = target.geo_transform.apply(
+                                f64::from(index % size) + 0.5,
+                                f64::from(index / size) + 0.5,
+                            );
+                            if region.contains(x, y) { 7 } else { 0 }
+                        })
+                        .collect();
+                    let mut pixels = vec![7u8; (size * size) as usize];
+                    let inside = clear_outside(&region, &target, 1, &mut pixels);
+                    assert_eq!(pixels, expected, "{size} {column} {line}");
+                    assert_eq!(inside, expected.iter().filter(|v| **v == 7).count() as u64);
+                    windows += 1;
+                    untouched += u32::from(expected.iter().all(|v| *v == 7));
+                    cleared += u32::from(expected.iter().all(|v| *v == 0));
+                }
+            }
+        }
+        // The windows are of all three kinds.
+        assert!(untouched > 100 && cleared > 100 && windows - untouched - cleared > 100);
+    }
+
+    #[test]
+    fn a_window_inside_a_hole_is_cleared_whole() {
+        let region = Region {
+            limits: everywhere(),
+            holes: vec![vec![
+                [900.0, 2400.0],
+                [1500.0, 2400.0],
+                [1500.0, 1900.0],
+                [900.0, 1900.0],
+            ]],
+        };
+        assert_eq!(kept(&region, &window(3, 2)), ["...", "..."]);
     }
 
     #[test]
