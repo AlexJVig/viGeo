@@ -8,11 +8,15 @@ use vigeo_core::Bounds;
 
 use crate::Target;
 
-/// An area in a target grid's projection: a box, less any number of holes.
+/// An area in a target grid's projection: what lies within a box and, if
+/// one is given, within a body, less any number of holes.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Region {
     /// The box. Give a side as an infinity to leave it open.
     pub limits: Bounds,
+    /// A polygon that the region lies within, given like a hole, or `None`
+    /// when the box alone says how far the region reaches.
+    pub body: Option<Vec<[f64; 2]>>,
     /// Areas that are not part of the region. Each is a polygon, given by
     /// its corners in order. The last corner joins the first, and the sides
     /// between corners are straight. A hole may reach past the box.
@@ -31,6 +35,7 @@ impl Region {
             && x < limits.max_x
             && y >= limits.min_y
             && y < limits.max_y
+            && self.body.as_ref().is_none_or(|body| in_polygon(body, x, y))
             && !self.holes.iter().any(|hole| in_polygon(hole, x, y))
     }
 }
@@ -188,11 +193,20 @@ pub fn clear_outside(
             Lies::Across => across.push(hole),
         }
     }
-    if beyond_limits || in_a_hole {
+    // The body, if a side of it may pass through the window.
+    let (outside_the_body, body) = match &region.body {
+        None => (false, None),
+        Some(body) => match box_against(body, &window) {
+            Lies::Inside => (false, None),
+            Lies::Outside => (true, None),
+            Lies::Across => (false, Some(body.as_slice())),
+        },
+    };
+    if beyond_limits || in_a_hole || outside_the_body {
         pixels.fill(0);
         return 0;
     }
-    if within_limits && across.is_empty() {
+    if within_limits && across.is_empty() && body.is_none() {
         return count;
     }
 
@@ -207,6 +221,7 @@ pub fn clear_outside(
                     && x < limits.max_x
                     && y >= limits.min_y
                     && y < limits.max_y))
+                && body.is_none_or(|body| in_polygon(body, x, y))
                 && !across.iter().any(|hole| in_polygon(hole, x, y));
             if kept {
                 inside += 1;
@@ -273,6 +288,7 @@ mod tests {
     fn a_pixel_stays_when_its_center_is_inside_the_limits() {
         // Centers are at 1005, 1015, ... and 2295, 2285, ...
         let region = Region {
+            body: None,
             limits: Bounds::new(1014.0, 2266.0, 1036.0, 2294.0),
             holes: vec![],
         };
@@ -288,11 +304,13 @@ mod tests {
         limits.min_x = 1020.0;
         limits.min_y = 2280.0;
         let region = Region {
+            body: None,
             limits,
             holes: vec![],
         };
         assert_eq!(kept(&region, &window(4, 3)), ["..##", "..##", "...."]);
         let all = Region {
+            body: None,
             limits: everywhere(),
             holes: vec![],
         };
@@ -304,6 +322,7 @@ mod tests {
         // The limits run through the centers at 1015 and 1035, and through
         // those at 2285 and 2265.
         let region = Region {
+            body: None,
             limits: Bounds::new(1015.0, 2265.0, 1035.0, 2285.0),
             holes: vec![],
         };
@@ -313,6 +332,7 @@ mod tests {
         );
         // The box to the east takes the centers that this one leaves.
         let east = Region {
+            body: None,
             limits: Bounds::new(1035.0, 2265.0, 1055.0, 2285.0),
             holes: vec![],
         };
@@ -325,6 +345,7 @@ mod tests {
     #[test]
     fn a_hole_is_left_out() {
         let region = Region {
+            body: None,
             limits: everywhere(),
             holes: vec![vec![
                 [1012.0, 2288.0],
@@ -343,6 +364,7 @@ mod tests {
     fn a_hole_with_slanted_sides_follows_the_centers() {
         // A triangle with its point at the top.
         let region = Region {
+            body: None,
             limits: everywhere(),
             holes: vec![vec![[1030.0, 2299.0], [1059.0, 2251.0], [1001.0, 2251.0]]],
         };
@@ -352,6 +374,7 @@ mod tests {
         );
         // The same corners in the other order give the same hole.
         let turned = Region {
+            body: None,
             limits: everywhere(),
             holes: vec![vec![[1001.0, 2251.0], [1059.0, 2251.0], [1030.0, 2299.0]]],
         };
@@ -361,6 +384,7 @@ mod tests {
     #[test]
     fn a_window_outside_the_limits_is_cleared_whole() {
         let region = Region {
+            body: None,
             limits: Bounds::new(5000.0, 5000.0, 6000.0, 6000.0),
             holes: vec![],
         };
@@ -372,6 +396,7 @@ mod tests {
         let mut limits = everywhere();
         limits.min_x = 1010.0;
         let region = Region {
+            body: None,
             limits,
             holes: vec![],
         };
@@ -383,6 +408,7 @@ mod tests {
     #[test]
     fn a_window_with_no_pixels_has_nothing_to_clear() {
         let region = Region {
+            body: None,
             limits: everywhere(),
             holes: vec![],
         };
@@ -393,6 +419,7 @@ mod tests {
     #[should_panic(expected = "the buffer is not the size of the window")]
     fn a_buffer_of_the_wrong_size_is_refused() {
         let region = Region {
+            body: None,
             limits: everywhere(),
             holes: vec![],
         };
@@ -435,6 +462,7 @@ mod tests {
         // through some windows. Windows of several sizes are laid all over
         // it, and each must come out as its pixels' centers say.
         let region = Region {
+            body: None,
             limits: Bounds::new(1012.0, 2037.0, 1391.0, 2288.0),
             holes: vec![
                 vec![
@@ -481,8 +509,62 @@ mod tests {
     }
 
     #[test]
+    fn a_body_keeps_only_what_is_inside_it() {
+        // A slanted four-sided body, with a hole in it and a limit across it.
+        let region = Region {
+            limits: Bounds::new(f64::NEG_INFINITY, 2040.0, f64::INFINITY, f64::INFINITY),
+            body: Some(vec![
+                [1030.0, 2290.0],
+                [1390.0, 2240.0],
+                [1360.0, 2020.0],
+                [1010.0, 2080.0],
+            ]),
+            holes: vec![vec![[1200.0, 2200.0], [1260.0, 2200.0], [1230.0, 2140.0]]],
+        };
+        // Windows of several sizes all over it come out as their pixels'
+        // centers say, whether they are checked whole or pixel by pixel.
+        let (mut windows, mut untouched, mut cleared) = (0, 0, 0);
+        for size in [1u32, 2, 4, 7] {
+            for column in 0..(40 / size) {
+                for line in 0..(30 / size) {
+                    let mut target = window(size, size);
+                    target.geo_transform.xorig += f64::from(column * size) * 10.0;
+                    target.geo_transform.yorig -= f64::from(line * size) * 10.0;
+                    let expected: Vec<u8> = (0..size * size)
+                        .map(|index| {
+                            let (x, y) = target.geo_transform.apply(
+                                f64::from(index % size) + 0.5,
+                                f64::from(index / size) + 0.5,
+                            );
+                            if region.contains(x, y) { 7 } else { 0 }
+                        })
+                        .collect();
+                    let mut pixels = vec![7u8; (size * size) as usize];
+                    clear_outside(&region, &target, 1, &mut pixels);
+                    assert_eq!(pixels, expected, "{size} {column} {line}");
+                    windows += 1;
+                    untouched += u32::from(expected.iter().all(|v| *v == 7));
+                    cleared += u32::from(expected.iter().all(|v| *v == 0));
+                }
+            }
+        }
+        // The windows are of all three kinds.
+        assert!(
+            untouched > 30 && cleared > 30 && windows - untouched - cleared > 30,
+            "{untouched} {cleared} {windows}"
+        );
+        // A corner of the box around the body is outside the body.
+        assert!(!region.contains(1015.0, 2285.0));
+        assert!(region.contains(1100.0, 2200.0));
+        // Inside the body, and below the limit or in the hole.
+        assert!(!region.contains(1200.0, 2030.0));
+        assert!(!region.contains(1230.0, 2180.0));
+    }
+
+    #[test]
     fn a_window_inside_a_hole_is_cleared_whole() {
         let region = Region {
+            body: None,
             limits: everywhere(),
             holes: vec![vec![
                 [900.0, 2400.0],

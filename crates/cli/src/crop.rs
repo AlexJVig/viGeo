@@ -7,7 +7,8 @@
 //!
 //! A cut-out may reach past the limits, as one for blank paper along a
 //! sheet's edge does. The region does not mind: a position is inside when
-//! it is within the limits and in no cut-out.
+//! it is within the limits, within the body if the boundary has one, and in
+//! no cut-out. A body is placed like a cut-out, corner by corner.
 
 use vigeo_core::{Bounds, Projection};
 use vigeo_faa_charts::Boundary;
@@ -49,9 +50,14 @@ pub fn region_on_the_web_map(boundary: &Boundary, grid: &TileGrid) -> Result<Reg
         })
         .collect();
 
+    let body = boundary.body.as_ref().map(|corners| {
+        let mut corners = corners.clone();
+        web_mercator.forward(&mut corners);
+        corners
+    });
     let numbers = [limits.min_x, limits.min_y, limits.max_x, limits.max_y]
         .into_iter()
-        .chain(holes.iter().flatten().flatten().copied());
+        .chain(holes.iter().chain(&body).flatten().flatten().copied());
     if !numbers.into_iter().all(f64::is_finite) {
         return Err("the chart's boundary cannot be placed on the web map".to_string());
     }
@@ -61,28 +67,49 @@ pub fn region_on_the_web_map(boundary: &Boundary, grid: &TileGrid) -> Result<Reg
             && corner[1] > world.min_y
             && corner[1] < world.max_y
     };
-    if !holes.iter().flatten().all(on_the_map) {
-        return Err("a cut-out of the chart's boundary reaches off the web map".to_string());
+    if !holes.iter().chain(&body).flatten().all(on_the_map) {
+        return Err(
+            "a cut-out or the body of the chart's boundary reaches off the web map".to_string(),
+        );
     }
-    Ok(Region { limits, holes })
+    Ok(Region {
+        limits,
+        body,
+        holes,
+    })
 }
 
-/// The part of a box that lies within a region's limits, or `None` when
-/// there is none.
+/// The part of a box that lies within a region's limits and, if the region
+/// has a body, within the box around the body. `None` when there is none.
 pub fn within_limits(bounds: Bounds, region: &Region) -> Option<Bounds> {
     let limits = &region.limits;
-    let part = Bounds::new(
+    let mut part = Bounds::new(
         bounds.min_x.max(limits.min_x),
         bounds.min_y.max(limits.min_y),
         bounds.max_x.min(limits.max_x),
         bounds.max_y.min(limits.max_y),
     );
+    if let Some(body) = &region.body {
+        let least = |axis: usize| body.iter().map(|c| c[axis]).fold(f64::INFINITY, f64::min);
+        let most = |axis: usize| {
+            body.iter()
+                .map(|c| c[axis])
+                .fold(f64::NEG_INFINITY, f64::max)
+        };
+        part = Bounds::new(
+            part.min_x.max(least(0)),
+            part.min_y.max(least(1)),
+            part.max_x.min(most(0)),
+            part.max_y.min(most(1)),
+        );
+    }
     (part.min_x < part.max_x && part.min_y < part.max_y).then_some(part)
 }
 
 /// A region as polygons in well-known text. A position is in the region
 /// when it is inside every one of them: the first is the box of the limits,
-/// and each of the others is the whole web map with one hole in it.
+/// the next is the body if there is one, and each of the others is the
+/// whole web map with one hole in it.
 ///
 /// One polygon with every hole in it would say the same only while each
 /// hole lies inside the box, and a program that is handed a polygon may
@@ -112,6 +139,9 @@ pub fn well_known_texts(region: &Region, grid: &TileGrid) -> Result<Vec<String>,
     };
     let world = grid.tile_bounds(TileCoord::new(0, 0, 0).map_err(|e| e.to_string())?);
     let mut polygons = vec![format!("POLYGON ({})", ring(&corners_of(&region.limits)))];
+    if let Some(body) = &region.body {
+        polygons.push(format!("POLYGON ({})", ring(body)));
+    }
     for hole in &region.holes {
         polygons.push(format!(
             "POLYGON ({}, {})",
@@ -181,6 +211,7 @@ mod tests {
     #[test]
     fn a_box_is_cut_down_to_the_limits() {
         let region = Region {
+            body: None,
             limits: Bounds::new(10.0, 20.0, EDGE, EDGE),
             holes: vec![],
         };
@@ -206,6 +237,7 @@ mod tests {
     #[test]
     fn the_texts_are_the_box_and_then_the_web_map_less_each_hole() {
         let region = Region {
+            body: None,
             limits: Bounds::new(-1.5, 2.0, 30.0, 40.25),
             holes: vec![
                 vec![[1.0, 3.0], [2.0, 3.0], [2.0, 4.0]],
@@ -226,6 +258,46 @@ mod tests {
     }
 
     #[test]
+    fn a_body_is_placed_and_written_as_a_polygon_of_its_own() {
+        let boundary = Boundary {
+            south: Some(36.0),
+            body: Some(vec![[-79.0, 36.0], [-73.0573, 37.7786], [-76.0, 39.0]]),
+            cutouts: vec![vec![[-77.0, 37.0], [-76.0, 37.0], [-76.5, 37.5]]],
+            ..Boundary::default()
+        };
+        let grid = TileGrid::default();
+        let region = region_on_the_web_map(&boundary, &grid).unwrap();
+        let body = region.body.as_ref().unwrap();
+        assert!(close(body[0][0], -8794239.772668611));
+        assert!(close(body[0][1], 4300621.372044271));
+        assert!(close(body[1][0], -8132701.434731425));
+        assert!(close(body[1][1], 4548196.457844792));
+
+        // The limits' box, the body, and then the web map less the hole.
+        let texts = well_known_texts(&region, &grid).unwrap();
+        assert_eq!(texts.len(), 3);
+        assert!(
+            texts[1].starts_with("POLYGON ((-8794239.77"),
+            "{}",
+            texts[1]
+        );
+        assert_eq!(texts[1].matches(',').count(), 3);
+        assert!(
+            texts[2].starts_with("POLYGON ((-20037508.34"),
+            "{}",
+            texts[2]
+        );
+
+        // A box is cut down to the box around the body as well.
+        let whole = Bounds::new(-EDGE, -EDGE, EDGE, EDGE);
+        let part = within_limits(whole, &region).unwrap();
+        assert!(close(part.min_x, -8794239.772668611));
+        assert!(close(part.max_x, -8132701.434731425));
+        assert!(close(part.min_y, 4300621.372044271));
+        assert!(part.max_y < 4800000.0 && part.max_y > 4700000.0);
+    }
+
+    #[test]
     fn a_cut_out_off_the_web_map_is_refused() {
         // 89 degrees north is beyond the web map, which ends near 85.
         let boundary = Boundary {
@@ -239,6 +311,7 @@ mod tests {
     fn the_numbers_of_the_text_read_back_as_they_were() {
         let x = -8794239.772668611_f64;
         let region = Region {
+            body: None,
             limits: Bounds::new(x, 0.1 + 0.2, EDGE, EDGE),
             holes: vec![],
         };

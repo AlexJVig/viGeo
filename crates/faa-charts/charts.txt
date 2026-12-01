@@ -11,6 +11,12 @@
 #   west, south, east, north
 #       A limit, as a longitude or a latitude in degrees. A side that has no
 #       line here is left as the file has it.
+#   body
+#       The body as a shape of its own, for a chart whose body does not end
+#       along lines of longitude and latitude: a framed rectangle on the
+#       sheet, or a sheet that lies turned. It is a polygon, written like a
+#       cut-out, and only what is inside it is kept. A chart has one at
+#       most, and may have limits as well.
 #   cutout
 #       An area to leave out. It is a polygon, written as its corners in
 #       order, each a longitude and a latitude, with commas between the

@@ -29,8 +29,9 @@ pub struct Chart {
 
 /// The part of a chart file that is the chart's main body.
 ///
-/// It is the area between up to four limits, less any cut-outs. A limit
-/// that is `None` leaves that side as the file has it.
+/// It is the area between up to four limits and, if one is given, within
+/// a body, less any cut-outs. A limit that is `None` leaves that side as
+/// the file has it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Boundary {
     /// The western limit, a longitude.
@@ -41,6 +42,11 @@ pub struct Boundary {
     pub east: Option<f64>,
     /// The northern limit, a latitude.
     pub north: Option<f64>,
+    /// The body as a shape of its own, for a chart whose body does not end
+    /// along lines of longitude and latitude: a polygon, given by its
+    /// corners in order as `[longitude, latitude]`. The last corner joins
+    /// the first. `None` when the limits alone say where the body ends.
+    pub body: Option<Vec<[f64; 2]>>,
     /// Areas that are not part of the body, such as an inset map or blank
     /// paper along an edge. Each is a polygon, given by its corners in
     /// order as `[longitude, latitude]`. The last corner joins the first.
@@ -149,7 +155,15 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
                     ));
                 }
             }
-            "cutout" => boundary.cutouts.push(corners(rest).map_err(fail)?),
+            "cutout" => boundary
+                .cutouts
+                .push(corners(rest, "cut-out").map_err(fail)?),
+            "body" => {
+                let body = corners(rest, "body").map_err(fail)?;
+                if boundary.body.replace(body).is_some() {
+                    return Err(fail("the body is given twice".to_string()));
+                }
+            }
             _ => return Err(fail(format!("\"{word}\" is not a word of this format"))),
         }
     }
@@ -165,8 +179,9 @@ fn number(text: &str, most: f64) -> Result<f64, String> {
     }
 }
 
-/// The corners of a cut-out: pairs of numbers with commas between them.
-fn corners(text: &str) -> Result<Vec<[f64; 2]>, String> {
+/// The corners of a cut-out or a body: pairs of numbers with commas between
+/// them. `what` names it in a message.
+fn corners(text: &str, what: &str) -> Result<Vec<[f64; 2]>, String> {
     let mut corners = Vec::new();
     for corner in text.split(',') {
         let mut numbers = corner.split_whitespace();
@@ -183,7 +198,7 @@ fn corners(text: &str) -> Result<Vec<[f64; 2]>, String> {
         }
     }
     if corners.len() < 3 {
-        return Err("a cut-out needs three corners or more".to_string());
+        return Err(format!("a {what} needs three corners or more"));
     }
     Ok(corners)
 }
@@ -241,6 +256,7 @@ north 60
 
 chart Second
 cutout 1 2, 3 4 , 5 6
+body 10 20, 30 20, 30 40, 10 40
 cutout -1 -2,-3 -4,-5 -6,-7 -8
 ";
         assert_eq!(
@@ -257,6 +273,7 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
                 Chart {
                     name: "Second".to_string(),
                     boundary: Boundary {
+                        body: Some(vec![[10.0, 20.0], [30.0, 20.0], [30.0, 40.0], [10.0, 40.0]]),
                         cutouts: vec![
                             vec![[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]],
                             vec![[-1.0, -2.0], [-3.0, -4.0], [-5.0, -6.0], [-7.0, -8.0]],
@@ -284,6 +301,13 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
             ("chart A\nwest 5\neast 5", 3, "not west of"),
             ("chart A\nnorth 30\nsouth 40", 3, "not south of"),
             ("chart A\ncutout 1 2, 3 4", 2, "three corners"),
+            ("chart A\nbody 1 2, 3 4", 2, "a body needs three corners"),
+            (
+                "chart A\nbody 1 2, 3 4, 5 6\nbody 1 2, 3 4, 5 6",
+                3,
+                "given twice",
+            ),
+            ("chart A\nbody 1 2, 3 4, 5 x", 2, "not a number"),
             (
                 "chart A\ncutout 1 2, 3, 5 6",
                 2,

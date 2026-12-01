@@ -63,12 +63,18 @@ fn write_boundary<W: Write>(out: &mut W, chart: &Chart, polygons: &[String]) -> 
             writeln!(out, "  {side} limit: {limit}")?;
         }
     }
-    for cutout in &boundary.cutouts {
-        let corners: Vec<String> = cutout
+    let listed = |corners: &Vec<[f64; 2]>| {
+        let corners: Vec<String> = corners
             .iter()
             .map(|[longitude, latitude]| format!("{longitude} {latitude}"))
             .collect();
-        writeln!(out, "  Cut-out: {}", corners.join(", "))?;
+        corners.join(", ")
+    };
+    if let Some(body) = &boundary.body {
+        writeln!(out, "  Body: {}", listed(body))?;
+    }
+    for cutout in &boundary.cutouts {
+        writeln!(out, "  Cut-out: {}", listed(cutout))?;
     }
     writeln!(
         out,
