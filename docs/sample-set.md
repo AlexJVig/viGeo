@@ -12,7 +12,10 @@ tiled, cropped and compared with GDAL on every change.
 | IFR enroute low chart L-34 | another kind of file | `ENR_L34.tif` |
 
 All are of the edition dated 10/29/2026. `scripts/fetch-sample.sh` fetches
-them from the FAA, each pinned by its checksum.
+them from the FAA, each pinned by its checksum. The FAA's zip for each is
+also kept, unaltered, as a
+[release file](https://github.com/AlexJVig/viGeo/releases) on this repo,
+and the script falls back to that copy.
 
 ## Results
 
@@ -156,5 +159,3 @@ report are the same for this chart, as for the other four.
 ## Not covered yet
 
 - A chart that crosses the 180° meridian. One Alaska sectional does.
-- Copies of the four new FAA files on GitHub. The FAA stops serving this
-  edition about 02/18/2027.

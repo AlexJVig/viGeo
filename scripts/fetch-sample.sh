@@ -20,8 +20,8 @@
 # the current one, but not the one before that. If that holds, the FAA stops
 # serving this edition about 02/18/2027. So the FAA's file is also kept,
 # unaltered, as a release file on viGeo's GitHub repo, and that copy is
-# tried second. So far only the Washington chart has such a copy. The FAA
-# has said that its digital products are in the public domain.
+# tried second. Every chart of the sample set has such a copy. The FAA has
+# said that its digital products are in the public domain.
 #
 # Usage: scripts/fetch-sample.sh [<chart>...]
 #        With no name, all five are fetched.
@@ -38,10 +38,10 @@ ours="https://github.com/AlexJVig/viGeo/releases/download"
 # and the addresses to try, in order, with spaces between them.
 charts="
 washington|Washington|Washington SEC.tif|99|e2723abd05f5dbfe961ce57fde2a7f205111dddf31b5e7a3185b873cdf531412|${faa}/visual/10-29-2026/sectional-files/Washington.zip ${ours}/sample-chart-washington-99/Washington.zip
-point-barrow|Point_Barrow|Point Barrow SEC.tif|99|87cc7b08c70ace8c8615bcf8640a964983b9eb0866cb503fa95de344ed6cfac3|${faa}/visual/10-29-2026/sectional-files/Point_Barrow.zip
-hawaiian-islands|Hawaiian_Islands|Hawaiian Islands SEC.tif|99|480a89eaecff8caa287380734f54f5b064bc7aef3cbcbc2d87f668354cbb9849|${faa}/visual/10-29-2026/sectional-files/Hawaiian_Islands.zip
-baltimore-washington-tac|Baltimore-Washington_TAC|Baltimore-Washington TAC.tif|6|e813c66730f77681c6182b2b90275287ac9201588ef85dc7cd58e7e9a5c81865|${faa}/visual/10-29-2026/tac-files/Baltimore-Washington_TAC.zip
-enr-l34|ENR_L34|ENR_L34.tif|6|3591fdbcf7f8ad8981841910bc6c2405debc81d50be4c97bd842bff7c54ddc20|${faa}/enroute/10-29-2026/enr_l34.zip
+point-barrow|Point_Barrow|Point Barrow SEC.tif|99|87cc7b08c70ace8c8615bcf8640a964983b9eb0866cb503fa95de344ed6cfac3|${faa}/visual/10-29-2026/sectional-files/Point_Barrow.zip ${ours}/sample-chart-point-barrow-99/Point_Barrow.zip
+hawaiian-islands|Hawaiian_Islands|Hawaiian Islands SEC.tif|99|480a89eaecff8caa287380734f54f5b064bc7aef3cbcbc2d87f668354cbb9849|${faa}/visual/10-29-2026/sectional-files/Hawaiian_Islands.zip ${ours}/sample-chart-hawaiian-islands-99/Hawaiian_Islands.zip
+baltimore-washington-tac|Baltimore-Washington_TAC|Baltimore-Washington TAC.tif|6|e813c66730f77681c6182b2b90275287ac9201588ef85dc7cd58e7e9a5c81865|${faa}/visual/10-29-2026/tac-files/Baltimore-Washington_TAC.zip ${ours}/sample-chart-baltimore-washington-tac-6/Baltimore-Washington_TAC.zip
+enr-l34|ENR_L34|ENR_L34.tif|6|3591fdbcf7f8ad8981841910bc6c2405debc81d50be4c97bd842bff7c54ddc20|${faa}/enroute/10-29-2026/enr_l34.zip ${ours}/sample-chart-enr-l34-6/enr_l34.zip
 "
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -43,6 +43,11 @@ Added
   of three numbers, and a line for each of a full-color file's colors.
 - GDAL's side of the comparison handles a chart in full color: it gets its
   transparency in the reprojection, with `--add-alpha`.
+- A copy of the FAA's zip for each of the four new charts, unaltered, as a
+  release file on the GitHub repo, under the tags
+  `sample-chart-point-barrow-99`, `sample-chart-hawaiian-islands-99`,
+  `sample-chart-baltimore-washington-tac-6` and `sample-chart-enr-l34-6`.
+  `scripts/fetch-sample.sh` tries the FAA first and that copy second.
 
 Decided
 
@@ -54,7 +59,7 @@ Decided
 - Every check runs for every chart, with the thresholds as they are.
 - The IFR chart came as a second part of this milestone.
 - Copies of the new FAA files on GitHub are wanted, and are to be asked for
-  again before each upload.
+  again before each upload. The owner gave his go on 2026-12-01.
 
 Verified, on edition 10/29/2026 of each chart
 
@@ -139,8 +144,6 @@ Found
 
 Limits
 
-- The four new FAA files have no copy on GitHub yet, and the FAA stops
-  serving this edition about 02/18/2027.
 - A chart that crosses the 180° meridian is not in the set.
 - The reader's new kinds of file are tried on one FAA chart.
 

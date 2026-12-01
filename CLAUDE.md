@@ -130,8 +130,11 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   tiled or compared. The Samoan and Mariana insets are checked for their
   positions only, as the one chart south of the equator and the one in east
   longitudes.
-- Copies of the four new FAA files as GitHub release files are wanted. Ask
-  again before each upload.
+- The FAA's files for the four new charts are kept as GitHub release files
+  too, unaltered, since 2026-12-01, with the owner's go: tags
+  `sample-chart-point-barrow-99`, `sample-chart-hawaiian-islands-99`,
+  `sample-chart-baltimore-washington-tac-6` and `sample-chart-enr-l34-6`.
+  The fetch script falls back to them. Ask again before any other upload.
 
 ## Commands
 
