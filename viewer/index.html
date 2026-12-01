@@ -154,20 +154,21 @@ const mapZoomOffset = Math.log2(512 / tileSize);
 const nativeZoom = tileZoom - mapZoomOffset;
 
 // Airport reference points from the FAA's airport data pages (nfdc.faa.gov),
-// data effective 11/26/2026 to 12/24/2026. Longitude, then latitude.
+// data effective 11/26/2026 to 12/24/2026. Longitude, then latitude. The
+// names are the ICAO identifiers, with the K, as flight apps show them.
 const airports = [
-  ['GAI', -77.166000, 39.168333],
-  ['DMW', -77.007667, 39.608278],
-  ['FDK', -77.374732, 39.417021],
-  ['LNS', -76.294361, 40.122361],
-  ['MDT', -76.762619, 40.193192],
-  ['ESN', -76.068990, 38.804160],
-  ['DCA', -77.037721, 38.851440],
-  ['IAD', -77.459929, 38.947456],
-  ['BWI', -76.668991, 39.175728],
-  ['ORF', -76.198865, 36.895631],
-  ['ACY', -74.577155, 39.457576],
-  ['CHO', -78.452344, 38.139643],
+  ['KGAI', -77.166000, 39.168333],
+  ['KDMW', -77.007667, 39.608278],
+  ['KFDK', -77.374732, 39.417021],
+  ['KLNS', -76.294361, 40.122361],
+  ['KMDT', -76.762619, 40.193192],
+  ['KESN', -76.068990, 38.804160],
+  ['KDCA', -77.037721, 38.851440],
+  ['KIAD', -77.459929, 38.947456],
+  ['KBWI', -76.668991, 39.175728],
+  ['KORF', -76.198865, 36.895631],
+  ['KACY', -74.577155, 39.457576],
+  ['KCHO', -78.452344, 38.139643],
 ];
 
 // Lines of latitude and longitude every half degree. They are straight on
