@@ -41,8 +41,9 @@ has pictures.
 An FAA chart file shows the whole printed sheet: the chart, a legend,
 tables and notes around it, and sometimes an inset map printed over it. A
 chart that viGeo knows by its file's name is cropped to its main body, and
-the tiles are transparent everywhere else. So far it knows one chart, the
-Washington sectional. Any other file is tiled whole.
+the tiles are transparent everywhere else. So far it knows four charts: the
+Washington, Point Barrow and Hawaiian Islands sectionals and the
+Baltimore-Washington terminal area chart. Any other file is tiled whole.
 [docs/cropping.md](docs/cropping.md) has pictures, and says what is left
 out.
 
@@ -174,9 +175,10 @@ account or key. Git ignores `testdata/`: chart files are never committed.
 With no name the script fetches the whole sample set, 200 MB in all: the
 Washington, Point Barrow and Hawaiian Islands sectionals, the
 Baltimore-Washington terminal area chart, and the IFR enroute low chart
-L-34. Only the Washington chart is tiled and compared so far. The other
-four are being added (M10 in the brief): viGeo tiles the two sectionals and
-the terminal area chart as they are, and cannot read the IFR chart yet.
+L-34. The first four are tiled, cropped and compared with GDAL on every
+change. viGeo cannot read the IFR chart yet: it is another kind of file,
+and the next piece of work. [docs/sample-set.md](docs/sample-set.md) has a
+picture of each chart and the results.
 
 The tests that use the chart, the saved GDAL reports and the snapshot all
 belong to that one edition, so the script fetches exactly that one. The FAA
@@ -216,14 +218,15 @@ goes.
 ## Comparing with GDAL
 
 ```sh
-scripts/compare.sh
+scripts/compare.sh washington
 ```
 
 This has viGeo write its PMTiles file and GDAL cut its reference tiles for
-the sample chart, and compares them: positions, the set of tiles, every
+a sample chart, and compares them: positions, the set of tiles, every
 pixel, the crop boundary, viGeo's own earlier output, and the memory it
 held. It also moves viGeo's side by one pixel and requires the comparison
-to fail. CI runs it on every change.
+to fail. CI runs it for four charts on every change, each in a job of its
+own.
 [docs/comparison.md](docs/comparison.md) describes the setup, the results
 and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`
 make GDAL's side on their own.

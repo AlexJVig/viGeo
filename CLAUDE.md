@@ -112,18 +112,39 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
 - Speed work that was left out on purpose in M9: projection math, where a
   shortcut would cost the pixel-for-pixel match with GDAL, and PNG encoding,
   which belongs with the tile format decision.
+- The sample set (M10): the Washington, Point Barrow and Hawaiian Islands
+  sectionals, the Baltimore-Washington terminal area chart, and the IFR
+  enroute low chart L-34, which is the one that shows Washington. All are of
+  the edition dated 10/29/2026, pinned by checksum. Every check runs for
+  every chart, and CI has one comparison job for each.
+- M10 goes in two blocks, by the owner's choice: first the three VFR charts
+  through every check and into CI, then the IFR chart, which is a tiled,
+  full-color, turned file that the reader cannot read yet.
+- A boundary may name the body as a polygon, with a `body` line in
+  `charts.txt`, for a body that does not end along lines of longitude and
+  latitude. The terminal area chart's body is its black frame, and the
+  Hawaiian chart's is the tinted rectangle of a sheet that lies turned.
+- Point Barrow keeps its gray part east of 141°W, as printed chart.
+- The inset charts and the flyway chart that come in the same zips are not
+  tiled or compared. The Samoan and Mariana insets are checked for their
+  positions only, as the one chart south of the equator and the one in east
+  longitudes.
+- Copies of the four new FAA files as GitHub release files are wanted. Ask
+  again before each upload.
 
 ## Commands
 
     cargo fmt --all --check
     cargo clippy --workspace --all-targets --locked -- -D warnings
     cargo test --workspace --locked
-    scripts/fetch-sample.sh    # Washington sectional into testdata/
+    scripts/fetch-sample.sh    # the sample charts into testdata/
     scripts/compare.sh         # both tile sets, then the GDAL comparison
+    scripts/compare.sh <chart> # the same for another chart of the sample set
     scripts/benchmark.sh       # viGeo against GDAL, time and memory
     cargo test --release --workspace -- --include-ignored    # real chart too
 
-The last one needs the tiles that `scripts/compare.sh` leaves in `out/compare/`.
+The last one needs the tiles that `scripts/compare.sh` leaves in
+`out/compare/washington/`.
 
 ## Hard requirements
 

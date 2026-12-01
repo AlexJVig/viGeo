@@ -34,7 +34,7 @@ body. So the boundary was measured on the chart itself.
 Boundaries are kept in
 [`crates/faa-charts/charts.txt`](../crates/faa-charts/charts.txt), one entry
 per chart. The file explains its own format. This is the Washington
-sectional's entry:
+sectional's entry, with the long lines cut short:
 
 ```
 chart Washington SEC
@@ -48,6 +48,10 @@ A boundary is the area between up to four limits, each a longitude or a
 latitude, less any number of cut-outs, each a polygon. A side without a
 limit is left as the file has it. A cut-out may reach past the limits and
 past the sheet.
+
+A boundary may also name the body as a polygon of its own, with a `body`
+line. That is for a chart whose body does not end along lines of longitude
+and latitude. "Other charts" below has two.
 
 - **The limits.** The two border lines lie on 79°W and 36°N. Each is two
   pixels wide, and the round value runs down its middle: the pixels of the
@@ -164,8 +168,41 @@ the warper directly.
 | PMTiles file | 276 MB | 244 MB |
 | Time, one thread | 90 s | 70 s |
 
+## Other charts
+
+Three more charts of the sample set have a boundary.
+[sample-set.md](sample-set.md) has a picture of each.
+
+- **Point Barrow sectional.** Built like Washington: a west limit on 157°W
+  and a south limit on 68°N, both measured on the border lines, and one
+  cut-out for the blank paper along the north and east edges, 17 to 20
+  pixels high and 10 to 23 wide. The gray part east of 141°W is kept.
+- **Hawaiian Islands sectional.** The sheet lies turned by 34° in the file.
+  The body is a `body` polygon: the four corners of the tinted rectangle,
+  three pixels inside the tint's edge. The edge was found from where the
+  tint begins and ends along 11 rows and 9 columns of the file. Each side
+  fits a straight line within a pixel, and the four lines meet at right
+  angles.
+- **Baltimore-Washington terminal area chart.** The body is a `body`
+  polygon: the four corners of its black frame, which is two pixels wide,
+  with the body running down the line's middle. The frame was measured at
+  three places on each side.
+
+### Long sides in pieces
+
+A polygon's sides are straight on the web map, and a line that is straight
+on the sheet is not. The gap grows with the square of the side's length,
+and it grows toward the pole. So every long side is listed in pieces: of
+200 to 500 pixels where it runs east and west, and up to 1,200 where it
+runs north and south.
+
+This holds for the sides beyond the sheet as well. Point Barrow's cut-out
+first had its outer side, 640 km long, in one piece. On the web map that
+side sagged far into the chart, so the cut-out left the blank paper in and
+cut chart away. The check with places measured on the sheet caught it.
+
 ## Not covered yet
 
-- Boundaries for other charts (M10).
+- A boundary for the IFR enroute chart, which viGeo cannot read yet.
 - Where two neighboring charts overlap (M11).
 - A boundary given by the user.

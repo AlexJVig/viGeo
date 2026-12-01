@@ -4,23 +4,27 @@ viGeo's tiles are checked against GDAL's on every change. This page says how
 both sides are set up, what the runs showed, and where the thresholds come
 from. The checks are in `crates/cli/tests/against_gdal.rs`.
 
-So far the comparison covers one chart (the Washington sectional, edition
-99), cropped to its main body, its zooms from 12 (the chart's full detail)
-down to 5, nearest neighbor resampling at zoom 12 and averaging below it,
-and PNG tiles packed into one PMTiles file.
+The comparison covers four charts of the sample set, each cropped to its
+main body: every zoom from the chart's full detail down, nearest neighbor
+resampling at full detail and averaging below it, and PNG tiles packed into
+one PMTiles file. This page describes it on the Washington sectional,
+edition 99, whose full detail is zoom 12 and whose lowest zoom is 5.
+[sample-set.md](sample-set.md) has the results for the other three.
 
 ## Running it
 
 ```sh
-scripts/fetch-sample.sh
-scripts/compare.sh
+scripts/fetch-sample.sh washington
+scripts/compare.sh washington
 ```
 
-`compare.sh` builds viGeo, has it write `out/compare/vigeo.pmtiles`, has
-GDAL make its reference tiles in `out/compare/gdal`, and runs the checks. It
-needs cargo and a running Docker, and takes under three minutes on a recent
-Mac. viGeo works on 16 threads in it, whatever the machine has: check 8
-says why. CI runs the same script in its "GDAL comparison" job.
+`compare.sh` builds viGeo, has it write `out/compare/washington/vigeo.pmtiles`,
+has GDAL make its reference tiles in `out/compare/washington/gdal`, and runs
+the checks. With another chart's name it does the same for that chart:
+`point-barrow`, `hawaiian-islands` or `baltimore-washington-tac`. It needs
+cargo and a running Docker, and takes one to two and a half minutes a chart
+on a recent Mac. viGeo works on 16 threads in it, whatever the machine has: check 8
+says why. CI runs the same script in a "GDAL comparison" job for each chart.
 
 GDAL is version 3.13.3 with PROJ 9.8.1, from the container image
 `ghcr.io/osgeo/gdal:alpine-small-3.13.3`. On 2026-11-28 that tag's digest
@@ -247,6 +251,9 @@ GDAL would still agree. The zoom 12 lines were made on a Mac in M5, and CI's
 Linux machine writes the same bytes. They did not change when the tiles
 moved from a folder into the PMTiles file in M6, nor when the lower zooms
 were added in M7: every zoom 12 tile was byte for byte what it had been.
+In M10 the line for the file as a whole changed and no tile's line did: the
+bounds in the file's header moved by a hair when the chart's outline came
+to be followed more closely.
 The crop in M8 changed the snapshot, as it was meant to. Of zoom 12's 6,391
 tiles, 1,352 are gone and 277 changed, which are the ones the boundary
 crosses. The other 4,762 are byte for byte what they were. After a change
@@ -371,6 +378,6 @@ datum handling.
 ## Not compared yet
 
 - Other resampling methods, at zoom 12 or below it.
-- The other sample charts (M10).
+- The IFR enroute chart of the sample set, which viGeo cannot read yet.
 - Whether the snapshot is the same on every platform (M13). It is on the
   two tried so far.

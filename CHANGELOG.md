@@ -5,6 +5,99 @@ been released yet.
 
 ## Unreleased
 
+### M10 Sample set, first part: the three VFR charts
+
+This milestone goes in two parts, by the owner's choice. This entry covers
+the survey and the three VFR charts. The IFR enroute chart is still to
+come, so the milestone is not finished.
+
+Added
+
+- Four charts in the sample set beside the Washington sectional: the Point
+  Barrow and Hawaiian Islands sectionals, the Baltimore-Washington terminal
+  area chart, and the IFR enroute low chart L-34. `scripts/fetch-sample.sh`
+  takes charts by name and fetches all five without one, each pinned by
+  date and checksum.
+- A crop boundary for the three VFR charts, in `charts.txt`.
+- A `body` line in `charts.txt`, which gives a chart's body as a polygon,
+  for a body that does not end along lines of longitude and latitude.
+  `Region` in `warp` has the body as an optional polygon, and `vigeo info`
+  lists it and gives it to GDAL as one more polygon.
+- `scripts/compare.sh <chart>` and the comparison's tests work on any of
+  the four charts. Each has its own reference positions, snapshot, measured
+  places on the sheet, and one picture in `docs/sample-set/`.
+- A position check for two inset charts from the Hawaiian zip: the Samoan
+  Islands, south of the equator, and the Mariana Islands, in east
+  longitudes.
+- CI runs the comparison for the four charts, each in a job of its own.
+- GDAL's report on each new chart, beside the Washington one.
+- `docs/sample-set.md`.
+
+Decided
+
+- The charts: Point Barrow for Alaska, as the farthest north. The IFR chart
+  is L-34, which is the low chart that shows Washington. L-33 does not.
+- Point Barrow keeps its gray part east of 141°W, the border with Canada.
+- The other files in the zips, three inset charts and a flyway chart, are
+  not tiled. Two insets are checked for their positions only.
+- Every check runs for every chart, with the thresholds as they are.
+- The IFR chart comes as a second part of this milestone.
+- Copies of the new FAA files on GitHub are wanted, and are to be asked for
+  again before each upload.
+
+Verified, on edition 10/29/2026 of each chart
+
+- All 14 checks pass for each of the four charts.
+- Point Barrow: 9,650 tiles over zooms 4 to 11, 326 MB. Hawaiian Islands:
+  2,863 tiles over zooms 5 to 12, 59 MB. Terminal area: 3,886 tiles over
+  zooms 7 to 13, 147 MB. Washington is as before, 6,866 tiles.
+- At full detail no pixel differs from GDAL's on any chart: 0 of
+  468,647,936 for Point Barrow, of 135,921,664 for Hawaii and of
+  186,384,384 for the terminal area chart.
+- Below full detail 0.8, 0.5 and 1.0 percent of the pixels differ, by at
+  most 3 of 255, within the thresholds set for Washington.
+- Positions agree with GDAL's within 7.2e-10 of a chart pixel on all four
+  charts and on the two insets.
+- No chart pixel lies outside its boundary on any chart, and a boundary
+  moved by one pixel fails the check on each.
+- Places measured on each sheet are gone or still there as they should be:
+  11 on Point Barrow, 11 on Hawaii, 10 on the terminal area chart.
+- Memory on 16 threads stays between 158 and 198 MB, under the budget.
+- Washington's tiles did not change. Its snapshot's line for the file as a
+  whole did, because the bounds in the header moved by a hair.
+
+Found
+
+- At 72°N five tiles along the chart's top edge were missing, which GDAL
+  had. viGeo took the box a chart covers on the web map from twenty points
+  along each side, and that far north a side bows out between the points.
+  The outline is now followed in steps of a pixel at most.
+- Point Barrow's cut-out for the blank paper first left the blank paper in
+  and cut a slice of chart out. A cut-out's sides are straight on the web
+  map, and its outer side, beyond the sheet, was in one piece of 640 km,
+  which sags far into the chart at 72°N. Every long side is now in pieces.
+- The comparison with GDAL could not notice that, because GDAL was handed
+  the same wrong polygon. The check with places measured on the sheet did.
+- The IFR chart is another kind of file: stored in tiles, in full color, and
+  turned by 62° against north through a tag the reader does not know. All
+  IFR low charts share one national projection.
+- Point Barrow has blank paper along its north and east edges, like
+  Washington. The Hawaiian sheet lies turned by 34°. The terminal area
+  chart's body is a framed rectangle on the sheet.
+- The test that holds every chart pixel against the boundary took two and a
+  half minutes with a boundary of 176 corners. It now looks at whole tiles
+  first and takes ten seconds.
+- The FAA's edition service gives 99 for the three sectionals and 6 for the
+  terminal area and the IFR chart, all dated 10/29/2026.
+
+Limits
+
+- viGeo cannot read the IFR chart yet.
+- The four new FAA files have no copy on GitHub yet, and the FAA stops
+  serving this edition about 02/18/2027.
+- A chart that crosses the 180° meridian is not in the set.
+- Not checked in CI yet: this is not pushed.
+
 ### M9 Memory and speed
 
 Added
