@@ -73,6 +73,15 @@ Verified, on the Washington sectional, edition 99
   PNG encoding, 44 percent, and projection math, 42 percent.
 - viGeo builds for Linux from this Mac with Rust's own linker and no C
   toolchain, as one program with nothing to install beside it.
+- CI passed on GitHub on commit 55e10e8, on 2026-12-01. On its Linux
+  machine, which has four cores, viGeo writes the same 6,866 tiles and the
+  same file, byte for byte, on 16 threads. That took 38.7 seconds, against
+  148 on one thread for M8, and held 193.5 MB, under the budget. Every
+  check of the comparison passes, with the same 869,916 pixels differing
+  from GDAL's at the lower zooms as for M8 there.
+- CI's comparison job took 4 minutes 58 seconds, against 6 minutes 52
+  seconds for M8. Its first job, with the new tests on small charts, took
+  51 seconds, against 30.
 
 Found
 
@@ -107,7 +116,6 @@ Limits
 - The benchmark is not run in CI. Its numbers are from one Mac, in use, on
   one day.
 - Timings on a phone, a Raspberry Pi and in the browser wait for M13.
-- Not checked in CI yet: this is not pushed.
 
 ### M8 Cropping
 

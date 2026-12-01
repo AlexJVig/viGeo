@@ -58,6 +58,9 @@ cropped Washington sectional:
 | 8 | 105 MB | 120 MB |
 | 16 | 195 MB | 210 MB |
 
+CI's Linux machine, with four cores, held 194 MB on 16 threads. The count
+does not depend on the number of cores, only on the number of threads.
+
 That is about 8 MB, and 12 MB more for each thread. A thread's 12 MB are the
 held part of the chart, the pixels of a few tiles on their way down the
 zooms, and the block's finished tiles until they are taken. None of it
