@@ -90,6 +90,11 @@ Verified, on edition 10/29/2026 of each chart
   same tiles and the same file for every chart as on the Mac, and all 14
   checks pass for each. The jobs ran side by side and the slowest, Point
   Barrow's, took 4 minutes 30 seconds.
+- CI passed again on commit ce85b4e, on 2026-12-01, with a comparison job
+  for each of the five charts. The IFR chart's job writes the same tiles
+  and the same file as on the Mac, passes all 14 checks and holds 163 MB on
+  16 threads. It took 2 minutes 51 seconds, and the slowest, Point
+  Barrow's, 4 minutes 37 seconds.
 
 Found
 
@@ -138,8 +143,6 @@ Limits
   serving this edition about 02/18/2027.
 - A chart that crosses the 180° meridian is not in the set.
 - The reader's new kinds of file are tried on one FAA chart.
-- Not checked in CI yet for the IFR chart: the second part is not pushed.
-  The milestone is done when its five jobs pass there.
 
 ### M9 Memory and speed
 
