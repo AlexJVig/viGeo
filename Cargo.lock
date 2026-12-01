@@ -195,6 +195,7 @@ dependencies = [
  "vigeo-proj",
  "vigeo-tiles",
  "vigeo-warp",
+ "weezl",
 ]
 
 [[package]]

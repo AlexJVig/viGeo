@@ -7,7 +7,7 @@ So far it has two commands:
 
 ```sh
 vigeo info <file>
-vigeo tile <file> <output>
+vigeo tile <file> <output> [--tile-size <pixels>] [--threads <number>]
 ```
 
 `info` prints a GeoTIFF's size, projection parameters, origin, pixel size,
@@ -29,6 +29,12 @@ other file is tiled whole.
 While a PMTiles file is being written, its tiles wait in a scratch file
 beside it, `<output>.scratch`, which grows as large as the output and is
 removed at the end.
+
+`tile` works with one thread for every core, and no more than 16 unless
+`--threads` asks for more. Each thread holds about 12 MB, and a sectional
+stays under 256 MB. The output is the same bytes whatever the number of
+threads. The last line it prints says how long it took and how much memory
+it held at most, by its own count.
 
 **The output is not certified for navigation.**
 

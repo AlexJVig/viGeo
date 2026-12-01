@@ -4,10 +4,13 @@
 //! map tiles, from its full-detail zoom down to the zoom where it fits in
 //! one tile, as one PMTiles file or as a folder.
 
+mod block;
 mod corner;
 mod crop;
 mod folder;
 mod info;
+mod memory;
+mod ordered;
 mod pyramid;
 mod spool;
 mod tile;
@@ -17,7 +20,7 @@ use std::process::ExitCode;
 
 const USAGE: &str = "\
 Usage: vigeo info <file>
-       vigeo tile <file> <output> [--tile-size <pixels>]
+       vigeo tile <file> <output> [--tile-size <pixels>] [--threads <number>]
 
 Commands:
   info <file>            Print a GeoTIFF's size, georeferencing and color table,
@@ -33,7 +36,15 @@ Commands:
 
 Options for tile:
   --tile-size <pixels>   The width and height of a tile. The default is 256
+  --threads <number>     The number of threads to work with. The default is
+                         one for every core, and no more than 16. Each
+                         thread holds about 12 MB. The output is the same
+                         bytes whatever the number
 ";
+
+/// The program counts the memory it asks for, to report the most it held.
+#[global_allocator]
+static MEMORY: memory::Counting = memory::Counting;
 
 fn main() -> ExitCode {
     let args: Vec<String> = match std::env::args_os()
@@ -48,17 +59,15 @@ fn main() -> ExitCode {
 
     let (subject, result) = match args.as_slice() {
         ["info", file] => (*file, info::run(Path::new(file))),
-        ["tile", file, output] => (
-            *file,
-            tile::run(Path::new(file), &PathBuf::from(output), 256),
-        ),
-        ["tile", file, output, "--tile-size", size] => match size.parse::<u32>() {
-            Ok(size) => (
+        ["tile", file, output, options @ ..] => {
+            let Some((tile_size, threads)) = tile_options(options) else {
+                return usage_error();
+            };
+            (
                 *file,
-                tile::run(Path::new(file), &PathBuf::from(output), size),
-            ),
-            Err(_) => return usage_error(),
-        },
+                tile::run(Path::new(file), &PathBuf::from(output), tile_size, threads),
+            )
+        }
         ["help" | "--help" | "-h"] => {
             print!("{USAGE}");
             return ExitCode::SUCCESS;
@@ -74,7 +83,62 @@ fn main() -> ExitCode {
     }
 }
 
+/// The options of `tile`, each a name and a value: the tile size, and the
+/// number of threads if one was given. `None` when they cannot be read.
+fn tile_options(options: &[&str]) -> Option<(u32, Option<usize>)> {
+    let mut tile_size = None;
+    let mut threads = None;
+    for option in options.chunks(2) {
+        match option {
+            ["--tile-size", size] if tile_size.is_none() => tile_size = Some(size.parse().ok()?),
+            ["--threads", number] if threads.is_none() => {
+                threads = Some(number.parse().ok().filter(|number| *number > 0)?);
+            }
+            _ => return None,
+        }
+    }
+    Some((tile_size.unwrap_or(256), threads))
+}
+
 fn usage_error() -> ExitCode {
     eprint!("{USAGE}");
     ExitCode::from(2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::tile_options;
+
+    #[test]
+    fn the_options_of_tile_are_read_in_any_order() {
+        assert_eq!(tile_options(&[]), Some((256, None)));
+        assert_eq!(tile_options(&["--tile-size", "512"]), Some((512, None)));
+        assert_eq!(tile_options(&["--threads", "3"]), Some((256, Some(3))));
+        assert_eq!(
+            tile_options(&["--threads", "1", "--tile-size", "64"]),
+            Some((64, Some(1)))
+        );
+        assert_eq!(
+            tile_options(&["--tile-size", "64", "--threads", "12"]),
+            Some((64, Some(12)))
+        );
+    }
+
+    #[test]
+    fn options_that_cannot_be_read_are_refused() {
+        for options in [
+            &["--threads"][..],
+            &["--threads", "0"],
+            &["--threads", "many"],
+            &["--threads", "-2"],
+            &["--tile-size", "big"],
+            &["--tile-size", "256", "--tile-size", "512"],
+            &["--threads", "2", "--threads", "2"],
+            &["--speed", "9"],
+            &["512"],
+            &["--tile-size", "256", "extra"],
+        ] {
+            assert_eq!(tile_options(options), None, "{options:?}");
+        }
+    }
 }

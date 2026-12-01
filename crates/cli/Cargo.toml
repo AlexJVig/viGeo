@@ -26,3 +26,5 @@ vigeo-warp = { path = "../warp", version = "0.0.2" }
 [dev-dependencies]
 pmtiles = { version = "0.28.1", default-features = false, features = ["write"] }
 png = "0.18.1"
+# The tests build small LZW charts with the reader's own test helper.
+weezl = "0.2.1"

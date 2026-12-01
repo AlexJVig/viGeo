@@ -17,28 +17,50 @@
 //! lower zooms be built along the way. A PMTiles file wants all its tiles
 //! in that order, low zooms first, so on their way to it the tiles wait in
 //! a scratch file beside it.
+//!
+//! The work is shared out in blocks of 8 by 8 tiles of the top zoom. Each
+//! thread makes whole blocks, down to the block's own tile three zooms out,
+//! and the blocks are taken in ID order by one thread, which writes them
+//! and makes the last few zooms. So the output is the same bytes whatever
+//! the number of threads.
 
 use std::error::Error;
 use std::fs::{self, File};
 use std::io::{self, BufWriter};
 use std::path::{Path, PathBuf};
+use std::thread;
 use std::time::Instant;
 
-use vigeo_core::{Bounds, GeoTransform, Projection, RasterSource, TileSink};
+use vigeo_core::{Bounds, Projection, RasterSource, TileSink};
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_format_pmtiles::{Description, PmTilesWriter, TileType};
 use vigeo_proj::{WebMercator, projection_for};
 use vigeo_tiles::{
     TileCoord, TileGrid, finest_pixel_size, fitting_zoom, full_detail_zoom, tile_id,
 };
-use vigeo_warp::{ExpandPalette, Region, Target, clear_outside, outline_bounds, warp_near};
+use vigeo_warp::{Region, outline_bounds};
 
+use crate::block::{BLOCK_ZOOMS, Worker, blocks};
 use crate::crop::{region_on_the_web_map, within_limits};
 use crate::folder::TileFolder;
+use crate::memory;
+use crate::ordered::in_order;
 use crate::pyramid::{Counts, Pyramid};
 use crate::spool::Spool;
 
-pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Error>> {
+/// The most threads the program takes by itself. Each thread holds about
+/// 12 MB, and with this many a sectional stays under the memory budget of
+/// 256 MB on any machine. More are taken only when they are asked for.
+pub const MOST_THREADS: usize = 16;
+
+/// `threads` is the number of threads to work with, or `None` for one for
+/// every core the system gives this program, up to [`MOST_THREADS`].
+pub fn run(
+    file: &Path,
+    output: &Path,
+    tile_size: u32,
+    threads: Option<usize>,
+) -> Result<(), Box<dyn Error>> {
     let started = Instant::now();
     let as_pmtiles = output
         .extension()
@@ -108,23 +130,40 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
     tiles.sort_by_key(|tile| tile_id(*tile));
     let min_zoom = fitting_zoom(&grid, bounds, zoom)?;
 
+    // One thread for every core the system gives this program, unless a
+    // number was asked for.
+    let threads = threads
+        .unwrap_or_else(|| {
+            thread::available_parallelism()
+                .map_or(1, usize::from)
+                .min(MOST_THREADS)
+        })
+        .max(1);
     eprintln!(
-        "{} by {} pixels of {:.1} m on the grid: zoom {zoom}, {} tiles of {tile_size} pixels to try, then the zooms down to {min_zoom}",
+        "{} by {} pixels of {:.1} m on the grid: zoom {zoom}, {} tiles of {tile_size} pixels to try, then the zooms down to {min_zoom}, on {threads} {}",
         size.0,
         size.1,
         pixel_size,
-        tiles.len()
+        tiles.len(),
+        if threads == 1 { "thread" } else { "threads" }
     );
 
-    let mut source = ExpandPalette::new(reader)?;
+    // Every thread reads the file through a reader of its own.
+    drop(reader);
+    let open = || {
+        let reader = GeoTiffReader::open(file).map_err(|e| e.to_string())?;
+        let crs = reader.crs().ok_or("the file has no coordinate system")?;
+        let projection = projection_for(crs).map_err(|e| e.to_string())?;
+        Worker::new(reader, projection).map_err(|e| e.to_string())
+    };
     let (counts, empty) = match folder {
         Some(folder) => cut(
-            &mut source,
-            source_projection.as_ref(),
+            &open,
             &grid,
             &tiles,
             region.as_ref(),
             min_zoom,
+            threads,
             folder,
         )?,
         None => {
@@ -144,12 +183,12 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
                     let sink = Spool::create(&scratch, writer)
                         .map_err(|e| format!("the scratch file {}: {e}", scratch.display()))?;
                     cut(
-                        &mut source,
-                        source_projection.as_ref(),
+                        &open,
                         &grid,
                         &tiles,
                         region.as_ref(),
                         min_zoom,
+                        threads,
                         sink,
                     )
                 });
@@ -171,11 +210,13 @@ pub fn run(file: &Path, output: &Path, tile_size: u32) -> Result<(), Box<dyn Err
         eprintln!("zoom {z}: {tiles} tiles, {:.1} MB", *bytes as f64 / 1e6);
     }
     println!(
-        "zooms {min_zoom} to {zoom}, {tile_size}-pixel tiles: {} written, {} empty and skipped, {:.1} MB, {:.1} s",
+        "zooms {min_zoom} to {zoom}, {tile_size}-pixel tiles: {} written, {} empty and skipped, {:.1} MB, {:.1} s on {threads} {}, {:.1} MB of memory at most",
         counts.written(),
         empty + counts.empty,
         counts.bytes() as f64 / 1e6,
-        started.elapsed().as_secs_f64()
+        started.elapsed().as_secs_f64(),
+        if threads == 1 { "thread" } else { "threads" },
+        memory::peak() as f64 / 1e6
     );
     Ok(())
 }
@@ -196,17 +237,20 @@ pub fn name_of(file: &Path) -> String {
         .into_owned()
 }
 
-/// Warps each tile of the top zoom in turn, clears what lies outside the
-/// region if there is one, and hands the tile to a pyramid, which writes it
-/// and builds the zooms below. Also says how many tiles of the top zoom
-/// came out blank.
+/// Makes the tiles in blocks, on `threads` threads, and writes them.
+///
+/// Each thread makes whole blocks with a worker of its own from `open`. The
+/// blocks come back in ID order: their tiles are written as they are, and
+/// the pixels of each block's own tile go into a pyramid that makes the
+/// zooms below the blocks. Also says how many tiles came out blank above
+/// that pyramid.
 fn cut<S, K>(
-    source: &mut S,
-    source_projection: &dyn Projection,
+    open: &(impl Fn() -> Result<Worker<S>, String> + Sync),
     grid: &TileGrid,
     tiles: &[TileCoord],
     region: Option<&Region>,
     min_zoom: u8,
+    threads: usize,
     sink: K,
 ) -> Result<(Counts, u64), Box<dyn Error>>
 where
@@ -216,43 +260,33 @@ where
     K::Error: 'static,
 {
     let web_mercator = WebMercator::new();
-    let tile_size = grid.tile_size();
-    let mut pixels = vec![0u8; tile_size as usize * tile_size as usize * 4];
-    let mut pyramid = Pyramid::new(sink, tile_size, min_zoom);
+    let mut pyramid = Pyramid::new(sink, grid.tile_size(), min_zoom);
     let mut empty = 0u64;
-    for &tile in tiles {
-        let tile_bounds = grid.tile_bounds(tile);
-        let resolution = grid.resolution(tile.z())?;
-        let target = Target {
-            geo_transform: GeoTransform {
-                xorig: tile_bounds.min_x,
-                xscale: resolution,
-                xrot: 0.0,
-                yorig: tile_bounds.max_y,
-                yrot: 0.0,
-                yscale: -resolution,
+    if let Some(top) = tiles.first().map(|tile| tile.z()) {
+        // A block's own tile is a few zooms out, and never below the lowest
+        // zoom there is to make.
+        let block_zoom = top.saturating_sub(BLOCK_ZOOMS).max(min_zoom).min(top);
+        let blocks = blocks(tiles, block_zoom);
+        in_order(
+            &blocks,
+            threads,
+            open,
+            |worker, block| {
+                worker
+                    .make(block, grid, &web_mercator, region)
+                    .map_err(|e| e.to_string())
             },
-            width: tile_size,
-            height: tile_size,
-        };
-        let filled = warp_near(
-            source,
-            source_projection,
-            &web_mercator,
-            &target,
-            &mut pixels,
+            |made| {
+                for (tile, png) in &made.tiles {
+                    pyramid.write(*tile, png)?;
+                }
+                empty += made.empty;
+                match &made.lowest {
+                    Some(pixels) => pyramid.add_written(made.block, pixels),
+                    None => Ok(()),
+                }
+            },
         )?;
-        let mut blank = filled == 0;
-        if !blank && let Some(region) = region {
-            // A tile can lose all of its chart to the crop.
-            blank = clear_outside(region, &target, 4, &mut pixels) == 0
-                || pixels.as_chunks::<4>().0.iter().all(|pixel| pixel[3] == 0);
-        }
-        if blank {
-            empty += 1;
-            continue;
-        }
-        pyramid.add(tile, &pixels)?;
     }
     Ok((pyramid.finish()?, empty))
 }

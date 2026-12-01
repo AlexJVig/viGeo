@@ -13,6 +13,12 @@
 //!
 //! The tiles leave in the order they are made, a parent after its children.
 //! That is not ID order.
+//!
+//! A pyramid can also be built in two storeys. One pyramid is made for each
+//! block of tiles, down to the block's own tile, and the pixels of that
+//! tile are kept. A pyramid below takes the blocks' tiles as they are,
+//! already written, and carries on from them. That is how the blocks can
+//! be made on several cores at once.
 
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -44,6 +50,16 @@ impl Counts {
     }
 }
 
+/// A block's pyramid when it is finished.
+pub struct Finished<K> {
+    /// The sink, as it is. It is not closed.
+    pub sink: K,
+    pub counts: Counts,
+    /// The pixels of the block's own tile, or `None` when the block has
+    /// nothing in it.
+    pub lowest: Option<Vec<u8>>,
+}
+
 /// A tile that waits for the rest of its children.
 struct Pending {
     parent: TileCoord,
@@ -65,6 +81,10 @@ pub struct Pyramid<K> {
     spare: Vec<Vec<u8>>,
     /// Four tiles side by side.
     mosaic: Vec<u8>,
+    /// The pixels of the last tile of the lowest zoom, when they are to be
+    /// kept for a pyramid below.
+    lowest: Option<Vec<u8>>,
+    keep_lowest: bool,
     counts: Counts,
 }
 
@@ -86,7 +106,19 @@ where
             last: vec![None; zooms],
             spare: Vec::new(),
             mosaic: vec![0; 4 * tile_size * tile_size * BPP],
+            lowest: None,
+            keep_lowest: false,
             counts: Counts::default(),
+        }
+    }
+
+    /// A pyramid for one block of tiles, whose lowest tile is the block's
+    /// own. That tile's pixels are kept, for [`Pyramid::finish_block`] to
+    /// hand on.
+    pub fn for_block(sink: K, tile_size: u32, block_zoom: u8) -> Self {
+        Pyramid {
+            keep_lowest: true,
+            ..Pyramid::new(sink, tile_size, block_zoom)
         }
     }
 
@@ -95,6 +127,31 @@ where
     /// The tiles of one zoom must come in PMTiles ID order, and a tile with
     /// nothing in it is not given at all.
     pub fn add(&mut self, tile: TileCoord, pixels: &[u8]) -> Result<(), Box<dyn Error>> {
+        self.in_order(tile)?;
+        let size = self.tile_size as u32;
+        let png = encode_rgba8(size, size, pixels)?;
+        self.write(tile, &png)?;
+        self.keep(tile, pixels)
+    }
+
+    /// Takes the pixels of a tile that is written already, to build the
+    /// zooms below it. The same order holds as for [`Pyramid::add`].
+    pub fn add_written(&mut self, tile: TileCoord, pixels: &[u8]) -> Result<(), Box<dyn Error>> {
+        self.in_order(tile)?;
+        self.keep(tile, pixels)
+    }
+
+    /// Writes one tile that is encoded already, and builds nothing from it.
+    pub fn write(&mut self, tile: TileCoord, png: &[u8]) -> Result<(), Box<dyn Error>> {
+        self.sink.put_tile(tile.z(), tile.x(), tile.y(), png)?;
+        let (tiles, bytes) = self.counts.zooms.entry(tile.z()).or_default();
+        *tiles += 1;
+        *bytes += png.len() as u64;
+        Ok(())
+    }
+
+    /// Checks that a tile comes after the last one of its zoom.
+    fn in_order(&mut self, tile: TileCoord) -> Result<(), Box<dyn Error>> {
         let id = tile_id(tile);
         let last = &mut self.last[usize::from(tile.z())];
         if last.is_some_and(|last| last >= id) {
@@ -107,15 +164,19 @@ where
             .into());
         }
         *last = Some(id);
+        Ok(())
+    }
 
-        let size = self.tile_size as u32;
-        let png = encode_rgba8(size, size, pixels)?;
-        self.sink.put_tile(tile.z(), tile.x(), tile.y(), &png)?;
-        let (tiles, bytes) = self.counts.zooms.entry(tile.z()).or_default();
-        *tiles += 1;
-        *bytes += png.len() as u64;
-
+    /// Keeps a tile's pixels for the tile under it, which is made once all
+    /// its children are in.
+    fn keep(&mut self, tile: TileCoord, pixels: &[u8]) -> Result<(), Box<dyn Error>> {
         if tile.z() <= self.min_zoom {
+            if self.keep_lowest {
+                let mut kept = self.lowest.take().unwrap_or_default();
+                kept.clear();
+                kept.extend_from_slice(pixels);
+                self.lowest = Some(kept);
+            }
             return Ok(());
         }
         let Some(parent) = tile.parent() else {
@@ -195,6 +256,19 @@ where
         }
         self.sink.finish()?;
         Ok(self.counts)
+    }
+
+    /// Makes a block's unfinished tiles, and hands back the sink, what was
+    /// counted, and the pixels of the block's own tile.
+    pub fn finish_block(mut self) -> Result<Finished<K>, Box<dyn Error>> {
+        for level in (0..self.pending.len()).rev() {
+            self.finish_parent(level)?;
+        }
+        Ok(Finished {
+            sink: self.sink,
+            counts: self.counts,
+            lowest: self.lowest,
+        })
     }
 }
 
@@ -392,5 +466,124 @@ mod tests {
         assert!(pyramid.add(tiles[4], &flat(2, [1, 1, 1, 255])).is_err());
         assert!(pyramid.add(tiles[5], &flat(2, [1, 1, 1, 255])).is_err());
         assert!(pyramid.add(tiles[6], &flat(2, [1, 1, 1, 255])).is_ok());
+    }
+
+    #[test]
+    fn two_storeys_make_the_same_tiles_as_one() {
+        const SIZE: usize = 4;
+        // A ragged patch of zoom 4, each tile with colors of its own and a
+        // few transparent pixels, and two tiles of solid color.
+        let tiles = in_id_order(4, |x, y| x >= 3 && y >= 2 && x + y < 22 && (x, y) != (9, 9));
+        let pixels_of = |tile: TileCoord| -> Vec<u8> {
+            if tile.x() == 4 {
+                return flat(SIZE, [200, 100, 50, 255]);
+            }
+            (0..SIZE * SIZE)
+                .flat_map(|index| {
+                    let seed = tile.x() * 31 + tile.y() * 17 + index as u32 * 7;
+                    let alpha = if seed.is_multiple_of(5) { 0 } else { 255 };
+                    [
+                        (seed % 251) as u8,
+                        (seed % 239) as u8,
+                        (seed % 233) as u8,
+                        alpha,
+                    ]
+                })
+                .collect()
+        };
+        let ancestor = |tile: TileCoord, zoom: u8| {
+            let out = tile.z() - zoom;
+            TileCoord::new(zoom, tile.x() >> out, tile.y() >> out).unwrap()
+        };
+
+        // One storey: every tile goes into one pyramid.
+        let whole = Recorder::default();
+        let mut pyramid = Pyramid::new(whole.clone(), SIZE as u32, 0);
+        for tile in &tiles {
+            pyramid.add(*tile, &pixels_of(*tile)).unwrap();
+        }
+        let whole_counts = pyramid.finish().unwrap();
+
+        // Two storeys: a pyramid for the tiles under each tile of zoom 2,
+        // and one below that takes what those made.
+        let below = Recorder::default();
+        let mut lower = Pyramid::new(below.clone(), SIZE as u32, 0);
+        let mut empty = 0;
+        let mut start = 0;
+        let mut blocks = 0;
+        while start < tiles.len() {
+            let block = ancestor(tiles[start], 2);
+            let length = tiles[start..]
+                .iter()
+                .take_while(|tile| ancestor(**tile, 2) == block)
+                .count();
+            let made = Recorder::default();
+            let mut upper = Pyramid::for_block(made.clone(), SIZE as u32, 2);
+            for tile in &tiles[start..start + length] {
+                upper.add(*tile, &pixels_of(*tile)).unwrap();
+            }
+            let finished = upper.finish_block().unwrap();
+            // A block's pyramid leaves its sink open.
+            assert!(!*made.finished.borrow());
+            for ((z, x, y), png) in made.tiles.borrow().iter() {
+                lower.write(tile(*z, *x, *y), png).unwrap();
+            }
+            empty += finished.counts.empty;
+            let lowest = finished
+                .lowest
+                .expect("every block here has something in it");
+            assert_eq!(lowest, made.pixels((2, block.x(), block.y())));
+            lower.add_written(block, &lowest).unwrap();
+            start += length;
+            blocks += 1;
+        }
+        let lower_counts = lower.finish().unwrap();
+        assert!(blocks > 4);
+
+        let sorted = |recorder: &Recorder| {
+            let mut tiles = recorder.tiles.borrow().clone();
+            tiles.sort();
+            tiles
+        };
+        assert_eq!(sorted(&below), sorted(&whole));
+        assert_eq!(lower_counts.zooms, whole_counts.zooms);
+        assert_eq!(lower_counts.empty + empty, whole_counts.empty);
+        assert!(*below.finished.borrow());
+    }
+
+    #[test]
+    fn a_block_with_nothing_in_it_has_no_tile_of_its_own() {
+        let made = Recorder::default();
+        let mut upper = Pyramid::for_block(made.clone(), 2, 3);
+        // Four tiles that are all transparent average to nothing.
+        for at in in_id_order(4, |x, y| x < 2 && y < 2) {
+            upper.add(at, &flat(2, [9, 9, 9, 0])).unwrap();
+        }
+        let finished = upper.finish_block().unwrap();
+        assert!(finished.lowest.is_none());
+        assert_eq!(finished.counts.empty, 1);
+        assert_eq!(made.addresses().len(), 4);
+    }
+
+    #[test]
+    fn a_tile_that_is_written_already_must_come_in_order_too() {
+        let mut pyramid = Pyramid::new(Recorder::default(), 2, 0);
+        let tiles = in_id_order(2, |_, _| true);
+        pyramid
+            .add_written(tiles[5], &flat(2, [1, 2, 3, 255]))
+            .unwrap();
+        assert!(
+            pyramid
+                .add_written(tiles[5], &flat(2, [1, 2, 3, 255]))
+                .is_err()
+        );
+        assert!(
+            pyramid
+                .add_written(tiles[2], &flat(2, [1, 2, 3, 255]))
+                .is_err()
+        );
+        pyramid
+            .add_written(tiles[6], &flat(2, [1, 2, 3, 255]))
+            .unwrap();
     }
 }
