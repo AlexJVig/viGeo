@@ -3,8 +3,8 @@
 #
 # It has viGeo write its PMTiles file and GDAL cut its reference tiles into
 # the git-ignored out/compare/, then runs the comparison tests: position,
-# structure, pixels, the crop boundary, the snapshot, and the one-pixel
-# offsets that must fail.
+# structure, pixels, the crop boundary, the snapshot, the memory ceiling,
+# and the one-pixel offsets that must fail.
 # docs/comparison.md says how both sides are set up. CI runs this same
 # script.
 #
@@ -27,13 +27,18 @@ cd "${root}"
 cargo build --release --locked -p vigeo
 
 # Both tile sets are made fresh every time.
-rm -rf "${out}/vigeo.pmtiles" "${out}/vigeo" "${out}/gdal"
+rm -rf "${out}/vigeo.pmtiles" "${out}/vigeo.txt" "${out}/vigeo" "${out}/gdal"
 mkdir -p "${out}"
 
 # viGeo writes one PMTiles file. Its last line of output names the zooms it
-# chose, and GDAL is given the same ones.
-summary="$(target/release/vigeo tile "${chart}" "${out}/vigeo.pmtiles")"
+# chose, and GDAL is given the same ones. It works with 16 threads here,
+# whatever the machine has: that is the most it takes by itself, and where
+# it holds the most memory. The file is the same bytes with any number.
+summary="$(target/release/vigeo tile "${chart}" "${out}/vigeo.pmtiles" --threads 16)"
 echo "${summary}"
+# The line is kept for the memory ceiling test, which reads from it how much
+# memory this run held at most.
+printf '%s\n' "${summary}" > "${out}/vigeo.txt"
 zooms="$(printf '%s\n' "${summary}" | sed -n 's/^zooms \([0-9]*\) to \([0-9]*\),.*/\1 \2/p')"
 if [[ -z "${zooms}" ]]; then
   echo "error: vigeo did not say which zooms it chose" >&2

@@ -1,8 +1,9 @@
 //! viGeo against GDAL, on the real Washington sectional.
 //!
-//! Four comparisons with GDAL 3.13.3, one with the chart's crop boundary
-//! and two with viGeo's own earlier output. `docs/comparison.md` says how
-//! both sides are set up and where the thresholds come from.
+//! Four comparisons with GDAL 3.13.3, one with the chart's crop boundary,
+//! two with viGeo's own earlier output, and one check of its memory.
+//! `docs/comparison.md` says how both sides are set up and where the
+//! thresholds come from.
 //!
 //! 1. Position. A grid of positions on the web map grid must land on the
 //!    same place in the chart as GDAL puts them, to a small fraction of a
@@ -31,6 +32,9 @@
 //!
 //! viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes,
 //! through the `pmtiles` crate, which shares no code with viGeo's writer.
+//!
+//! 8. Memory. The run that made viGeo's file, on the most threads the
+//!    program takes by itself, must have stayed under the memory budget.
 //!
 //! The comparisons are themselves checked: with viGeo's side moved by one
 //! pixel, the position comparison must fail, and the pixel comparison must
@@ -1162,6 +1166,53 @@ fn the_legend_the_margins_and_the_inset_are_gone() {
         "boundary: {} places off the chart's body are gone, and {} beside them are there",
         NOT_CHART.len(),
         CHART.len()
+    );
+}
+
+// Memory
+
+/// The most memory the tiler may hold while it tiles a sectional, by its
+/// own count, in megabytes. The owner set it on 2026-12-01, after the first
+/// parallel runs measured 198 MB on 16 threads and 105 MB on 8.
+const MEMORY_BUDGET_MB: f64 = 256.0;
+
+/// The most threads the tiler takes by itself. The comparison's run is made
+/// with this many, which is where it holds the most memory.
+const MOST_THREADS: u32 = 16;
+
+#[test]
+#[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
+fn the_tiler_stays_under_its_memory_budget() {
+    // The last line the tiler printed when it made the comparison's file.
+    let path = repo().join("out/compare/vigeo.txt");
+    let summary = fs::read_to_string(&path)
+        .unwrap_or_else(|_| panic!("{} is missing: run scripts/compare.sh", path.display()));
+    let summary = summary.trim();
+    // The number that stands before a word of the line.
+    let before = |word: &str| -> f64 {
+        summary
+            .split(word)
+            .next()
+            .filter(|start| start.len() < summary.len())
+            .and_then(|start| start.split_whitespace().last())
+            .and_then(|number| number.parse().ok())
+            .unwrap_or_else(|| panic!("no number before {word:?} in {summary:?}"))
+    };
+    let threads = before(" threads,");
+    let held = before(" MB of memory at most");
+    println!(
+        "memory: {held} MB held at most on {threads} threads, of a budget of {MEMORY_BUDGET_MB} MB"
+    );
+    assert_eq!(
+        threads,
+        f64::from(MOST_THREADS),
+        "the run was not made on the most threads the tiler takes by itself"
+    );
+    // A tile's pixels alone are a quarter of a megabyte.
+    assert!(held > 0.25, "{summary}");
+    assert!(
+        held <= MEMORY_BUDGET_MB,
+        "the tiler held {held} MB, over its budget of {MEMORY_BUDGET_MB} MB"
     );
 }
 
