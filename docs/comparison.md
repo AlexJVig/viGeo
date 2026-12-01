@@ -4,12 +4,12 @@ viGeo's tiles are checked against GDAL's on every change. This page says how
 both sides are set up, what the runs showed, and where the thresholds come
 from. The checks are in `crates/cli/tests/against_gdal.rs`.
 
-The comparison covers four charts of the sample set, each cropped to its
+The comparison covers the five charts of the sample set, each cropped to its
 main body: every zoom from the chart's full detail down, nearest neighbor
 resampling at full detail and averaging below it, and PNG tiles packed into
 one PMTiles file. This page describes it on the Washington sectional,
 edition 99, whose full detail is zoom 12 and whose lowest zoom is 5.
-[sample-set.md](sample-set.md) has the results for the other three.
+[sample-set.md](sample-set.md) has the results for the other four.
 
 ## Running it
 
@@ -74,7 +74,10 @@ files an image carries.
 **Blank tiles and the palette.** GDAL can only leave out a blank tile when
 its tiles have transparency, and it adds none for a palette chart. So the
 palette is expanded first, with `gdal raster color-map --add-alpha`. viGeo
-also expands the palette before it reprojects.
+also expands the palette before it reprojects. A chart that is in full
+color already, as the IFR chart is, has no palette, and gets its
+transparency in the reprojection, with `--add-alpha` there. viGeo likewise
+gives its three colors a fourth value that says a pixel is chart.
 
 **The lower zooms.** `gdal raster tile` makes each lower zoom from the tiles
 it has just written for the zoom above, not from the chart. viGeo does the
@@ -378,6 +381,5 @@ datum handling.
 ## Not compared yet
 
 - Other resampling methods, at zoom 12 or below it.
-- The IFR enroute chart of the sample set, which viGeo cannot read yet.
 - Whether the snapshot is the same on every platform (M13). It is on the
   two tried so far.

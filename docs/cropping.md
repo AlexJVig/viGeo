@@ -170,7 +170,7 @@ the warper directly.
 
 ## Other charts
 
-Three more charts of the sample set have a boundary.
+The other four charts of the sample set have a boundary as well.
 [sample-set.md](sample-set.md) has a picture of each.
 
 - **Point Barrow sectional.** Built like Washington: a west limit on 157°W
@@ -187,6 +187,15 @@ Three more charts of the sample set have a boundary.
   polygon: the four corners of its black frame, which is two pixels wide,
   with the body running down the line's middle. The frame was measured at
   three places on each side.
+- **IFR enroute low chart L-34.** The sheet lies turned by 62° in the file.
+  The body is a `body` polygon of seven corners: its black frame, which is
+  nine pixels wide, with the body running down the line's middle. At the
+  north-east end the frame steps in around the inset of the Boston area,
+  which has a frame of its own, and the polygon follows the step, so the
+  inset and the gap beside it are left out. The strips of scale bars above
+  and below the frame are left out too. Four of the sides lie along a row
+  or a column of the file, within a pixel and a half, and the three at the
+  step are slanted. Each side was measured at two places or more.
 
 ### Long sides in pieces
 
@@ -203,6 +212,5 @@ cut chart away. The check with places measured on the sheet caught it.
 
 ## Not covered yet
 
-- A boundary for the IFR enroute chart, which viGeo cannot read yet.
 - Where two neighboring charts overlap (M11).
 - A boundary given by the user.

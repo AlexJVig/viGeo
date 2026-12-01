@@ -1,8 +1,7 @@
 # The sample set
 
-viGeo is checked on five FAA charts, picked for extremes. Four of them are
-tiled and compared with GDAL on every change. The fifth, an IFR enroute
-chart, is fetched and surveyed, and viGeo cannot read it yet.
+viGeo is checked on five FAA charts, picked for extremes. All five are
+tiled, cropped and compared with GDAL on every change.
 
 | Chart | Picked for | File |
 |---|---|---|
@@ -18,27 +17,29 @@ them from the FAA, each pinned by its checksum.
 ## Results
 
 `scripts/compare.sh <chart>` runs every check of
-[comparison.md](comparison.md) for one chart. These are the results for the
-four charts that are tiled, each cropped to its body:
+[comparison.md](comparison.md) for one chart. These are the results, each
+chart cropped to its body:
 
-| | Washington | Point Barrow | Hawaiian Islands | Terminal area |
-|---|---|---|---|---|
-| Full-detail zoom | 12 | 11 | 12 | 13 |
-| Zooms | 5 to 12 | 4 to 11 | 5 to 12 | 7 to 13 |
-| Tiles | 6,866 | 9,650 | 2,863 | 3,886 |
-| PMTiles file | 244 MB | 326 MB | 59 MB | 147 MB |
-| Farthest position from GDAL's, in chart pixels | 2.6e-10 | 1.9e-10 | 1.5e-10 | 3.1e-10 |
-| Pixels at full detail | 330,235,904 | 468,647,936 | 135,921,664 | 186,384,384 |
-| of which differ from GDAL's | 0 | 0 | 0 | 0 |
-| Pixels below that differ | 0.7 % | 0.8 % | 0.5 % | 1.0 % |
-| by at most | 2 | 3 | 2 | 2 |
-| Chart pixels outside the boundary | 0 | 0 | 0 | 0 |
-| Memory on 16 threads | 195 MB | 173 MB | 169 MB | 158 MB |
+| | Washington | Point Barrow | Hawaiian Islands | Terminal area | IFR low L-34 |
+|---|---|---|---|---|---|
+| Full-detail zoom | 12 | 11 | 12 | 13 | 12 |
+| Zooms | 5 to 12 | 4 to 11 | 5 to 12 | 7 to 13 | 5 to 12 |
+| Tiles | 6,866 | 9,650 | 2,863 | 3,886 | 4,661 |
+| PMTiles file | 244 MB | 326 MB | 59 MB | 147 MB | 59 MB |
+| Farthest position from GDAL's, in chart pixels | 2.6e-10 | 1.9e-10 | 1.5e-10 | 3.1e-10 | 1.0e-10 |
+| Pixels at full detail | 330,235,904 | 468,647,936 | 135,921,664 | 186,384,384 | 222,560,256 |
+| of which differ from GDAL's | 0 | 0 | 0 | 0 | 0 |
+| Pixels below that differ | 0.7 % | 0.8 % | 0.5 % | 1.0 % | 0.8 % |
+| by at most | 2 | 3 | 2 | 2 | 2 |
+| Chart pixels outside the boundary | 0 | 0 | 0 | 0 | 0 |
+| Memory on 16 threads | 197 MB | 174 MB | 167 MB | 158 MB | 161 MB |
 
 Both sides hold the same tiles for every chart. The thresholds are the ones
 set for the Washington chart, unchanged. The largest difference below full
 detail, 3 of 255, is at Point Barrow's zoom 6, five zooms below its top one,
-where the threshold is 5.
+where the threshold is 5. The memory is from one run of each. It moves by a
+few megabytes from run to run, with the order in which the threads finish:
+the IFR chart has held between 153 and 165 MB.
 
 ## The charts
 
@@ -65,6 +66,16 @@ rectangle on the sheet. The body runs down the middle of the frame's line.
 The chart is at twice the scale of a sectional, so its full detail is one
 zoom further in.
 
+![The IFR enroute low chart L-34, cropped](sample-set/enr-l34.png)
+
+**The IFR chart lies turned in its file.** The sheet is a long strip from
+Virginia to New England, and the file's rows run along it, to the
+north-east, about 50° off east. Its body has a black frame, with strips of
+scale bars above and below it. At the north-east end the frame steps in
+around an inset of the Boston area, which has a frame of its own and is
+left out. The chart is mostly white paper, so its tiles are small: 4,661 of
+them take as much room as the Hawaiian chart's 2,863.
+
 [cropping.md](cropping.md) says how each boundary is written down.
 
 ## What the new charts exposed
@@ -72,9 +83,10 @@ zoom further in.
 1. **A row of tiles was missing at 72°N.** viGeo found the box a chart
    covers on the web map from twenty points along each side. That far north
    a side bows out between the points, far enough to reach another row of
-   tiles, and five tiles along the top edge were left out, which GDAL had. The outline is now
-   followed pixel corner by pixel corner. For the Washington chart this
-   moved the bounds in the file's header by a hair and changed no tile.
+   tiles, and five tiles along the top edge were left out, which GDAL had.
+   The outline is now followed pixel corner by pixel corner. For the
+   Washington chart this moved the bounds in the file's header by a hair
+   and changed no tile.
 2. **A long side of a cut-out bent into the chart.** A cut-out's sides are
    straight on the web map. Point Barrow's cut-out for the blank paper had
    its outer side, beyond the sheet, in one piece of 640 km, and at 72°N
@@ -85,12 +97,24 @@ zoom further in.
    was handed the same wrong polygon and cropped to it just as viGeo did.
    The check that caught it is the one with places measured on the sheet:
    a point on the blank paper was still in the tiles.
-4. **A body that is a shape on the sheet.** Two of the three bodies do not
-   end along lines of longitude and latitude. `charts.txt` has a new kind of
-   line for them, `body`, which gives the body as a polygon.
+4. **A body that is a shape on the sheet.** Three of the four new bodies do
+   not end along lines of longitude and latitude. `charts.txt` has a new
+   kind of line for them, `body`, which gives the body as a polygon.
 5. **Positions hold everywhere tried.** viGeo's positions agree with GDAL's
    within a billionth of a chart pixel at 72°N, at 18°N, south of the
-   equator and in east longitudes.
+   equator, in east longitudes, and on a file that lies turned.
+6. **Another kind of file.** The IFR chart is stored in another way than
+   the four VFR charts, and the reader could not read it. "The IFR chart"
+   below says what it took.
+7. **A turned chart in full color went over the memory budget.** A block's
+   part of the chart is read once and held in memory. For a sectional that
+   is a little over 2 MB. For the IFR chart it was about 19 MB: a block
+   that is square on the web map is a turned square in the file, the box
+   around it is nearly twice as large, and a pixel takes three bytes, not
+   one. Its pixels are smaller on the ground as well. On 8 threads viGeo
+   held 327 MB. A block's part is now held a group of tiles at a time when
+   it is large, and the same run holds 92 MB. The four VFR charts come out
+   as before, to the byte.
 
 ## The inset charts
 
@@ -98,26 +122,39 @@ The Hawaiian zip holds three more charts as files of their own, and the
 terminal area zip a flyway chart. They are not tiled or compared. Two of
 them are checked for their positions only: the Samoan Islands inset, the
 one file south of the equator, and the Mariana Islands inset, the one in
-east longitudes. viGeo is within 7.2e-10 and 6.7e-11 of a chart pixel of GDAL on
-them.
+east longitudes. viGeo is within 7.2e-10 and 6.7e-11 of a chart pixel of
+GDAL on them.
 
 ## The IFR chart
 
 L-34 is the IFR low chart that shows Washington. It is another kind of file
-than the four above:
+than the four above. The reader had to learn the first three of these:
 
-- It is stored in tiles of 400 pixels, not in rows.
-- It is in full color, not a palette.
-- It lies turned by 62° against north, and says so with a tag the reader
-  does not know. All IFR low charts share one national projection, which is
-  why a chart on the east coast is turned.
+| | The four VFR charts | The IFR chart |
+|---|---|---|
+| Stored in | strips of one row | tiles of 400 by 400 pixels |
+| Colors | a palette of 256, one byte a pixel | full color, three bytes a pixel |
+| Position given by | a pixel size and one tied point | a matrix, which also turns the chart |
+| Resolution | 300 pixels to the inch | 400 |
+| Projection centered | near the chart's middle | on 95°W, the middle of the country |
 
-`vigeo info` refuses it with a message that names the first of these. It is
-the second block of this milestone.
+The matrix turns the chart by 62° against its projection. That is more than
+the 50° on the ground, because north in a projection centered on 95°W is
+13° off true north where this chart lies. L-33, which shows New York and
+New England, has the same projection, named `US_IFR` in both files, and is
+turned by 25° against it.
+
+A file in full color has no palette to expand, so the pipeline's second
+step falls away for it: its three colors get a fourth value that says a
+pixel is chart. GDAL's side is made the same way, with `--add-alpha` on the
+reprojection.
+
+`vigeo info` prints a turned chart's position as GDAL does, in two rows of
+three numbers, and one line for each color. The lines it shares with GDAL's
+report are the same for this chart, as for the other four.
 
 ## Not covered yet
 
-- The IFR chart.
 - A chart that crosses the 180° meridian. One Alaska sectional does.
 - Copies of the four new FAA files on GitHub. The FAA stops serving this
   edition about 02/18/2027.

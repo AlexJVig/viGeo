@@ -31,7 +31,7 @@ cargo run --release -p vigeo -- tile "testdata/Washington/Washington SEC.tif" ou
 into one PMTiles file. Given an output name that does not end in
 `.pmtiles`, it writes a folder of `zoom/column/row.png` files instead.
 
-The highest zoom is the one that keeps the chart's full detail. There the
+The highest zoom is the one that keeps the chart's full detail. There a
 palette is expanded to full color and each tile is reprojected with nearest
 neighbor. Every zoom below it is made from the zoom above by averaging,
 down to the zoom at which the whole chart fits in one tile. Chart text is
@@ -41,9 +41,10 @@ has pictures.
 An FAA chart file shows the whole printed sheet: the chart, a legend,
 tables and notes around it, and sometimes an inset map printed over it. A
 chart that viGeo knows by its file's name is cropped to its main body, and
-the tiles are transparent everywhere else. So far it knows four charts: the
-Washington, Point Barrow and Hawaiian Islands sectionals and the
-Baltimore-Washington terminal area chart. Any other file is tiled whole.
+the tiles are transparent everywhere else. So far it knows five charts: the
+Washington, Point Barrow and Hawaiian Islands sectionals, the
+Baltimore-Washington terminal area chart and the IFR enroute low chart
+L-34. Any other file is tiled whole.
 [docs/cropping.md](docs/cropping.md) has pictures, and says what is left
 out.
 
@@ -63,7 +64,7 @@ them all up. [docs/comparison.md](docs/comparison.md) has the setup and the
 numbers.
 
 `vigeo info` prints a chart's size, projection parameters, origin, pixel
-size, corner coordinates and color table. The lines it shares with GDAL's
+size, corner coordinates and color table or colors. The lines it shares with GDAL's
 `gdalinfo` use the same layout, and for the sample chart they are identical
 to GDAL 3.13.3's. For a chart whose boundary it knows, it prints that too.
 
@@ -79,11 +80,12 @@ chart's full detail, the zoom where a set of zoom levels can stop, and
 PMTiles tile IDs. A sectional reaches full detail at zoom 12 with 256-pixel
 tiles.
 
-The reader handles what FAA sectionals have been seen to use: classic TIFF
-in strips, no compression or LZW, 8-bit palette pixels, and a Lambert
-Conformal Conic projection given by GeoTIFF keys. It refuses anything else
-with a message that says what it found. It reads windows, so a whole chart
-is never held in memory.
+The reader handles what the FAA's charts have been seen to use: classic
+TIFF in strips or in tiles, no compression or LZW, 8-bit palette pixels or
+full color, a position given by a pixel size and a tied point or by a
+matrix, which may turn the chart, and a Lambert Conformal Conic projection
+given by GeoTIFF keys. It refuses anything else with a message that says
+what it found. It reads windows, so a whole chart is never held in memory.
 
 ## Layout
 
@@ -175,10 +177,9 @@ account or key. Git ignores `testdata/`: chart files are never committed.
 With no name the script fetches the whole sample set, 200 MB in all: the
 Washington, Point Barrow and Hawaiian Islands sectionals, the
 Baltimore-Washington terminal area chart, and the IFR enroute low chart
-L-34. The first four are tiled, cropped and compared with GDAL on every
-change. viGeo cannot read the IFR chart yet: it is another kind of file,
-and the next piece of work. [docs/sample-set.md](docs/sample-set.md) has a
-picture of each chart and the results.
+L-34. All five are tiled, cropped and compared with GDAL on every change.
+[docs/sample-set.md](docs/sample-set.md) has a picture of each chart and
+the results.
 
 The tests that use the chart, the saved GDAL reports and the snapshot all
 belong to that one edition, so the script fetches exactly that one. The FAA
@@ -225,7 +226,7 @@ This has viGeo write its PMTiles file and GDAL cut its reference tiles for
 a sample chart, and compares them: positions, the set of tiles, every
 pixel, the crop boundary, viGeo's own earlier output, and the memory it
 held. It also moves viGeo's side by one pixel and requires the comparison
-to fail. CI runs it for four charts on every change, each in a job of its
+to fail. CI runs it for five charts on every change, each in a job of its
 own.
 [docs/comparison.md](docs/comparison.md) describes the setup, the results
 and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`

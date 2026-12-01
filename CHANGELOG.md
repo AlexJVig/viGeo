@@ -5,11 +5,10 @@ been released yet.
 
 ## Unreleased
 
-### M10 Sample set, first part: the three VFR charts
+### M10 Sample set
 
-This milestone goes in two parts, by the owner's choice. This entry covers
-the survey and the three VFR charts. The IFR enroute chart is still to
-come, so the milestone is not finished.
+This milestone went in two parts, by the owner's choice: the survey and the
+three VFR charts first, then the IFR enroute chart.
 
 Added
 
@@ -18,20 +17,32 @@ Added
   area chart, and the IFR enroute low chart L-34. `scripts/fetch-sample.sh`
   takes charts by name and fetches all five without one, each pinned by
   date and checksum.
-- A crop boundary for the three VFR charts, in `charts.txt`.
+- A crop boundary for each of the four new charts, in `charts.txt`.
 - A `body` line in `charts.txt`, which gives a chart's body as a polygon,
   for a body that does not end along lines of longitude and latitude.
   `Region` in `warp` has the body as an optional polygon, and `vigeo info`
   lists it and gives it to GDAL as one more polygon.
 - `scripts/compare.sh <chart>` and the comparison's tests work on any of
-  the four charts. Each has its own reference positions, snapshot, measured
+  the five charts. Each has its own reference positions, snapshot, measured
   places on the sheet, and one picture in `docs/sample-set/`.
 - A position check for two inset charts from the Hawaiian zip: the Samoan
   Islands, south of the equator, and the Mariana Islands, in east
   longitudes.
-- CI runs the comparison for the four charts, each in a job of its own.
+- CI runs the comparison for the five charts, each in a job of its own.
 - GDAL's report on each new chart, beside the Washington one.
 - `docs/sample-set.md`.
+- The reader reads three more kinds of TIFF, which the IFR chart needs:
+  files stored in tiles, files in full color (red, green and blue, 8 bits
+  each), and files that give their position with a transformation matrix,
+  which may turn the raster. The matrix is read as GDAL reads it.
+- `Opaque` in `warp`, which presents a raster in full color as red, green,
+  blue and alpha, so that it goes through the same steps as an expanded
+  palette.
+- `vigeo tile` tiles a chart in full color, and one that lies turned.
+- `vigeo info` prints a turned raster's position as GDAL does, in two rows
+  of three numbers, and a line for each of a full-color file's colors.
+- GDAL's side of the comparison handles a chart in full color: it gets its
+  transparency in the reprojection, with `--add-alpha`.
 
 Decided
 
@@ -41,30 +52,44 @@ Decided
 - The other files in the zips, three inset charts and a flyway chart, are
   not tiled. Two insets are checked for their positions only.
 - Every check runs for every chart, with the thresholds as they are.
-- The IFR chart comes as a second part of this milestone.
+- The IFR chart came as a second part of this milestone.
 - Copies of the new FAA files on GitHub are wanted, and are to be asked for
   again before each upload.
 
 Verified, on edition 10/29/2026 of each chart
 
-- All 14 checks pass for each of the four charts.
+- All 14 checks pass for each of the five charts.
 - Point Barrow: 9,650 tiles over zooms 4 to 11, 326 MB. Hawaiian Islands:
   2,863 tiles over zooms 5 to 12, 59 MB. Terminal area: 3,886 tiles over
-  zooms 7 to 13, 147 MB. Washington is as before, 6,866 tiles.
+  zooms 7 to 13, 147 MB. IFR chart: 4,661 tiles over zooms 5 to 12, 59 MB.
+  Washington is as before, 6,866 tiles.
 - At full detail no pixel differs from GDAL's on any chart: 0 of
-  468,647,936 for Point Barrow, of 135,921,664 for Hawaii and of
-  186,384,384 for the terminal area chart.
-- Below full detail 0.8, 0.5 and 1.0 percent of the pixels differ, by at
-  most 3 of 255, within the thresholds set for Washington.
-- Positions agree with GDAL's within 7.2e-10 of a chart pixel on all four
+  468,647,936 for Point Barrow, of 135,921,664 for Hawaii, of 186,384,384
+  for the terminal area chart and of 222,560,256 for the IFR chart.
+- Below full detail 0.8, 0.5, 1.0 and 0.8 percent of the pixels differ, by
+  at most 3 of 255, within the thresholds set for Washington.
+- Positions agree with GDAL's within 7.2e-10 of a chart pixel on all five
   charts and on the two insets.
 - No chart pixel lies outside its boundary on any chart, and a boundary
   moved by one pixel fails the check on each.
 - Places measured on each sheet are gone or still there as they should be:
-  11 on Point Barrow, 11 on Hawaii, 10 on the terminal area chart.
-- Memory on 16 threads stays between 158 and 198 MB, under the budget.
+  11 on Point Barrow, 11 on Hawaii, 10 on the terminal area chart and 13 on
+  the IFR chart.
+- Memory on 16 threads stays between 153 and 198 MB, under the budget.
 - Washington's tiles did not change. Its snapshot's line for the file as a
   whole did, because the bounds in the header moved by a hair.
+- The second part changed no tile and no file of the four VFR charts.
+- `vigeo info` on the IFR chart gives the same lines as GDAL's report,
+  where the two share a line.
+- The reader's new kinds of file are also tried on small files made by the
+  tests: tiles and strips, palette and full color, windows across tile
+  edges, a tile that ends early, a file that lists too few tiles, and a
+  turned file tiled from end to end.
+- CI passed on GitHub on commit eac97c4, on 2026-12-01, with a comparison
+  job for each of the four charts. On its Linux machine viGeo writes the
+  same tiles and the same file for every chart as on the Mac, and all 14
+  checks pass for each. The jobs ran side by side and the slowest, Point
+  Barrow's, took 4 minutes 30 seconds.
 
 Found
 
@@ -78,9 +103,26 @@ Found
   which sags far into the chart at 72°N. Every long side is now in pieces.
 - The comparison with GDAL could not notice that, because GDAL was handed
   the same wrong polygon. The check with places measured on the sheet did.
-- The IFR chart is another kind of file: stored in tiles, in full color, and
-  turned by 62° against north through a tag the reader does not know. All
-  IFR low charts share one national projection.
+- The IFR chart is another kind of file: stored in tiles of 400 pixels, in
+  full color, at 400 pixels to the inch, and turned in its file, which it
+  says with a transformation matrix. The brief's line that each chart is at
+  300 dpi in 8-bit color holds for the VFR charts only.
+- A correction to the first part's report, which said the chart is turned
+  by 62° against north because all IFR low charts share one projection. It
+  is turned by 62° against its projection and by about 50° against true
+  north. The projection, centered on 95°W, accounts for 13° of that, and
+  the rest is the sheet's own layout: a strip from Virginia to New England.
+  L-33 has the same projection and is turned by 25°. Two charts were looked
+  at, not all.
+- Tiling the IFR chart first held 327 MB on 8 threads, over the budget. A
+  block's part of the chart is read once and held, and for a turned chart
+  in full color that part was about 19 MB, against 2 MB for a sectional. A
+  part of more than 4 MB is now held a quarter of the block at a time, or a
+  sixteenth, and the same run holds 92 MB.
+- The IFR chart's body has a black frame, nine pixels wide, which steps in
+  around an inset of the Boston area at the north-east end. The boundary
+  follows the frame, so the inset and the strips of scale bars are left
+  out.
 - Point Barrow has blank paper along its north and east edges, like
   Washington. The Hawaiian sheet lies turned by 34°. The terminal area
   chart's body is a framed rectangle on the sheet.
@@ -92,11 +134,12 @@ Found
 
 Limits
 
-- viGeo cannot read the IFR chart yet.
 - The four new FAA files have no copy on GitHub yet, and the FAA stops
   serving this edition about 02/18/2027.
 - A chart that crosses the 180° meridian is not in the set.
-- Not checked in CI yet: this is not pushed.
+- The reader's new kinds of file are tried on one FAA chart.
+- Not checked in CI yet for the IFR chart: the second part is not pushed.
+  The milestone is done when its five jobs pass there.
 
 ### M9 Memory and speed
 

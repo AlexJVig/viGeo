@@ -44,6 +44,15 @@ is about 1,500 by 1,500 pixels of one byte each, a little over 2 MB.
 Reads that fall outside the held part go to the file as before, so holding
 changes how fast a tile is made and never what is in it.
 
+A block's part can be much larger than that. The IFR chart of the sample
+set is in full color, at three bytes a pixel, and lies turned in its file,
+so a block that is square on the web map needs a box of the file nearly
+twice its own size. Its part would be about 19 MB, and on 8 threads the
+program held 327 MB. So a part of more than 4 MB is not held whole: it is
+held a quarter of the block at a time, or a sixteenth. With that the same
+run holds 92 MB. The four VFR charts of the sample set come out as before,
+to the byte.
+
 ## Memory
 
 The budget is **256 MB** for a sectional, by the program's own count, on any

@@ -117,9 +117,10 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   enroute low chart L-34, which is the one that shows Washington. All are of
   the edition dated 10/29/2026, pinned by checksum. Every check runs for
   every chart, and CI has one comparison job for each.
-- M10 goes in two blocks, by the owner's choice: first the three VFR charts
+- M10 went in two blocks, by the owner's choice: first the three VFR charts
   through every check and into CI, then the IFR chart, which is a tiled,
-  full-color, turned file that the reader cannot read yet.
+  full-color, turned file. The reader reads such files since the second
+  block.
 - A boundary may name the body as a polygon, with a `body` line in
   `charts.txt`, for a body that does not end along lines of longitude and
   latitude. The terminal area chart's body is its black frame, and the
@@ -201,6 +202,12 @@ Not in scope yet: vector data, cloud storage access, a format registry.
   margins are not.
 - Sectionals use Lambert Conformal Conic and are reissued every 56 days.
 - Found in M0: some strips carry stray data after the row. Stop at one row.
+- Found in M10: an IFR enroute chart is another kind of file than a VFR
+  chart. It is at 400 dpi and in full color, with no palette. It is stored
+  in tiles of 400 pixels. It lies turned in its file, and gives its
+  position with a transformation matrix. The two IFR low charts looked at,
+  L-33 and L-34, share one Lambert Conformal Conic projection, centered on
+  95°W.
 - The FAA has said that its digital products are in the public domain and
   need no release or credit, and that tailored versions are to keep all
   notations and symbology of the originals (its charting FAQ, as archived on
