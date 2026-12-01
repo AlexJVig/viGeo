@@ -94,6 +94,24 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
 - The crop leaves out the legend, the margin notes, the inset and the parts
   of labels that hang over the border. That is accepted for the tiles, and
   the FAA's line about keeping all notations is taken up again in M12.
+- Threads (M9): the standard library's, with no new dependency, and in the
+  program only. The crates stay free of threads. The top zoom is made in
+  blocks of 8 by 8 tiles: a thread makes a whole block, down to the block's
+  own tile three zooms out, and one thread takes the blocks in order. The
+  output is the same bytes whatever the number of threads. `--threads` sets
+  the number.
+- The memory budget, set by the owner on 2026-12-01: 256 MB for a sectional,
+  by the program's own count, on any machine. For that the program takes at
+  most 16 threads by itself, at about 12 MB each. The program counts its
+  memory with a counting allocator, the only `unsafe` code outside tests,
+  and prints the peak. The ceiling test reads it from the comparison's run,
+  which is made on 16 threads.
+- The benchmark (`scripts/benchmark.sh`) runs viGeo and GDAL inside GDAL's
+  container, on the whole sheet, with all threads and with one. It needs
+  Rust's Linux target, which the owner allowed to be downloaded.
+- Speed work that was left out on purpose in M9: projection math, where a
+  shortcut would cost the pixel-for-pixel match with GDAL, and PNG encoding,
+  which belongs with the tile format decision.
 
 ## Commands
 
@@ -102,6 +120,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     cargo test --workspace --locked
     scripts/fetch-sample.sh    # Washington sectional into testdata/
     scripts/compare.sh         # both tile sets, then the GDAL comparison
+    scripts/benchmark.sh       # viGeo against GDAL, time and memory
     cargo test --release --workspace -- --include-ignored    # real chart too
 
 The last one needs the tiles that `scripts/compare.sh` leaves in `out/compare/`.
@@ -109,9 +128,11 @@ The last one needs the tiles that `scripts/compare.sh` leaves in `out/compare/`.
 ## Hard requirements
 
 1. Correct position: agrees with GDAL within the tolerance fixed in M5.
-2. Bounded memory: windowed reads, never a whole chart. Budget set in M9.
+2. Bounded memory: windowed reads, never a whole chart. The budget is
+   256 MB for a sectional, set in M9.
 3. Pure Rust by default: no C code, so it builds for wasm32 and phones.
-4. Parallel by default: all cores, no flags.
+4. Parallel by default: all cores, no flags. (Since M9: up to 16 of them,
+   for the memory budget.)
 5. Deterministic: the same input and settings give identical bytes.
 
 ## Pipeline

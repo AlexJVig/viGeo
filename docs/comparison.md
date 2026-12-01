@@ -18,8 +18,9 @@ scripts/compare.sh
 
 `compare.sh` builds viGeo, has it write `out/compare/vigeo.pmtiles`, has
 GDAL make its reference tiles in `out/compare/gdal`, and runs the checks. It
-needs cargo and a running Docker, and takes about three minutes on a recent
-Mac. CI runs the same script in its "GDAL comparison" job.
+needs cargo and a running Docker, and takes under three minutes on a recent
+Mac. viGeo works on 16 threads in it, whatever the machine has: check 8
+says why. CI runs the same script in its "GDAL comparison" job.
 
 GDAL is version 3.13.3 with PROJ 9.8.1, from the container image
 `ghcr.io/osgeo/gdal:alpine-small-3.13.3`. On 2026-11-28 that tag's digest
@@ -295,6 +296,21 @@ The lower zooms are not held against the boundary by their pixel centers. A
 pixel there is the mean of the zoom 12 pixels under it, and where it
 straddles the boundary it shows the ones that were kept. The comparison
 with GDAL covers them.
+
+### 8. Memory
+
+viGeo must stay under its memory budget while it tiles the chart: 256 MB,
+by its own count. [speed.md](speed.md) says where the number comes from and
+how the program counts.
+
+The run that makes the comparison's file is the one that is held to it.
+`compare.sh` gives it 16 threads on every machine. That is the most the
+program takes by itself, and each thread holds memory of its own, so it is
+where the program holds the most. The file is the same bytes with any
+number of threads, so nothing else in the comparison changes with it.
+
+- Measured: 195 MB held at most, on 16 threads.
+- Threshold: 256 MB, and the run must have been made on 16 threads.
 
 ### The checks, checked
 

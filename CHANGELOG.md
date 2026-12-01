@@ -5,6 +5,110 @@ been released yet.
 
 ## Unreleased
 
+### M9 Memory and speed
+
+Added
+
+- `vigeo tile` works on all the machine's cores. The top zoom is made in
+  blocks of 8 by 8 tiles. A thread makes a whole block, down to the block's
+  own tile three zooms out, and one thread takes the blocks in tile order,
+  writes them and makes the last zooms. The output is the same bytes
+  whatever the number of threads.
+- `--threads <number>` for `vigeo tile`. The default is one thread for
+  every core, and no more than 16.
+- One read for a block. A block's part of the chart is read once and held
+  in memory, and its 64 tiles are cut from that. `warp` has `Held` for it,
+  a source that keeps one window of itself in memory, and `source_window`,
+  which says what part of a source a target window needs.
+- `clear_outside` in `warp` looks at a whole window first. Only a window
+  that a limit or a hole's side passes through is checked pixel by pixel.
+- The program counts the memory it asks for, and the last line it prints
+  gives the most it held, with the time and the number of threads.
+- A memory ceiling test, in the comparison. The comparison's file is made
+  on 16 threads, where the program holds the most, and that run must have
+  stayed under the budget.
+- Tests that run `vigeo tile` on small charts made in the test, with one
+  thread and with several, for a PMTiles file, a folder and a cropped
+  chart. They need no chart file, so they run on every `cargo test`.
+- `scripts/benchmark.sh`, which times viGeo against GDAL on the sample
+  chart with both inside GDAL's container, and `docs/speed.md`.
+
+Decided
+
+- Threads are the standard library's, with no new dependency. They live in
+  the program, and the crates stay free of them.
+- The memory budget is 256 MB for a sectional, by the program's own count,
+  on any machine. The owner set it on 2026-12-01, from the measurements
+  below. To hold on every machine, the program takes at most 16 threads by
+  itself.
+- The test measures memory by the program's own count, which is the same on
+  every system. The benchmark also gives the system's figure.
+- The benchmark compares the whole sheet on both sides, with GDAL as one
+  `gdal raster tile` with its threads on, and both programs in GDAL's
+  container. Rust's Linux target was downloaded for it.
+- The speed work stops at the three items above. Projection math and PNG
+  encoding stay as they are.
+
+Verified, on the Washington sectional, edition 99
+
+- The file is the same bytes as M8's with 1, 4, 8 and 16 threads. The
+  snapshot did not change: 6,866 tiles and 243,696,947 bytes.
+- Memory held at most, by the program's count: 20 MB on 1 thread, 32 on 2,
+  54 on 4, 105 on 8 and 195 on 16. That is about 8 MB and 12 MB more for
+  each thread. The system's figure is 4 to 20 MB more.
+- The comparison's run, on 16 threads, held 195 MB, under the budget of
+  256 MB.
+- Time on this Mac, eight cores, fastest of three runs: the cropped chart
+  in 14.0 seconds on all cores and 52.9 on one thread, the whole sheet in
+  11.6 and 58.2. Before, the cropped chart took 70 seconds and the whole
+  sheet 90, on one thread.
+- Against GDAL 3.13.3, both in its container, the whole sheet into a folder
+  of tiles: 14.3 seconds for viGeo and 13.9 for GDAL on all cores, 67.7 and
+  49.6 on one thread. Memory by the system's figure: 99 MB for viGeo and
+  151 MB for GDAL on all cores, 18 MB and 460 MB on one thread.
+- The comparison with GDAL passes as before: the same 6,866 tiles, no
+  differing pixel at zoom 12, and the same 869,918 below it.
+- One thread's work went from 70 seconds of processor time to 53. Decoding
+  the chart's rows fell from 35 percent of the time to 7. What is left is
+  PNG encoding, 44 percent, and projection math, 42 percent.
+- viGeo builds for Linux from this Mac with Rust's own linker and no C
+  toolchain, as one program with nothing to install beside it.
+
+Found
+
+- Each row of the chart was decoded about 80 times in a run. The chart is
+  stored one whole row to a strip, a compressed row has to be decoded from
+  its start, and every tile read the 190 rows it needs for itself. With one
+  read for a block it is about twelve times.
+- The crop checked a quarter of the tiles pixel by pixel for nothing. Its
+  quick test asked whether a tile lies in the box around a cut-out, and the
+  box around the blank-paper cut-out covers the chart's eastern quarter.
+- With all cores viGeo and GDAL take about the same time. On one thread
+  GDAL is a third faster. GDAL interpolates most positions and viGeo
+  projects every one, and viGeo's PNG encoder is its own.
+- GDAL holds more memory on one thread than on eight: 460 MB against 151.
+- The Mac was in use by other programs during every measurement, with a
+  load average of 10 or more on its eight cores. The times moved by a third
+  between runs of the same work. So each number is the fastest of three, and they
+  are rough: the two one-thread runs of the whole sheet in the container
+  came out at 68 and 88 seconds.
+- The plan called the memory counter the repo's first `unsafe` code. A test
+  of the reader has had the same kind of counter since M1. This one is the
+  first in the program itself.
+- The tests of `vigeo tile` on small charts add about ten seconds to
+  `cargo test`, since they run the program as built for tests.
+
+Limits
+
+- On a machine with more than 16 cores the program uses 16 unless
+  `--threads` asks for more, and with more it can pass the budget.
+- A thread holds about 12 MB whatever the chart, so the memory follows the
+  number of threads and not the size of the chart.
+- The benchmark is not run in CI. Its numbers are from one Mac, in use, on
+  one day.
+- Timings on a phone, a Raspberry Pi and in the browser wait for M13.
+- Not checked in CI yet: this is not pushed.
+
 ### M8 Cropping
 
 Added

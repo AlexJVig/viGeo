@@ -14,8 +14,9 @@ that others can take the ones they need and build further.
 ## Status
 
 Early work. viGeo can read a chart, report on it, crop it to the chart's
-main body, and cut it into PNG map tiles, from full detail down through the
-zoomed-out levels, packed into one PMTiles file.
+main body, and cut it into PNG map tiles on all the machine's cores, from
+full detail down through the zoomed-out levels, packed into one PMTiles
+file.
 [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
@@ -46,9 +47,10 @@ Washington sectional. Any other file is tiled whole.
 out.
 
 The sample sectional gives 6866 tiles over zooms 5 to 12, 5039 of them at
-zoom 12, in a file of 244 MB, in 70 seconds on one thread, with 14 MB of
-memory. The lower zooms take half of the file, because averaged tiles
-compress poorly as PNG.
+zoom 12, in a file of 244 MB. On a Mac with eight cores that takes 14
+seconds and about 100 MB of memory, and on one thread 53 seconds and 20 MB.
+The file is the same bytes whatever the number of threads. The lower zooms
+take half of the file, because averaged tiles compress poorly as PNG.
 
 Those tiles are compared with GDAL's on every change. They are read back
 out of the PMTiles file by an independent reader. With GDAL set to the same
@@ -179,6 +181,31 @@ therefore also kept, unaltered, as a
 on this repo, and the script falls back to that copy. The FAA has said that
 its digital products are in the public domain.
 
+## Speed and memory
+
+`vigeo tile` works with one thread for every core, up to 16, and stays
+under 256 MB of memory for a sectional. `--threads` sets another number of
+threads. A test holds every change to the memory budget.
+
+```sh
+scripts/benchmark.sh
+```
+
+This times viGeo against GDAL on the sample chart, with both inside GDAL's
+container so that they share the machine. For the whole sheet, cut into a
+folder of tiles, on a Mac with eight cores:
+
+| | All cores | One thread | Memory, all cores | Memory, one thread |
+|---|---|---|---|---|
+| viGeo | 14.3 s | 67.7 s | 99 MB | 18 MB |
+| GDAL 3.13.3 | 13.9 s | 49.6 s | 151 MB | 460 MB |
+
+Each number is the fastest of three runs, on a machine that other programs
+were using, so take them as rough. GDAL interpolates most positions, and
+viGeo projects every one. [docs/speed.md](docs/speed.md) has the whole
+table, how the work is shared out between the threads, and where the time
+goes.
+
 ## Comparing with GDAL
 
 ```sh
@@ -187,9 +214,9 @@ scripts/compare.sh
 
 This has viGeo write its PMTiles file and GDAL cut its reference tiles for
 the sample chart, and compares them: positions, the set of tiles, every
-pixel, the crop boundary, and viGeo's own earlier output. It also moves
-viGeo's side by one pixel and requires the comparison to fail. CI runs it
-on every change.
+pixel, the crop boundary, viGeo's own earlier output, and the memory it
+held. It also moves viGeo's side by one pixel and requires the comparison
+to fail. CI runs it on every change.
 [docs/comparison.md](docs/comparison.md) describes the setup, the results
 and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`
 make GDAL's side on their own.
