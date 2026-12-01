@@ -115,8 +115,21 @@ fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) 
     }
 
     if let Some(gt) = reader.geo_transform() {
-        writeln!(out, "Origin = ({:.15},{:.15})", gt.xorig, gt.yorig)?;
-        writeln!(out, "Pixel Size = ({:.15},{:.15})", gt.xscale, gt.yscale)?;
+        if gt.xrot == 0.0 && gt.yrot == 0.0 {
+            writeln!(out, "Origin = ({:.15},{:.15})", gt.xorig, gt.yorig)?;
+            writeln!(out, "Pixel Size = ({:.15},{:.15})", gt.xscale, gt.yscale)?;
+        } else {
+            // A raster that lies turned has no pixel size along the axes,
+            // and gdalinfo prints its six numbers as they are.
+            writeln!(out, "GeoTransform =")?;
+            let [x, y] = [
+                [gt.xorig, gt.xscale, gt.xrot],
+                [gt.yorig, gt.yrot, gt.yscale],
+            ]
+            .map(|row| row.map(|value| significant(value, 16)).join(", "));
+            writeln!(out, "  {x}")?;
+            writeln!(out, "  {y}")?;
+        }
         writeln!(out, "Corner Coordinates:")?;
         let (w, h) = (f64::from(width), f64::from(height));
         let corners = [
@@ -141,12 +154,19 @@ fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) 
     }
 
     let (block_x, block_y) = reader.block_size();
-    writeln!(
-        out,
-        "Band 1 Block={block_x}x{block_y} Type={}, ColorInterp={}",
-        reader.data_type().gdal_name(),
-        reader.color_interp().gdal_name()
-    )?;
+    // One band of palette indexes, or red, green and blue in that order.
+    let bands: &[&str] = if reader.band_count() == 1 {
+        &[reader.color_interp().gdal_name()]
+    } else {
+        &["Red", "Green", "Blue", "Alpha"]
+    };
+    for (band, name) in (1..=reader.band_count()).zip(bands) {
+        writeln!(
+            out,
+            "Band {band} Block={block_x}x{block_y} Type={}, ColorInterp={name}",
+            reader.data_type().gdal_name()
+        )?;
+    }
     if let Some(table) = reader.color_table() {
         writeln!(
             out,
@@ -163,14 +183,20 @@ fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) 
 /// Formats a number with 15 significant digits and no trailing zeros, like
 /// C's `%.15g`. That is how GDAL writes projection parameters.
 fn g15(value: f64) -> String {
+    significant(value, 15)
+}
+
+/// Formats a number with so many significant digits and no trailing zeros,
+/// like C's `%.15g` or `%.16g`.
+fn significant(value: f64, digits: i32) -> String {
     if value == 0.0 || !value.is_finite() {
         return format!("{value}");
     }
     let exponent = value.abs().log10().floor() as i32;
-    if !(-5..15).contains(&exponent) {
-        return format!("{value:.14e}");
+    if !(-5..digits).contains(&exponent) {
+        return format!("{value:.*e}", (digits - 1) as usize);
     }
-    let decimals = (14 - exponent).max(0) as usize;
+    let decimals = (digits - 1 - exponent).max(0) as usize;
     let text = format!("{value:.decimals$}");
     if text.contains('.') {
         text.trim_end_matches('0').trim_end_matches('.').to_string()

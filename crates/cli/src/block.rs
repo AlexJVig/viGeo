@@ -14,9 +14,11 @@
 use std::convert::Infallible;
 use std::error::Error;
 
-use vigeo_core::{GeoTransform, Projection, RasterSource, TileSink};
+use vigeo_core::{ColorInterp, GeoTransform, Projection, RasterSource, TileSink};
 use vigeo_tiles::{TileCoord, TileGrid};
-use vigeo_warp::{ExpandPalette, Held, Region, Target, clear_outside, source_window, warp_near};
+use vigeo_warp::{
+    ExpandPalette, Held, Opaque, Region, Target, clear_outside, source_window, warp_near,
+};
 
 use crate::pyramid::Pyramid;
 
@@ -27,6 +29,13 @@ pub const BLOCK_ZOOMS: u8 = 3;
 
 /// Red, green, blue and alpha, one byte each.
 const BPP: usize = 4;
+
+/// The most of a raster that a thread holds in memory at a time, in bytes.
+/// A block's part of a sectional is about 2.5 MB and is held whole. Where a
+/// block's part would be more, because the raster is in full color or lies
+/// turned under the tiles, it is held a quarter of the block at a time, or
+/// a sixteenth.
+const HELD_AT_MOST: u64 = 4_000_000;
 
 /// A block: its own tile, and its tiles of the top zoom in ID order.
 #[derive(Debug, PartialEq)]
@@ -90,10 +99,28 @@ impl TileSink for Kept {
     }
 }
 
+/// A source brought to red, green, blue and alpha: a palette expanded, or
+/// full color given an alpha. Either way a part of the source can be held
+/// in memory underneath.
+enum FullColor<S: RasterSource> {
+    // In a box, because the palette's table makes it much the larger.
+    Palette(Box<ExpandPalette<Held<S>>>),
+    Colors(Opaque<Held<S>>),
+}
+
+impl<S: RasterSource> FullColor<S> {
+    fn held(&mut self) -> &mut Held<S> {
+        match self {
+            FullColor::Palette(source) => source.source_mut(),
+            FullColor::Colors(source) => source.source_mut(),
+        }
+    }
+}
+
 /// What one thread needs to make blocks: a source of its own, the source's
 /// projection, and a tile's worth of pixels.
 pub struct Worker<S: RasterSource> {
-    source: ExpandPalette<Held<S>>,
+    source: FullColor<S>,
     projection: Box<dyn Projection>,
     pixels: Vec<u8>,
 }
@@ -103,11 +130,17 @@ where
     S: RasterSource,
     S::Error: 'static,
 {
-    /// `source` is a palette raster, and `projection` the projection its
-    /// positions are in.
+    /// `source` is a palette raster or one of red, green and blue, and
+    /// `projection` the projection its positions are in.
     pub fn new(source: S, projection: Box<dyn Projection>) -> Result<Self, Box<dyn Error>> {
+        let held = Held::new(source);
+        let source = if held.color_interp() == ColorInterp::PaletteIndex {
+            FullColor::Palette(Box::new(ExpandPalette::new(held)?))
+        } else {
+            FullColor::Colors(Opaque::new(held)?)
+        };
         Ok(Worker {
-            source: ExpandPalette::new(Held::new(source))?,
+            source,
             projection,
             pixels: Vec::new(),
         })
@@ -147,49 +180,94 @@ where
             height: rows * tile_size,
         };
 
-        // The part of the raster under the block's tiles is read once, and
-        // the tiles are cut from it. Without it each tile reads its own
-        // part, which gives the same pixels more slowly.
-        let columns = block.top.iter().map(|tile| tile.x());
-        let rows = block.top.iter().map(|tile| tile.y());
-        let (west, east) = (columns.clone().min().unwrap(), columns.max().unwrap());
-        let (north, south) = (rows.clone().min().unwrap(), rows.max().unwrap());
-        let corner = grid.tile_bounds(TileCoord::new(first.z(), west, north)?);
-        let whole = target_of(
-            corner.min_x,
-            corner.max_y,
-            east - west + 1,
-            south - north + 1,
-        );
-        let held = self.source.source_mut();
-        let needed = held.geo_transform().and_then(|geo_transform| {
-            source_window(
-                held.size(),
-                &geo_transform,
-                self.projection.as_ref(),
-                target_projection,
-                &whole,
-            )
-        });
-        match needed {
-            Some(window) => held.hold(window).map_err(|e| e.to_string())?,
-            None => held.release(),
+        // The part of the raster under a group of tiles, where it can be
+        // told: under the box around the tiles, on the grid.
+        let projection = self.projection.as_ref();
+        let needed = |held: &Held<S>, tiles: &[TileCoord]| -> Result<_, Box<dyn Error>> {
+            let columns = tiles.iter().map(|tile| tile.x());
+            let rows = tiles.iter().map(|tile| tile.y());
+            let (west, east) = (columns.clone().min().unwrap(), columns.max().unwrap());
+            let (north, south) = (rows.clone().min().unwrap(), rows.max().unwrap());
+            let corner = grid.tile_bounds(TileCoord::new(first.z(), west, north)?);
+            let whole = target_of(
+                corner.min_x,
+                corner.max_y,
+                east - west + 1,
+                south - north + 1,
+            );
+            Ok(held.geo_transform().and_then(|geo_transform| {
+                source_window(
+                    held.size(),
+                    &geo_transform,
+                    projection,
+                    target_projection,
+                    &whole,
+                )
+            }))
+        };
+
+        // That part is read once and held, and the tiles are cut from it.
+        // Without it each tile reads its own part, which gives the same
+        // pixels more slowly. The tiles are taken a group at a time: the
+        // whole block if its part of the raster is not too much to hold,
+        // or else the tiles under one tile a zoom or two further in.
+        let held = self.source.held();
+        let bytes_per_pixel = u64::from(held.band_count()) * held.data_type().size_bytes() as u64;
+        let mut group_zoom = block.tile.z();
+        while group_zoom < first.z() {
+            let group = block
+                .top
+                .chunk_by(|a, b| ancestor(*a, group_zoom) == ancestor(*b, group_zoom))
+                .next()
+                .unwrap_or(&block.top);
+            let bytes =
+                needed(held, group)?.map_or(0, |window| window.pixel_count()) * bytes_per_pixel;
+            if bytes <= HELD_AT_MOST {
+                break;
+            }
+            group_zoom += 1;
         }
 
         self.pixels
             .resize(tile_size as usize * tile_size as usize * BPP, 0);
         let mut pyramid = Pyramid::for_block(Kept::default(), tile_size, block.tile.z());
         let mut empty = 0u64;
+        let mut held_for = None;
         for &tile in &block.top {
+            // The first tile of a group: its group's part is read and held.
+            let group = ancestor(tile, group_zoom);
+            if held_for != Some(group) {
+                let tiles: Vec<TileCoord> = block
+                    .top
+                    .iter()
+                    .copied()
+                    .filter(|tile| ancestor(*tile, group_zoom) == group)
+                    .collect();
+                let held = self.source.held();
+                match needed(held, &tiles)? {
+                    Some(window) => held.hold(window).map_err(|e| e.to_string())?,
+                    None => held.release(),
+                }
+                held_for = Some(group);
+            }
             let bounds = grid.tile_bounds(tile);
             let target = target_of(bounds.min_x, bounds.max_y, 1, 1);
-            let filled = warp_near(
-                &mut self.source,
-                self.projection.as_ref(),
-                target_projection,
-                &target,
-                &mut self.pixels,
-            )
+            let filled = match &mut self.source {
+                FullColor::Palette(source) => warp_near(
+                    source.as_mut(),
+                    projection,
+                    target_projection,
+                    &target,
+                    &mut self.pixels,
+                ),
+                FullColor::Colors(source) => warp_near(
+                    source,
+                    projection,
+                    target_projection,
+                    &target,
+                    &mut self.pixels,
+                ),
+            }
             .map_err(|e| e.to_string())?;
             let mut blank = filled == 0;
             if !blank && let Some(region) = region {

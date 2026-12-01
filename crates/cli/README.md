@@ -11,7 +11,8 @@ vigeo tile <file> <output> [--tile-size <pixels>] [--threads <number>]
 ```
 
 `info` prints a GeoTIFF's size, projection parameters, origin, pixel size,
-corner coordinates and color table, in the layout of GDAL's `gdalinfo`. For
+corner coordinates and color table or colors, in the layout of GDAL's
+`gdalinfo`. For
 an FAA chart that `vigeo-faa-charts` knows, it also prints the chart's crop
 boundary.
 
@@ -31,8 +32,8 @@ beside it, `<output>.scratch`, which grows as large as the output and is
 removed at the end.
 
 `tile` works with one thread for every core, and no more than 16 unless
-`--threads` asks for more. Each thread holds about 12 MB, and a sectional
-stays under 256 MB. The output is the same bytes whatever the number of
+`--threads` asks for more. Each thread holds about 12 MB, and the five
+charts of the sample set stay under 256 MB. The output is the same bytes whatever the number of
 threads. The last line it prints says how long it took and how much memory
 it held at most, by its own count.
 

@@ -180,6 +180,54 @@ fn a_cropped_chart_is_the_same_whatever_the_number_of_threads() {
 }
 
 #[test]
+fn a_full_color_chart_in_tiles_that_lies_turned_is_tiled() {
+    let folder = folder("turned");
+    // A chart as the FAA's IFR enroute charts are: red, green and blue in
+    // tiles, placed by a matrix that turns it by 45 degrees. Its corner is
+    // the Washington sheet's corner, and a pixel is 42 m.
+    let mut tiff = TestTiff::tiled_color(700, 300, (128, 128));
+    tiff.georeferenced = true;
+    let mut matrix = [0.0; 16];
+    matrix[..4].copy_from_slice(&[30.0, 30.0, 0.0, -379219.09883205785]);
+    matrix[4..8].copy_from_slice(&[30.0, -30.0, 0.0, 234667.26204626347]);
+    matrix[10] = 1.0;
+    matrix[15] = 1.0;
+    tiff.matrix = Some(matrix);
+    let chart = folder.join("turned.tif");
+    fs::write(&chart, tiff.build()).unwrap();
+
+    let one = folder.join("one");
+    let three = folder.join("three");
+    let summary = tile(&chart, &one, &["--threads", "1"]);
+    tile(&chart, &three, &["--threads", "3"]);
+    let tiles = files_in(&one);
+    assert_eq!(tiles.len() as f64, number_before(&summary, " written"));
+    assert!(tiles.len() > 10, "{summary}");
+    assert!(files_in(&three) == tiles);
+
+    // Turned, the chart reaches north of its corner: a north-up chart of
+    // this size, from the same corner, has no tile that far up.
+    let rows = |tiles: &BTreeMap<PathBuf, Vec<u8>>| -> Vec<u32> {
+        tiles
+            .keys()
+            .filter(|file| file.starts_with("12"))
+            .map(|file| {
+                let row = file.file_stem().unwrap();
+                row.to_str().unwrap().parse().unwrap()
+            })
+            .collect()
+    };
+    let north_up = self::chart(&folder, "little.tif", 700, 300);
+    tile(&north_up, &folder.join("north-up"), &["--threads", "3"]);
+    let turned_top = *rows(&tiles).iter().min().unwrap();
+    let north_up_top = *rows(&files_in(&folder.join("north-up")))
+        .iter()
+        .min()
+        .unwrap();
+    assert!(turned_top < north_up_top, "{turned_top} {north_up_top}");
+}
+
+#[test]
 fn a_number_of_threads_that_is_none_is_refused() {
     let folder = folder("refused");
     let chart = chart(&folder, "little.tif", 300, 300);
