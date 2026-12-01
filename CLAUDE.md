@@ -82,8 +82,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   notice. The Washington sectional is cut at its two border lines, 79°W and
   36°N, and has the Norfolk inset cut out. On the north and east it keeps
   all it prints. Only a strip of blank paper at the sheet's edge is cut
-  away there. That strip was found while building M8, and the owner has not
-  ruled on it yet.
+  away there. That strip was found while building M8, and the owner
+  accepted its cut-out on 2026-12-01.
 - The crop is applied to the tile's pixels, not to the chart's before
   reprojecting, which is where the brief's pipeline has it: a pixel of the
   top zoom is kept when its center lies inside the boundary. The thresholds

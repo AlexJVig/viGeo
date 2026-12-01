@@ -110,8 +110,8 @@ Found
   white band in the example page. A second cut-out now takes it away. It
   follows the tint's edge three pixels inside, in thirteen pieces. A few of
   the chart's lines run on across the blank paper, and their ends go with
-  it. This was not in the plan and waits for the owner's review: without
-  that one line in `charts.txt` the strip is back.
+  it. This was not in the plan. The owner accepted it on 2026-12-01, after
+  the push.
 - GDAL refuses a cutline whose hole reaches outside it, and the blank
   paper's cut-out reaches past the south limit. So the boundary goes to
   GDAL as several polygons, the box of the limits and then the web map less
