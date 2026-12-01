@@ -1,4 +1,9 @@
-//! The GeoTIFF reader: validation at open, and windowed strip reads.
+//! The GeoTIFF reader: validation at open, and windowed reads.
+//!
+//! Two kinds of file are read, the two that FAA charts come in: a palette
+//! image stored in strips, as the VFR charts are, and a full-color image
+//! stored in tiles, as the IFR enroute charts are. Strips and tiles, one
+//! sample a pixel and three, go together in any way.
 
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -10,7 +15,7 @@ use weezl::{BitOrder, LzwStatus, decode::Decoder as LzwDecoder};
 use crate::Error;
 use crate::color::color_table_from_color_map;
 use crate::geokeys::{self, GeoKeys};
-use crate::geotransform::geo_transform;
+use crate::geotransform::{geo_transform, geo_transform_from_matrix};
 use crate::srs::crs_from_geokeys;
 use crate::tiff::Tiff;
 
@@ -25,15 +30,20 @@ const STRIP_OFFSETS: u16 = 273;
 const SAMPLES_PER_PIXEL: u16 = 277;
 const ROWS_PER_STRIP: u16 = 278;
 const STRIP_BYTE_COUNTS: u16 = 279;
+const PLANAR_CONFIGURATION: u16 = 284;
 const PREDICTOR: u16 = 317;
 const COLOR_MAP: u16 = 320;
 const TILE_WIDTH: u16 = 322;
+const TILE_LENGTH: u16 = 323;
 const TILE_OFFSETS: u16 = 324;
+const TILE_BYTE_COUNTS: u16 = 325;
+const EXTRA_SAMPLES: u16 = 338;
 const SAMPLE_FORMAT: u16 = 339;
 const MODEL_PIXEL_SCALE: u16 = 33550;
 const MODEL_TIEPOINT: u16 = 33922;
 const MODEL_TRANSFORMATION: u16 = 34264;
 
+const PHOTOMETRIC_RGB: u32 = 2;
 const PHOTOMETRIC_PALETTE: u32 = 3;
 const RASTER_PIXEL_IS_POINT: u16 = 2;
 
@@ -43,23 +53,68 @@ enum Compression {
     Lzw,
 }
 
+/// How the image's pixels are laid out in the file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Layout {
+    /// Bands of rows, each the image's whole width.
+    Strips { rows: u32 },
+    /// Tiles of one size, row by row. The tiles at the right and at the
+    /// bottom are stored whole, even where they hang over the image's edge.
+    Tiles { width: u32, height: u32 },
+}
+
 /// A GeoTIFF file, open for windowed reads.
 pub struct GeoTiffReader<R> {
     reader: R,
     width: u32,
     height: u32,
-    rows_per_strip: u32,
+    /// The samples of a pixel, one byte each: 1 for a palette image, 3 for
+    /// red, green and blue.
+    samples: u32,
+    layout: Layout,
     compression: Compression,
-    strip_offsets: Vec<u32>,
-    strip_byte_counts: Vec<u32>,
-    color_table: ColorTable,
+    /// Where each strip or tile lies in the file, and how many bytes it has.
+    offsets: Vec<u32>,
+    byte_counts: Vec<u32>,
+    /// The color table of a palette image.
+    color_table: Option<ColorTable>,
     geo_transform: Option<GeoTransform>,
     crs: Option<Crs>,
     lzw: LzwDecoder,
-    /// One compressed strip.
+    /// One compressed strip or tile.
     compressed: Vec<u8>,
-    /// One decoded row.
-    row: Vec<u8>,
+    /// One decoded row of a strip, or one decoded tile.
+    decoded: Vec<u8>,
+}
+
+/// Why a block of LZW data could not be decoded to its full length.
+enum LzwFailure {
+    /// The data ended first.
+    Short,
+    /// The data is not LZW.
+    Bad(String),
+}
+
+/// Decodes LZW data until `out` is full, and moves `input` past what was
+/// used. Data beyond that is left alone: some files, FAA charts among them,
+/// carry stray data after the last row.
+fn lzw_fill(lzw: &mut LzwDecoder, input: &mut &[u8], out: &mut [u8]) -> Result<(), LzwFailure> {
+    let mut filled = 0;
+    while filled < out.len() {
+        let step = lzw.decode_bytes(input, &mut out[filled..]);
+        *input = &input[step.consumed_in..];
+        filled += step.consumed_out;
+        if filled == out.len() {
+            break;
+        }
+        let stalled = step.consumed_in == 0 && step.consumed_out == 0;
+        match step.status {
+            Ok(LzwStatus::Ok) if !stalled => {}
+            Ok(_) => return Err(LzwFailure::Short),
+            Err(e) => return Err(LzwFailure::Bad(e.to_string())),
+        }
+    }
+    Ok(())
 }
 
 impl GeoTiffReader<File> {
@@ -77,26 +132,40 @@ impl<R: Read + Seek> GeoTiffReader<R> {
     pub fn new(reader: R) -> Result<Self, Error> {
         let mut tiff = Tiff::open(reader)?;
 
-        if tiff.has(TILE_WIDTH) || tiff.has(TILE_OFFSETS) {
-            return Err(Error::Unsupported(
-                "tiled TIFF files are not read, only strips".to_string(),
-            ));
-        }
-
         let width = tiff.required(IMAGE_WIDTH, "ImageWidth")?;
         let height = tiff.required(IMAGE_LENGTH, "ImageLength")?;
         if width == 0 || height == 0 {
             return Err(Error::Malformed("the image has no pixels".to_string()));
         }
 
-        let bits = tiff.first(BITS_PER_SAMPLE, 1)?;
+        // Pixels: one palette index, or red, green and blue, a byte each.
+        let bits = tiff.unsigned(BITS_PER_SAMPLE)?.unwrap_or_else(|| vec![1]);
         let samples = tiff.first(SAMPLES_PER_PIXEL, 1)?;
         let photometric = tiff.required(PHOTOMETRIC_INTERPRETATION, "PhotometricInterpretation")?;
-        if bits != 8 || samples != 1 || photometric != PHOTOMETRIC_PALETTE {
+        let known = matches!(
+            (samples, photometric),
+            (1, PHOTOMETRIC_PALETTE) | (3, PHOTOMETRIC_RGB)
+        );
+        if !known || bits.is_empty() || bits.iter().any(|bits| *bits != 8) {
             return Err(Error::Unsupported(format!(
-                "only 8-bit palette images are read; this one has {bits} bits per sample, \
-                 {samples} samples per pixel and photometric interpretation {photometric}"
+                "only 8-bit palette images and 8-bit red, green and blue images are read; \
+                 this one has {} bits per sample, {samples} samples per pixel and photometric \
+                 interpretation {photometric}",
+                bits.first().copied().unwrap_or(0)
             )));
+        }
+        if samples > 1 {
+            let planar = tiff.first(PLANAR_CONFIGURATION, 1)?;
+            if planar != 1 {
+                return Err(Error::Unsupported(format!(
+                    "planar configuration {planar} is not read, only samples side by side"
+                )));
+            }
+            if tiff.has(EXTRA_SAMPLES) {
+                return Err(Error::Unsupported(
+                    "extra samples beside red, green and blue are not read".to_string(),
+                ));
+            }
         }
         let sample_format = tiff.first(SAMPLE_FORMAT, 1)?;
         if sample_format != 1 {
@@ -126,39 +195,70 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             )));
         }
 
-        // Strips. A missing RowsPerStrip means one strip for the whole image.
-        let rows_per_strip = tiff.first(ROWS_PER_STRIP, u32::MAX)?;
-        if rows_per_strip == 0 {
-            return Err(Error::Malformed("RowsPerStrip is zero".to_string()));
-        }
-        let rows_per_strip = rows_per_strip.min(height);
-        let strip_offsets = tiff
-            .unsigned(STRIP_OFFSETS)?
-            .ok_or_else(|| Error::Malformed("the StripOffsets tag is missing".to_string()))?;
-        let strip_byte_counts = tiff
-            .unsigned(STRIP_BYTE_COUNTS)?
-            .ok_or_else(|| Error::Malformed("the StripByteCounts tag is missing".to_string()))?;
-        let strip_count = height.div_ceil(rows_per_strip) as usize;
-        if strip_offsets.len() != strip_count || strip_byte_counts.len() != strip_count {
+        // Tiles, or strips. A missing RowsPerStrip means one strip for the
+        // whole image.
+        let tiled = tiff.has(TILE_WIDTH) || tiff.has(TILE_OFFSETS);
+        let (layout, blocks, what, offsets_tag, counts_tag) = if tiled {
+            let tile_width = tiff.required(TILE_WIDTH, "TileWidth")?;
+            let tile_height = tiff.required(TILE_LENGTH, "TileLength")?;
+            if tile_width == 0 || tile_height == 0 {
+                return Err(Error::Malformed("the tiles have no pixels".to_string()));
+            }
+            let layout = Layout::Tiles {
+                width: tile_width,
+                height: tile_height,
+            };
+            let blocks =
+                u64::from(width.div_ceil(tile_width)) * u64::from(height.div_ceil(tile_height));
+            (layout, blocks, "tile", TILE_OFFSETS, TILE_BYTE_COUNTS)
+        } else {
+            let rows = tiff.first(ROWS_PER_STRIP, u32::MAX)?;
+            if rows == 0 {
+                return Err(Error::Malformed("RowsPerStrip is zero".to_string()));
+            }
+            let rows = rows.min(height);
+            let layout = Layout::Strips { rows };
+            let blocks = u64::from(height.div_ceil(rows));
+            (layout, blocks, "strip", STRIP_OFFSETS, STRIP_BYTE_COUNTS)
+        };
+        let (offsets_name, counts_name) = if tiled {
+            ("TileOffsets", "TileByteCounts")
+        } else {
+            ("StripOffsets", "StripByteCounts")
+        };
+        let offsets = tiff
+            .unsigned(offsets_tag)?
+            .ok_or_else(|| Error::Malformed(format!("the {offsets_name} tag is missing")))?;
+        let byte_counts = tiff
+            .unsigned(counts_tag)?
+            .ok_or_else(|| Error::Malformed(format!("the {counts_name} tag is missing")))?;
+        if offsets.len() as u64 != blocks || byte_counts.len() as u64 != blocks {
             return Err(Error::Malformed(format!(
-                "the image needs {strip_count} strips, but the file lists {} offsets and {} byte counts",
-                strip_offsets.len(),
-                strip_byte_counts.len()
+                "the image needs {blocks} {what}s, but the file lists {} offsets and {} byte counts",
+                offsets.len(),
+                byte_counts.len()
             )));
         }
 
-        // The color table.
-        let color_map = tiff
-            .shorts(COLOR_MAP)?
-            .ok_or_else(|| Error::Malformed("the ColorMap tag is missing".to_string()))?;
-        if color_map.len() != 3 * 256 {
-            return Err(Error::Malformed(format!(
-                "the ColorMap tag has {} values, but 768 are expected",
-                color_map.len()
-            )));
-        }
-        let color_table =
-            color_table_from_color_map(&color_map[..256], &color_map[256..512], &color_map[512..]);
+        // The color table of a palette image.
+        let color_table = if samples == 1 {
+            let color_map = tiff
+                .shorts(COLOR_MAP)?
+                .ok_or_else(|| Error::Malformed("the ColorMap tag is missing".to_string()))?;
+            if color_map.len() != 3 * 256 {
+                return Err(Error::Malformed(format!(
+                    "the ColorMap tag has {} values, but 768 are expected",
+                    color_map.len()
+                )));
+            }
+            Some(color_table_from_color_map(
+                &color_map[..256],
+                &color_map[256..512],
+                &color_map[512..],
+            ))
+        } else {
+            None
+        };
 
         // Georeferencing.
         let keys = GeoKeys::read(&mut tiff)?;
@@ -166,24 +266,21 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             == Some(RASTER_PIXEL_IS_POINT);
         let pixel_scale = tiff.doubles(MODEL_PIXEL_SCALE)?;
         let tiepoints = tiff.doubles(MODEL_TIEPOINT)?;
+        let matrix = tiff.doubles(MODEL_TRANSFORMATION)?;
         let geo_transform =
-            geo_transform(pixel_scale.as_deref(), tiepoints.as_deref(), pixel_is_point);
-        if geo_transform.is_none() && tiff.has(MODEL_TRANSFORMATION) {
-            return Err(Error::Unsupported(
-                "georeferencing by a ModelTransformation matrix is not read".to_string(),
-            ));
-        }
+            geo_transform(pixel_scale.as_deref(), tiepoints.as_deref(), pixel_is_point)
+                .or_else(|| geo_transform_from_matrix(matrix.as_deref(), pixel_is_point));
         let crs = match &keys {
             Some(keys) => Some(crs_from_geokeys(keys)?),
             None => None,
         };
 
-        // Every strip must lie inside the file.
+        // Every strip or tile must lie inside the file.
         let (reader, file_len) = tiff.into_parts();
-        for (strip, (&offset, &count)) in strip_offsets.iter().zip(&strip_byte_counts).enumerate() {
+        for (block, (&offset, &count)) in offsets.iter().zip(&byte_counts).enumerate() {
             if u64::from(offset) + u64::from(count) > file_len {
                 return Err(Error::Malformed(format!(
-                    "strip {strip} lies outside the file"
+                    "{what} {block} lies outside the file"
                 )));
             }
         }
@@ -192,23 +289,28 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             reader,
             width,
             height,
-            rows_per_strip,
+            samples,
+            layout,
             compression,
-            strip_offsets,
-            strip_byte_counts,
+            offsets,
+            byte_counts,
             color_table,
             geo_transform,
             crs,
             lzw: LzwDecoder::with_tiff_size_switch(BitOrder::Msb, 8),
             compressed: Vec::new(),
-            row: Vec::new(),
+            decoded: Vec::new(),
         })
     }
 
-    /// The natural block of the file: the image width by the rows per strip.
-    /// This is what `gdalinfo` prints as `Block=`.
+    /// The natural block of the file: the image width by the rows per
+    /// strip, or a tile's width and height. This is what `gdalinfo` prints
+    /// as `Block=`.
     pub fn block_size(&self) -> (u32, u32) {
-        (self.width, self.rows_per_strip)
+        match self.layout {
+            Layout::Strips { rows } => (self.width, rows),
+            Layout::Tiles { width, height } => (width, height),
+        }
     }
 
     /// Reads the wanted rows of one uncompressed strip straight from the
@@ -216,26 +318,28 @@ impl<R: Read + Seek> GeoTiffReader<R> {
     fn read_plain_strip(
         &mut self,
         strip: usize,
+        strip_rows: u32,
         rows: std::ops::Range<u32>,
         window: Window,
         buf: &mut [u8],
     ) -> Result<(), Error> {
-        let width = u64::from(self.width);
-        let first_row = strip as u32 * self.rows_per_strip;
-        let rows_in_strip = self.rows_per_strip.min(self.height - first_row);
-        if u64::from(self.strip_byte_counts[strip]) < u64::from(rows_in_strip) * width {
+        let samples = u64::from(self.samples);
+        let row_bytes = u64::from(self.width) * samples;
+        let first_row = strip as u32 * strip_rows;
+        let rows_in_strip = strip_rows.min(self.height - first_row);
+        if u64::from(self.byte_counts[strip]) < u64::from(rows_in_strip) * row_bytes {
             return Err(Error::Malformed(format!(
                 "strip {strip} is shorter than its rows"
             )));
         }
-        let x_size = window.x_size as usize;
+        let wanted = window.x_size as usize * self.samples as usize;
         for row in rows {
-            let position = u64::from(self.strip_offsets[strip])
-                + u64::from(row - first_row) * width
-                + u64::from(window.x_off);
-            let start = (row - window.y_off) as usize * x_size;
+            let position = u64::from(self.offsets[strip])
+                + u64::from(row - first_row) * row_bytes
+                + u64::from(window.x_off) * samples;
+            let start = (row - window.y_off) as usize * wanted;
             self.reader.seek(SeekFrom::Start(position))?;
-            self.reader.read_exact(&mut buf[start..start + x_size])?;
+            self.reader.read_exact(&mut buf[start..start + wanted])?;
         }
         Ok(())
     }
@@ -249,52 +353,109 @@ impl<R: Read + Seek> GeoTiffReader<R> {
     fn read_lzw_strip(
         &mut self,
         strip: usize,
+        strip_rows: u32,
         rows: std::ops::Range<u32>,
         window: Window,
         buf: &mut [u8],
     ) -> Result<(), Error> {
-        let first_row = strip as u32 * self.rows_per_strip;
-        self.compressed
-            .resize(self.strip_byte_counts[strip] as usize, 0);
+        let samples = self.samples as usize;
+        let first_row = strip as u32 * strip_rows;
+        self.compressed.resize(self.byte_counts[strip] as usize, 0);
         self.reader
-            .seek(SeekFrom::Start(u64::from(self.strip_offsets[strip])))?;
+            .seek(SeekFrom::Start(u64::from(self.offsets[strip])))?;
         self.reader.read_exact(&mut self.compressed)?;
-        self.row.resize(self.width as usize, 0);
+        self.decoded.resize(self.width as usize * samples, 0);
         self.lzw.reset();
 
-        let x_off = window.x_off as usize;
-        let x_size = window.x_size as usize;
+        let first = window.x_off as usize * samples;
+        let wanted = window.x_size as usize * samples;
         let mut input = &self.compressed[..];
         // Rows before the wanted ones still have to be decoded, because an
         // LZW stream can only be read from its start.
         for row in first_row..rows.end {
-            let mut filled = 0;
-            while filled < self.row.len() {
-                let step = self.lzw.decode_bytes(input, &mut self.row[filled..]);
-                input = &input[step.consumed_in..];
-                filled += step.consumed_out;
-                if filled == self.row.len() {
-                    break;
+            match lzw_fill(&mut self.lzw, &mut input, &mut self.decoded) {
+                Ok(()) => {}
+                Err(LzwFailure::Short) => {
+                    return Err(Error::Malformed(format!(
+                        "strip {strip} ends before row {row} is complete"
+                    )));
                 }
-                let stalled = step.consumed_in == 0 && step.consumed_out == 0;
-                match step.status {
-                    Ok(LzwStatus::Ok) if !stalled => {}
-                    Ok(_) => {
-                        return Err(Error::Malformed(format!(
-                            "strip {strip} ends before row {row} is complete"
-                        )));
-                    }
-                    Err(e) => {
-                        return Err(Error::Malformed(format!(
-                            "strip {strip} has bad LZW data in row {row}: {e}"
-                        )));
-                    }
+                Err(LzwFailure::Bad(why)) => {
+                    return Err(Error::Malformed(format!(
+                        "strip {strip} has bad LZW data in row {row}: {why}"
+                    )));
                 }
             }
             if row >= rows.start {
-                let start = (row - window.y_off) as usize * x_size;
-                buf[start..start + x_size].copy_from_slice(&self.row[x_off..x_off + x_size]);
+                let start = (row - window.y_off) as usize * wanted;
+                buf[start..start + wanted].copy_from_slice(&self.decoded[first..first + wanted]);
             }
+        }
+        Ok(())
+    }
+
+    /// Reads one tile whole, and copies the part of it that the window
+    /// wants. A tile cannot be read in part when it is compressed, and
+    /// tiles are small.
+    fn read_tile(
+        &mut self,
+        tile: usize,
+        (tile_width, tile_height): (u32, u32),
+        window: Window,
+        buf: &mut [u8],
+    ) -> Result<(), Error> {
+        let samples = self.samples as usize;
+        let tile_bytes = tile_width as usize * tile_height as usize * samples;
+        let stored = self.byte_counts[tile] as usize;
+        self.reader
+            .seek(SeekFrom::Start(u64::from(self.offsets[tile])))?;
+        self.decoded.resize(tile_bytes, 0);
+        match self.compression {
+            Compression::None => {
+                if stored < tile_bytes {
+                    return Err(Error::Malformed(format!(
+                        "tile {tile} is shorter than its pixels"
+                    )));
+                }
+                self.reader.read_exact(&mut self.decoded)?;
+            }
+            Compression::Lzw => {
+                self.compressed.resize(stored, 0);
+                self.reader.read_exact(&mut self.compressed)?;
+                self.lzw.reset();
+                let mut input = &self.compressed[..];
+                match lzw_fill(&mut self.lzw, &mut input, &mut self.decoded) {
+                    Ok(()) => {}
+                    Err(LzwFailure::Short) => {
+                        return Err(Error::Malformed(format!(
+                            "tile {tile} ends before it is complete"
+                        )));
+                    }
+                    Err(LzwFailure::Bad(why)) => {
+                        return Err(Error::Malformed(format!(
+                            "tile {tile} has bad LZW data: {why}"
+                        )));
+                    }
+                }
+            }
+        }
+
+        // The tile's place in the image, and the part of it in the window.
+        let across = self.width.div_ceil(tile_width) as usize;
+        let tile_x = (tile % across) as u32 * tile_width;
+        let tile_y = (tile / across) as u32 * tile_height;
+        let x0 = window.x_off.max(tile_x);
+        let x1 = (window.x_off + window.x_size).min(tile_x + tile_width);
+        let y0 = window.y_off.max(tile_y);
+        let y1 = (window.y_off + window.y_size).min(tile_y + tile_height);
+        let wanted = (x1 - x0) as usize * samples;
+        for row in y0..y1 {
+            let from =
+                ((row - tile_y) as usize * tile_width as usize + (x0 - tile_x) as usize) * samples;
+            let to = ((row - window.y_off) as usize * window.x_size as usize
+                + (x0 - window.x_off) as usize)
+                * samples;
+            buf[to..to + wanted].copy_from_slice(&self.decoded[from..from + wanted]);
         }
         Ok(())
     }
@@ -308,7 +469,7 @@ impl<R: Read + Seek> RasterSource for GeoTiffReader<R> {
     }
 
     fn band_count(&self) -> u32 {
-        1
+        self.samples
     }
 
     fn data_type(&self) -> DataType {
@@ -316,11 +477,15 @@ impl<R: Read + Seek> RasterSource for GeoTiffReader<R> {
     }
 
     fn color_interp(&self) -> ColorInterp {
-        ColorInterp::PaletteIndex
+        if self.color_table.is_some() {
+            ColorInterp::PaletteIndex
+        } else {
+            ColorInterp::Red
+        }
     }
 
     fn color_table(&self) -> Option<&ColorTable> {
-        Some(&self.color_table)
+        self.color_table.as_ref()
     }
 
     fn geo_transform(&self) -> Option<GeoTransform> {
@@ -340,27 +505,45 @@ impl<R: Read + Seek> RasterSource for GeoTiffReader<R> {
                 self.width, self.height
             )));
         }
-        if buf.len() as u64 != window.pixel_count() {
+        let needed = window.pixel_count() * u64::from(self.samples);
+        if buf.len() as u64 != needed {
             return Err(Error::InvalidRequest(format!(
-                "the buffer holds {} bytes, but the window needs {}",
-                buf.len(),
-                window.pixel_count()
+                "the buffer holds {} bytes, but the window needs {needed}",
+                buf.len()
             )));
         }
         if window.x_size == 0 || window.y_size == 0 {
             return Ok(());
         }
 
-        let y_end = y_end as u32;
-        let first_strip = window.y_off / self.rows_per_strip;
-        let last_strip = (y_end - 1) / self.rows_per_strip;
-        for strip in first_strip..=last_strip {
-            let strip_start = strip * self.rows_per_strip;
-            let strip_end = strip_start.saturating_add(self.rows_per_strip);
-            let rows = window.y_off.max(strip_start)..y_end.min(strip_end);
-            match self.compression {
-                Compression::None => self.read_plain_strip(strip as usize, rows, window, buf)?,
-                Compression::Lzw => self.read_lzw_strip(strip as usize, rows, window, buf)?,
+        let (x_end, y_end) = (x_end as u32, y_end as u32);
+        match self.layout {
+            Layout::Strips { rows: strip_rows } => {
+                let first_strip = window.y_off / strip_rows;
+                let last_strip = (y_end - 1) / strip_rows;
+                for strip in first_strip..=last_strip {
+                    let strip_start = strip * strip_rows;
+                    let strip_end = strip_start.saturating_add(strip_rows);
+                    let rows = window.y_off.max(strip_start)..y_end.min(strip_end);
+                    let strip = strip as usize;
+                    match self.compression {
+                        Compression::None => {
+                            self.read_plain_strip(strip, strip_rows, rows, window, buf)?;
+                        }
+                        Compression::Lzw => {
+                            self.read_lzw_strip(strip, strip_rows, rows, window, buf)?;
+                        }
+                    }
+                }
+            }
+            Layout::Tiles { width, height } => {
+                let across = self.width.div_ceil(width);
+                for row in window.y_off / height..=(y_end - 1) / height {
+                    for column in window.x_off / width..=(x_end - 1) / width {
+                        let tile = row as usize * across as usize + column as usize;
+                        self.read_tile(tile, (width, height), window, buf)?;
+                    }
+                }
             }
         }
         Ok(())

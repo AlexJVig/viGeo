@@ -19,10 +19,20 @@ pub enum Stray {
     Truncated,
 }
 
-/// A small palette TIFF, described field by field.
+/// A small TIFF, described field by field: a palette image in strips unless
+/// the fields say otherwise.
 pub struct TestTiff {
     pub width: u32,
     pub height: u32,
+    /// The samples of a pixel: 1 for a palette image, 3 for red, green and
+    /// blue. `pixels` holds that many bytes a pixel.
+    pub samples: u32,
+    /// The width and height of a tile, to store the image in tiles and not
+    /// in strips.
+    pub tile: Option<(u32, u32)>,
+    /// A ModelTransformation matrix, written in place of the pixel scale
+    /// and the tiepoint when the file is georeferenced.
+    pub matrix: Option<[f64; 16]>,
     pub rows_per_strip: u32,
     pub lzw: bool,
     pub big_endian: bool,
@@ -57,6 +67,16 @@ pub fn pattern(width: u32, height: u32) -> Vec<u8> {
 }
 
 impl TestTiff {
+    /// A full-color image in tiles, as the FAA's IFR enroute charts are.
+    pub fn tiled_color(width: u32, height: u32, tile: (u32, u32)) -> Self {
+        TestTiff {
+            samples: 3,
+            tile: Some(tile),
+            pixels: pattern(width * 3, height),
+            ..TestTiff::new(width, height)
+        }
+    }
+
     pub fn new(width: u32, height: u32) -> Self {
         // Entry i is (i, 255 - i, i / 2), stored the way TIFF wants it: times 257.
         let mut color_map = Vec::with_capacity(768);
@@ -66,6 +86,9 @@ impl TestTiff {
         TestTiff {
             width,
             height,
+            samples: 1,
+            tile: None,
+            matrix: None,
             rows_per_strip: 1,
             lzw: true,
             big_endian: false,
@@ -90,11 +113,37 @@ impl TestTiff {
         file.extend_from_slice(&b16(42));
         file.extend_from_slice(&[0; 4]); // the directory offset, filled in at the end
 
-        // Strips.
-        let row_bytes = self.width as usize;
+        // Strips, or tiles. A tile at the right or at the bottom is stored
+        // whole, filled up with a value that is not in the image.
+        let samples = self.samples as usize;
+        let row_bytes = self.width as usize * samples;
+        let blocks: Vec<Vec<u8>> = match self.tile {
+            None => self
+                .pixels
+                .chunks(row_bytes * self.rows_per_strip as usize)
+                .map(<[u8]>::to_vec)
+                .collect(),
+            Some((tile_width, tile_height)) => {
+                let mut tiles = Vec::new();
+                for top in (0..self.height).step_by(tile_height as usize) {
+                    for left in (0..self.width).step_by(tile_width as usize) {
+                        let mut tile = vec![0xEE; (tile_width * tile_height) as usize * samples];
+                        for y in top..(top + tile_height).min(self.height) {
+                            let across = (tile_width.min(self.width - left)) as usize * samples;
+                            let from = y as usize * row_bytes + left as usize * samples;
+                            let to = ((y - top) * tile_width) as usize * samples;
+                            tile[to..to + across]
+                                .copy_from_slice(&self.pixels[from..from + across]);
+                        }
+                        tiles.push(tile);
+                    }
+                }
+                tiles
+            }
+        };
         let mut offsets = Vec::new();
         let mut counts = Vec::new();
-        for rows in self.pixels.chunks(row_bytes * self.rows_per_strip as usize) {
+        for rows in &blocks {
             let data = if self.lzw {
                 let mut plain = rows.to_vec();
                 match self.stray {
@@ -135,15 +184,31 @@ impl TestTiff {
         let mut tags: Vec<(u16, u16, u32, Vec<u8>)> = vec![
             (256, LONG, 1, longs(&[self.width])),
             (257, LONG, 1, longs(&[self.height])),
-            (258, SHORT, 1, shorts(&[8])),
+            (258, SHORT, self.samples, shorts(&vec![8; samples])),
             (259, SHORT, 1, shorts(&[if self.lzw { 5 } else { 1 }])),
-            (262, SHORT, 1, shorts(&[3])),
-            (273, LONG, offsets.len() as u32, longs(&offsets)),
-            (277, SHORT, 1, shorts(&[1])),
-            (278, LONG, 1, longs(&[self.rows_per_strip])),
-            (279, LONG, counts.len() as u32, longs(&counts)),
-            (320, SHORT, 768, shorts(&self.color_map)),
+            (277, SHORT, 1, shorts(&[self.samples as u16])),
         ];
+        // A palette with its color map, or red, green and blue side by side.
+        if self.samples == 1 {
+            tags.push((262, SHORT, 1, shorts(&[3])));
+            tags.push((320, SHORT, 768, shorts(&self.color_map)));
+        } else {
+            tags.push((262, SHORT, 1, shorts(&[2])));
+            tags.push((284, SHORT, 1, shorts(&[1])));
+        }
+        match self.tile {
+            None => {
+                tags.push((273, LONG, offsets.len() as u32, longs(&offsets)));
+                tags.push((278, LONG, 1, longs(&[self.rows_per_strip])));
+                tags.push((279, LONG, counts.len() as u32, longs(&counts)));
+            }
+            Some((tile_width, tile_height)) => {
+                tags.push((322, LONG, 1, longs(&[tile_width])));
+                tags.push((323, LONG, 1, longs(&[tile_height])));
+                tags.push((324, LONG, offsets.len() as u32, longs(&offsets)));
+                tags.push((325, LONG, counts.len() as u32, longs(&counts)));
+            }
+        }
         if self.georeferenced {
             let mut keys = washington_key_directory();
             for (key, value) in &self.geo_key_overrides {
@@ -156,8 +221,13 @@ impl TestTiff {
                 keys[3] -= 1;
             }
             let ascii = b"Lambert Conformal Conic|NAD83|\0".to_vec();
-            tags.push((33550, DOUBLE, 3, doubles(&WASHINGTON_PIXEL_SCALE)));
-            tags.push((33922, DOUBLE, 6, doubles(&WASHINGTON_TIEPOINT)));
+            match &self.matrix {
+                Some(matrix) => tags.push((34264, DOUBLE, 16, doubles(matrix))),
+                None => {
+                    tags.push((33550, DOUBLE, 3, doubles(&WASHINGTON_PIXEL_SCALE)));
+                    tags.push((33922, DOUBLE, 6, doubles(&WASHINGTON_TIEPOINT)));
+                }
+            }
             tags.push((34735, SHORT, keys.len() as u32, shorts(&keys)));
             tags.push((34736, DOUBLE, 8, doubles(&WASHINGTON_GEO_DOUBLES)));
             tags.push((34737, ASCII, ascii.len() as u32, ascii));

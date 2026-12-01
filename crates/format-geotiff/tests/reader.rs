@@ -140,9 +140,19 @@ fn files_outside_the_supported_set_are_refused() {
     sixteen.short_tags.push((258, 16));
     unsupported(&sixteen, "16 bits per sample");
 
-    let mut tiled = TestTiff::new(8, 8);
-    tiled.short_tags.push((322, 256));
-    unsupported(&tiled, "tiled");
+    // Red, green and blue in planes of their own, or with a fourth sample.
+    let mut planes = TestTiff::tiled_color(8, 8, (4, 4));
+    planes.short_tags.push((284, 2));
+    unsupported(&planes, "planar configuration 2");
+
+    let mut extra = TestTiff::tiled_color(8, 8, (4, 4));
+    extra.short_tags.push((338, 1));
+    unsupported(&extra, "extra samples");
+
+    // Sixteen bits for each of three samples.
+    let mut deep = TestTiff::tiled_color(8, 8, (4, 4));
+    deep.short_tags.push((258, 16));
+    unsupported(&deep, "16 bits per sample");
 
     let mut predictor = TestTiff::new(8, 8);
     predictor.short_tags.push((317, 2));
@@ -285,4 +295,151 @@ fn georeferencing_outside_the_supported_set_is_refused() {
         assert!(matches!(error, Error::Unsupported(_)), "{error}");
         assert!(error.to_string().contains(word), "{error}");
     }
+}
+
+/// The window cut out of a full image of several samples a pixel.
+fn cut_samples(tiff: &TestTiff, w: Window) -> Vec<u8> {
+    let samples = tiff.samples as usize;
+    let mut out = Vec::new();
+    for y in w.y_off..w.y_off + w.y_size {
+        let start = (y * tiff.width + w.x_off) as usize * samples;
+        out.extend_from_slice(&tiff.pixels[start..start + w.x_size as usize * samples]);
+    }
+    out
+}
+
+/// Reads a window of an image with any number of samples a pixel.
+fn read_samples(reader: &mut GeoTiffReader<Cursor<Vec<u8>>>, w: Window) -> Result<Vec<u8>, Error> {
+    let mut buf = vec![0xAB; w.pixel_count() as usize * reader.band_count() as usize];
+    reader.read_window(w, &mut buf)?;
+    Ok(buf)
+}
+
+#[test]
+fn reads_a_full_color_image_in_tiles() {
+    // Tiles that divide the image, tiles that do not, one tile that is
+    // larger than the image, and tiles of a single pixel's width.
+    for lzw in [false, true] {
+        for big_endian in [false, true] {
+            for tile in [(16, 8), (7, 5), (64, 64), (1, 40), (53, 1)] {
+                let mut tiff = TestTiff::tiled_color(53, 40, tile);
+                tiff.lzw = lzw;
+                tiff.big_endian = big_endian;
+                let mut reader = open(&tiff);
+                let what = format!("lzw {lzw}, big endian {big_endian}, tiles of {tile:?}");
+                assert_eq!(reader.size(), (53, 40), "{what}");
+                assert_eq!(reader.band_count(), 3, "{what}");
+                assert_eq!(reader.color_interp(), ColorInterp::Red, "{what}");
+                assert!(reader.color_table().is_none(), "{what}");
+                assert_eq!(reader.block_size(), tile, "{what}");
+                let all = read_samples(&mut reader, Window::new(0, 0, 53, 40)).unwrap();
+                assert!(all == tiff.pixels, "{what}");
+                // Windows inside one tile, across tiles, and at the edges.
+                for w in [
+                    Window::new(0, 0, 1, 1),
+                    Window::new(52, 39, 1, 1),
+                    Window::new(5, 3, 20, 11),
+                    Window::new(15, 7, 2, 2),
+                    Window::new(0, 20, 53, 1),
+                    Window::new(30, 0, 1, 40),
+                    Window::new(48, 35, 5, 5),
+                ] {
+                    let part = read_samples(&mut reader, w).unwrap();
+                    assert!(part == cut_samples(&tiff, w), "{what}, {w:?}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn reads_a_palette_image_in_tiles_and_a_full_color_image_in_strips() {
+    for lzw in [false, true] {
+        let mut palette = TestTiff::new(53, 40);
+        palette.tile = Some((16, 16));
+        palette.lzw = lzw;
+        let mut reader = open(&palette);
+        assert_eq!(reader.band_count(), 1);
+        assert_eq!(reader.color_interp(), ColorInterp::PaletteIndex);
+        assert_eq!(reader.block_size(), (16, 16));
+        let w = Window::new(10, 9, 30, 25);
+        assert!(
+            read(&mut reader, w).unwrap() == cut(&palette, w),
+            "lzw {lzw}"
+        );
+
+        for rows_per_strip in [1, 6, 1000] {
+            let mut color = TestTiff::tiled_color(53, 40, (1, 1));
+            color.tile = None;
+            color.rows_per_strip = rows_per_strip;
+            color.lzw = lzw;
+            let mut reader = open(&color);
+            assert_eq!(reader.band_count(), 3);
+            assert_eq!(reader.block_size(), (53, rows_per_strip.min(40)));
+            let all = read_samples(&mut reader, Window::new(0, 0, 53, 40)).unwrap();
+            assert!(
+                all == color.pixels,
+                "lzw {lzw}, {rows_per_strip} rows per strip"
+            );
+            let w = Window::new(7, 11, 40, 20);
+            let part = read_samples(&mut reader, w).unwrap();
+            assert!(part == cut_samples(&color, w), "lzw {lzw}");
+        }
+    }
+}
+
+#[test]
+fn a_tile_that_ends_early_is_an_error() {
+    for lzw in [false, true] {
+        let mut tiff = TestTiff::tiled_color(40, 30, (16, 16));
+        tiff.lzw = lzw;
+        tiff.stray = Stray::Truncated;
+        let mut reader = open(&tiff);
+        let error = read_samples(&mut reader, Window::new(0, 0, 40, 30)).unwrap_err();
+        assert!(matches!(error, Error::Malformed(_)), "{error}");
+        assert!(error.to_string().contains("tile 0"), "{error}");
+    }
+    // Stray data after a tile's pixels is passed over, as after a strip's.
+    let mut stray = TestTiff::tiled_color(40, 30, (16, 16));
+    stray.stray = Stray::ExtraBytes;
+    let mut reader = open(&stray);
+    let all = read_samples(&mut reader, Window::new(0, 0, 40, 30)).unwrap();
+    assert!(all == stray.pixels);
+}
+
+#[test]
+fn a_tiled_file_must_list_every_tile() {
+    // A strip file that claims a tile width has no tiles to show for it.
+    let mut claimed = TestTiff::new(8, 8);
+    claimed.short_tags.push((322, 4));
+    let error = open_error(&claimed);
+    assert!(matches!(error, Error::Malformed(_)), "{error}");
+    assert!(error.to_string().contains("TileLength"), "{error}");
+}
+
+#[test]
+fn a_turned_image_gets_its_place_from_the_matrix() {
+    // The first two rows of the IFR enroute chart L-34's matrix.
+    let mut matrix = [0.0; 16];
+    matrix[..4].copy_from_slice(&[15.1604821, 28.6478785, 0.0, 1392651.9]);
+    matrix[4..8].copy_from_slice(&[28.6466823, -15.1541038, 0.0, 55682.6882]);
+    matrix[10] = 1.0;
+    matrix[15] = 1.0;
+    let mut tiff = TestTiff::tiled_color(20, 10, (8, 8));
+    tiff.georeferenced = true;
+    tiff.matrix = Some(matrix);
+    let reader = open(&tiff);
+    let gt = reader.geo_transform().unwrap();
+    assert_eq!(
+        (gt.xorig, gt.xscale, gt.xrot),
+        (1392651.9, 15.1604821, 28.6478785)
+    );
+    assert_eq!(
+        (gt.yorig, gt.yrot, gt.yscale),
+        (55682.6882, 28.6466823, -15.1541038)
+    );
+    // A pixel and a line go to x and y through all six numbers.
+    let (x, y) = gt.apply(100.0, 10.0);
+    assert!((x - (1392651.9 + 1516.04821 + 286.478785)).abs() < 1e-6);
+    assert!((y - (55682.6882 + 2864.66823 - 151.541038)).abs() < 1e-6);
 }
