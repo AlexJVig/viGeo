@@ -2,15 +2,19 @@
 
 use vigeo_core::{Bounds, GeoTransform, Projection};
 
-/// The number of steps along each side of the raster. GDAL takes the same
-/// number when it works out a warp's extent.
-const STEPS: u32 = 20;
+/// The fewest steps a side is followed in, however few pixels it has. GDAL
+/// takes this number when it works out a warp's extent.
+const FEWEST_STEPS: u32 = 20;
 
 /// The bounding box, in a target projection, of a raster's outline.
 ///
 /// The sides of a raster are straight in its own projection and curved in
-/// another, so each side is followed in 20 steps, not only from corner to
-/// corner. Returns `None` when no point of the outline can be projected.
+/// another. So each side is followed in steps of a pixel at most, and in 20
+/// steps at least, not only from one end to the other. A box from a few
+/// points along a long side can miss where the side bows out, and with it a
+/// row of tiles that the raster still reaches: that happened with twenty
+/// steps a side on a chart at 72 degrees north. Returns `None` when no point
+/// of the outline can be projected.
 pub fn outline_bounds(
     size: (u32, u32),
     geo_transform: &GeoTransform,
@@ -18,15 +22,19 @@ pub fn outline_bounds(
     target_projection: &dyn Projection,
 ) -> Option<Bounds> {
     let (width, height) = (f64::from(size.0), f64::from(size.1));
-    let mut points = Vec::with_capacity(4 * (STEPS as usize + 1));
-    for step in 0..=STEPS {
-        let along = f64::from(step) / f64::from(STEPS);
-        for (pixel, line) in [
-            (along * width, 0.0),
-            (along * width, height),
-            (0.0, along * height),
-            (width, along * height),
-        ] {
+    let across = size.0.max(FEWEST_STEPS);
+    let down = size.1.max(FEWEST_STEPS);
+    let mut points = Vec::with_capacity(2 * (across as usize + down as usize) + 4);
+    for step in 0..=across {
+        let pixel = f64::from(step) / f64::from(across) * width;
+        for line in [0.0, height] {
+            let (x, y) = geo_transform.apply(pixel, line);
+            points.push([x, y]);
+        }
+    }
+    for step in 0..=down {
+        let line = f64::from(step) / f64::from(down) * height;
+        for pixel in [0.0, width] {
             let (x, y) = geo_transform.apply(pixel, line);
             points.push([x, y]);
         }
