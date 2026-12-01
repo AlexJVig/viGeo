@@ -1,4 +1,9 @@
-//! viGeo against GDAL, on the real Washington sectional.
+//! viGeo against GDAL, on a real chart of the sample set.
+//!
+//! The chart is the one `VIGEO_SAMPLE` names, or the Washington sectional.
+//! `scripts/compare.sh <chart>` sets it. A few checks belong to the
+//! Washington sectional alone and are passed over for another chart: the
+//! pictures of its zoom levels and of its corner.
 //!
 //! Four comparisons with GDAL 3.13.3, one with the chart's crop boundary,
 //! two with viGeo's own earlier output, and one check of its memory.
@@ -66,7 +71,7 @@ use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_proj::{WebMercator, projection_for};
 use vigeo_warp::{Target, average_half_rgba8, source_positions};
 
-use common::{chart, repo};
+use common::{compare_folder, repo, sample, sample_chart};
 
 /// The farthest viGeo's position for a point may lie from GDAL's, in chart
 /// pixels: a millionth of a pixel, which is 0.04 mm on the ground. The first
@@ -97,16 +102,12 @@ fn within_threshold(different: u64) -> bool {
 /// The width and height of a tile, in pixels.
 const TILE: usize = 256;
 
-const GDAL_POSITIONS: &str = include_str!("reference/washington-ed99.positions.txt");
-
-const SNAPSHOT: &str = "tests/reference/washington-ed99.tiles.txt";
-
 // Position
 
 /// GDAL's reference: the grid as a target window whose pixel centers are
 /// the grid's positions, and the chart pixel and line GDAL gives for each.
-fn gdal_positions() -> (Target, Vec<[f64; 2]>) {
-    let grid: Vec<f64> = GDAL_POSITIONS
+fn gdal_positions(positions: &str) -> (Target, Vec<[f64; 2]>) {
+    let grid: Vec<f64> = positions
         .lines()
         .find_map(|line| line.strip_prefix("# grid "))
         .expect("the reference file has no grid line")
@@ -130,7 +131,7 @@ fn gdal_positions() -> (Target, Vec<[f64; 2]>) {
     };
 
     let mut answers = Vec::new();
-    for (index, line) in GDAL_POSITIONS
+    for (index, line) in positions
         .lines()
         .filter(|line| !line.starts_with('#'))
         .enumerate()
@@ -152,9 +153,18 @@ fn gdal_positions() -> (Target, Vec<[f64; 2]>) {
 /// The largest and the smallest distance, in chart pixels, between viGeo's
 /// positions and GDAL's, and the map position where the largest one is.
 fn position_distances(geo_transform: &GeoTransform) -> (f64, f64, (f64, f64)) {
-    let reader = GeoTiffReader::open(chart()).unwrap();
+    position_distances_on(&sample_chart(), sample().positions, geo_transform)
+}
+
+/// The same for any chart file and its reference positions.
+fn position_distances_on(
+    chart: &Path,
+    positions: &str,
+    geo_transform: &GeoTransform,
+) -> (f64, f64, (f64, f64)) {
+    let reader = GeoTiffReader::open(chart).unwrap();
     let chart_projection = projection_for(reader.crs().unwrap()).unwrap();
-    let (target, gdal) = gdal_positions();
+    let (target, gdal) = gdal_positions(positions);
     let ours = source_positions(
         geo_transform,
         chart_projection.as_ref(),
@@ -179,7 +189,7 @@ fn position_distances(geo_transform: &GeoTransform) -> (f64, f64, (f64, f64)) {
 }
 
 fn chart_geo_transform() -> GeoTransform {
-    GeoTiffReader::open(chart())
+    GeoTiffReader::open(sample_chart())
         .unwrap()
         .geo_transform()
         .unwrap()
@@ -213,6 +223,53 @@ fn a_one_pixel_offset_in_position_fails() {
     assert!(smallest > POSITION_TOLERANCE, "{smallest}");
 }
 
+/// Two inset charts that come in the Hawaiian sectional's zip, with GDAL's
+/// reference positions for each. They are checked for their positions only.
+/// The Samoan one is the only chart here south of the equator, and the
+/// Mariana one the only chart in east longitudes.
+const INSETS: [(&str, &str); 2] = [
+    (
+        "Samoan Islands Inset SEC.tif",
+        include_str!("reference/samoan-islands-inset-ed99.positions.txt"),
+    ),
+    (
+        "Mariana Islands Inset SEC.tif",
+        include_str!("reference/mariana-islands-inset-ed99.positions.txt"),
+    ),
+];
+
+#[test]
+#[ignore = "needs the Hawaiian chart: run scripts/compare.sh hawaiian-islands"]
+fn positions_on_two_inset_charts_agree_with_gdal() {
+    if sample().name != "hawaiian-islands" {
+        println!("positions: the inset charts come with the Hawaiian sectional only");
+        return;
+    }
+    for (file, positions) in INSETS {
+        let chart = common::file_of(sample(), file);
+        let geo_transform = GeoTiffReader::open(&chart)
+            .unwrap()
+            .geo_transform()
+            .unwrap();
+        let (largest, _, place) = position_distances_on(&chart, positions, &geo_transform);
+        println!(
+            "positions, {file}: the farthest from GDAL's is {largest:.3e} of a chart pixel, at {} {}",
+            place.0, place.1
+        );
+        assert!(
+            largest <= POSITION_TOLERANCE,
+            "{file}: {largest} of a pixel at {place:?}"
+        );
+        // And the check can fail: with the chart one pixel off, it does.
+        let moved = GeoTransform {
+            xorig: geo_transform.xorig + geo_transform.xscale,
+            ..geo_transform
+        };
+        let (_, smallest, _) = position_distances_on(&chart, positions, &moved);
+        assert!(smallest > POSITION_TOLERANCE, "{file}: {smallest}");
+    }
+}
+
 // Tiles
 
 /// A tile's zoom, column and row.
@@ -220,7 +277,7 @@ type Address = (u8, u32, u32);
 
 /// GDAL's tiles, a folder.
 fn gdal_folder() -> PathBuf {
-    let folder = repo().join("out/compare/gdal");
+    let folder = compare_folder().join("gdal");
     assert!(
         folder.is_dir(),
         "{} is missing: run scripts/compare.sh",
@@ -231,7 +288,7 @@ fn gdal_folder() -> PathBuf {
 
 /// viGeo's tiles, one PMTiles file.
 fn vigeo_path() -> PathBuf {
-    let path = repo().join("out/compare/vigeo.pmtiles");
+    let path = compare_folder().join("vigeo.pmtiles");
     assert!(
         path.is_file(),
         "{} is missing: run scripts/compare.sh",
@@ -833,7 +890,7 @@ fn the_same_tiles_as_the_snapshot() {
     let tiles = now.len();
     let (length, sum) = file_checksum(&vigeo_path());
     now.insert("file".to_string(), format!("{length} {sum:016x}"));
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(SNAPSHOT);
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(sample().snapshot);
 
     if std::env::var_os("VIGEO_REMAKE_SNAPSHOT").is_some() {
         let mut text = String::from(
@@ -895,8 +952,8 @@ fn pixel_position(longitude: f64, latitude: f64, z: u8) -> [f64; 2] {
     ]
 }
 
-/// The Washington sectional's crop boundary on a zoom's grid of pixels. It
-/// is placed there by this file's own formulas, apart from the code that
+/// The sample chart's crop boundary on a zoom's grid of pixels. It is
+/// placed there by this file's own formulas, apart from the code that
 /// crops.
 #[derive(Clone)]
 struct PixelBoundary {
@@ -905,17 +962,51 @@ struct PixelBoundary {
     south: f64,
     east: f64,
     north: f64,
-    /// The corners of each cut-out. Its sides run straight between them.
+    /// Which of the limits the chart has: west, south, east, north.
+    has: [bool; 4],
+    /// The corners of the body, if the boundary names one, and of each
+    /// cut-out. Their sides run straight between the corners.
+    body: Option<Vec<[f64; 2]>>,
     cutouts: Vec<Vec<[f64; 2]>>,
+}
+
+/// Whether a position lies inside a polygon: a line from it toward greater
+/// x crosses the polygon's sides an odd number of times.
+fn inside(corners: &[[f64; 2]], x: f64, y: f64) -> bool {
+    let mut inside = false;
+    let mut from = corners[corners.len() - 1];
+    for &to in corners {
+        if (from[1] > y) != (to[1] > y)
+            && x < from[0] + (y - from[1]) * (to[0] - from[0]) / (to[1] - from[1])
+        {
+            inside = !inside;
+        }
+        from = to;
+    }
+    inside
 }
 
 impl PixelBoundary {
     fn of_the_chart(z: u8) -> PixelBoundary {
-        let chart = vigeo_faa_charts::chart_named("Washington SEC")
-            .expect("the Washington sectional has a boundary");
+        let name = Path::new(sample().file).file_stem().unwrap();
+        let chart = vigeo_faa_charts::chart_named(name.to_str().unwrap())
+            .expect("the sample chart has a boundary");
         let boundary = chart.boundary;
         let side = f64::from(1u32 << z) * TILE as f64;
+        let on_the_grid = |corners: &Vec<[f64; 2]>| -> Vec<[f64; 2]> {
+            corners
+                .iter()
+                .map(|[longitude, latitude]| pixel_position(*longitude, *latitude, z))
+                .collect()
+        };
         PixelBoundary {
+            has: [
+                boundary.west.is_some(),
+                boundary.south.is_some(),
+                boundary.east.is_some(),
+                boundary.north.is_some(),
+            ],
+            body: boundary.body.as_ref().map(on_the_grid),
             west: boundary
                 .west
                 .map_or(0.0, |west| pixel_position(west, 0.0, z)[0]),
@@ -928,42 +1019,58 @@ impl PixelBoundary {
             north: boundary
                 .north
                 .map_or(0.0, |north| pixel_position(0.0, north, z)[1]),
-            cutouts: boundary
-                .cutouts
-                .iter()
-                .map(|corners| {
-                    corners
-                        .iter()
-                        .map(|[longitude, latitude]| pixel_position(*longitude, *latitude, z))
-                        .collect()
-                })
-                .collect(),
+            cutouts: boundary.cutouts.iter().map(on_the_grid).collect(),
         }
     }
 
-    /// Whether a position lies within the limits and in no cut-out. Lines
-    /// count downward on the grid, so north is the smaller number.
+    /// Whether a position lies within the limits, within the body if there
+    /// is one, and in no cut-out. Lines count downward on the grid, so
+    /// north is the smaller number.
     fn holds(&self, x: f64, y: f64) -> bool {
-        let in_cutout = |corners: &Vec<[f64; 2]>| {
-            // A line from the position toward greater x crosses the
-            // cut-out's sides an odd number of times.
-            let mut inside = false;
-            let mut from = corners[corners.len() - 1];
-            for &to in corners {
-                if (from[1] > y) != (to[1] > y)
-                    && x < from[0] + (y - from[1]) * (to[0] - from[0]) / (to[1] - from[1])
-                {
-                    inside = !inside;
-                }
-                from = to;
-            }
-            inside
-        };
         x >= self.west
             && x <= self.east
             && y >= self.north
             && y <= self.south
-            && !self.cutouts.iter().any(in_cutout)
+            && self.body.as_ref().is_none_or(|body| inside(body, x, y))
+            && !self.cutouts.iter().any(|cutout| inside(cutout, x, y))
+    }
+
+    /// The same for a whole tile at once, when that can be told without
+    /// looking at its pixels: when no limit and no side of the body or of a
+    /// cut-out comes near the tile, every pixel of it gets the answer that
+    /// its middle gets. `None` when a pixel-by-pixel look is needed. This
+    /// only saves time, which a boundary of many corners would take a lot
+    /// of.
+    fn holds_tile(&self, column: u32, row: u32) -> Option<bool> {
+        let (x0, y0) = (
+            f64::from(column) * TILE as f64,
+            f64::from(row) * TILE as f64,
+        );
+        let (x1, y1) = (x0 + TILE as f64, y0 + TILE as f64);
+        let near = |value: f64, from: f64, to: f64| value >= from && value <= to;
+        if near(self.west, x0, x1)
+            || near(self.east, x0, x1)
+            || near(self.north, y0, y1)
+            || near(self.south, y0, y1)
+        {
+            return None;
+        }
+        // A side comes near when the box around it meets the tile.
+        let comes_near = |corners: &Vec<[f64; 2]>| {
+            let mut from = corners[corners.len() - 1];
+            corners.iter().any(|&to| {
+                let apart = from[0].max(to[0]) < x0
+                    || from[0].min(to[0]) > x1
+                    || from[1].max(to[1]) < y0
+                    || from[1].min(to[1]) > y1;
+                from = to;
+                !apart
+            })
+        };
+        if self.body.iter().chain(&self.cutouts).any(comes_near) {
+            return None;
+        }
+        Some(self.holds((x0 + x1) / 2.0, (y0 + y1) / 2.0))
     }
 }
 
@@ -982,26 +1089,40 @@ static BOUNDARY: LazyLock<BoundaryCount> = LazyLock::new(|| {
     let vigeo = vigeo_file();
     let top = vigeo.zooms.1;
     let listed = PixelBoundary::of_the_chart(top);
-    assert!(
-        listed.cutouts.len() == 2,
-        "the chart's boundary should have two cut-outs to check"
-    );
 
-    // Each limit one pixel farther in, and the cut-outs one pixel to the
-    // west, where they then cover a strip of chart.
-    let mut west = listed.clone();
-    west.west += 1.0;
-    let mut south = listed.clone();
-    south.south -= 1.0;
-    let mut cutouts = listed.clone();
-    for corner in cutouts.cutouts.iter_mut().flatten() {
-        corner[0] -= 1.0;
-    }
-    let moved = [
-        ("the west limit", west),
-        ("the south limit", south),
-        ("the cut-outs", cutouts),
+    // Every part the boundary has, moved by one pixel: each limit one
+    // pixel farther in, and the body and the cut-outs one pixel to the
+    // west, where they leave out or cover a strip of chart.
+    let mut moved: Vec<(&'static str, PixelBoundary)> = Vec::new();
+    type Tighten = fn(&mut PixelBoundary);
+    let limits: [(&'static str, Tighten); 4] = [
+        ("the west limit", |boundary| boundary.west += 1.0),
+        ("the south limit", |boundary| boundary.south -= 1.0),
+        ("the east limit", |boundary| boundary.east -= 1.0),
+        ("the north limit", |boundary| boundary.north += 1.0),
     ];
+    for (has, (what, tighten)) in listed.has.iter().zip(limits) {
+        if *has {
+            let mut boundary = listed.clone();
+            tighten(&mut boundary);
+            moved.push((what, boundary));
+        }
+    }
+    if listed.body.is_some() {
+        let mut boundary = listed.clone();
+        for corner in boundary.body.iter_mut().flatten() {
+            corner[0] -= 1.0;
+        }
+        moved.push(("the body", boundary));
+    }
+    if !listed.cutouts.is_empty() {
+        let mut boundary = listed.clone();
+        for corner in boundary.cutouts.iter_mut().flatten() {
+            corner[0] -= 1.0;
+        }
+        moved.push(("the cut-outs", boundary));
+    }
+    assert!(!moved.is_empty(), "the chart's boundary has nothing in it");
 
     let mut count = BoundaryCount {
         chart: 0,
@@ -1014,6 +1135,12 @@ static BOUNDARY: LazyLock<BoundaryCount> = LazyLock::new(|| {
             &(vigeo.read)(address),
             &format!("viGeo's {}", name(address)),
         );
+        // What each boundary says of the tile as a whole, where it can.
+        let whole = listed.holds_tile(column, row);
+        let whole_moved: Vec<Option<bool>> = moved
+            .iter()
+            .map(|(_, boundary)| boundary.holds_tile(column, row))
+            .collect();
         for (index, pixel) in tile.as_chunks::<4>().0.iter().enumerate() {
             if pixel[3] == 0 {
                 continue;
@@ -1022,9 +1149,11 @@ static BOUNDARY: LazyLock<BoundaryCount> = LazyLock::new(|| {
             let x = column as f64 * TILE as f64 + (index % TILE) as f64 + 0.5;
             let y = row as f64 * TILE as f64 + (index / TILE) as f64 + 0.5;
             count.chart += 1;
-            count.outside += u64::from(!listed.holds(x, y));
-            for ((_, boundary), (_, outside)) in moved.iter().zip(&mut count.outside_moved) {
-                *outside += u64::from(!boundary.holds(x, y));
+            count.outside += u64::from(!whole.unwrap_or_else(|| listed.holds(x, y)));
+            for (((_, boundary), (_, outside)), whole) in
+                moved.iter().zip(&mut count.outside_moved).zip(&whole_moved)
+            {
+                *outside += u64::from(!whole.unwrap_or_else(|| boundary.holds(x, y)));
             }
         }
     }
@@ -1064,7 +1193,7 @@ fn a_boundary_one_pixel_tighter_is_noticed() {
 /// frame are on its black line. The two margin points are three chart
 /// pixels outside the body's border lines. The four on blank paper are
 /// between the edge of the chart's tint and the edge of the file.
-const NOT_CHART: [(&str, f64, f64); 17] = [
+const WASHINGTON_NOT_CHART: [(&str, f64, f64); 17] = [
     ("the legend", -79.43132, 37.92975),
     ("the tables below the chart", -75.94911, 35.77736),
     ("the margin west of the border line", -79.0016, 37.6),
@@ -1116,7 +1245,7 @@ const NOT_CHART: [(&str, f64, f64); 17] = [
 /// chart pixels inside each border line, thirteen or fourteen outside each
 /// side of the inset's frame, which is seven beyond the cut-out, and ten or
 /// more inside the line where the blank paper is cut away.
-const CHART: [(&str, f64, f64); 11] = [
+const WASHINGTON_CHART: [(&str, f64, f64); 11] = [
     ("the chart east of the west border line", -78.9984, 37.6),
     ("the chart north of the south border line", -76.0, 36.0012),
     (
@@ -1146,6 +1275,106 @@ const CHART: [(&str, f64, f64); 11] = [
     ),
 ];
 
+/// The same for the Point Barrow sectional. The margin points are three
+/// chart pixels outside its two border lines, and the two on blank paper
+/// are between the edge of the chart's tint and the edge of the file.
+const POINT_BARROW_NOT_CHART: [Place; 6] = [
+    ("the legend", -157.61593, 69.86094),
+    ("the tables below the chart", -149.59701, 67.82543),
+    ("the margin west of the border line", -157.0033, 70.0),
+    ("the margin south of the border line", -150.0, 67.9989),
+    ("the blank paper along the north edge", -149.74036, 72.33842),
+    ("the blank paper along the east edge", -140.19005, 69.85145),
+];
+
+/// Three chart pixels inside each border line, seventeen or more inside the
+/// line where the blank paper is cut away, and a place well inside.
+const POINT_BARROW_CHART: [Place; 5] = [
+    ("the chart east of the west border line", -156.9967, 70.0),
+    ("the chart north of the south border line", -150.0, 68.0011),
+    ("the chart inside the north edge", -149.73988, 72.32630),
+    ("the gray part inside the east edge", -140.22822, 69.85333),
+    (
+        "a place well inside the chart, by Utqiagvik",
+        -156.77,
+        71.29,
+    ),
+];
+
+/// The same for the Hawaiian Islands sectional, whose sheet lies turned.
+/// The four points on paper are five chart pixels outside the tint's edge,
+/// at the middle of each side of the body.
+const HAWAIIAN_ISLANDS_NOT_CHART: [Place; 6] = [
+    ("the legend at the north-west end", -160.49343, 23.22779),
+    ("the notes along the south-west side", -159.22264, 20.79811),
+    ("the paper beyond the north-east side", -156.88548, 21.87176),
+    ("the paper beyond the south-west side", -158.11643, 20.14843),
+    ("the paper beyond the north-west side", -160.33937, 22.75074),
+    ("the paper beyond the south-east side", -154.73875, 19.22409),
+];
+
+/// Eight chart pixels inside the tint's edge at the middle of each side,
+/// which is five inside the body's own line, and a place well inside.
+const HAWAIIAN_ISLANDS_CHART: [Place; 5] = [
+    ("the chart inside the north-east side", -156.88849, 21.86764),
+    ("the chart inside the south-west side", -158.11349, 20.15258),
+    ("the chart inside the north-west side", -160.33486, 22.74803),
+    ("the chart inside the south-east side", -154.74304, 19.22695),
+    ("a place well inside the chart, by Honolulu", -157.92, 21.32),
+];
+
+/// The same for the Baltimore-Washington terminal area chart. The margin
+/// points are three and a half chart pixels outside the middle of the
+/// frame's line, at the middle of each side.
+const TERMINAL_AREA_NOT_CHART: [Place; 5] = [
+    ("the legend", -78.52863, 39.06217),
+    ("the margin west of the frame", -78.32893, 38.98774),
+    ("the margin east of the frame", -75.76880, 38.98771),
+    ("the margin north of the frame", -77.05295, 39.80413),
+    ("the margin south of the frame", -77.05289, 38.18894),
+];
+
+/// Three and a half chart pixels inside the middle of the frame's line on
+/// each side, and Washington National Airport.
+const TERMINAL_AREA_CHART: [Place; 5] = [
+    (
+        "the chart inside the frame's west side",
+        -78.32721,
+        38.98776,
+    ),
+    (
+        "the chart inside the frame's east side",
+        -75.77052,
+        38.98773,
+    ),
+    (
+        "the chart inside the frame's north side",
+        -77.05295,
+        39.80259,
+    ),
+    (
+        "the chart inside the frame's south side",
+        -77.05289,
+        38.19048,
+    ),
+    ("Washington National Airport", -77.037721, 38.851440),
+];
+
+/// A place on a sheet: what it is, its longitude and its latitude.
+type Place = (&'static str, f64, f64);
+
+/// The places measured on the sample chart's sheet: those that are not part
+/// of the chart's body, and those that are and lie close to its boundary.
+fn places() -> (&'static [Place], &'static [Place]) {
+    match sample().name {
+        "washington" => (&WASHINGTON_NOT_CHART, &WASHINGTON_CHART),
+        "point-barrow" => (&POINT_BARROW_NOT_CHART, &POINT_BARROW_CHART),
+        "hawaiian-islands" => (&HAWAIIAN_ISLANDS_NOT_CHART, &HAWAIIAN_ISLANDS_CHART),
+        "baltimore-washington-tac" => (&TERMINAL_AREA_NOT_CHART, &TERMINAL_AREA_CHART),
+        _ => (&[], &[]),
+    }
+}
+
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_legend_the_margins_and_the_inset_are_gone() {
@@ -1156,16 +1385,24 @@ fn the_legend_the_margins_and_the_inset_are_gone() {
         let [x, y] = pixel_position(longitude, latitude, top);
         pixels_at(&vigeo, top, (x as usize, y as usize), (1, 1))[3] != 0
     };
-    for (what, longitude, latitude) in NOT_CHART {
-        assert!(!shows_chart(longitude, latitude), "{what} is in the tiles");
+    let (not_chart, chart) = places();
+    assert!(
+        !not_chart.is_empty() && !chart.is_empty(),
+        "no places are measured on this chart's sheet"
+    );
+    for (what, longitude, latitude) in not_chart {
+        assert!(
+            !shows_chart(*longitude, *latitude),
+            "{what} is in the tiles"
+        );
     }
-    for (what, longitude, latitude) in CHART {
-        assert!(shows_chart(longitude, latitude), "{what} is cut away");
+    for (what, longitude, latitude) in chart {
+        assert!(shows_chart(*longitude, *latitude), "{what} is cut away");
     }
     println!(
         "boundary: {} places off the chart's body are gone, and {} beside them are there",
-        NOT_CHART.len(),
-        CHART.len()
+        not_chart.len(),
+        chart.len()
     );
 }
 
@@ -1184,7 +1421,7 @@ const MOST_THREADS: u32 = 16;
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_tiler_stays_under_its_memory_budget() {
     // The last line the tiler printed when it made the comparison's file.
-    let path = repo().join("out/compare/vigeo.txt");
+    let path = compare_folder().join("vigeo.txt");
     let summary = fs::read_to_string(&path)
         .unwrap_or_else(|_| panic!("{} is missing: run scripts/compare.sh", path.display()));
     let summary = summary.trim();
@@ -1352,6 +1589,10 @@ fn check_picture(path: &Path, now: &[u8], what: &str) {
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_pictures_of_the_zoom_levels_show_the_tiles() {
+    if sample().name != "washington" {
+        println!("pictures: the zoom levels are shown for the Washington sectional only");
+        return;
+    }
     let vigeo = vigeo_file();
     let top = vigeo.zooms.1;
     // Full detail, and one and two levels out.
@@ -1365,16 +1606,36 @@ fn the_pictures_of_the_zoom_levels_show_the_tiles() {
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_pictures_of_the_crop_show_the_tiles() {
     let vigeo = vigeo_file();
-    let top = vigeo.zooms.1;
-    // The whole chart five levels out, and one corner at full detail.
+    let (lowest, top) = vigeo.zooms;
+    // The whole chart at the highest of the three lowest zooms at which it
+    // is no more than four tiles wide and three high, so that the picture
+    // stays small. For the Washington sectional, one corner at full detail
+    // as well.
+    let fits = |z: u8| {
+        let tiles = vigeo.tiles.iter().filter(|tile| tile.0 == z);
+        let (columns, rows): (BTreeSet<u32>, BTreeSet<u32>) =
+            tiles.map(|tile| (tile.1, tile.2)).unzip();
+        let span = |set: &BTreeSet<u32>| set.last().unwrap() - set.first().unwrap() + 1;
+        span(&columns) <= 4 && span(&rows) <= 3
+    };
+    let z = (lowest..=(lowest + 2).min(top))
+        .rev()
+        .find(|z| fits(*z))
+        .unwrap_or(lowest);
+    let whole = match sample().name {
+        "washington" => "docs/cropping/washington-cropped.png".to_string(),
+        name => format!("docs/sample-set/{name}.png"),
+    };
     check_picture(
-        &repo().join("docs/cropping/washington-cropped.png"),
-        &picture_of_the_whole(&vigeo, top - 5),
+        &repo().join(whole),
+        &picture_of_the_whole(&vigeo, z),
         "the cropped chart",
     );
-    check_picture(
-        &repo().join("docs/cropping/washington-south-west-corner.png"),
-        &picture_of_the_corner(&vigeo, top),
-        "the south-west corner",
-    );
+    if sample().name == "washington" {
+        check_picture(
+            &repo().join("docs/cropping/washington-south-west-corner.png"),
+            &picture_of_the_corner(&vigeo, top),
+            "the south-west corner",
+        );
+    }
 }

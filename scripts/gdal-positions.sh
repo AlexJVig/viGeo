@@ -1,33 +1,64 @@
 #!/usr/bin/env bash
 # Makes the reference file that the position test compares with.
 #
-# A grid of positions on the web map grid is pushed through GDAL, back to
-# the Washington chart, and the chart pixel and line GDAL puts at each one
-# are saved under crates/cli/tests/reference. GDAL runs from its pinned
-# container image, with the one no-shift operation that
-# scripts/gdal-no-shift.sh describes. Nothing is installed on this machine.
+# A grid of positions on the web map grid is pushed through GDAL, back to a
+# chart, and the chart pixel and line GDAL puts at each one are saved under
+# crates/cli/tests/reference. GDAL runs from its pinned container image,
+# with the one no-shift operation that scripts/gdal-no-shift.sh describes.
+# Nothing is installed on this machine.
 #
-# Usage: scripts/gdal-positions.sh
+# The charts are the sample charts, by the names scripts/fetch-sample.sh
+# has for them, and two inset charts from the Hawaiian zip that only their
+# positions are checked for: samoan-islands-inset, south of the equator, and
+# mariana-islands-inset, in east longitudes.
+#
+# Usage: scripts/gdal-positions.sh <chart>
 # Needs: bash, a running Docker, and the chart from scripts/fetch-sample.sh.
 
 set -euo pipefail
 
 image="ghcr.io/osgeo/gdal:alpine-small-3.13.3"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-chart_dir="${root}/testdata/Washington"
 out="${root}/crates/cli/tests/reference"
 
-if [[ ! -f "${chart_dir}/Washington SEC.tif" ]]; then
-  echo "error: the Washington chart is not in testdata/: run scripts/fetch-sample.sh" >&2
+# For each chart: its folder in testdata/, its file, its edition, the
+# distance between positions in metres on the web map grid, and what the
+# reference file calls it. The distance gives each chart a grid of some
+# forty columns.
+case "${1:-}" in
+  washington) set -- Washington "Washington SEC.tif" 99 20000 "the Washington sectional" "$1" ;;
+  point-barrow) set -- Point_Barrow "Point Barrow SEC.tif" 99 60000 "the Point Barrow sectional" "$1" ;;
+  hawaiian-islands) set -- Hawaiian_Islands "Hawaiian Islands SEC.tif" 99 25000 "the Hawaiian Islands sectional" "$1" ;;
+  baltimore-washington-tac) set -- Baltimore-Washington_TAC "Baltimore-Washington TAC.tif" 6 8000 "the Baltimore-Washington terminal area chart" "$1" ;;
+  samoan-islands-inset) set -- Hawaiian_Islands "Samoan Islands Inset SEC.tif" 99 10000 "the Samoan Islands inset of the Hawaiian Islands sectional" "$1" ;;
+  mariana-islands-inset) set -- Hawaiian_Islands "Mariana Islands Inset SEC.tif" 99 10000 "the Mariana Islands inset of the Hawaiian Islands sectional" "$1" ;;
+  *)
+    echo "usage: scripts/gdal-positions.sh <chart>" >&2
+    echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac," >&2
+    echo "  samoan-islands-inset or mariana-islands-inset" >&2
+    exit 2
+    ;;
+esac
+chart_dir="${root}/testdata/$1"
+file="$2"
+edition="$3"
+step="$4"
+label="$5"
+reference="$6-ed${edition}.positions.txt"
+
+if [[ ! -f "${chart_dir}/${file}" ]]; then
+  echo "error: ${file} is not in testdata/: run scripts/fetch-sample.sh" >&2
   exit 1
 fi
-if ! grep -q '"editionNumber":99,' "${chart_dir}/edition.json" 2>/dev/null; then
-  echo "error: testdata/ holds another edition than 99, which the reference file belongs to" >&2
+if ! grep -q "\"editionNumber\":${edition}," "${chart_dir}/edition.json" 2>/dev/null; then
+  echo "error: testdata/ holds another edition than ${edition}, which the reference file belongs to" >&2
   exit 1
 fi
 
 # The file belongs to whoever runs this, not to the container's root.
 docker run --rm -i --network none --user "$(id -u):$(id -g)" \
+  --env FILE="${file}" --env STEP="${step}" --env LABEL="${label}" \
+  --env EDITION="${edition}" --env REFERENCE="${reference}" \
   --volume "${chart_dir}:/data:ro" \
   --volume "${root}/scripts:/scripts:ro" \
   --volume "${out}:/out" \
@@ -35,9 +66,9 @@ docker run --rm -i --network none --user "$(id -u):$(id -g)" \
 set -eu
 . /scripts/gdal-no-shift.sh
 
-chart="/data/Washington SEC.tif"
+chart="/data/${FILE}"
 # The distance between positions, in metres on the web map grid.
-step=20000
+step="${STEP}"
 operation="$(no_shift_operation "${chart}")"
 size="$(gdalinfo "${chart}" | sed -n 's/^Size is \([0-9]*\), \([0-9]*\)$/\1 \2/p')"
 width="${size% *}"
@@ -72,7 +103,7 @@ gdaltransform -i -output_xy -t_srs EPSG:3857 -ct "${operation}" "${chart}" \
 {
   echo "# Made by scripts/gdal-positions.sh with gdaltransform from $(gdal --version | sed 's/,.*//')"
   echo "# and PROJ $(proj 2>&1 | sed -n '1s/^Rel\. \([0-9.]*\).*/\1/p')."
-  echo "# Chart: the Washington sectional, edition 99, ${width} by ${height} pixels."
+  echo "# Chart: ${LABEL}, edition ${EDITION}, ${width} by ${height} pixels."
   echo "# Operation: ${operation}"
   echo "# The grid line gives the first position, the step in metres, the number of"
   echo "# columns and the number of rows. Positions are on the web map grid"
@@ -80,6 +111,6 @@ gdaltransform -i -output_xy -t_srs EPSG:3857 -ct "${operation}" "${chart}" \
   echo "# grid ${grid}"
   echo "# Columns: x y, then the chart pixel and line that GDAL puts there."
   paste -d ' ' /tmp/positions.txt /tmp/answers.txt
-} > /out/washington-ed99.positions.txt
+} > "/out/${REFERENCE}"
 echo "$(wc -l < /tmp/positions.txt) positions, grid ${grid}"
 INSIDE

@@ -1,25 +1,41 @@
 #!/usr/bin/env bash
-# Compares viGeo with GDAL on the Washington sectional.
+# Compares viGeo with GDAL on a chart of the sample set.
+#
+# The chart is named as scripts/fetch-sample.sh names it: washington,
+# point-barrow, hawaiian-islands or baltimore-washington-tac. Without a
+# name it is the Washington sectional.
 #
 # It has viGeo write its PMTiles file and GDAL cut its reference tiles into
-# the git-ignored out/compare/, then runs the comparison tests: position,
+# the git-ignored out/compare/<chart>/, then runs the comparison tests: position,
 # structure, pixels, the crop boundary, the snapshot, the memory ceiling,
 # and the one-pixel offsets that must fail.
 # docs/comparison.md says how both sides are set up. CI runs this same
 # script.
 #
-# Usage: scripts/compare.sh
+# Usage: scripts/compare.sh [<chart>]
 # Needs: bash, cargo, a running Docker, and the chart from
 #        scripts/fetch-sample.sh.
 
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-chart="${root}/testdata/Washington/Washington SEC.tif"
-out="${root}/out/compare"
+name="${1:-washington}"
+case "${name}" in
+  washington) chart="Washington/Washington SEC.tif" ;;
+  point-barrow) chart="Point_Barrow/Point Barrow SEC.tif" ;;
+  hawaiian-islands) chart="Hawaiian_Islands/Hawaiian Islands SEC.tif" ;;
+  baltimore-washington-tac) chart="Baltimore-Washington_TAC/Baltimore-Washington TAC.tif" ;;
+  *)
+    echo "usage: scripts/compare.sh [<chart>]" >&2
+    echo "  washington, point-barrow, hawaiian-islands or baltimore-washington-tac" >&2
+    exit 2
+    ;;
+esac
+chart="${root}/testdata/${chart}"
+out="${root}/out/compare/${name}"
 
 if [[ ! -f "${chart}" ]]; then
-  echo "error: the Washington chart is not in testdata/: run scripts/fetch-sample.sh" >&2
+  echo "error: the chart is not in testdata/: run scripts/fetch-sample.sh ${name}" >&2
   exit 1
 fi
 
@@ -58,4 +74,4 @@ if [[ ${#boundary[@]} -eq 0 ]]; then
 fi
 scripts/gdal-tiles.sh "${chart}" "${zooms% *}" "${zooms#* }" "${out}/gdal" "${boundary[@]}"
 
-cargo test --release --locked -p vigeo --test against_gdal -- --include-ignored --nocapture
+VIGEO_SAMPLE="${name}" cargo test --release --locked -p vigeo --test against_gdal -- --include-ignored --nocapture
