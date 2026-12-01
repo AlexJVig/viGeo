@@ -191,11 +191,10 @@ on every pixel along the crop boundary and around its cut-out.
   percent of the lower zooms' pixels and 0.19 percent of all pixels. Every
   differing value is higher in viGeo's tile, by 1 or 2 of 255. No alpha
   value differs, and no pixel has chart on one side only.
-- These counts are from a Mac. On CI's Linux machine the count comes out a
-  little different. viGeo's tiles are the same on both machines, and GDAL's
-  are not: its floating-point rounding takes slightly different halves down
-  on another processor. Before the crop the counts were 859,537 on CI and
-  859,450 on the Mac.
+- These counts are from a Mac. On CI's Linux machine 869,916 pixels differ,
+  in the same number of tiles. viGeo's tiles are the same on both machines,
+  and GDAL's are not: its floating-point rounding takes slightly different
+  halves down on another processor.
 - Thresholds: a value may lie above GDAL's by at most one for each zoom
   below the highest, so by 1 at zoom 11, 2 at zoom 10, and so on. No value
   may lie below GDAL's. No alpha value may differ.

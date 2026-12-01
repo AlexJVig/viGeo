@@ -89,6 +89,11 @@ Verified, on the Washington sectional, edition 99
 - The example page shows the cropped chart: the legend and the tables are
   gone, the inset is a hole in the ocean, and the white band along the east
   edge is gone.
+- CI passed on GitHub on commit 7da61ad, on 2026-11-30. On its Linux machine
+  viGeo writes the same 6,866 tiles and the same file, byte for byte, as on
+  the Mac, and every check of the comparison passes. GDAL's lower zooms
+  differ a little there, as they did before: 869,916 pixels differ from
+  viGeo's, against 869,918 on the Mac.
 
 Found
 
@@ -131,6 +136,13 @@ Found
 - The crop gives the chart longer edges, and GDAL averages tiles beside an
   edge in floating point. So slightly more pixels differ at the lower zooms
   than before, 869,918 against 859,450, although there are fewer tiles.
+- CI's comparison job took 6 minutes 52 seconds, against 3 minutes 25
+  seconds for M7. GDAL crops three times there, at about 24 seconds each.
+  The boundary check takes about 23 seconds and runs twice, because CI's
+  last step repeats the comparison's tests. And viGeo's own tiling took 148
+  seconds on that run, against 110 for M7's larger file, while on the Mac
+  it got faster, 70 seconds against 90. One run cannot tell whether that
+  last part is the machine.
 
 Limits
 
@@ -143,7 +155,6 @@ Limits
   of room around the inset's frame.
 - `vigeo-faa-charts` is not on crates.io, and the program now needs it. The
   next release has to publish it too.
-- Not checked in CI yet: this is not pushed.
 
 ### M7 Zoom levels
 
