@@ -238,10 +238,11 @@ mod tests {
         assert!(chart.boundary.body.is_none());
         assert_eq!(chart.boundary.cutouts.len(), 1);
 
-        // The other two have a body of their own and nothing else.
+        // The others have a body of their own and nothing else.
         for (name, corners) in [
             ("Hawaiian Islands SEC", 112),
             ("Baltimore-Washington TAC", 76),
+            ("ENR_L34", 157),
         ] {
             let chart = chart_named(name).expect("the chart is listed");
             let boundary = chart.boundary;
@@ -257,7 +258,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 4);
+        assert_eq!(charts().len(), 5);
     }
 
     #[test]

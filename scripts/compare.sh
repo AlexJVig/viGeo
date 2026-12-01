@@ -2,8 +2,8 @@
 # Compares viGeo with GDAL on a chart of the sample set.
 #
 # The chart is named as scripts/fetch-sample.sh names it: washington,
-# point-barrow, hawaiian-islands or baltimore-washington-tac. Without a
-# name it is the Washington sectional.
+# point-barrow, hawaiian-islands, baltimore-washington-tac or enr-l34.
+# Without a name it is the Washington sectional.
 #
 # It has viGeo write its PMTiles file and GDAL cut its reference tiles into
 # the git-ignored out/compare/<chart>/, then runs the comparison tests: position,
@@ -25,9 +25,10 @@ case "${name}" in
   point-barrow) chart="Point_Barrow/Point Barrow SEC.tif" ;;
   hawaiian-islands) chart="Hawaiian_Islands/Hawaiian Islands SEC.tif" ;;
   baltimore-washington-tac) chart="Baltimore-Washington_TAC/Baltimore-Washington TAC.tif" ;;
+  enr-l34) chart="ENR_L34/ENR_L34.tif" ;;
   *)
     echo "usage: scripts/compare.sh [<chart>]" >&2
-    echo "  washington, point-barrow, hawaiian-islands or baltimore-washington-tac" >&2
+    echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac or enr-l34" >&2
     exit 2
     ;;
 esac

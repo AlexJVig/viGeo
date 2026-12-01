@@ -14,11 +14,14 @@ part of the file is the chart's main body.
   text.
 
 A boundary is the area between up to four limits, each a longitude or a
-latitude, less any number of cut-outs, each a polygon of longitudes and
-latitudes. The crate only holds these numbers. Applying them to a raster is
+latitude, inside a body if it names one, less any number of cut-outs. A
+body and a cut-out are polygons of longitudes and latitudes. The crate only
+holds these numbers. Applying them to a raster is
 the job of `vigeo-warp` and the program.
 
-One chart is listed so far: the Washington sectional.
+Five charts are listed so far: the Washington, Point Barrow and Hawaiian
+Islands sectionals, the Baltimore-Washington terminal area chart, and the
+IFR enroute low chart L-34.
 
 No dependencies.
 

@@ -212,10 +212,12 @@ fn positions_agree_with_gdal() {
 #[test]
 #[ignore = "needs the Washington chart: run scripts/compare.sh"]
 fn a_one_pixel_offset_in_position_fails() {
-    // The chart laid one pixel too far east.
+    // The chart laid one pixel too far along its rows: east, for a chart
+    // that does not lie turned.
     let geo_transform = chart_geo_transform();
     let moved = GeoTransform {
         xorig: geo_transform.xorig + geo_transform.xscale,
+        yorig: geo_transform.yorig + geo_transform.yrot,
         ..geo_transform
     };
     let (_, smallest, _) = position_distances(&moved);
@@ -1360,6 +1362,58 @@ const TERMINAL_AREA_CHART: [Place; 5] = [
     ("Washington National Airport", -77.037721, 38.851440),
 ];
 
+/// The same for the IFR enroute chart L-34, which lies turned in its file.
+/// The margin points are eight chart pixels outside the middle of the
+/// frame's line, which is nine pixels wide.
+const ENROUTE_NOT_CHART: [Place; 7] = [
+    ("the margin west of the frame", -77.68253, 37.69795),
+    ("the margin north of the frame", -76.92954, 40.17172),
+    ("the margin south of the frame", -74.75345, 38.75852),
+    ("the margin east of the frame", -71.19740, 42.55770),
+    ("the middle of the Boston inset", -72.58916, 43.17336),
+    (
+        "the gap between the frame and the inset",
+        -73.03108,
+        43.03135,
+    ),
+    (
+        "the strip of scale bars above the chart",
+        -75.99202,
+        41.10362,
+    ),
+];
+
+/// Eight chart pixels inside the middle of the frame's line on each side
+/// and beside the inset, and Washington National Airport.
+const ENROUTE_CHART: [Place; 6] = [
+    (
+        "the chart inside the frame's west side",
+        -77.67883,
+        37.70161,
+    ),
+    (
+        "the chart inside the frame's north side",
+        -76.92480,
+        40.16875,
+    ),
+    (
+        "the chart inside the frame's south side",
+        -74.75829,
+        38.76177,
+    ),
+    (
+        "the chart inside the frame's east side",
+        -71.20172,
+        42.55426,
+    ),
+    (
+        "the chart inside the frame beside the inset",
+        -73.09621,
+        42.97752,
+    ),
+    ("Washington National Airport", -77.037721, 38.851440),
+];
+
 /// A place on a sheet: what it is, its longitude and its latitude.
 type Place = (&'static str, f64, f64);
 
@@ -1371,6 +1425,7 @@ fn places() -> (&'static [Place], &'static [Place]) {
         "point-barrow" => (&POINT_BARROW_NOT_CHART, &POINT_BARROW_CHART),
         "hawaiian-islands" => (&HAWAIIAN_ISLANDS_NOT_CHART, &HAWAIIAN_ISLANDS_CHART),
         "baltimore-washington-tac" => (&TERMINAL_AREA_NOT_CHART, &TERMINAL_AREA_CHART),
+        "enr-l34" => (&ENROUTE_NOT_CHART, &ENROUTE_CHART),
         _ => (&[], &[]),
     }
 }

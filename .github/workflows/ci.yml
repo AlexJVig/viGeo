@@ -41,13 +41,14 @@ jobs:
           - point-barrow
           - hawaiian-islands
           - baltimore-washington-tac
+          - enr-l34
     steps:
       - uses: actions/checkout@v7
 
       - name: Install the pinned Rust toolchain
         run: rustup toolchain install --no-self-update
 
-      # A chart is 27 to 58 MB and comes from the FAA. It is kept between
+      # A chart is 19 to 58 MB and comes from the FAA. It is kept between
       # runs, under a key that changes when the script's list changes.
       - name: Keep the sample chart between runs
         uses: actions/cache@v6

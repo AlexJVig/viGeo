@@ -21,7 +21,7 @@ pub struct Sample {
 }
 
 /// The sample charts that are tiled and compared.
-pub const SAMPLES: [Sample; 4] = [
+pub const SAMPLES: [Sample; 5] = [
     Sample {
         name: "washington",
         folder: "Washington",
@@ -53,6 +53,14 @@ pub const SAMPLES: [Sample; 4] = [
         edition: 6,
         positions: include_str!("../reference/baltimore-washington-tac-ed6.positions.txt"),
         snapshot: "tests/reference/baltimore-washington-tac-ed6.tiles.txt",
+    },
+    Sample {
+        name: "enr-l34",
+        folder: "ENR_L34",
+        file: "ENR_L34.tif",
+        edition: 6,
+        positions: include_str!("../reference/enr-l34-ed6.positions.txt"),
+        snapshot: "tests/reference/enr-l34-ed6.tiles.txt",
     },
 ];
 

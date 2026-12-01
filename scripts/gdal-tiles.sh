@@ -8,7 +8,8 @@
 # - nearest neighbor resampling,
 # - every pixel projected, with no interpolation of positions,
 # - the one no-shift operation that scripts/gdal-no-shift.sh describes,
-# - the palette expanded to full color with transparency,
+# - a palette expanded to full color with transparency, and a chart that is
+#   in full color already given transparency,
 # - the zooms given here, in 256-pixel tiles,
 # - each zoom below the highest made from the zoom above it by averaging,
 # - blank tiles not written,
@@ -97,14 +98,26 @@ if [ -z "${box}" ]; then
 fi
 echo "GDAL's raster on the grid: ${box#* } pixels at zoom ${ZOOM}" >&2
 
-# Step 1: the palette to full color, then one exact reprojection.
-gdal raster pipeline \
-  read "${CHART}" ! \
-  color-map --add-alpha ! \
-  reproject --dst-crs EPSG:3857 --resampling nearest --error-threshold 0 \
-    --transform-option "COORDINATE_OPERATION=${operation}" \
-    --bbox "${box% *}" --size "${box#* }" ! \
-  write /tmp/reference.tif --co COMPRESS=LZW --co TILED=YES >&2
+# Step 1: one exact reprojection, to full color with transparency. A palette
+# is expanded first. A chart in full color gets its transparency from the
+# reprojection itself.
+if gdalinfo "${CHART}" | grep -q "ColorInterp=Palette"; then
+  gdal raster pipeline \
+    read "${CHART}" ! \
+    color-map --add-alpha ! \
+    reproject --dst-crs EPSG:3857 --resampling nearest --error-threshold 0 \
+      --transform-option "COORDINATE_OPERATION=${operation}" \
+      --bbox "${box% *}" --size "${box#* }" ! \
+    write /tmp/reference.tif --co COMPRESS=LZW --co TILED=YES >&2
+else
+  gdal raster pipeline \
+    read "${CHART}" ! \
+    reproject --dst-crs EPSG:3857 --resampling nearest --error-threshold 0 \
+      --add-alpha \
+      --transform-option "COORDINATE_OPERATION=${operation}" \
+      --bbox "${box% *}" --size "${box#* }" ! \
+    write /tmp/reference.tif --co COMPRESS=LZW --co TILED=YES >&2
+fi
 
 # Step 2, with a boundary: crop to each of its polygons in turn, on the very
 # same pixel grid. The warper keeps a pixel when its center lies inside the
