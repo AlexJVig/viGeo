@@ -47,6 +47,11 @@ impl<S: RasterSource> ExpandPalette<S> {
     pub fn into_inner(self) -> S {
         self.source
     }
+
+    /// The wrapped source, to change its settings in place.
+    pub fn source_mut(&mut self) -> &mut S {
+        &mut self.source
+    }
 }
 
 impl<S: RasterSource> RasterSource for ExpandPalette<S>

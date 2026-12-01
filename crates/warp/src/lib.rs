@@ -12,6 +12,9 @@
 //!   below full detail.
 //! - [`clear_outside`] clears the pixels of a target window that lie outside
 //!   a [`Region`], which is how a raster is cropped to a boundary.
+//! - [`Held`] keeps one window of a source in memory, so that many small
+//!   windows can be cut from it with one read, and [`source_window`] says
+//!   which part of a source a target window needs.
 //!
 //! Everything here works on any raster source and any pair of projections.
 //! The two projections are taken to be on the same datum.
@@ -19,6 +22,7 @@
 mod average;
 mod error;
 mod expand;
+mod held;
 mod near;
 mod outline;
 mod region;
@@ -26,6 +30,7 @@ mod region;
 pub use average::average_half_rgba8;
 pub use error::Error;
 pub use expand::ExpandPalette;
+pub use held::{Held, source_window};
 pub use near::{Target, source_positions, warp_near};
 pub use outline::outline_bounds;
 pub use region::{Region, clear_outside};

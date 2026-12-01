@@ -18,6 +18,10 @@ Raster reprojection and resampling in pure Rust. Part of [viGeo](https://github.
   outside a `Region`, which is a box less any number of polygon holes. This
   is how a raster is cropped to a boundary. GDAL's warper keeps the same
   pixels for a cutline.
+- `Held` keeps one window of a source in memory, so that many small windows
+  can be cut from one neighborhood with a single read. `source_window` says
+  which part of a source a target window needs. Reads outside the held
+  window go to the source as before, so holding never changes a pixel.
 
 The warp works on any raster source and any pair of projections, through
 the interfaces in `vigeo-core`. The two projections are taken to be on the
