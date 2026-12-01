@@ -7,6 +7,8 @@
 //! - [`ExpandPalette`] turns a palette source into a full color source. Use
 //!   it before any resampling that mixes pixels, because palette indexes
 //!   cannot be averaged.
+//! - [`Opaque`] gives a source of red, green and blue an alpha, so that it
+//!   goes the same way as an expanded palette.
 //! - [`outline_bounds`] finds the box a raster covers in another projection.
 //! - [`average_half_rgba8`] halves a raster by averaging, for the zoom levels
 //!   below full detail.
@@ -24,6 +26,7 @@ mod error;
 mod expand;
 mod held;
 mod near;
+mod opaque;
 mod outline;
 mod region;
 
@@ -32,5 +35,6 @@ pub use error::Error;
 pub use expand::ExpandPalette;
 pub use held::{Held, source_window};
 pub use near::{Target, source_positions, warp_near};
+pub use opaque::Opaque;
 pub use outline::outline_bounds;
 pub use region::{Region, clear_outside};

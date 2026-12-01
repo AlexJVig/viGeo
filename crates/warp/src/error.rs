@@ -9,6 +9,8 @@ pub enum Error<E> {
     Source(E),
     /// The source is not a palette raster, so there is nothing to expand.
     NotPalette(String),
+    /// The source is not red, green and blue, so alpha cannot be added.
+    NotColor(String),
     /// The source has no geotransform, so its pixels have no positions.
     NoGeoreferencing,
     /// The source's geotransform cannot be inverted.
@@ -22,6 +24,7 @@ impl<E: fmt::Display> fmt::Display for Error<E> {
         match self {
             Error::Source(e) => write!(f, "{e}"),
             Error::NotPalette(what) => write!(f, "not a palette raster: {what}"),
+            Error::NotColor(what) => write!(f, "not a color raster: {what}"),
             Error::NoGeoreferencing => write!(f, "the source raster has no georeferencing"),
             Error::NotInvertible => {
                 write!(f, "the source raster's geotransform cannot be inverted")

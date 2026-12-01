@@ -10,13 +10,17 @@ Raster reprojection and resampling in pure Rust. Part of [viGeo](https://github.
   program's positions.
 - `ExpandPalette` presents a palette raster as red, green, blue and alpha, so
   that colors are expanded before any resampling.
+- `Opaque` presents a raster of red, green and blue the same way, with
+  every pixel opaque, so that a raster in full color goes through the same
+  steps as an expanded palette.
 - `outline_bounds` finds the box a raster covers in another projection.
 - `average_half_rgba8` halves a raster of red, green, blue and alpha pixels
   by averaging, for zoom levels below full detail. Transparent pixels do
   not darken their neighbors, and the arithmetic is in whole numbers.
 - `clear_outside` clears the pixels of a target window whose centers lie
-  outside a `Region`, which is a box less any number of polygon holes. This
-  is how a raster is cropped to a boundary. GDAL's warper keeps the same
+  outside a `Region`, which is a box, cut to a body polygon if it has one,
+  less any number of polygon holes. This is how a raster is cropped to a
+  boundary. GDAL's warper keeps the same
   pixels for a cutline.
 - `Held` keeps one window of a source in memory, so that many small windows
   can be cut from one neighborhood with a single read. `source_window` says
