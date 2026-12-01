@@ -47,7 +47,7 @@ jobs:
           key: sample-chart-${{ hashFiles('scripts/fetch-sample.sh') }}
 
       - name: Fetch the sample chart
-        run: scripts/fetch-sample.sh
+        run: scripts/fetch-sample.sh washington
 
       # GDAL runs from its pinned container image, which Docker pulls here.
       - name: Compare with GDAL

@@ -1,0 +1,48 @@
+Driver: GTiff/GeoTIFF
+Files: /data/ENR_L34.tif
+Size is 24000, 8000
+Coordinate System is:
+PROJCS["US_IFR",
+    GEOGCS["NAD83",
+        DATUM["North_American_Datum_1983",
+            SPHEROID["GRS 1980",6378137,298.257221999999,
+                AUTHORITY["EPSG","7019"]],
+            AUTHORITY["EPSG","6269"]],
+        PRIMEM["Greenwich",0],
+        UNIT["degree",0.0174532925199433,
+            AUTHORITY["EPSG","9122"]],
+        AUTHORITY["EPSG","4269"]],
+    PROJECTION["Lambert_Conformal_Conic_2SP"],
+    PARAMETER["latitude_of_origin",39],
+    PARAMETER["central_meridian",-95],
+    PARAMETER["standard_parallel_1",45],
+    PARAMETER["standard_parallel_2",33],
+    PARAMETER["false_easting",0],
+    PARAMETER["false_northing",0],
+    UNIT["metre",1,
+        AUTHORITY["EPSG","9001"]],
+    AXIS["Easting",EAST],
+    AXIS["Northing",NORTH]]
+Data axis to CRS axis mapping: 1,2
+GeoTransform =
+  1392651.9, 15.1604821, 28.6478785
+  55682.6882, 28.6466823, -15.1541038
+Metadata:
+  TIFFTAG_SOFTWARE=GPL Ghostscript 10.06.0
+  TIFFTAG_DATETIME=2026:10:07 13:43:36
+  TIFFTAG_XRESOLUTION=400
+  TIFFTAG_YRESOLUTION=400
+  TIFFTAG_RESOLUTIONUNIT=2 (pixels/inch)
+  AREA_OR_POINT=Area
+Image Structure Metadata:
+  COMPRESSION=LZW
+  INTERLEAVE=PIXEL
+Corner Coordinates:
+Upper Left  ( 1392651.900,   55682.688) ( 78d53'25.21"W, 38d23' 0.05"N)
+Lower Left  ( 1621834.928,  -65550.142) ( 76d35'15.10"W, 36d54'47.49"N)
+Upper Right ( 1756503.470,  743203.063) ( 72d55' 7.10"W, 43d46'53.77"N)
+Lower Right ( 1985686.498,  621970.233) ( 70d34' 7.90"W, 42d11'55.14"N)
+Center      ( 1689169.199,  338826.461) ( 74d50'37.54"W, 40d21'53.49"N)
+Band 1 Block=400x400 Type=Byte, ColorInterp=Red
+Band 2 Block=400x400 Type=Byte, ColorInterp=Green
+Band 3 Block=400x400 Type=Byte, ColorInterp=Blue

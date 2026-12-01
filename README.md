@@ -160,16 +160,23 @@ or a file is dropped on a page that already shows one, the map stays where
 it was and can come up empty: its "fit to bounds" button then brings the
 chart up.
 
-## Sample chart
+## Sample charts
 
 ```sh
-scripts/fetch-sample.sh
+scripts/fetch-sample.sh washington
 ```
 
 This downloads edition 99 of the Washington sectional, dated 10/29/2026,
 from the FAA (about 58 MB), checks the chart file against its SHA-256 and
 unpacks it into `testdata/Washington`. It needs bash, curl and unzip, and no
 account or key. Git ignores `testdata/`: chart files are never committed.
+
+With no name the script fetches the whole sample set, 200 MB in all: the
+Washington, Point Barrow and Hawaiian Islands sectionals, the
+Baltimore-Washington terminal area chart, and the IFR enroute low chart
+L-34. Only the Washington chart is tiled and compared so far. The other
+four are being added (M10 in the brief): viGeo tiles the two sectionals and
+the terminal area chart as they are, and cannot read the IFR chart yet.
 
 The tests that use the chart, the saved GDAL reports and the snapshot all
 belong to that one edition, so the script fetches exactly that one. The FAA
