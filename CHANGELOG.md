@@ -79,7 +79,13 @@ Verified, on edition 10/29/2026 of both charts
 - GDAL's three ways of merging were tried on two small rasters:
   `gdal raster mosaic`, `gdalbuildvrt` and `gdalwarp` all put the raster
   named later on top.
-- CI is not checked: nothing of this milestone is pushed yet.
+- CI passed on GitHub on commit aa45316, on 2026-12-02, with a comparison
+  job for each of the six charts and one for the pair. On its Linux
+  machine viGeo writes the same tiles and the same file as on the Mac, for
+  the New York chart and for the pair, and every check passes. The pair
+  holds 207 MB on 16 threads there, and New York 175 MB. The jobs ran side
+  by side. New York's took 4 minutes 23 seconds, and the slowest, the
+  pair's, 9 minutes 48 seconds.
 
 Found
 
