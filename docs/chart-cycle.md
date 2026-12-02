@@ -7,7 +7,8 @@ compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
 So far it covers the six charts viGeo has a crop boundary for, and it runs
-by hand only. It has published nothing yet.
+by hand only. It has run on GitHub with publishing off, and has published
+nothing yet.
 
 ## The steps
 
@@ -335,12 +336,51 @@ fetched again for this. The fetching was tried by itself, from a zip file
 on the disk: a chart is unpacked and stamped, a second run leaves it alone,
 and a missing zip file or one without the chart in it fails.
 
+## On GitHub
+
+On 2026-12-02 the workflow ran twice on GitHub, started by hand, on commit
+a5fc909, with publishing off both times.
+
+**The first run** took 4 minutes 36 seconds. The first job named the same
+six editions, found no set published, and called all six new. Each chart's
+job fetched its chart from the FAA, at the address the lookup service had
+given, and each chart file had the checksum that the sample set pins. All
+six charts passed every check.
+
+| Chart | The job took | of which viGeo's tiling | Memory |
+|---|---|---|---|
+| Washington sectional | 3 min 19 s | 32 s | 203 MB |
+| New York sectional | 3 min 54 s | 47 s | 183 MB |
+| Point Barrow sectional | 3 min 09 s | 34 s | 172 MB |
+| Hawaiian Islands sectional | 2 min 18 s | 17 s | 170 MB |
+| Terminal area chart | 1 min 57 s | 18 s | 168 MB |
+| IFR low L-34 | 2 min 43 s | 36 s | 158 MB |
+
+Five jobs handed on their tile files. The sixth, the terminal area
+chart's, failed after its checks had passed, on a mistake in
+`cycle-chart.sh`. The script copies five of the checks' lines into the
+manifest, and it looked for each at the start of a line. The checks run
+side by side, and the test program had written the start of a line of its
+own in front of one of them. The script now finds a line wherever it
+stands, which was tried on that job's own output. With one job failed, the
+publishing job did not start.
+
+**The second run** was made to fail on purpose and took 5 minutes 16
+seconds. All six chart jobs failed at the pixel check, with their other 17
+checks passing. None handed on a tile file, and the publishing job did not
+start.
+
+Publishing was off in both runs, so the publishing job would not have
+started in any case. What the runs show is that a chart's job fails when
+its comparison fails or its tile file cannot be made. That the publishing
+job then stays away with publishing on is in the workflow's condition, and
+is not tried yet.
+
 ## Not checked yet
 
-- **The workflow on GitHub.** It has not run. That needs a push first.
-- **How long a run takes there.** In CI the New York sectional's
-  comparison job took 4 minutes 23 seconds, and the cycle's jobs do the
-  same work side by side.
+- **The publishing job.** It has never run: neither in a run that
+  publishes, nor in one with publishing on and a chart that fails.
+- **The corrected script on GitHub.** It is tried here only.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on

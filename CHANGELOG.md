@@ -10,7 +10,7 @@ been released yet.
 The first of two blocks: the whole machine, for the six charts that have a
 crop boundary. The milestone is not finished. Its "done when" asks for a
 scheduled run that publishes a complete set, and so far the workflow starts
-by hand only and has not run on GitHub.
+by hand only and has published nothing.
 
 Added
 
@@ -131,10 +131,31 @@ Found
   turned off after 60 days without activity, and does not say what counts
   as activity.
 
+Verified, on GitHub on 2026-12-02, on commit a5fc909
+
+- CI passed, with all eight jobs.
+- The cycle's workflow ran by hand with publishing off, in 4 minutes 36
+  seconds. Each chart's job fetched its chart from the FAA, and each chart
+  file had the checksum the sample set pins. All six charts passed every
+  check. The slowest job, New York's, took 3 minutes 54 seconds, and the
+  most memory, Washington's, was 203 MB.
+- It ran again made to fail on purpose. All six chart jobs failed at the
+  pixel check, with their other 17 checks passing, and handed on no tile
+  file. The publishing job did not start in either run.
+
+Fixed
+
+- In the first run on GitHub the terminal area chart's job failed after
+  its checks had passed. `cycle-chart.sh` looked for the checks' lines at
+  the start of a line, and the test program, whose checks run side by
+  side, had written the start of a line of its own in front of one. The
+  script now finds a line wherever it stands. Tried on that job's output.
+
 Not checked
 
-- CI and the workflow on GitHub: nothing of this block is pushed.
-- How long a run takes on GitHub.
+- The publishing job. It has never run: neither in a run that publishes,
+  nor in one with publishing on and a chart that fails.
+- The corrected script on GitHub.
 - When the lookup service changes over to edition 100, which is dated
   12/24/2026, and whether the boundaries hold on it.
 
