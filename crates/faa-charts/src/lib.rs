@@ -1,12 +1,15 @@
 //! FAA chart list, crop boundaries and FAA quirks.
 //!
-//! So far this holds crop boundaries. An FAA chart file shows more than the
-//! chart: a legend, tables and notes around it, and sometimes an inset map
-//! printed over it. Only the chart's main body is georeferenced. A
-//! [`Boundary`] says which part of a file is that body.
+//! So far this holds, for each chart, where the FAA serves it and its crop
+//! boundary. An FAA chart file shows more than the chart: a legend, tables
+//! and notes around it, and sometimes an inset map printed over it. Only
+//! the chart's main body is georeferenced. A [`Boundary`] says which part
+//! of a file is that body. A [`Served`] says how to ask the FAA for the
+//! chart's edition in effect. The crate asks nothing itself: it has no
+//! network code.
 //!
-//! The boundaries are kept in `charts.txt`, which is built into the crate
-//! and explains its own format. [`chart_named`] finds a chart by the name of
+//! The charts are kept in `charts.txt`, which is built into the crate and
+//! explains its own format. [`chart_named`] finds a chart by the name of
 //! its file, [`charts`] gives the whole list, and [`parse`] reads the same
 //! format from any text.
 //!
@@ -18,13 +21,51 @@ use std::fmt;
 /// The list that is built into the crate.
 const CHARTS: &str = include_str!("../charts.txt");
 
+/// The FAA's lookup service for chart editions. It answers without
+/// credentials.
+const LOOKUP_SERVICE: &str = "https://external-api.faa.gov/apra";
+
 /// One chart of the list.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Chart {
     /// The name of the chart's file as the FAA publishes it, without the
     /// ending. For example `Washington SEC`.
     pub name: String,
+    /// Where the FAA serves the chart, if the list says.
+    pub served: Option<Served>,
     pub boundary: Boundary,
+}
+
+/// Where the FAA serves a chart.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Served {
+    /// The part of the address of the FAA's lookup service that names the
+    /// chart. For example `vfr/sectional/chart?geoname=Washington`.
+    pub lookup: String,
+    /// The name of the zip file the chart comes in, without the ending. For
+    /// example `Washington`.
+    pub zip: String,
+}
+
+impl Served {
+    /// The address that asks the FAA's lookup service for the chart's
+    /// edition in effect. The answer is JSON: the edition's number and
+    /// date, and the address of a zip file. For some kinds of chart it
+    /// lists several zip files, and the chart's is the one named
+    /// [`zip`](Served::zip).
+    pub fn lookup_address(&self) -> String {
+        format!(
+            "{LOOKUP_SERVICE}/{}&edition=current&format=tiff",
+            self.lookup
+        )
+    }
+
+    /// A short name for the chart, fit for a file name or a command line:
+    /// the zip file's name in lower case, with dashes for underscores. For
+    /// example `baltimore-washington-tac`.
+    pub fn short_name(&self) -> String {
+        self.zip.to_ascii_lowercase().replace('_', "-")
+    }
 }
 
 /// The part of a chart file that is the chart's main body.
@@ -112,6 +153,7 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
             }
             charts.push(Chart {
                 name: rest.to_string(),
+                served: None,
                 boundary: Boundary::default(),
             });
             continue;
@@ -119,6 +161,13 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
         let Some(chart) = charts.last_mut() else {
             return Err(fail(format!("\"{word}\" comes before any chart")));
         };
+        if word == "served" {
+            let served = served(rest).map_err(fail)?;
+            if chart.served.replace(served).is_some() {
+                return Err(fail("where it is served is given twice".to_string()));
+            }
+            continue;
+        }
         let boundary = &mut chart.boundary;
         match word {
             "west" | "east" => {
@@ -170,6 +219,29 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
     Ok(charts)
 }
 
+/// Where a chart is served: the lookup and the zip file's name.
+fn served(text: &str) -> Result<Served, String> {
+    let mut words = text.split_whitespace();
+    let (Some(lookup), Some(zip), None) = (words.next(), words.next(), words.next()) else {
+        return Err("\"served\" needs a lookup and a zip file's name".to_string());
+    };
+    // The lookup is completed with more of a query, and the zip file's
+    // name becomes part of file names.
+    if !lookup.contains('?') {
+        return Err(format!("the lookup \"{lookup}\" has no question mark"));
+    }
+    let plain = |c: char| c.is_ascii_alphanumeric() || c == '-' || c == '_';
+    if !zip.chars().all(plain) {
+        return Err(format!(
+            "the zip file's name \"{zip}\" has more than letters, digits, dashes and underscores"
+        ));
+    }
+    Ok(Served {
+        lookup: lookup.to_string(),
+        zip: zip.to_string(),
+    })
+}
+
 /// One number of degrees, no farther from zero than `most`.
 fn number(text: &str, most: f64) -> Result<f64, String> {
     match text.parse::<f64>() {
@@ -205,7 +277,7 @@ fn corners(text: &str, what: &str) -> Result<Vec<[f64; 2]>, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Boundary, Chart, chart_named, charts, parse};
+    use super::{Boundary, Chart, Served, chart_named, charts, parse};
 
     #[test]
     fn the_built_in_list_has_the_washington_sectional() {
@@ -272,6 +344,40 @@ mod tests {
     }
 
     #[test]
+    fn every_built_in_chart_says_where_the_faa_serves_it() {
+        let short_names: Vec<String> = charts()
+            .iter()
+            .map(|chart| {
+                let served = chart.served.as_ref().expect(&chart.name);
+                served.short_name()
+            })
+            .collect();
+        // The names the scripts have for the sample charts.
+        assert_eq!(
+            short_names,
+            [
+                "washington",
+                "point-barrow",
+                "hawaiian-islands",
+                "baltimore-washington-tac",
+                "enr-l34",
+                "new-york"
+            ]
+        );
+        let served = chart_named("Washington SEC").unwrap().served.unwrap();
+        assert_eq!(
+            served.lookup_address(),
+            "https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff"
+        );
+        let served = chart_named("ENR_L34").unwrap().served.unwrap();
+        assert_eq!(
+            served.lookup_address(),
+            "https://external-api.faa.gov/apra/enroute/chart?geoname=US&seriesType=low&edition=current&format=tiff"
+        );
+        assert_eq!(served.zip, "enr_l34");
+    }
+
+    #[test]
     fn every_built_in_chart_has_a_boundary_that_crops() {
         let charts = charts();
         assert!(!charts.is_empty());
@@ -296,6 +402,7 @@ mod tests {
 
 chart First One
   west -10.5
+served kind/chart?geoname=One  One_1
 north 60
 
 chart Second
@@ -308,6 +415,10 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
             vec![
                 Chart {
                     name: "First One".to_string(),
+                    served: Some(Served {
+                        lookup: "kind/chart?geoname=One".to_string(),
+                        zip: "One_1".to_string(),
+                    }),
                     boundary: Boundary {
                         west: Some(-10.5),
                         north: Some(60.0),
@@ -316,6 +427,7 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
                 },
                 Chart {
                     name: "Second".to_string(),
+                    served: None,
                     boundary: Boundary {
                         body: Some(vec![[10.0, 20.0], [30.0, 20.0], [30.0, 40.0], [10.0, 40.0]]),
                         cutouts: vec![
@@ -364,6 +476,12 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
             ),
             ("chart A\ncutout 1 2, 3 4, 5 95", 2, "outside"),
             ("chart A\n\n# note\nsouthwest 3", 4, "not a word"),
+            ("served a?b c", 1, "before any chart"),
+            ("chart A\nserved a?b", 2, "needs a lookup and a zip"),
+            ("chart A\nserved a?b c d", 2, "needs a lookup and a zip"),
+            ("chart A\nserved ab c", 2, "no question mark"),
+            ("chart A\nserved a?b c/d", 2, "more than letters"),
+            ("chart A\nserved a?b c\nserved a?b c", 3, "given twice"),
         ];
         for (text, line, part) in cases {
             let error = parse(text).expect_err(text);

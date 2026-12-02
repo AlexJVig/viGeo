@@ -215,6 +215,7 @@ mod tests {
     fn the_boundary_is_listed_and_then_given_as_a_polygon() {
         let chart = Chart {
             name: "Somewhere SEC".to_string(),
+            served: None,
             boundary: Boundary {
                 west: Some(-79.0),
                 north: Some(40.5),
