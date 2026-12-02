@@ -11,6 +11,12 @@
 //! inside the chart's boundary, and is transparent otherwise. Any other
 //! raster is tiled whole.
 //!
+//! Several rasters of one full-detail zoom are merged into one set of
+//! tiles. Each is reprojected and cropped by itself. Where they overlap, a
+//! pixel of the top zoom comes from one of them, the one named last that has
+//! it, and nothing is mixed. The lower zooms are averaged from the merged
+//! top zoom.
+//!
 //! The tiles go to a tile sink: one PMTiles file when the output's name
 //! ends in `.pmtiles`, and otherwise a folder of `zoom/column/row.png`
 //! files. The top zoom is cut in PMTiles tile ID order, which lets the
@@ -38,9 +44,9 @@ use vigeo_proj::{WebMercator, projection_for};
 use vigeo_tiles::{
     TileCoord, TileGrid, finest_pixel_size, fitting_zoom, full_detail_zoom, tile_id,
 };
-use vigeo_warp::{Region, outline_bounds};
+use vigeo_warp::outline_bounds;
 
-use crate::block::{BLOCK_ZOOMS, Worker, blocks};
+use crate::block::{BLOCK_ZOOMS, Layer, Worker, blocks};
 use crate::crop::{region_on_the_web_map, within_limits};
 use crate::folder::TileFolder;
 use crate::memory;
@@ -53,10 +59,85 @@ use crate::spool::Spool;
 /// 256 MB on any machine. More are taken only when they are asked for.
 pub const MOST_THREADS: usize = 16;
 
+/// What is found out about one raster before any tile is made.
+struct Found {
+    /// Its file's name without the ending.
+    name: String,
+    size: (u32, u32),
+    /// The size of its smallest pixel on the grid, in metres.
+    pixel_size: f64,
+    /// Its full-detail zoom.
+    zoom: u8,
+    /// Its tiles of that zoom.
+    tiles: Vec<TileCoord>,
+    /// What it is cropped to, and the box that holds what is left of it.
+    layer: Layer,
+}
+
+/// Opens a raster and places it on the grid.
+fn look_at(file: &Path, grid: &TileGrid) -> Result<Found, Box<dyn Error>> {
+    let reader = GeoTiffReader::open(file)?;
+    let size = reader.size();
+    let geo_transform = reader
+        .geo_transform()
+        .ok_or("the file has no georeferencing")?;
+    let crs = reader.crs().ok_or("the file has no coordinate system")?;
+    let source_projection = projection_for(crs)?;
+    let web_mercator = WebMercator::new();
+
+    let pixel_size = finest_pixel_size(
+        size,
+        &geo_transform,
+        source_projection.as_ref(),
+        &web_mercator,
+    )
+    .ok_or("the raster's pixels cannot be measured on the web map grid")?;
+    let zoom = full_detail_zoom(grid, pixel_size)?;
+    let outline = outline_bounds(
+        size,
+        &geo_transform,
+        source_projection.as_ref(),
+        &web_mercator,
+    )
+    .ok_or("the raster's outline cannot be placed on the web map grid")?;
+
+    // A chart that is known by its file's name is cropped to its boundary.
+    let name = name_of(file);
+    let region = match vigeo_faa_charts::chart_named(&name) {
+        Some(chart) => {
+            eprintln!("cropped to the boundary of the chart {}", chart.name);
+            Some(region_on_the_web_map(&chart.boundary, grid)?)
+        }
+        None => {
+            eprintln!("no boundary is known for a file named {name}: the whole raster is tiled");
+            None
+        }
+    };
+    let bounds = match &region {
+        Some(region) => within_limits(outline, region)
+            .ok_or("the chart's boundary leaves nothing of the raster")?,
+        None => outline,
+    };
+    let tiles = grid
+        .tile_range(bounds, zoom)?
+        .ok_or("the raster lies outside the web map grid")?
+        .tiles()
+        .collect();
+    Ok(Found {
+        name,
+        size,
+        pixel_size,
+        zoom,
+        tiles,
+        layer: Layer { region, bounds },
+    })
+}
+
+/// `files` are the rasters, of which a later one lies over an earlier one.
 /// `threads` is the number of threads to work with, or `None` for one for
 /// every core the system gives this program, up to [`MOST_THREADS`].
 pub fn run(
-    file: &Path,
+    files: &[&Path],
     output: &Path,
     tile_size: u32,
     threads: Option<usize>,
@@ -80,54 +161,53 @@ pub fn run(
         Some(TileFolder::create(output)?)
     };
 
-    let reader = GeoTiffReader::open(file)?;
-    let size = reader.size();
-    let geo_transform = reader
-        .geo_transform()
-        .ok_or("the file has no georeferencing")?;
-    let crs = reader.crs().ok_or("the file has no coordinate system")?;
-    let source_projection = projection_for(crs)?;
-    let web_mercator = WebMercator::new();
-
+    // With several rasters, what goes wrong with one is told with its name.
+    let several = files.len() > 1;
+    let about = |file: &Path, e: Box<dyn Error>| -> Box<dyn Error> {
+        if several {
+            format!("{}: {e}", file.display()).into()
+        } else {
+            e
+        }
+    };
     let grid = TileGrid::new(tile_size)?;
-    let pixel_size = finest_pixel_size(
-        size,
-        &geo_transform,
-        source_projection.as_ref(),
-        &web_mercator,
-    )
-    .ok_or("the raster's pixels cannot be measured on the web map grid")?;
-    let zoom = full_detail_zoom(&grid, pixel_size)?;
-    let outline = outline_bounds(
-        size,
-        &geo_transform,
-        source_projection.as_ref(),
-        &web_mercator,
-    )
-    .ok_or("the raster's outline cannot be placed on the web map grid")?;
+    let web_mercator = WebMercator::new();
+    let mut found = Vec::with_capacity(files.len());
+    for file in files {
+        found.push(look_at(file, &grid).map_err(|e| about(file, e))?);
+    }
+    let Some(first) = found.first() else {
+        return Err("no raster was named".into());
+    };
 
-    // A chart that is known by its file's name is cropped to its boundary.
-    let name = name_of(file);
-    let region = match vigeo_faa_charts::chart_named(&name) {
-        Some(chart) => {
-            eprintln!("cropped to the boundary of the chart {}", chart.name);
-            Some(region_on_the_web_map(&chart.boundary, &grid)?)
-        }
-        None => {
-            eprintln!("no boundary is known for a file named {name}: the whole raster is tiled");
-            None
-        }
-    };
-    let bounds = match &region {
-        Some(region) => within_limits(outline, region)
-            .ok_or("the chart's boundary leaves nothing of the raster")?,
-        None => outline,
-    };
-    let range = grid
-        .tile_range(bounds, zoom)?
-        .ok_or("the raster lies outside the web map grid")?;
-    let mut tiles: Vec<TileCoord> = range.tiles().collect();
+    // The top zoom is one zoom for all: rasters of two scales are refused.
+    let zoom = first.zoom;
+    if let Some(other) = found.iter().find(|raster| raster.zoom != zoom) {
+        return Err(format!(
+            "{} has its full detail at zoom {zoom} and {} at zoom {}: rasters of different scales cannot be merged",
+            first.name, other.name, other.zoom
+        )
+        .into());
+    }
+    // The tiles are those of any raster, and the box is the one around all.
+    let mut tiles: Vec<TileCoord> = found
+        .iter()
+        .flat_map(|raster| raster.tiles.iter().copied())
+        .collect();
     tiles.sort_by_key(|tile| tile_id(*tile));
+    tiles.dedup();
+    let bounds = found
+        .iter()
+        .map(|raster| raster.layer.bounds)
+        .reduce(|a, b| {
+            Bounds::new(
+                a.min_x.min(b.min_x),
+                a.min_y.min(b.min_y),
+                a.max_x.max(b.max_x),
+                a.max_y.max(b.max_y),
+            )
+        })
+        .unwrap_or(first.layer.bounds);
     let min_zoom = fitting_zoom(&grid, bounds, zoom)?;
 
     // One thread for every core the system gives this program, unless a
@@ -139,33 +219,54 @@ pub fn run(
                 .min(MOST_THREADS)
         })
         .max(1);
-    eprintln!(
-        "{} by {} pixels of {:.1} m on the grid: zoom {zoom}, {} tiles of {tile_size} pixels to try, then the zooms down to {min_zoom}, on {threads} {}",
-        size.0,
-        size.1,
-        pixel_size,
+    let on_the_grid = |raster: &Found| {
+        format!(
+            "{} by {} pixels of {:.1} m on the grid",
+            raster.size.0, raster.size.1, raster.pixel_size
+        )
+    };
+    let to_do = format!(
+        "zoom {zoom}, {} tiles of {tile_size} pixels to try, then the zooms down to {min_zoom}, on {threads} {}",
         tiles.len(),
         if threads == 1 { "thread" } else { "threads" }
     );
+    if several {
+        for raster in &found {
+            eprintln!("{}: {}", raster.name, on_the_grid(raster));
+        }
+        eprintln!("{to_do}");
+    } else {
+        eprintln!("{}: {to_do}", on_the_grid(first));
+    }
+    let name = found
+        .iter()
+        .map(|raster| raster.name.as_str())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let layers: Vec<Layer> = found.into_iter().map(|raster| raster.layer).collect();
 
-    // Every thread reads the file through a reader of its own.
-    drop(reader);
+    // Every thread reads each file through a reader of its own.
     let open = || {
-        let reader = GeoTiffReader::open(file).map_err(|e| e.to_string())?;
-        let crs = reader.crs().ok_or("the file has no coordinate system")?;
-        let projection = projection_for(crs).map_err(|e| e.to_string())?;
-        Worker::new(reader, projection).map_err(|e| e.to_string())
+        let mut sources = Vec::with_capacity(files.len());
+        for file in files {
+            let source = || {
+                let reader = GeoTiffReader::open(file).map_err(|e| e.to_string())?;
+                let crs = reader.crs().ok_or("the file has no coordinate system")?;
+                let projection = projection_for(crs).map_err(|e| e.to_string())?;
+                Ok((reader, projection))
+            };
+            sources.push(source().map_err(|e: String| {
+                if several {
+                    format!("{}: {e}", file.display())
+                } else {
+                    e
+                }
+            })?);
+        }
+        Worker::new(sources).map_err(|e| e.to_string())
     };
     let (counts, empty) = match folder {
-        Some(folder) => cut(
-            &open,
-            &grid,
-            &tiles,
-            region.as_ref(),
-            min_zoom,
-            threads,
-            folder,
-        )?,
+        Some(folder) => cut(&open, &grid, &tiles, &layers, min_zoom, threads, folder)?,
         None => {
             // The box the tiles cover, as longitudes and latitudes.
             let mut corners = [[bounds.min_x, bounds.min_y], [bounds.max_x, bounds.max_y]];
@@ -182,15 +283,7 @@ pub fn run(
                     let writer = PmTilesWriter::new(BufWriter::new(created), description)?;
                     let sink = Spool::create(&scratch, writer)
                         .map_err(|e| format!("the scratch file {}: {e}", scratch.display()))?;
-                    cut(
-                        &open,
-                        &grid,
-                        &tiles,
-                        region.as_ref(),
-                        min_zoom,
-                        threads,
-                        sink,
-                    )
+                    cut(&open, &grid, &tiles, &layers, min_zoom, threads, sink)
                 });
             if result.is_err() {
                 // A file without its header is of no use to anyone. It was
@@ -228,7 +321,7 @@ fn scratch_beside(output: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
-/// The raster's name: its file name without the ending. The metadata gets
+/// A raster's name: its file name without the ending. The metadata gets
 /// it, and a chart's boundary is looked up by it.
 pub fn name_of(file: &Path) -> String {
     file.file_stem()
@@ -243,12 +336,12 @@ pub fn name_of(file: &Path) -> String {
 /// blocks come back in ID order: their tiles are written as they are, and
 /// the pixels of each block's own tile go into a pyramid that makes the
 /// zooms below the blocks. Also says how many tiles came out blank above
-/// that pyramid.
+/// that pyramid. `layers` has one entry for each raster of a worker.
 fn cut<S, K>(
     open: &(impl Fn() -> Result<Worker<S>, String> + Sync),
     grid: &TileGrid,
     tiles: &[TileCoord],
-    region: Option<&Region>,
+    layers: &[Layer],
     min_zoom: u8,
     threads: usize,
     sink: K,
@@ -273,7 +366,7 @@ where
             open,
             |worker, block| {
                 worker
-                    .make(block, grid, &web_mercator, region)
+                    .make(block, grid, &web_mercator, layers)
                     .map_err(|e| e.to_string())
             },
             |made| {

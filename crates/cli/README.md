@@ -7,7 +7,7 @@ So far it has two commands:
 
 ```sh
 vigeo info <file>
-vigeo tile <file> <output> [--tile-size <pixels>] [--threads <number>]
+vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
 ```
 
 `info` prints a GeoTIFF's size, projection parameters, origin, pixel size,
@@ -27,13 +27,18 @@ An FAA chart that `vigeo-faa-charts` knows by its file's name, such as
 and any inset map are left out, and the tiles are transparent there. Any
 other file is tiled whole.
 
+Several files of one scale are merged into one set of tiles. Each is
+reprojected and cropped by itself. Where they overlap, a pixel comes from
+one of them, with nothing mixed: the file named later lies over the one
+named earlier. Files whose full detail is at different zooms are refused.
+
 While a PMTiles file is being written, its tiles wait in a scratch file
 beside it, `<output>.scratch`, which grows as large as the output and is
 removed at the end.
 
 `tile` works with one thread for every core, and no more than 16 unless
-`--threads` asks for more. Each thread holds about 12 MB, and the five
-charts of the sample set stay under 256 MB. The output is the same bytes whatever the number of
+`--threads` asks for more. Each thread holds about 12 MB, and the six
+charts of the sample set stay under 256 MB, as do two sectionals merged. The output is the same bytes whatever the number of
 threads. The last line it prints says how long it took and how much memory
 it held at most, by its own count.
 

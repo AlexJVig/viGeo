@@ -6,6 +6,9 @@
 //! 1143, so a chart that is seven tiles wide falls into two blocks, and the
 //! threads have something to share out. The tests need no file from
 //! outside the repo.
+//!
+//! Two of the tests merge two charts. The second chart has the same pixel
+//! size and lies partly over the first.
 
 #[path = "../../format-geotiff/tests/common/mod.rs"]
 mod tiff;
@@ -15,7 +18,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-use tiff::TestTiff;
+use tiff::{TestTiff, WASHINGTON_PIXEL_SCALE, WASHINGTON_TIEPOINT};
 
 /// A folder of this test's own, empty, under cargo's folder for test files.
 fn folder(name: &str) -> PathBuf {
@@ -36,6 +39,39 @@ fn chart(folder: &Path, name: &str, width: u32, height: u32) -> PathBuf {
     let path = folder.join(name);
     fs::write(&path, tiff.build()).unwrap();
     path
+}
+
+/// Writes a chart that lies north up like the others, with the same pixel
+/// size, its corner some pixels east and south of theirs. Its pixels are
+/// `scale` times as wide and high as theirs, and it is of one color.
+fn chart_at(folder: &Path, name: &str, (east, south): (f64, f64), scale: f64) -> PathBuf {
+    let mut tiff = TestTiff::new(900, 380);
+    tiff.georeferenced = true;
+    tiff.pixels = vec![200; 900 * 380];
+    let (width, height) = (WASHINGTON_PIXEL_SCALE[0], WASHINGTON_PIXEL_SCALE[1]);
+    let mut matrix = [0.0; 16];
+    matrix[0] = width * scale;
+    matrix[3] = WASHINGTON_TIEPOINT[3] + east * width;
+    matrix[5] = -height * scale;
+    matrix[7] = WASHINGTON_TIEPOINT[4] - south * height;
+    matrix[10] = 1.0;
+    matrix[15] = 1.0;
+    tiff.matrix = Some(matrix);
+    let path = folder.join(name);
+    fs::write(&path, tiff.build()).unwrap();
+    path
+}
+
+/// A tile's pixels as red, green, blue and alpha.
+fn decode(file: &[u8]) -> Vec<u8> {
+    let decoder = png::Decoder::new(std::io::Cursor::new(file));
+    let mut reader = decoder.read_info().unwrap();
+    let mut pixels = vec![0u8; reader.output_buffer_size().unwrap()];
+    let info = reader.next_frame(&mut pixels).unwrap();
+    pixels.truncate(info.buffer_size());
+    assert_eq!(info.color_type, png::ColorType::Rgba);
+    assert_eq!(info.bit_depth, png::BitDepth::Eight);
+    pixels
 }
 
 fn vigeo(arguments: &[&str]) -> Output {
@@ -225,6 +261,142 @@ fn a_full_color_chart_in_tiles_that_lies_turned_is_tiled() {
         .min()
         .unwrap();
     assert!(turned_top < north_up_top, "{turned_top} {north_up_top}");
+}
+
+/// Tiles two charts into one folder and returns the summary line.
+fn tile_two(first: &Path, second: &Path, output: &Path, threads: &str) -> String {
+    let run = vigeo(&[
+        "tile",
+        first.to_str().unwrap(),
+        second.to_str().unwrap(),
+        output.to_str().unwrap(),
+        "--threads",
+        threads,
+    ]);
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    String::from_utf8(run.stdout).unwrap().trim().to_string()
+}
+
+#[test]
+fn two_charts_are_merged_with_the_one_named_later_on_top() {
+    let folder = folder("merged");
+    // Two charts that overlap: the second one's corner lies 500 pixels east
+    // and 100 pixels south of the first one's, and each is 900 wide and 380
+    // high.
+    let west = chart(&folder, "west.tif", 900, 380);
+    let east = chart_at(&folder, "east.tif", (500.0, 100.0), 1.0);
+
+    tile(&west, &folder.join("west"), &["--threads", "2"]);
+    tile(&east, &folder.join("east"), &["--threads", "2"]);
+    let summary = tile_two(&west, &east, &folder.join("east-on-top"), "1");
+    tile_two(&west, &east, &folder.join("east-on-top-3"), "3");
+    tile_two(&east, &west, &folder.join("west-on-top"), "3");
+    let top_zoom = |name: &str| -> BTreeMap<PathBuf, Vec<u8>> {
+        files_in(&folder.join(name))
+            .into_iter()
+            .filter(|(file, _)| file.starts_with("12"))
+            .map(|(file, png)| (file, decode(&png)))
+            .collect()
+    };
+    let (wests, easts) = (top_zoom("west"), top_zoom("east"));
+
+    // The merged tiles are the same bytes whatever the number of threads.
+    let merged = files_in(&folder.join("east-on-top"));
+    assert_eq!(merged.len() as f64, number_before(&summary, " written"));
+    assert!(files_in(&folder.join("east-on-top-3")) == merged);
+
+    // At the top zoom the merged tiles are the tiles of either chart, and
+    // each is the upper chart's tile laid over the lower chart's: a pixel
+    // of the upper chart where it has one, and the lower chart's otherwise.
+    let blank = vec![0u8; 256 * 256 * 4];
+    let mut both = 0;
+    for (name, upper, lower) in [
+        ("east-on-top", &easts, &wests),
+        ("west-on-top", &wests, &easts),
+    ] {
+        let merged = top_zoom(name);
+        let either: Vec<&PathBuf> = {
+            let mut either: Vec<&PathBuf> = upper.keys().chain(lower.keys()).collect();
+            either.sort();
+            either.dedup();
+            either
+        };
+        assert_eq!(merged.keys().collect::<Vec<_>>(), either, "{name}");
+        for (file, pixels) in &merged {
+            let upper = upper.get(file).unwrap_or(&blank);
+            let lower = lower.get(file).unwrap_or(&blank);
+            let mut seen = (false, false);
+            for (at, pixel) in pixels.as_chunks::<4>().0.iter().enumerate() {
+                let (upper, lower) = (&upper[at * 4..at * 4 + 4], &lower[at * 4..at * 4 + 4]);
+                let expected = if upper[3] != 0 { upper } else { lower };
+                assert_eq!(pixel, expected, "{name} {} pixel {at}", file.display());
+                seen.0 |= upper[3] != 0;
+                seen.1 |= upper[3] == 0 && lower[3] != 0;
+            }
+            both += u32::from(seen.0 && seen.1);
+        }
+    }
+    // Some tiles hold pixels of both charts, and the order shows in them.
+    assert!(both >= 4, "{both} tiles with pixels of both charts");
+    assert!(top_zoom("east-on-top") != top_zoom("west-on-top"));
+
+    // The lower zooms are made from the merged top zoom, down to one tile.
+    let zooms: Vec<String> = merged
+        .keys()
+        .map(|file| {
+            let zoom = file.components().next().unwrap().as_os_str();
+            zoom.to_str().unwrap().to_string()
+        })
+        .collect();
+    assert!(zooms.iter().any(|zoom| zoom != "12"), "{zooms:?}");
+    assert!(merged.len() > wests.len().max(easts.len()));
+}
+
+#[test]
+fn charts_that_cannot_be_merged_are_refused() {
+    let folder = folder("not-merged");
+    let west = chart(&folder, "west.tif", 900, 380);
+    // A chart whose pixels are half as wide and high has its full detail one
+    // zoom further in.
+    let finer = chart_at(&folder, "finer.tif", (500.0, 100.0), 0.5);
+    for output in ["out.pmtiles", "out"] {
+        let output = folder.join(output);
+        let run = vigeo(&[
+            "tile",
+            west.to_str().unwrap(),
+            finer.to_str().unwrap(),
+            output.to_str().unwrap(),
+        ]);
+        assert_eq!(run.status.code(), Some(1));
+        let said = String::from_utf8_lossy(&run.stderr);
+        assert!(
+            said.contains("west has its full detail at zoom 12 and finer at zoom 13"),
+            "{said}"
+        );
+        assert!(!output.exists());
+    }
+
+    // What goes wrong with one of several charts is told with its name.
+    let output = folder.join("out.pmtiles");
+    let missing = folder.join("missing.tif");
+    let run = vigeo(&[
+        "tile",
+        west.to_str().unwrap(),
+        missing.to_str().unwrap(),
+        output.to_str().unwrap(),
+    ]);
+    assert_eq!(run.status.code(), Some(1));
+    let said = String::from_utf8_lossy(&run.stderr);
+    assert!(said.contains("missing.tif: "), "{said}");
+    assert!(!output.exists());
+
+    // A chart and nothing to write to is not a run.
+    let run = vigeo(&["tile", west.to_str().unwrap()]);
+    assert_eq!(run.status.code(), Some(2));
 }
 
 #[test]

@@ -7,6 +7,10 @@
 //! back is the block's tiles as PNG files, and the pixels of its own tile
 //! for the zooms further down.
 //!
+//! A block may be made from several rasters. Each is warped and cropped by
+//! itself, and where they overlap a later one is laid over an earlier one,
+//! pixel by pixel, before anything is averaged.
+//!
 //! In PMTiles ID order the tiles of a block follow one another, and the
 //! blocks do too. So a list of tiles in that order falls into blocks by
 //! cutting it wherever the block changes.
@@ -14,10 +18,11 @@
 use std::convert::Infallible;
 use std::error::Error;
 
-use vigeo_core::{ColorInterp, GeoTransform, Projection, RasterSource, TileSink};
+use vigeo_core::{Bounds, ColorInterp, GeoTransform, Projection, RasterSource, TileSink, Window};
 use vigeo_tiles::{TileCoord, TileGrid};
 use vigeo_warp::{
-    ExpandPalette, Held, Opaque, Region, Target, clear_outside, source_window, warp_near,
+    ExpandPalette, Held, Opaque, Region, Target, clear_outside, lay_over_rgba8, source_window,
+    warp_near,
 };
 
 use crate::pyramid::Pyramid;
@@ -30,11 +35,13 @@ pub const BLOCK_ZOOMS: u8 = 3;
 /// Red, green, blue and alpha, one byte each.
 const BPP: usize = 4;
 
-/// The most of a raster that a thread holds in memory at a time, in bytes.
-/// A block's part of a sectional is about 2.5 MB and is held whole. Where a
-/// block's part would be more, because the raster is in full color or lies
-/// turned under the tiles, it is held a quarter of the block at a time, or
-/// a sixteenth.
+/// The most of its rasters that a thread holds in memory at a time, in
+/// bytes. A block's part of a sectional is about 2.5 MB and is held whole.
+/// Where a block's part would be more, because the raster is in full color
+/// or lies turned under the tiles, it is held a quarter of the block at a
+/// time, or a sixteenth. Rasters that reach the same block share the amount
+/// evenly, so two sectionals are each held a quarter of the block at a time
+/// where they overlap.
 const HELD_AT_MOST: u64 = 4_000_000;
 
 /// A block: its own tile, and its tiles of the top zoom in ID order.
@@ -117,12 +124,90 @@ impl<S: RasterSource> FullColor<S> {
     }
 }
 
-/// What one thread needs to make blocks: a source of its own, the source's
-/// projection, and a tile's worth of pixels.
-pub struct Worker<S: RasterSource> {
+/// One raster of a worker: a source of its own and the source's projection.
+struct Raster<S: RasterSource> {
     source: FullColor<S>,
     projection: Box<dyn Projection>,
+}
+
+/// What a worker is told about each of its rasters: what its tiles are
+/// cropped to, if anything, and the box on the grid that holds all there is
+/// of it, so that it is not asked for tiles it does not reach.
+pub struct Layer {
+    pub region: Option<Region>,
+    pub bounds: Bounds,
+}
+
+/// What one thread needs to make blocks: its own sources, one for each
+/// raster, and a tile's worth of pixels. Where rasters overlap, a later one
+/// lies over an earlier one.
+pub struct Worker<S: RasterSource> {
+    rasters: Vec<Raster<S>>,
     pixels: Vec<u8>,
+    /// A tile of one more raster, on its way onto `pixels`.
+    over: Vec<u8>,
+}
+
+/// The grid's pixels under a box of tiles of one zoom: `columns` by `rows`
+/// tiles from the one whose north-west corner is at `west` and `north`.
+fn target_of(
+    grid: &TileGrid,
+    zoom: u8,
+    (west, north): (f64, f64),
+    (columns, rows): (u32, u32),
+) -> Result<Target, Box<dyn Error>> {
+    let resolution = grid.resolution(zoom)?;
+    Ok(Target {
+        geo_transform: GeoTransform {
+            xorig: west,
+            xscale: resolution,
+            xrot: 0.0,
+            yorig: north,
+            yrot: 0.0,
+            yscale: -resolution,
+        },
+        width: columns * grid.tile_size(),
+        height: rows * grid.tile_size(),
+    })
+}
+
+/// The part of a raster under a group of tiles of one zoom, where it can be
+/// told: under the box around the tiles, on the grid.
+fn needed<S: RasterSource>(
+    held: &Held<S>,
+    projection: &dyn Projection,
+    target_projection: &dyn Projection,
+    grid: &TileGrid,
+    tiles: &[TileCoord],
+) -> Result<Option<Window>, Box<dyn Error>> {
+    let Some(first) = tiles.first() else {
+        return Ok(None);
+    };
+    let columns = tiles.iter().map(|tile| tile.x());
+    let rows = tiles.iter().map(|tile| tile.y());
+    let (west, east) = (columns.clone().min().unwrap(), columns.max().unwrap());
+    let (north, south) = (rows.clone().min().unwrap(), rows.max().unwrap());
+    let corner = grid.tile_bounds(TileCoord::new(first.z(), west, north)?);
+    let whole = target_of(
+        grid,
+        first.z(),
+        (corner.min_x, corner.max_y),
+        (east - west + 1, south - north + 1),
+    )?;
+    Ok(held.geo_transform().and_then(|geo_transform| {
+        source_window(
+            held.size(),
+            &geo_transform,
+            projection,
+            target_projection,
+            &whole,
+        )
+    }))
+}
+
+/// Whether two boxes share any area.
+fn overlap(a: Bounds, b: Bounds) -> bool {
+    a.min_x < b.max_x && b.min_x < a.max_x && a.min_y < b.max_y && b.min_y < a.max_y
 }
 
 impl<S> Worker<S>
@@ -130,32 +215,37 @@ where
     S: RasterSource,
     S::Error: 'static,
 {
-    /// `source` is a palette raster or one of red, green and blue, and
-    /// `projection` the projection its positions are in.
-    pub fn new(source: S, projection: Box<dyn Projection>) -> Result<Self, Box<dyn Error>> {
-        let held = Held::new(source);
-        let source = if held.color_interp() == ColorInterp::PaletteIndex {
-            FullColor::Palette(Box::new(ExpandPalette::new(held)?))
-        } else {
-            FullColor::Colors(Opaque::new(held)?)
-        };
+    /// Each source is a palette raster or one of red, green and blue, and
+    /// comes with the projection its positions are in. Where they overlap,
+    /// a later one lies over an earlier one.
+    pub fn new(sources: Vec<(S, Box<dyn Projection>)>) -> Result<Self, Box<dyn Error>> {
+        let mut rasters = Vec::with_capacity(sources.len());
+        for (source, projection) in sources {
+            let held = Held::new(source);
+            let source = if held.color_interp() == ColorInterp::PaletteIndex {
+                FullColor::Palette(Box::new(ExpandPalette::new(held)?))
+            } else {
+                FullColor::Colors(Opaque::new(held)?)
+            };
+            rasters.push(Raster { source, projection });
+        }
         Ok(Worker {
-            source,
-            projection,
+            rasters,
             pixels: Vec::new(),
+            over: Vec::new(),
         })
     }
 
     /// Makes one block: every tile of it that has something in it.
     ///
-    /// `target_projection` is the grid's. A `region`, if there is one, is
-    /// what the tiles are cropped to.
+    /// `target_projection` is the grid's. `layers` has one entry for each
+    /// of the worker's rasters, in their order.
     pub fn make(
         &mut self,
         block: &Block,
         grid: &TileGrid,
         target_projection: &dyn Projection,
-        region: Option<&Region>,
+        layers: &[Layer],
     ) -> Result<Made, Box<dyn Error>> {
         let tile_size = grid.tile_size();
         let (Some(first), true) = (block.top.first(), tile_size > 0) else {
@@ -166,119 +256,129 @@ where
                 empty: 0,
             });
         };
-        let resolution = grid.resolution(first.z())?;
-        let target_of = |west: f64, north: f64, columns: u32, rows: u32| Target {
-            geo_transform: GeoTransform {
-                xorig: west,
-                xscale: resolution,
-                xrot: 0.0,
-                yorig: north,
-                yrot: 0.0,
-                yscale: -resolution,
-            },
-            width: columns * tile_size,
-            height: rows * tile_size,
-        };
-
-        // The part of the raster under a group of tiles, where it can be
-        // told: under the box around the tiles, on the grid.
-        let projection = self.projection.as_ref();
-        let needed = |held: &Held<S>, tiles: &[TileCoord]| -> Result<_, Box<dyn Error>> {
-            let columns = tiles.iter().map(|tile| tile.x());
-            let rows = tiles.iter().map(|tile| tile.y());
-            let (west, east) = (columns.clone().min().unwrap(), columns.max().unwrap());
-            let (north, south) = (rows.clone().min().unwrap(), rows.max().unwrap());
-            let corner = grid.tile_bounds(TileCoord::new(first.z(), west, north)?);
-            let whole = target_of(
-                corner.min_x,
-                corner.max_y,
-                east - west + 1,
-                south - north + 1,
-            );
-            Ok(held.geo_transform().and_then(|geo_transform| {
-                source_window(
-                    held.size(),
-                    &geo_transform,
-                    projection,
-                    target_projection,
-                    &whole,
-                )
-            }))
-        };
-
-        // That part is read once and held, and the tiles are cut from it.
-        // Without it each tile reads its own part, which gives the same
-        // pixels more slowly. The tiles are taken a group at a time: the
-        // whole block if its part of the raster is not too much to hold,
-        // or else the tiles under one tile a zoom or two further in.
-        let held = self.source.held();
-        let bytes_per_pixel = u64::from(held.band_count()) * held.data_type().size_bytes() as u64;
-        let mut group_zoom = block.tile.z();
-        while group_zoom < first.z() {
-            let group = block
-                .top
-                .chunk_by(|a, b| ancestor(*a, group_zoom) == ancestor(*b, group_zoom))
-                .next()
-                .unwrap_or(&block.top);
-            let bytes =
-                needed(held, group)?.map_or(0, |window| window.pixel_count()) * bytes_per_pixel;
-            if bytes <= HELD_AT_MOST {
-                break;
-            }
-            group_zoom += 1;
+        if layers.len() != self.rasters.len() {
+            return Err("a worker needs one layer for each of its rasters".into());
         }
 
-        self.pixels
-            .resize(tile_size as usize * tile_size as usize * BPP, 0);
+        // A raster's part under the tiles is read once and held, and the
+        // tiles are cut from it. Without it each tile reads its own part,
+        // which gives the same pixels more slowly. The tiles are taken a
+        // group at a time: the whole block if its part of the raster is not
+        // too much to hold, or else the tiles under one tile a zoom or two
+        // further in. Each raster has its own groups, and the rasters that
+        // reach the block share what may be held.
+        let block_bounds = grid.tile_bounds(block.tile);
+        let reaching = layers
+            .iter()
+            .filter(|layer| overlap(layer.bounds, block_bounds))
+            .count();
+        let share = HELD_AT_MOST / reaching.max(1) as u64;
+        let mut group_zooms = Vec::with_capacity(self.rasters.len());
+        for (raster, layer) in self.rasters.iter_mut().zip(layers) {
+            let projection = raster.projection.as_ref();
+            let held = raster.source.held();
+            let mut group_zoom = block.tile.z();
+            if !overlap(layer.bounds, block_bounds) {
+                // A raster that does not reach the block holds nothing
+                // while the block is made.
+                held.release();
+                group_zooms.push(group_zoom);
+                continue;
+            }
+            let bytes_per_pixel =
+                u64::from(held.band_count()) * held.data_type().size_bytes() as u64;
+            while group_zoom < first.z() {
+                let group = block
+                    .top
+                    .chunk_by(|a, b| ancestor(*a, group_zoom) == ancestor(*b, group_zoom))
+                    .next()
+                    .unwrap_or(&block.top);
+                let bytes = needed(held, projection, target_projection, grid, group)?
+                    .map_or(0, |window| window.pixel_count())
+                    * bytes_per_pixel;
+                if bytes <= share {
+                    break;
+                }
+                group_zoom += 1;
+            }
+            group_zooms.push(group_zoom);
+        }
+
+        let tile_bytes = tile_size as usize * tile_size as usize * BPP;
+        self.pixels.resize(tile_bytes, 0);
+        if self.rasters.len() > 1 {
+            self.over.resize(tile_bytes, 0);
+        }
         let mut pyramid = Pyramid::for_block(Kept::default(), tile_size, block.tile.z());
         let mut empty = 0u64;
-        let mut held_for = None;
+        let mut held_for = vec![None; self.rasters.len()];
         for &tile in &block.top {
-            // The first tile of a group: its group's part is read and held.
-            let group = ancestor(tile, group_zoom);
-            if held_for != Some(group) {
-                let tiles: Vec<TileCoord> = block
-                    .top
-                    .iter()
-                    .copied()
-                    .filter(|tile| ancestor(*tile, group_zoom) == group)
-                    .collect();
-                let held = self.source.held();
-                match needed(held, &tiles)? {
-                    Some(window) => held.hold(window).map_err(|e| e.to_string())?,
-                    None => held.release(),
-                }
-                held_for = Some(group);
-            }
             let bounds = grid.tile_bounds(tile);
-            let target = target_of(bounds.min_x, bounds.max_y, 1, 1);
-            let filled = match &mut self.source {
-                FullColor::Palette(source) => warp_near(
-                    source.as_mut(),
-                    projection,
-                    target_projection,
-                    &target,
-                    &mut self.pixels,
-                ),
-                FullColor::Colors(source) => warp_near(
-                    source,
-                    projection,
-                    target_projection,
-                    &target,
-                    &mut self.pixels,
-                ),
-            }
-            .map_err(|e| e.to_string())?;
-            let mut blank = filled == 0;
-            if !blank && let Some(region) = region {
-                // A tile can lose all of its chart to the crop.
-                blank = clear_outside(region, &target, BPP, &mut self.pixels) == 0
-                    || self
-                        .pixels
-                        .as_chunks::<BPP>()
-                        .0
+            let target = target_of(grid, tile.z(), (bounds.min_x, bounds.max_y), (1, 1))?;
+            // The tile is filled raster by raster. The first one that has
+            // something for it goes straight into the tile's pixels, and
+            // every later one is laid over them.
+            let mut blank = true;
+            for (index, raster) in self.rasters.iter_mut().enumerate() {
+                let layer = &layers[index];
+                if !overlap(layer.bounds, bounds) {
+                    continue;
+                }
+                let projection = raster.projection.as_ref();
+                // The first tile of a group: its group's part is read and
+                // held.
+                let group = ancestor(tile, group_zooms[index]);
+                if held_for[index] != Some(group) {
+                    let tiles: Vec<TileCoord> = block
+                        .top
                         .iter()
-                        .all(|pixel| pixel[3] == 0);
+                        .copied()
+                        .filter(|tile| ancestor(*tile, group_zooms[index]) == group)
+                        .collect();
+                    let held = raster.source.held();
+                    match needed(held, projection, target_projection, grid, &tiles)? {
+                        Some(window) => held.hold(window).map_err(|e| e.to_string())?,
+                        None => held.release(),
+                    }
+                    held_for[index] = Some(group);
+                }
+                let pixels = if blank {
+                    &mut self.pixels
+                } else {
+                    &mut self.over
+                };
+                let filled = match &mut raster.source {
+                    FullColor::Palette(source) => warp_near(
+                        source.as_mut(),
+                        projection,
+                        target_projection,
+                        &target,
+                        pixels,
+                    ),
+                    FullColor::Colors(source) => {
+                        warp_near(source, projection, target_projection, &target, pixels)
+                    }
+                }
+                .map_err(|e| e.to_string())?;
+                if filled == 0 {
+                    continue;
+                }
+                // A tile can lose all of its chart to the crop.
+                if let Some(region) = &layer.region
+                    && (clear_outside(region, &target, BPP, pixels) == 0
+                        || pixels
+                            .as_chunks::<BPP>()
+                            .0
+                            .iter()
+                            .all(|pixel| pixel[3] == 0))
+                {
+                    continue;
+                }
+                if blank {
+                    blank = false;
+                } else {
+                    lay_over_rgba8(&self.over, &mut self.pixels);
+                }
             }
             if blank {
                 empty += 1;
