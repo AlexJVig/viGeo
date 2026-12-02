@@ -1,0 +1,151 @@
+# Neighboring charts
+
+`vigeo tile` takes several charts and makes one set of tiles of them:
+
+```sh
+vigeo tile "Washington SEC.tif" "New York SEC.tif" out/both.pmtiles
+```
+
+![The Washington and New York sectionals in one set of tiles](neighbors/washington-and-new-york.png)
+
+The Washington and New York sectionals as the merged tiles show them, at
+zoom 6. The hole in the ocean is where the Washington sheet has its inset
+map of Norfolk.
+
+## The rule
+
+1. Each chart is reprojected and cropped by itself, exactly as when it is
+   tiled alone.
+2. At full detail every pixel comes from one chart. Where two charts both
+   have a pixel, the chart named later wins. Nothing is mixed.
+3. Where the upper chart has no pixel, because the place is outside its
+   boundary or in one of its cut-outs, the lower chart shows.
+4. The lower zooms are averaged from the merged top zoom, as for one chart.
+5. The charts must have their full detail at the same zoom. A sectional
+   and a terminal area chart do not, and are refused with a message.
+
+GDAL merges rasters the same way. `gdal raster mosaic`, `gdalbuildvrt` and
+`gdalwarp` were tried on two small rasters: in all three the raster named
+later lies on top, and the one under it shows where the upper one is
+transparent.
+
+`lay_over_rgba8` in the `warp` crate lays one raster over another. The
+program calls it for each tile that more than one chart reaches.
+
+## Where the two sectionals meet
+
+The New York sectional's body ends at two printed border lines, on 40°N and
+on 77°W. The Washington sectional has no border on its north side. It runs
+on to the edge of its sheet, which lies between 40.20°N and 40.28°N. So the
+two overlap in a strip 25 to 30 km high, from 77°W to the east edge of the
+Washington sheet. At zoom 12 they have 15.5 million pixels in common.
+
+The two sheets are not the same picture there. Each is drawn by itself, and
+its names, numbers and symbols are set where they fit on that sheet. In 58
+percent of the pixels they share, the two charts show something else. So it
+matters which one is on top.
+
+![The seam near Harrisburg with New York on top](neighbors/harrisburg-new-york-on-top.png)
+
+**New York on top**, which is how the two are merged in the comparison. The
+picture is at zoom 11, around Harrisburg. The seam follows New York's two
+border lines: 77°W runs down the picture a third of the way in from the
+left, and 40°N runs across it near the bottom. The black corner at the top
+left is empty: it is north of the Washington sheet and west of New York's
+border.
+
+![The seam near Harrisburg with Washington on top](neighbors/harrisburg-washington-on-top.png)
+
+**Washington on top**, the other way. The same place, made from the two
+charts' own tiles. The seam now follows the north edge of the Washington
+sheet, which crosses the picture near the top, through Harrisburg.
+
+New York is on top because its seam lies on two round lines that the chart
+prints as its border. The edge of the Washington sheet is where the paper
+ends, and it cuts through whatever lies there.
+
+Either way, the seam shows in three things:
+
+- A name or a number that lies across the seam is cut, or stands twice,
+  once from each chart. "NAVY DEPOT" does, on the 77°W line of the first
+  picture.
+- New York's border line stays in the tiles, with its tick marks and its
+  degree labels. The inner half of the line is inside the chart's boundary.
+- A line that crosses the seam would have a step in it wherever the two
+  sheets draw the same ground a little apart. None stood out in the seam
+  tiles that were looked at, and it is not measured: see the end of this
+  page.
+
+## Memory
+
+A thread holds the part of a chart that a block of tiles needs. For a
+sectional that is about 2.5 MB, and the most a thread may hold is 4 MB. With
+two sectionals under one block it would be 5 MB. So the charts that reach a
+block share the 4 MB: where two sectionals overlap, each is held a quarter
+of the block at a time. A chart that does not reach a block holds nothing
+while that block is made.
+
+Without this the two sectionals held 259 MB on 16 threads, over the budget
+of 256 MB. With it they hold 204 to 217 MB, and 110 MB on 8 threads. One
+chart tiled alone comes out as before, to the byte.
+
+## Compared with GDAL
+
+```sh
+scripts/fetch-sample.sh washington new-york
+scripts/compare.sh washington+new-york
+```
+
+GDAL's side is made as for one chart, chart by chart:
+[comparison.md](comparison.md) has the setup. Each chart is reprojected to
+zoom 12's pixel grid and cropped to its own boundary. `gdal raster mosaic`
+then lays the two rasters over one another on that same grid, with New York
+named last. The merged raster is 33,024 by 33,792 pixels. `gdal raster
+tile` cuts it.
+
+viGeo also tiles each chart by itself in this run, for the first check
+below.
+
+| Check | Result |
+|---|---|
+| Structure | the same 14,950 tiles on both sides, over zooms 5 to 12 |
+| Pixels at full detail | 0 of 723,714,048 differ from GDAL's |
+| Pixels below full detail | 0.5 % differ, by at most 3 of 255, at zoom 6, where the threshold is 6 |
+| Averaging | GDAL's lower zooms are viGeo's average of GDAL's zoom above, but for means ending in one half |
+| Merging | 0 of 723,714,048 pixels are anything but New York's own tile laid over Washington's own |
+| Merging, the other way | laid over the other way, 8,976,581 pixels would differ, so the order is checked too |
+| Seam tiles | 66 tiles of zoom 12 show both charts, and none differs from GDAL's |
+| No gap | of 19,639,101 pixels in a box along the seam, none is empty |
+| No gap, checked | in a box beyond both charts, all 2,202,994 pixels are empty |
+| Snapshot | every tile's bytes, and the file's |
+| Memory | 208 MB on 16 threads, of a budget of 256 MB |
+
+The thresholds are the ones set for one chart. The checks of a chart's
+positions and of its boundary are passed over for the merged tiles: each
+chart has them in a run of its own. The New York sectional is the sixth
+chart of the sample set for that: [sample-set.md](sample-set.md).
+
+The box along the seam lies across the line on 40°N, from Washington's west
+border to near its east edge. The box beyond both charts lies north of the
+Washington sheet and west of New York's border.
+
+## Numbers
+
+The two sectionals give 14,950 tiles over zooms 5 to 12, 11,043 of them at
+zoom 12, in a file of 622 MB. Tiled alone they give 6,866 and 8,531. On a
+Mac with eight cores the merged run takes about 25 seconds.
+
+## Not covered yet
+
+- More than two charts. The program takes any number, and two have been
+  checked.
+- The order. It is the order the charts are named in. Choosing it by rule
+  belongs with the chart cycle (M12).
+- Charts of different scales, such as a terminal area chart over a
+  sectional.
+- How far apart the two sheets draw the same ground. Lines that cross the
+  seam look continuous within a few pixels at full detail. Four ways of
+  measuring it were tried and none gave a clear number, because the sheets
+  differ in so many pixels.
+- A name that is cut at the seam is not completed from the other chart.
+- A chart that crosses the 180° meridian.

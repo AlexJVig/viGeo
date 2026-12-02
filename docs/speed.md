@@ -53,6 +53,11 @@ held a quarter of the block at a time, or a sixteenth. With that the same
 run holds 92 MB. The four VFR charts of the sample set come out as before,
 to the byte.
 
+When several charts are merged, a thread holds a part of each chart that
+reaches its block. The charts that reach a block share the 4 MB, and a
+chart that does not reach it holds nothing meanwhile. Two sectionals
+merged hold 204 to 217 MB on 16 threads: [neighbors.md](neighbors.md).
+
 ## Memory
 
 The budget is **256 MB** for a sectional, by the program's own count, on any

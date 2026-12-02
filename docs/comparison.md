@@ -4,12 +4,14 @@ viGeo's tiles are checked against GDAL's on every change. This page says how
 both sides are set up, what the runs showed, and where the thresholds come
 from. The checks are in `crates/cli/tests/against_gdal.rs`.
 
-The comparison covers the five charts of the sample set, each cropped to its
+The comparison covers the six charts of the sample set, each cropped to its
 main body: every zoom from the chart's full detail down, nearest neighbor
 resampling at full detail and averaging below it, and PNG tiles packed into
 one PMTiles file. This page describes it on the Washington sectional,
 edition 99, whose full detail is zoom 12 and whose lowest zoom is 5.
-[sample-set.md](sample-set.md) has the results for the other four.
+[sample-set.md](sample-set.md) has the results for the other five. Two of
+the charts are also compared merged into one set of tiles:
+[neighbors.md](neighbors.md) has that.
 
 ## Running it
 
@@ -21,10 +23,12 @@ scripts/compare.sh washington
 `compare.sh` builds viGeo, has it write `out/compare/washington/vigeo.pmtiles`,
 has GDAL make its reference tiles in `out/compare/washington/gdal`, and runs
 the checks. With another chart's name it does the same for that chart:
-`point-barrow`, `hawaiian-islands` or `baltimore-washington-tac`. It needs
+`point-barrow`, `hawaiian-islands`, `baltimore-washington-tac`, `enr-l34`
+or `new-york`. With `washington+new-york` it merges those two. It needs
 cargo and a running Docker, and takes one to two and a half minutes a chart
 on a recent Mac. viGeo works on 16 threads in it, whatever the machine has: check 8
-says why. CI runs the same script in a "GDAL comparison" job for each chart.
+says why. CI runs the same script in a "GDAL comparison" job for each chart,
+and one for the two merged.
 
 GDAL is version 3.13.3 with PROJ 9.8.1, from the container image
 `ghcr.io/osgeo/gdal:alpine-small-3.13.3`. On 2026-11-28 that tag's digest
@@ -47,8 +51,9 @@ this.
 | Blank tiles | written | not written (`--skip-blank`) |
 | Tile size | 256 pixels | 256 pixels |
 | Crop | none | the chart's boundary, a pixel kept when its center is inside |
+| Several charts | | each reprojected and cropped by itself, then laid over one another with `gdal raster mosaic` |
 
-Five of these need a word.
+Five of these need a word. [neighbors.md](neighbors.md) has the last one.
 
 **Positions.** `gdal raster tile` always interpolates positions within an
 eighth of a pixel. The number is fixed in its code, and the command has no
@@ -322,11 +327,22 @@ number of threads, so nothing else in the comparison changes with it.
 - Measured: 195 MB held at most, on 16 threads.
 - Threshold: 256 MB, and the run must have been made on 16 threads.
 
+### 9. Merging
+
+For two charts merged into one set of tiles, checks 2 to 5 and 8 are made
+on the merged tiles, against GDAL's own merging of the same charts. Checks
+1 and 7 belong to one chart and are passed over, because each chart has
+them in a run of its own. Three checks of the merging take their place: the
+merged tiles must be each chart's own tiles laid over one another, the
+tiles along the seam must be GDAL's, and no pixel along the seam may be
+empty. [neighbors.md](neighbors.md) has them, with their results.
+
 ### The checks, checked
 
 A comparison that cannot fail proves nothing. So every run also repeats
 three of the checks with one side moved by one pixel, and requires them to
-fail.
+fail. A run for merged charts repeats the merging check with the charts
+laid over one another the other way, and requires that to fail.
 
 - Position, with the chart laid one pixel too far east: every position is
   1.0 pixel from GDAL's, a million times the threshold.

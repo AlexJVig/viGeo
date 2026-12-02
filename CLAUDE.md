@@ -135,6 +135,30 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   `sample-chart-point-barrow-99`, `sample-chart-hawaiian-islands-99`,
   `sample-chart-baltimore-washington-tac-6` and `sample-chart-enr-l34-6`.
   The fetch script falls back to them. Ask again before any other upload.
+- Neighboring charts (M11), decided by the owner on 2026-12-02:
+  `vigeo tile <chart>... <output>` merges charts. Each chart is reprojected
+  and cropped by itself. Where charts overlap, each pixel of the top zoom
+  comes from one chart, with no blending: the chart named later lies on
+  top, as in GDAL. The lower zooms are averaged from the merged top zoom.
+  Charts whose full detail is at different zooms are refused with a
+  message.
+- The neighbor is the New York sectional, of the edition dated 10/29/2026.
+  It is the sixth chart of the sample set, with every check of its own. It
+  is cut at its two border lines, 77°W and 40°N, and the file's last
+  column, which is blank paper, is cut out.
+- The merged sample is `washington+new-york`, with New York on top. That
+  order is Claude's recommendation: the owner is to confirm it after
+  seeing both ways in pictures (`docs/neighbors.md`). GDAL's
+  reference for it is each chart reprojected and cropped as before, then
+  `gdal raster mosaic` on the same pixel grid, then tiled. The checks of
+  one chart's positions and boundary are passed over for it, and three
+  checks of the merging take their place. CI has a comparison job for the
+  New York chart and one for the pair.
+- The memory budget stays 256 MB for merged charts. The charts that reach
+  a block share what a thread may hold, and a chart that does not reach it
+  holds nothing meanwhile.
+- A copy of the FAA's New York zip on GitHub is wanted once the chart
+  passes. Ask again before uploading it.
 
 ## Commands
 
@@ -144,6 +168,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/fetch-sample.sh    # the sample charts into testdata/
     scripts/compare.sh         # both tile sets, then the GDAL comparison
     scripts/compare.sh <chart> # the same for another chart of the sample set
+    scripts/compare.sh washington+new-york    # two charts merged
     scripts/benchmark.sh       # viGeo against GDAL, time and memory
     cargo test --release --workspace -- --include-ignored    # real chart too
 
@@ -167,7 +192,9 @@ The last one needs the tiles that `scripts/compare.sh` leaves in
 3. Crop the legend and margins. (Since M8 this is done on each tile's
    pixels, right after step 4. See the owner decisions above.)
 4. Reproject from the chart's projection to the web map grid (Web Mercator).
-5. Cut tiles at the chart's full-detail zoom level.
+5. Cut tiles at the chart's full-detail zoom level. (Since M11, several
+   charts go through steps 1 to 5 each by itself, and a tile that more
+   than one reaches is theirs laid over one another.)
 6. Build the zoomed-out levels by downsampling.
 7. Pack everything into PMTiles.
 

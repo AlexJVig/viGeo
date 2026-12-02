@@ -1,7 +1,8 @@
 # The sample set
 
-viGeo is checked on five FAA charts, picked for extremes. All five are
-tiled, cropped and compared with GDAL on every change.
+viGeo is checked on six FAA charts. Five were picked for extremes, and the
+sixth because it is the Washington chart's neighbor. All six are tiled,
+cropped and compared with GDAL on every change.
 
 | Chart | Picked for | File |
 |---|---|---|
@@ -10,12 +11,14 @@ tiled, cropped and compared with GDAL on every change.
 | Hawaiian Islands sectional | the farthest south, and a sheet that lies turned | `Hawaiian Islands SEC.tif` |
 | Baltimore-Washington terminal area chart | twice the scale, 1:250,000 | `Baltimore-Washington TAC.tif` |
 | IFR enroute low chart L-34 | another kind of file | `ENR_L34.tif` |
+| New York sectional | Washington's neighbor to the north | `New York SEC.tif` |
 
 All are of the edition dated 10/29/2026. `scripts/fetch-sample.sh` fetches
-them from the FAA, each pinned by its checksum. The FAA's zip for each is
-also kept, unaltered, as a
+them from the FAA, each pinned by its checksum. The FAA's zip for each of
+the first five is also kept, unaltered, as a
 [release file](https://github.com/AlexJVig/viGeo/releases) on this repo,
-and the script falls back to that copy.
+and the script falls back to that copy. The New York sectional has no such
+copy yet.
 
 ## Results
 
@@ -23,19 +26,19 @@ and the script falls back to that copy.
 [comparison.md](comparison.md) for one chart. These are the results, each
 chart cropped to its body:
 
-| | Washington | Point Barrow | Hawaiian Islands | Terminal area | IFR low L-34 |
-|---|---|---|---|---|---|
-| Full-detail zoom | 12 | 11 | 12 | 13 | 12 |
-| Zooms | 5 to 12 | 4 to 11 | 5 to 12 | 7 to 13 | 5 to 12 |
-| Tiles | 6,866 | 9,650 | 2,863 | 3,886 | 4,661 |
-| PMTiles file | 244 MB | 326 MB | 59 MB | 147 MB | 59 MB |
-| Farthest position from GDAL's, in chart pixels | 2.6e-10 | 1.9e-10 | 1.5e-10 | 3.1e-10 | 1.0e-10 |
-| Pixels at full detail | 330,235,904 | 468,647,936 | 135,921,664 | 186,384,384 | 222,560,256 |
-| of which differ from GDAL's | 0 | 0 | 0 | 0 | 0 |
-| Pixels below that differ | 0.7 % | 0.8 % | 0.5 % | 1.0 % | 0.8 % |
-| by at most | 2 | 3 | 2 | 2 | 2 |
-| Chart pixels outside the boundary | 0 | 0 | 0 | 0 | 0 |
-| Memory on 16 threads | 197 MB | 174 MB | 167 MB | 158 MB | 161 MB |
+| | Washington | Point Barrow | Hawaiian Islands | Terminal area | IFR low L-34 | New York |
+|---|---|---|---|---|---|---|
+| Full-detail zoom | 12 | 11 | 12 | 13 | 12 | 12 |
+| Zooms | 5 to 12 | 4 to 11 | 5 to 12 | 7 to 13 | 5 to 12 | 5 to 12 |
+| Tiles | 6,866 | 9,650 | 2,863 | 3,886 | 4,661 | 8,531 |
+| PMTiles file | 244 MB | 326 MB | 59 MB | 147 MB | 59 MB | 393 MB |
+| Farthest position from GDAL's, in chart pixels | 2.6e-10 | 1.9e-10 | 1.5e-10 | 3.1e-10 | 1.0e-10 | 2.5e-10 |
+| Pixels at full detail | 330,235,904 | 468,647,936 | 135,921,664 | 186,384,384 | 222,560,256 | 412,942,336 |
+| of which differ from GDAL's | 0 | 0 | 0 | 0 | 0 | 0 |
+| Pixels below that differ | 0.7 % | 0.8 % | 0.5 % | 1.0 % | 0.8 % | 0.7 % |
+| by at most | 2 | 3 | 2 | 2 | 2 | 2 |
+| Chart pixels outside the boundary | 0 | 0 | 0 | 0 | 0 | 0 |
+| Memory on 16 threads | 197 MB | 174 MB | 167 MB | 158 MB | 161 MB | 175 MB |
 
 Both sides hold the same tiles for every chart. The thresholds are the ones
 set for the Washington chart, unchanged. The largest difference below full
@@ -78,6 +81,16 @@ scale bars above and below it. At the north-east end the frame steps in
 around an inset of the Boston area, which has a frame of its own and is
 left out. The chart is mostly white paper, so its tiles are small: 4,661 of
 them take as much room as the Hawaiian chart's 2,863.
+
+![The New York sectional, cropped](sample-set/new-york.png)
+
+**New York is Washington's neighbor to the north**, and is built like it,
+with a legend down the west side and tables along the bottom. Its west
+border line is on 77°W and its south one on 40°N. On the north and east it
+runs to the edge of the sheet. The file's last column is blank paper, one
+pixel wide, and is cut away. The sheet has no inset. It is in the sample
+set so that two charts that meet can be merged:
+[neighbors.md](neighbors.md) has that.
 
 [cropping.md](cropping.md) says how each boundary is written down.
 

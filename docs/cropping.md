@@ -170,7 +170,7 @@ the warper directly.
 
 ## Other charts
 
-The other four charts of the sample set have a boundary as well.
+The other five charts of the sample set have a boundary as well.
 [sample-set.md](sample-set.md) has a picture of each.
 
 - **Point Barrow sectional.** Built like Washington: a west limit on 157°W
@@ -196,6 +196,13 @@ The other four charts of the sample set have a boundary as well.
   and below the frame are left out too. Four of the sides lie along a row
   or a column of the file, within a pixel and a half, and the three at the
   step are slanted. Each side was measured at two places or more.
+- **New York sectional.** Built like Washington: a west limit on 77°W and a
+  south limit on 40°N, on the border lines. Each line was found within a
+  pixel of where the chart's georeferencing puts the round value, at five
+  places along it. On the north and east the chart runs to the edge of the
+  file. The file's last column is blank paper in every row, and one cut-out
+  takes it away: its inner side runs a twentieth of a pixel inside the
+  column before it, in pieces of 600 pixels. The sheet has no inset.
 
 ### Long sides in pieces
 
@@ -212,5 +219,7 @@ cut chart away. The check with places measured on the sheet caught it.
 
 ## Not covered yet
 
-- Where two neighboring charts overlap (M11).
 - A boundary given by the user.
+
+Where two neighboring charts overlap, each is cropped to its own boundary,
+and one is laid over the other: [neighbors.md](neighbors.md).

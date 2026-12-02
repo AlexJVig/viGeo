@@ -16,7 +16,7 @@ that others can take the ones they need and build further.
 Early work. viGeo can read a chart, report on it, crop it to the chart's
 main body, and cut it into PNG map tiles on all the machine's cores, from
 full detail down through the zoomed-out levels, packed into one PMTiles
-file.
+file. It can merge neighboring charts into one set of tiles.
 [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
@@ -41,12 +41,24 @@ has pictures.
 An FAA chart file shows the whole printed sheet: the chart, a legend,
 tables and notes around it, and sometimes an inset map printed over it. A
 chart that viGeo knows by its file's name is cropped to its main body, and
-the tiles are transparent everywhere else. So far it knows five charts: the
-Washington, Point Barrow and Hawaiian Islands sectionals, the
+the tiles are transparent everywhere else. So far it knows six charts: the
+Washington, New York, Point Barrow and Hawaiian Islands sectionals, the
 Baltimore-Washington terminal area chart and the IFR enroute low chart
 L-34. Any other file is tiled whole.
 [docs/cropping.md](docs/cropping.md) has pictures, and says what is left
 out.
+
+Several charts of one scale can be tiled into one set of tiles:
+
+```sh
+cargo run --release -p vigeo -- tile "testdata/Washington/Washington SEC.tif" \
+    "testdata/New_York/New York SEC.tif" out/both.pmtiles
+```
+
+Each chart is reprojected and cropped by itself. Where two overlap, every
+pixel comes from one of them, the one named later, and nothing is mixed.
+[docs/neighbors.md](docs/neighbors.md) has pictures of the seam between the
+Washington and New York sectionals.
 
 The sample sectional gives 6866 tiles over zooms 5 to 12, 5039 of them at
 zoom 12, in a file of 244 MB. On a Mac with eight cores that takes 14
@@ -61,7 +73,9 @@ two hold the same 6866 tiles. At zoom 12 not one of 330 million pixels
 differs. Below it, 0.7 percent of the pixels differ, by at most 2 of 255:
 GDAL takes some means that end in exactly one half down, and viGeo takes
 them all up. [docs/comparison.md](docs/comparison.md) has the setup and the
-numbers.
+numbers. The Washington and New York sectionals merged are compared the
+same way, with GDAL's own merging of the two: both hold the same 14,950
+tiles, and at zoom 12 not one of 724 million pixels differs.
 
 `vigeo info` prints a chart's size, projection parameters, origin, pixel
 size, corner coordinates and color table or colors. The lines it shares with GDAL's
@@ -174,10 +188,10 @@ from the FAA (about 58 MB), checks the chart file against its SHA-256 and
 unpacks it into `testdata/Washington`. It needs bash, curl and unzip, and no
 account or key. Git ignores `testdata/`: chart files are never committed.
 
-With no name the script fetches the whole sample set, 200 MB in all: the
-Washington, Point Barrow and Hawaiian Islands sectionals, the
+With no name the script fetches the whole sample set, 290 MB in all: the
+Washington, New York, Point Barrow and Hawaiian Islands sectionals, the
 Baltimore-Washington terminal area chart, and the IFR enroute low chart
-L-34. All five are tiled, cropped and compared with GDAL on every change.
+L-34. All six are tiled, cropped and compared with GDAL on every change.
 [docs/sample-set.md](docs/sample-set.md) has a picture of each chart and
 the results.
 
@@ -186,10 +200,10 @@ belong to that one edition, so the script fetches exactly that one. The FAA
 replaces the chart every 56 days. On 2026-11-28 it still served the edition
 before the current one but not the one before that, so it may stop serving
 edition 99 when edition 101 comes out, about 02/18/2027. The FAA's file for
-each of the five charts is therefore also kept, unaltered, as a
-[release file](https://github.com/AlexJVig/viGeo/releases) on this repo,
-and the script falls back to that copy. The FAA has said that its digital
-products are in the public domain.
+every chart but the New York sectional is therefore also kept, unaltered,
+as a [release file](https://github.com/AlexJVig/viGeo/releases) on this
+repo, and the script falls back to that copy. The FAA has said that its
+digital products are in the public domain.
 
 ## Speed and memory
 
@@ -226,8 +240,8 @@ This has viGeo write its PMTiles file and GDAL cut its reference tiles for
 a sample chart, and compares them: positions, the set of tiles, every
 pixel, the crop boundary, viGeo's own earlier output, and the memory it
 held. It also moves viGeo's side by one pixel and requires the comparison
-to fail. CI runs it for five charts on every change, each in a job of its
-own.
+to fail. CI runs it for six charts and for two of them merged, on every
+change, each in a job of its own.
 [docs/comparison.md](docs/comparison.md) describes the setup, the results
 and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`
 make GDAL's side on their own.

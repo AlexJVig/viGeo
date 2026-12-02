@@ -5,6 +5,109 @@ been released yet.
 
 ## Unreleased
 
+### M11 Neighboring charts
+
+Added
+
+- `vigeo tile <file>... <output>` takes several charts and makes one set of
+  tiles of them. Each chart is reprojected and cropped by itself. Where
+  charts overlap, each pixel of the top zoom comes from one chart, the one
+  named later, and nothing is mixed. The lower zooms are averaged from the
+  merged top zoom.
+- Charts whose full detail is at different zooms are refused, with a
+  message that names them and their zooms.
+- `lay_over_rgba8` in `warp`, which lays one raster of red, green, blue and
+  alpha pixels over another.
+- The New York sectional as the sixth chart of the sample set, with a crop
+  boundary in `charts.txt`, reference positions, a snapshot, measured
+  places on the sheet, GDAL's report and a picture.
+- `scripts/gdal-tiles.sh` takes several charts, each with its own boundary,
+  and merges them with `gdal raster mosaic` before it cuts tiles.
+- `scripts/compare.sh washington+new-york` compares the two sectionals
+  merged, with GDAL's own merging of them. Four checks are new for merged
+  charts: the merged tiles are each chart's own tiles laid over one
+  another, the tiles along the seam are GDAL's, no pixel along the seam is
+  empty, and two pictures of the seam show the tiles.
+- CI runs the comparison for the New York chart and for the pair, each in a
+  job of its own.
+- `docs/neighbors.md`, with pictures of the seam both ways.
+
+Changed
+
+- The charts that reach a block of tiles share what a thread may hold of
+  them, and a chart that does not reach a block holds nothing while it is
+  made. One chart tiled alone is as before.
+- What goes wrong with one of several charts is told with that chart's
+  name.
+- Each snapshot file's heading names its own chart. They all named the
+  Washington sectional.
+
+Decided, by the owner on 2026-12-02
+
+- The neighbor is the New York sectional.
+- The chart named later lies on top, as in GDAL.
+- Charts of different full detail are refused. A terminal area chart over a
+  sectional is for later.
+- New York joins the sample set, with every check of its own.
+- CI gets a job for New York and one for the pair.
+- The memory budget stays 256 MB for a merged run.
+- A copy of the FAA's New York zip on GitHub is wanted, and is to be asked
+  for again before the upload.
+
+Not decided yet
+
+- Which of the two sectionals lies on top. New York does, for now: its
+  seam lies on its two border lines, 40°N and 77°W. `docs/neighbors.md`
+  shows both ways. The owner asked to see them before it is fixed.
+
+Verified, on edition 10/29/2026 of both charts
+
+- New York alone passes all 14 checks: 8,531 tiles over zooms 5 to 12, 393
+  MB. No pixel of 412,942,336 differs from GDAL's at zoom 12. Positions
+  agree within 2.5e-10 of a chart pixel. No chart pixel lies outside the
+  boundary, and each part of the boundary moved by one pixel is noticed.
+  It holds 175 MB on 16 threads.
+- The two merged: the same 14,950 tiles as GDAL over zooms 5 to 12, in a
+  file of 622 MB. No pixel of 723,714,048 differs at zoom 12. Below it 0.5
+  percent differ, by at most 3 of 255, at zoom 6, where the threshold is 6.
+- Not one merged pixel of zoom 12 is anything but New York's own tile laid
+  over Washington's own. Laid over the other way, 8,976,581 pixels would
+  differ, and the check notices it.
+- 66 tiles of zoom 12 show both charts, and none differs from GDAL's.
+- Of 19,639,101 pixels in a box along the seam, none is empty. In a box
+  beyond both charts, all 2,202,994 are.
+- The merged run holds 204 to 217 MB on 16 threads, and takes about 25
+  seconds on a Mac with eight cores.
+- The other five charts' tiles and files did not change.
+- GDAL's three ways of merging were tried on two small rasters:
+  `gdal raster mosaic`, `gdalbuildvrt` and `gdalwarp` all put the raster
+  named later on top.
+- CI is not checked: nothing of this milestone is pushed yet.
+
+Found
+
+- The two sheets are not the same picture where they overlap. They share
+  15.5 million pixels of zoom 12, and show something else in 58 percent of
+  them, because each sheet sets its names, numbers and symbols by itself.
+  So the order of the charts shows in the tiles.
+- The two sectionals merged first held 259 MB on 16 threads, over the
+  budget. A thread held a block's part of both charts, and kept the part
+  of a chart that later blocks did not reach.
+- The New York file's last column is blank paper, one pixel wide, in every
+  row.
+- How far apart the two sheets draw the same ground was to be measured,
+  and is not. Four ways were tried: the colors of a square around an
+  airport, the yellow tint of towns, the black lines, and matching towns
+  one by one. None gave a clear number, because the sheets differ in so
+  many pixels. Lines that cross the seam look continuous within a few
+  pixels in the seam tiles that were looked at.
+
+Not in this milestone
+
+- More than two charts checked, the order chosen by rule (M12), charts of
+  different scales, a name cut at the seam completed from the other chart,
+  and a chart that crosses the 180° meridian.
+
 ### M10 Sample set
 
 This milestone went in two parts, by the owner's choice: the survey and the
