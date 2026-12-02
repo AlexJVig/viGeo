@@ -51,6 +51,7 @@ mod tests {
                 lookup: "vfr/tac/chart?geoname=Some-Where".to_string(),
                 zip: "Some-Where_TAC".to_string(),
             }),
+            sheet: None,
             boundary: Boundary::default(),
         };
         assert_eq!(

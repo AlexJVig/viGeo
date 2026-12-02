@@ -13,6 +13,16 @@
 #       part of the address of the FAA's lookup service that names the
 #       chart. The second is the name of the zip file the chart comes
 #       in, without the ending. A chart has one such line at most.
+#   sheet
+#       The file the boundary was measured on: its width and its height in
+#       pixels, and then where its four corners lie, the upper left, the
+#       upper right, the lower right and the lower left, each a longitude
+#       and a latitude. A comma stands after the size and between the
+#       corners. A corner is the outer corner of the pixel there. A
+#       boundary is used for later editions too, and holds only while the
+#       FAA lays the sheet out the same. A file of another size, or with a
+#       corner more than 0.00001 degrees from its place here, is taken as
+#       a sign that it has not. A chart has one such line at most.
 #   west, south, east, north
 #       A limit, as a longitude or a latitude in degrees. A side that has no
 #       line here is left as the file has it.
@@ -35,6 +45,8 @@
 
 chart Washington SEC
 served vfr/sectional/chart?geoname=Washington Washington
+# The file of edition 99, dated 10/29/2026.
+sheet 16708 12341, -79.948223 40.201384, -71.651166 40.220961, -71.878819 35.516572, -79.685202 35.498088
 # The body's printed border lines lie on these two round values. Each line
 # is two pixels wide, and the limit runs down its middle.
 west -79
@@ -61,6 +73,8 @@ cutout -73.0573 37.7786, -72.7552 37.7734, -72.4532 37.7674, -72.1511 37.7607, -
 
 chart Point Barrow SEC
 served vfr/sectional/chart?geoname=Point_Barrow Point_Barrow
+# The file of edition 99, dated 10/29/2026.
+sheet 16576 12363, -159.615402 72.062452, -139.126237 72.100669, -141.074739 67.455746, -157.524602 67.424918
 # The body's printed border lines lie on these two round values, as on the
 # Washington sectional. Each is two pixels wide.
 west -157
@@ -82,6 +96,8 @@ cutout -157.80049 72.17383, -157.78594 72.14272, -157.54383 72.15320, -157.30145
 
 chart Hawaiian Islands SEC
 served vfr/sectional/chart?geoname=Hawaiian_Islands Hawaiian_Islands
+# The file of edition 99, dated 10/29/2026.
+sheet 20186 16370, -161.757034 23.964896, -153.361574 23.967888, -153.537925 17.712519, -161.575634 17.709658
 # The sheet lies turned by 34 degrees in the file, so no side of the body
 # follows a line of longitude or latitude. The body is the tinted rectangle,
 # with a legend at each end and notes along one side. These are its north,
@@ -91,6 +107,8 @@ body -159.72903 23.61729, -159.59212 23.53519, -159.45537 23.45298, -159.31878 2
 
 chart Baltimore-Washington TAC
 served vfr/tac/chart?geoname=Baltimore-Washington Baltimore-Washington_TAC
+# The file of edition 6, dated 10/29/2026.
+sheet 12077 8829, -78.743661 39.826172, -75.741074 39.831073, -75.771943 38.138611, -78.703721 38.133825
 # The body has a black frame on all four sides, which is a rectangle on the
 # sheet and does not follow lines of longitude and latitude. The frame's
 # line is two pixels wide, and the body runs down its middle. These are its
@@ -102,6 +120,8 @@ chart ENR_L34
 # The lookup answers with every low chart of the United States, and this
 # one is picked from them by its zip file's name.
 served enroute/chart?geoname=US&seriesType=low enr_l34
+# The file of edition 6, dated 10/29/2026.
+sheet 24000 8000, -78.890337 38.383348, -72.918638 43.781602, -70.568860 42.198650, -76.587527 36.913193
 # The IFR enroute low altitude chart L-34. It lies turned in the file, by
 # 62 degrees against its projection, and its body has a black frame, nine
 # pixels wide, with strips of scale bars above and below. At the north-east end the frame steps in
@@ -113,6 +133,8 @@ body -78.76920 38.38343, -78.67784 38.47491, -78.58625 38.56632, -78.49443 38.65
 
 chart New York SEC
 served vfr/sectional/chart?geoname=New_York New_York
+# The file of edition 99, dated 10/29/2026.
+sheet 17885 12377, -78.136657 44.177558, -68.650280 44.212927, -68.968441 39.500778, -77.755847 39.468085
 # The body's printed border lines lie on these two round values, with their
 # tick marks on the outside. The sheet has no inset.
 west -77

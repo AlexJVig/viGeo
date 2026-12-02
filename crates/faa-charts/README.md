@@ -1,8 +1,8 @@
 # vigeo-faa-charts
 
 What [viGeo](https://github.com/AlexJVig/viGeo) knows about FAA raster
-charts. So far that is their crop boundaries, and where the FAA serves
-them.
+charts. So far that is their crop boundaries, where the FAA serves them,
+and what file each boundary was measured on.
 
 An FAA chart file shows more than the chart: a legend, tables and notes
 around it, and sometimes an inset map printed over it. A boundary says which
@@ -25,6 +25,16 @@ lookup service names the chart, and what the zip file it comes in is
 called. `Served::lookup_address` gives the address that answers with the
 edition in effect, and `Served::short_name` a name for the chart made of
 the zip file's. The crate only holds these words too. It fetches nothing.
+
+A chart's `sheet` line says what file its boundary was measured on: the
+file's width and height in pixels, and the longitude and latitude of its
+four corners. A boundary is used for later editions of the chart as well,
+and holds only while the FAA lays the sheet out the same. `Sheet::same_as`
+says whether another file has the same size and lies in the same place, to
+about a meter. A file that does not is a sign that the sheet was laid out
+anew, and that the boundary is to be looked at again. A file that does may
+still have an inset in another place. The crate does not read a file: the
+caller gives it the file's size and corners.
 
 Six charts are listed so far: the Washington, New York, Point Barrow and
 Hawaiian Islands sectionals, the Baltimore-Washington terminal area chart,

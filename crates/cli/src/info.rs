@@ -216,6 +216,7 @@ mod tests {
         let chart = Chart {
             name: "Somewhere SEC".to_string(),
             served: None,
+            sheet: None,
             boundary: Boundary {
                 west: Some(-79.0),
                 north: Some(40.5),

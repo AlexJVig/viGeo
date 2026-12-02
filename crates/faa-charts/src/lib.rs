@@ -6,7 +6,9 @@
 //! the chart's main body is georeferenced. A [`Boundary`] says which part
 //! of a file is that body. A [`Served`] says how to ask the FAA for the
 //! chart's edition in effect. The crate asks nothing itself: it has no
-//! network code.
+//! network code. A [`Sheet`] says how large the file was that the boundary
+//! was measured on, and where it lay, so that a later edition's file can be
+//! held against it.
 //!
 //! The charts are kept in `charts.txt`, which is built into the crate and
 //! explains its own format. [`chart_named`] finds a chart by the name of
@@ -33,6 +35,8 @@ pub struct Chart {
     pub name: String,
     /// Where the FAA serves the chart, if the list says.
     pub served: Option<Served>,
+    /// The file the boundary was measured on, if the list says.
+    pub sheet: Option<Sheet>,
     pub boundary: Boundary,
 }
 
@@ -65,6 +69,70 @@ impl Served {
     /// example `baltimore-washington-tac`.
     pub fn short_name(&self) -> String {
         self.zip.to_ascii_lowercase().replace('_', "-")
+    }
+}
+
+/// The file a chart's boundary was measured on: how large it is, and where
+/// it lies.
+///
+/// A boundary is measured on one edition of a chart and used for the later
+/// ones. That holds only while the FAA lays the sheet out the same. A file
+/// of another size, or one whose corners lie elsewhere, is a sign that it
+/// has not, and that the boundary is to be looked at again. The same size
+/// and place do not prove that the boundary holds: an inset can move within
+/// a sheet.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Sheet {
+    /// The file's width in pixels.
+    pub width: u32,
+    /// The file's height in pixels.
+    pub height: u32,
+    /// Where the file's four corners lie: the upper left, the upper right,
+    /// the lower right and the lower left, each as `[longitude, latitude]`.
+    /// A corner is the outer corner of the pixel there, not its center.
+    pub corners: [[f64; 2]; 4],
+}
+
+impl Sheet {
+    /// How far a corner may lie from where it was measured and still count
+    /// as the same place, in degrees of longitude and of latitude. That is
+    /// about a meter on the ground, or less.
+    pub const TOLERANCE: f64 = 0.00001;
+
+    /// Whether another file has this one's size and lies in the same place.
+    pub fn same_as(&self, other: &Sheet) -> bool {
+        self.width == other.width
+            && self.height == other.height
+            && self.farthest_corner(other) <= Self::TOLERANCE
+    }
+
+    /// The farthest that a corner of another file lies from the same corner
+    /// of this one, in degrees, with longitude and latitude each taken by
+    /// itself. Infinite if a corner has no place.
+    pub fn farthest_corner(&self, other: &Sheet) -> f64 {
+        let mut farthest = 0.0f64;
+        for (here, there) in self.corners.iter().zip(&other.corners) {
+            for (a, b) in here.iter().zip(there) {
+                let apart = (a - b).abs();
+                if !apart.is_finite() {
+                    return f64::INFINITY;
+                }
+                farthest = farthest.max(apart);
+            }
+        }
+        farthest
+    }
+}
+
+/// The sheet as its line in `charts.txt`, with the corners to a millionth of
+/// a degree.
+impl fmt::Display for Sheet {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "sheet {} {}", self.width, self.height)?;
+        for [longitude, latitude] in &self.corners {
+            write!(f, ", {longitude:.6} {latitude:.6}")?;
+        }
+        Ok(())
     }
 }
 
@@ -154,6 +222,7 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
             charts.push(Chart {
                 name: rest.to_string(),
                 served: None,
+                sheet: None,
                 boundary: Boundary::default(),
             });
             continue;
@@ -165,6 +234,13 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
             let served = served(rest).map_err(fail)?;
             if chart.served.replace(served).is_some() {
                 return Err(fail("where it is served is given twice".to_string()));
+            }
+            continue;
+        }
+        if word == "sheet" {
+            let sheet = sheet(rest).map_err(fail)?;
+            if chart.sheet.replace(sheet).is_some() {
+                return Err(fail("the sheet is given twice".to_string()));
             }
             continue;
         }
@@ -242,6 +318,33 @@ fn served(text: &str) -> Result<Served, String> {
     })
 }
 
+/// The file a boundary was measured on: its width and height in pixels,
+/// then its four corners, with commas between the parts.
+fn sheet(text: &str) -> Result<Sheet, String> {
+    let needs = "\"sheet\" needs a width and a height, then four corners";
+    let (size, places) = text.split_once(',').ok_or(needs)?;
+    let mut words = size.split_whitespace();
+    let (Some(width), Some(height), None) = (words.next(), words.next(), words.next()) else {
+        return Err(needs.to_string());
+    };
+    let pixels = |text: &str| match text.parse::<u32>() {
+        Ok(pixels) if pixels > 0 => Ok(pixels),
+        _ => Err(format!("\"{text}\" is not a number of pixels")),
+    };
+    let (width, height) = (pixels(width)?, pixels(height)?);
+    if places.split(',').count() != 4 {
+        return Err(needs.to_string());
+    }
+    let corners: [[f64; 2]; 4] = corners(places, "sheet")?
+        .try_into()
+        .map_err(|_| needs.to_string())?;
+    Ok(Sheet {
+        width,
+        height,
+        corners,
+    })
+}
+
 /// One number of degrees, no farther from zero than `most`.
 fn number(text: &str, most: f64) -> Result<f64, String> {
     match text.parse::<f64>() {
@@ -277,7 +380,7 @@ fn corners(text: &str, what: &str) -> Result<Vec<[f64; 2]>, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Boundary, Chart, Served, chart_named, charts, parse};
+    use super::{Boundary, Chart, Served, Sheet, chart_named, charts, parse};
 
     #[test]
     fn the_built_in_list_has_the_washington_sectional() {
@@ -378,6 +481,79 @@ mod tests {
     }
 
     #[test]
+    fn every_built_in_chart_says_what_sheet_its_boundary_was_measured_on() {
+        for chart in charts() {
+            let sheet = chart.sheet.as_ref().expect(&chart.name);
+            // The line that the sheet is written back as reads as the same
+            // sheet.
+            let text = format!("chart A\n{sheet}");
+            let read = parse(&text).unwrap()[0].sheet.clone().unwrap();
+            assert!(sheet.same_as(&read), "{}", chart.name);
+            assert!(sheet.farthest_corner(&read) < 1e-6, "{}", chart.name);
+        }
+        let sheet = chart_named("Washington SEC").unwrap().sheet.unwrap();
+        assert_eq!((sheet.width, sheet.height), (16708, 12341));
+    }
+
+    #[test]
+    fn a_sheet_of_another_size_or_place_is_not_the_same() {
+        let sheet = Sheet {
+            width: 16708,
+            height: 12341,
+            corners: [[-79.9, 40.2], [-71.6, 40.2], [-71.8, 35.5], [-79.6, 35.4]],
+        };
+        assert!(sheet.same_as(&sheet));
+        assert_eq!(sheet.farthest_corner(&sheet), 0.0);
+
+        // One pixel wider, and one pixel less high.
+        let mut other = sheet.clone();
+        other.width += 1;
+        assert!(!sheet.same_as(&other));
+        let mut other = sheet.clone();
+        other.height -= 1;
+        assert!(!sheet.same_as(&other));
+
+        // Each corner by itself, east and north, by less than the tolerance
+        // and by more. A pixel of a sectional is about 0.0004 degrees.
+        for corner in 0..4 {
+            for axis in 0..2 {
+                let mut other = sheet.clone();
+                other.corners[corner][axis] += Sheet::TOLERANCE / 2.0;
+                assert!(sheet.same_as(&other), "corner {corner}, axis {axis}");
+                other.corners[corner][axis] -= Sheet::TOLERANCE * 3.0;
+                assert!(!sheet.same_as(&other), "corner {corner}, axis {axis}");
+                assert!(other.same_as(&other));
+            }
+        }
+
+        // A corner that has no place is no place to agree with.
+        let mut other = sheet.clone();
+        other.corners[2][1] = f64::NAN;
+        assert_eq!(sheet.farthest_corner(&other), f64::INFINITY);
+        assert!(!sheet.same_as(&other));
+        assert!(!other.same_as(&sheet));
+    }
+
+    #[test]
+    fn a_sheet_is_written_as_its_line_in_the_list() {
+        let sheet = Sheet {
+            width: 300,
+            height: 200,
+            corners: [
+                [-79.5, 40.25],
+                [-71.0, 40.0],
+                [-71.1234564, 35.5],
+                [-79.0, 35.0],
+            ],
+        };
+        assert_eq!(
+            sheet.to_string(),
+            "sheet 300 200, -79.500000 40.250000, -71.000000 40.000000, \
+             -71.123456 35.500000, -79.000000 35.000000"
+        );
+    }
+
+    #[test]
     fn every_built_in_chart_has_a_boundary_that_crops() {
         let charts = charts();
         assert!(!charts.is_empty());
@@ -403,6 +579,7 @@ mod tests {
 chart First One
   west -10.5
 served kind/chart?geoname=One  One_1
+sheet 300 200, -11 61, -9 61 , -9 59,-11 59
 north 60
 
 chart Second
@@ -419,6 +596,11 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
                         lookup: "kind/chart?geoname=One".to_string(),
                         zip: "One_1".to_string(),
                     }),
+                    sheet: Some(Sheet {
+                        width: 300,
+                        height: 200,
+                        corners: [[-11.0, 61.0], [-9.0, 61.0], [-9.0, 59.0], [-11.0, 59.0]],
+                    }),
                     boundary: Boundary {
                         west: Some(-10.5),
                         north: Some(60.0),
@@ -428,6 +610,7 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
                 Chart {
                     name: "Second".to_string(),
                     served: None,
+                    sheet: None,
                     boundary: Boundary {
                         body: Some(vec![[10.0, 20.0], [30.0, 20.0], [30.0, 40.0], [10.0, 40.0]]),
                         cutouts: vec![
@@ -482,6 +665,42 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
             ("chart A\nserved ab c", 2, "no question mark"),
             ("chart A\nserved a?b c/d", 2, "more than letters"),
             ("chart A\nserved a?b c\nserved a?b c", 3, "given twice"),
+            ("sheet 3 2, 1 2, 3 4, 5 6, 7 8", 1, "before any chart"),
+            ("chart A\nsheet 3 2", 2, "needs a width and a height"),
+            ("chart A\nsheet 3, 1 2, 3 4, 5 6, 7 8", 2, "needs a width"),
+            (
+                "chart A\nsheet 3 2 1, 1 2, 3 4, 5 6, 7 8",
+                2,
+                "needs a width",
+            ),
+            ("chart A\nsheet 3 2, 1 2, 3 4, 5 6", 2, "four corners"),
+            (
+                "chart A\nsheet 3 2, 1 2, 3 4, 5 6, 7 8, 9 10",
+                2,
+                "four corners",
+            ),
+            (
+                "chart A\nsheet 0 2, 1 2, 3 4, 5 6, 7 8",
+                2,
+                "not a number of pixels",
+            ),
+            (
+                "chart A\nsheet 3 -2, 1 2, 3 4, 5 6, 7 8",
+                2,
+                "not a number of pixels",
+            ),
+            (
+                "chart A\nsheet 3 2.5, 1 2, 3 4, 5 6, 7 8",
+                2,
+                "not a number of pixels",
+            ),
+            ("chart A\nsheet 3 2, 1 2, 3 4, 5 6, 7 x", 2, "not a number"),
+            ("chart A\nsheet 3 2, 1 2, 3 4, 5 6, 7 95", 2, "outside"),
+            (
+                "chart A\nsheet 3 2, 1 2, 3 4, 5 6, 7 8\nsheet 3 2, 1 2, 3 4, 5 6, 7 8",
+                3,
+                "given twice",
+            ),
         ];
         for (text, line, part) in cases {
             let error = parse(text).expect_err(text);
