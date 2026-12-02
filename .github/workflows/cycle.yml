@@ -1,0 +1,195 @@
+name: Chart cycle
+
+# Tiles the edition in effect of every chart viGeo has a crop boundary for,
+# compares each with GDAL, and publishes the tiles as a release with a
+# manifest: docs/chart-cycle.md. If one chart's comparison fails, nothing is
+# published.
+#
+# So far it runs by hand only, from the Actions page, and it publishes only
+# when it is asked to. It has no schedule yet.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tiles as a release, if every chart passes
+        type: boolean
+        default: false
+      fail-on-purpose:
+        description: Make the comparison fail, to show that it blocks publishing
+        type: boolean
+        default: false
+
+# One run at a time, so that two runs cannot publish the same set.
+concurrency:
+  group: chart-cycle
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Ask the FAA for the editions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      charts: ${{ steps.editions.outputs.charts }}
+      cycle: ${{ steps.editions.outputs.cycle }}
+      new: ${{ steps.published.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # rust-toolchain.toml names the version and the components.
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      # "vigeo charts" lists the charts, and the FAA's lookup service gives
+      # each one's edition in effect and its address.
+      - name: Ask the FAA
+        run: scripts/cycle-look.sh
+
+      - name: Pass the charts on to the other jobs
+        id: editions
+        run: |
+          echo "charts=$(jq --compact-output '[.charts[].name]' out/current/editions.json)" >> "${GITHUB_OUTPUT}"
+          echo "cycle=$(jq --raw-output '.cycle' out/current/editions.json)" >> "${GITHUB_OUTPUT}"
+
+      # The set that was published last is the newest release whose tag
+      # starts with "charts-". Its manifest says which editions it holds.
+      - name: Hold the editions against what is published
+        id: published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release list --limit 100 --exclude-drafts --json tagName,publishedAt \
+            --jq '[.[] | select(.tagName | startswith("charts-"))] | sort_by(.publishedAt) | last | .tagName // empty')"
+          if [[ -n "${tag}" ]]; then
+            echo "The set published last is ${tag}."
+            gh release download "${tag}" --pattern manifest.json --dir out/published
+            scripts/cycle-new.sh out/published/manifest.json | tee out/new.txt
+          else
+            echo "No set is published yet."
+            scripts/cycle-new.sh | tee out/new.txt
+          fi
+          tail -n 1 out/new.txt >> "${GITHUB_OUTPUT}"
+
+      - name: Keep the FAA's answers for the other jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: editions
+          path: out/current/editions.json
+          retention-days: 1
+          if-no-files-found: error
+
+  chart:
+    name: Tile and compare, ${{ matrix.chart }}
+    needs: look
+    # A run on a schedule has nothing to do when nothing is new. A run by
+    # hand tiles and compares in any case.
+    if: github.event_name != 'schedule' || needs.look.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    # A sectional takes about five minutes. The limit is for a run that
+    # hangs.
+    timeout-minutes: 45
+    strategy:
+      # One chart's result says nothing about another's, so all of them run.
+      fail-fast: false
+      matrix:
+        chart: ${{ fromJSON(needs.look.outputs.charts) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      - name: Take the FAA's answers
+        uses: actions/download-artifact@v8
+        with:
+          name: editions
+          path: out/current
+
+      # The chart comes from the FAA. GDAL runs from its pinned container
+      # image, which Docker pulls here. With the comparison made to fail on
+      # purpose, this step fails and leaves no tiles.
+      - name: Fetch the chart, tile it and compare with GDAL
+        env:
+          CHART: ${{ matrix.chart }}
+          VIGEO_FAIL_ON_PURPOSE: ${{ inputs.fail-on-purpose && '1' || '' }}
+        run: scripts/cycle-chart.sh "${CHART}"
+
+      # The tiles are PNG files already, so they are kept as they are.
+      - name: Keep the tiles for publishing
+        uses: actions/upload-artifact@v7
+        with:
+          name: tiles-${{ matrix.chart }}
+          path: out/current/tiles
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  publish:
+    name: Publish the set
+    needs: [look, chart]
+    # Only if every chart's job passed: one failed comparison blocks the
+    # whole set. And only when the run was asked to publish.
+    if: >-
+      success() && needs.chart.result == 'success'
+      && (github.event_name == 'schedule' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The one job that may write to the repo's releases.
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CYCLE: ${{ needs.look.outputs.cycle }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Take the FAA's answers
+        uses: actions/download-artifact@v8
+        with:
+          name: editions
+          path: out/current
+
+      - name: Take every chart's tiles
+        uses: actions/download-artifact@v8
+        with:
+          pattern: tiles-*
+          path: out/current/tiles
+          merge-multiple: true
+
+      # Every chart must be there, in the edition the FAA named, and every
+      # file must be the one its chart's job described.
+      - name: Check that the set is complete and write its manifest
+        run: scripts/cycle-manifest.sh
+
+      # A set that is made again within one cycle gets a number after the
+      # date.
+      - name: Name the release
+        run: |
+          tag="charts-${CYCLE}"
+          number=1
+          while gh release view "${tag}" >/dev/null 2>&1; do
+            number=$((number + 1))
+            tag="charts-${CYCLE}-${number}"
+          done
+          echo "TAG=${tag}" >> "${GITHUB_ENV}"
+
+      # The release is a draft, which nobody else sees, until every file is
+      # in it.
+      - name: Publish
+        run: |
+          gh release create "${TAG}" --draft --latest=false --target "${GITHUB_SHA}" \
+            --title "FAA charts as map tiles, cycle of ${CYCLE}" \
+            --notes-file out/current/notes.md
+          gh release upload "${TAG}" out/current/tiles/*.pmtiles out/current/tiles/manifest.json
+          gh release edit "${TAG}" --draft=false --latest=false
+          echo "Published as ${TAG}." >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Remove a release that was not finished
+        if: failure() && env.TAG != ''
+        run: |
+          if [[ "$(gh release view "${TAG}" --json isDraft --jq '.isDraft' 2>/dev/null)" == "true" ]]; then
+            gh release delete "${TAG}" --yes
+          fi
