@@ -136,11 +136,14 @@ fn look_at(file: &Path, grid: &TileGrid) -> Result<Found, Box<dyn Error>> {
 /// `files` are the rasters, of which a later one lies over an earlier one.
 /// `threads` is the number of threads to work with, or `None` for one for
 /// every core the system gives this program, up to [`MOST_THREADS`].
+/// `texts` are more for a PMTiles file's metadata, after the name: keys and
+/// their texts, in order. A folder of tiles has no place for them.
 pub fn run(
     files: &[&Path],
     output: &Path,
     tile_size: u32,
     threads: Option<usize>,
+    texts: &[(&str, &str)],
 ) -> Result<(), Box<dyn Error>> {
     let started = Instant::now();
     let as_pmtiles = output
@@ -158,6 +161,12 @@ pub fn run(
         }
         None
     } else {
+        if let Some((key, _)) = texts.first() {
+            return Err(format!(
+                "a folder of tiles has no metadata for the {key}: name an output that ends in .pmtiles"
+            )
+            .into());
+        }
         Some(TileFolder::create(output)?)
     };
 
@@ -274,7 +283,11 @@ pub fn run(
             let description = Description {
                 tile_type: TileType::Png,
                 bounds: Bounds::new(corners[0][0], corners[0][1], corners[1][0], corners[1][1]),
-                metadata: vec![("name".to_string(), name)],
+                metadata: [("name", name.as_str())]
+                    .iter()
+                    .chain(texts)
+                    .map(|(key, text)| (key.to_string(), text.to_string()))
+                    .collect(),
             };
             let scratch = scratch_beside(output);
             let result = File::create_new(output)

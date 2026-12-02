@@ -417,3 +417,55 @@ fn a_number_of_threads_that_is_none_is_refused() {
         assert!(!output.exists());
     }
 }
+
+#[test]
+fn the_texts_that_are_given_go_into_the_files_metadata() {
+    let folder = folder("metadata");
+    let chart = chart(&folder, "little.tif", 300, 300);
+    // The metadata as a reader that shares no code with viGeo's writer
+    // gives it.
+    let metadata = |file: &Path| {
+        pmtiles::PmTilesReader::new_with_path(file)
+            .unwrap()
+            .get_metadata()
+            .unwrap()
+    };
+
+    let output = folder.join("out.pmtiles");
+    tile(
+        &chart,
+        &output,
+        &[
+            "--attribution",
+            "The FAA",
+            "--description",
+            "Edition 99 of \"little\".",
+        ],
+    );
+    assert_eq!(
+        metadata(&output),
+        r#"{"name":"little","description":"Edition 99 of \"little\".","attribution":"The FAA"}"#
+    );
+
+    // Without them the file holds the name alone, as it always did.
+    let plain = folder.join("plain.pmtiles");
+    tile(&chart, &plain, &[]);
+    assert_eq!(metadata(&plain), r#"{"name":"little"}"#);
+
+    // A folder of tiles has no metadata, so a text for one is refused.
+    let tiles = folder.join("tiles");
+    let run = vigeo(&[
+        "tile",
+        chart.to_str().unwrap(),
+        tiles.to_str().unwrap(),
+        "--attribution",
+        "The FAA",
+    ]);
+    assert_eq!(run.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&run.stderr).contains("no metadata for the attribution"),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    assert!(!tiles.exists());
+}

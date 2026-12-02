@@ -1,0 +1,48 @@
+//! `vigeo charts`: the list a script fetches the charts by.
+
+use std::process::Command;
+
+#[test]
+fn every_chart_is_listed_with_its_four_parts() {
+    let run = Command::new(env!("CARGO_BIN_EXE_vigeo"))
+        .arg("charts")
+        .output()
+        .unwrap();
+    assert!(run.status.success());
+    assert!(run.stderr.is_empty());
+    let list = String::from_utf8(run.stdout).unwrap();
+    let lines: Vec<Vec<&str>> = list
+        .lines()
+        .map(|line| line.split('\t').collect())
+        .collect();
+    assert_eq!(lines.len(), 6);
+    assert_eq!(
+        lines[0],
+        [
+            "washington",
+            "Washington SEC.tif",
+            "Washington",
+            "https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff"
+        ]
+    );
+    for line in &lines {
+        let [name, file, zip, address] = line[..] else {
+            panic!("{line:?} does not have four parts");
+        };
+        // The short name is used as a file name and in a command line.
+        assert!(
+            name.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'),
+            "{name}"
+        );
+        assert!(file.ends_with(".tif"), "{file}");
+        assert!(!zip.is_empty());
+        assert!(address.starts_with("https://external-api.faa.gov/apra/"));
+        assert!(address.ends_with("&edition=current&format=tiff"));
+    }
+    // No two charts share a short name.
+    let mut names: Vec<&str> = lines.iter().map(|line| line[0]).collect();
+    names.sort_unstable();
+    names.dedup();
+    assert_eq!(names.len(), lines.len());
+}
