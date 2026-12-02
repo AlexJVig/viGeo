@@ -161,6 +161,27 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   too, unaltered, since 2026-12-02, with the owner's go: tag
   `sample-chart-new-york-99`. The fetch script falls back to it. Ask
   again before any other upload.
+- The chart cycle (M12), decided by the owner on 2026-12-02. It goes in
+  two blocks: first the whole machine, for the six charts that have a
+  boundary, then the other 47 sectionals, in groups. A set of tiles is one
+  GitHub release for a chart cycle, `charts-<the edition's date>`, with one
+  PMTiles file for each chart and a manifest. There is no merged file yet.
+- A run asks the FAA for each chart's edition in effect, and publishes only
+  when one is newer than what is published, on the day it takes effect and
+  not before. Every chart is compared with GDAL, and if one fails, nothing
+  is published. A cycle run has no snapshot and no saved GDAL report:
+  GDAL's side is made fresh.
+- Each tile file's metadata and the manifest name the chart, its edition
+  and date and the FAA as the source, say "not for navigation" and what of
+  the sheet is left out, and give the address of the FAA's full sheet. That
+  is the answer to the FAA's line about keeping all notations.
+- The cycle's workflow is turned on in steps. It runs by hand only. Ask
+  before the first run that publishes, and ask again before adding the
+  schedule. Only its publishing job may write to the repo.
+- `VIGEO_EDITION=<folder>` compares another edition of a chart than the
+  pinned one, from `testdata/<folder>/`. Edition 98 of the Washington
+  sectional is in `testdata/edition-98/` for that. The owner allowed that
+  one download.
 
 ## Commands
 
@@ -172,6 +193,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/compare.sh <chart> # the same for another chart of the sample set
     scripts/compare.sh washington+new-york    # two charts merged
     scripts/benchmark.sh       # viGeo against GDAL, time and memory
+    scripts/cycle-look.sh      # the editions the FAA has in effect
+    scripts/cycle-chart.sh <chart>    # fetch one, tile it, compare it
+    scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
     cargo test --release --workspace -- --include-ignored    # real chart too
 
 The last one needs the tiles that `scripts/compare.sh` leaves in

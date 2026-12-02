@@ -16,7 +16,9 @@ that others can take the ones they need and build further.
 Early work. viGeo can read a chart, report on it, crop it to the chart's
 main body, and cut it into PNG map tiles on all the machine's cores, from
 full detail down through the zoomed-out levels, packed into one PMTiles
-file. It can merge neighboring charts into one set of tiles.
+file. It can merge neighboring charts into one set of tiles. A chart cycle
+that fetches, tiles, compares and publishes each new edition is built and
+runs by hand. It has published nothing yet.
 [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
@@ -229,6 +231,29 @@ were using, so take them as rough. GDAL interpolates most positions, and
 viGeo projects every one. [docs/speed.md](docs/speed.md) has the whole
 table, how the work is shared out between the threads, and where the time
 goes.
+
+## The chart cycle
+
+The FAA reissues its charts every 56 days. Four scripts and a workflow turn
+the edition in effect into a set of tile files:
+
+```sh
+scripts/cycle-look.sh             # asks the FAA which editions are in effect
+scripts/cycle-chart.sh washington # fetches one chart, tiles it, compares it with GDAL
+scripts/cycle-manifest.sh         # checks that the set is complete, writes its manifest
+```
+
+Every chart is compared with GDAL before anything is published, and one
+chart that fails keeps the whole set back. Each tile file says in its
+metadata which chart and edition it is, that it is not for navigation, what
+of the sheet is left out, and where the FAA's full sheet is. The manifest
+lists every file with its checksum, the FAA file it was made from and the
+comparison's result.
+
+`.github/workflows/cycle.yml` runs the same on GitHub and publishes a set
+as a release. So far it covers the six charts that have a crop boundary,
+it starts by hand only, and it has published nothing.
+[docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
 
 ## Comparing with GDAL
 

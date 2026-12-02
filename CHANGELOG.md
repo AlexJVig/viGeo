@@ -5,6 +5,148 @@ been released yet.
 
 ## Unreleased
 
+### M12 Chart cycle automation, first block
+
+The first of two blocks: the whole machine, for the six charts that have a
+crop boundary. The milestone is not finished. Its "done when" asks for a
+scheduled run that publishes a complete set, and so far the workflow starts
+by hand only and has not run on GitHub.
+
+Added
+
+- `served` lines in `charts.txt`, which say where the FAA serves a chart:
+  the question to its lookup service that names the chart, and the name of
+  the zip file the chart comes in. `Served` in `vigeo-faa-charts` gives the
+  lookup's address and a short name for the chart.
+- `vigeo charts`, which lists the charts that have a `served` line, one to
+  a line: short name, chart file, zip file, lookup address.
+- `vigeo tile --description <text> --attribution <text>`, which put a text
+  each into a PMTiles file's metadata. They are refused for a folder of
+  tiles, which has no metadata.
+- `scripts/cycle-look.sh`, which asks the FAA's lookup service for each
+  chart's edition in effect and writes the answers as one file.
+- `scripts/cycle-chart.sh <chart>`, which fetches a chart from the address
+  the FAA named, writes down its checksums, tiles it, compares the tiles
+  with GDAL's, and leaves the tile file with the chart's entry for the
+  manifest only if every check passed.
+- `scripts/cycle-manifest.sh`, which checks that a set is complete and
+  writes `manifest.json` and the words for the release. An incomplete set
+  fails and gets no manifest.
+- `scripts/cycle-new.sh`, which says whether the FAA has an edition in
+  effect that is not in the manifest published last.
+- `.github/workflows/cycle.yml`, which runs the scripts on GitHub, one job
+  for each chart, and publishes a set as a release named
+  `charts-<the edition's date>`. It starts by hand only, and publishes only
+  when it is asked to. Only its publishing job may write to the repo.
+- `VIGEO_EDITION=<folder>` for `scripts/compare.sh`, which compares another
+  edition of a chart than the pinned one, from `testdata/<folder>/`. GDAL's
+  reference positions are then made fresh, and the snapshot, the pictures
+  and the inset charts' positions are passed over.
+- `VIGEO_FAIL_ON_PURPOSE=1`, with which the pixel check holds viGeo's tiles
+  one pixel east and fails, to show that a failed comparison blocks
+  publishing.
+- `docs/chart-cycle.md`.
+
+Changed
+
+- `Chart` in `vigeo-faa-charts` has a new field, `served`.
+- A cycle's tile file says in its metadata which chart and edition it is,
+  that it is not for navigation, what of the sheet is left out, and where
+  the FAA's full sheet is. A file made by `vigeo tile` without the two new
+  options is the same bytes as before.
+
+Decided, by the owner on 2026-12-02
+
+- Two blocks, as in M10: the whole machine for the six charts that have a
+  boundary, then the other 47 sectionals, in groups. Other kinds of chart
+  are for later.
+- A set goes to one GitHub release for each chart cycle. Its files are for
+  download: a map page needs another host, which is M14's question.
+- One file for each chart, and no merged file yet.
+- A daily run asks the FAA for the editions in effect and publishes only
+  when one is newer than what is published, on the day it takes effect.
+- All or nothing: if one chart fails its comparison, nothing is published.
+- A cycle run makes GDAL's side fresh, and has no snapshot and no saved
+  GDAL report.
+- The tiles and the manifest name the chart, its edition and date and the
+  FAA as the source, say "not for navigation" and what is left out, and
+  give the address of the FAA's full sheet. That answers the FAA's line
+  about keeping all notations.
+- The workflow is turned on in steps: by hand only at first, then a first
+  run that publishes, then the schedule, each with the owner's go.
+- One download: edition 98 of the Washington sectional, kept out of git.
+
+Verified, on 2026-12-02 on a Mac
+
+- The four scripts ran for the six charts, in the editions in effect, which
+  are the sample set's: 99 of the four sectionals and 6 of the other two,
+  all dated 10/29/2026. Every chart passed every check, and the set is
+  complete: six files of 1.23 GB together, and a manifest.
+- Each of the six files holds the sample set's tiles byte for byte, with
+  the same directories. It differs from the sample set's file in its
+  metadata only.
+- The metadata, read back out of two of the files, has the name, the
+  description and the attribution.
+- With the comparison made to fail on purpose, the Hawaiian chart's step
+  failed, with 11.3 percent of the pixels at full detail differing. It left
+  no tile file, and the manifest script refused the set of the other five
+  and wrote nothing.
+- Edition 98 of the Washington sectional, tiled with the boundary measured
+  on edition 99, passes every check: the same 6,866 tiles on both sides, no
+  pixel differing at zoom 12, positions within 2.6e-10 of a chart pixel.
+  The two editions' files have the same size and position. In pictures the
+  south-west corner, two corners of the Norfolk cut-out and the north-east
+  corner look as they do on edition 99.
+- The fetching was tried from a zip file on the disk: a chart is unpacked
+  and stamped, a second run leaves it alone, and a missing zip file, a zip
+  file without the chart and an unknown chart's name each fail with a
+  message. The six charts themselves were on the disk already and were not
+  fetched again.
+- The FAA's server has a file at each of the six addresses its lookup
+  service gave, of the same length as the copy kept on this repo. Only the
+  headers were asked for.
+- `cycle-new.sh` says "new" with no manifest, with a manifest that has an
+  older edition of one chart, and with one that lacks a chart. It says "not
+  new" with a manifest of the same editions.
+- The sample set still passes: all six charts and the two merged, with
+  their snapshots unchanged.
+
+Found
+
+- The FAA's lookup service does not know which sectionals exist. It answers
+  for any name, with an address that may lead to nothing. For a terminal
+  area chart an unknown name gets no answer. For the IFR enroute charts one
+  question lists every zip file of a series.
+- It names a terminal area chart's zip file in capital letters, and the
+  FAA's server gives the file under that name too.
+- The comparison cannot see a sheet whose layout the FAA has changed. Both
+  sides are given the same boundary, so they would cut in the old place,
+  agree, and pass. A check that would notice is proposed and not built:
+  fail a chart whose file has another size or position than the edition its
+  boundary was measured on.
+- The plan said that a new edition has no measured places to check. It
+  has: the places are longitudes and latitudes, and that check runs in a
+  cycle too.
+- GitHub's documentation says that a scheduled workflow in a public repo is
+  turned off after 60 days without activity, and does not say what counts
+  as activity.
+
+Not checked
+
+- CI and the workflow on GitHub: nothing of this block is pushed.
+- How long a run takes on GitHub.
+- When the lookup service changes over to edition 100, which is dated
+  12/24/2026, and whether the boundaries hold on it.
+
+Not in this block
+
+- The other 47 sectionals. Their files together are about 16 GB, more than
+  the publishing job's disk holds at once, so it will have to take them one
+  at a time.
+- One merged file for a region and the rule for which chart lies on top,
+  the tile format and size, a host that a web page can read from, and a
+  chart that crosses the 180° meridian.
+
 ### M11 Neighboring charts
 
 Added
