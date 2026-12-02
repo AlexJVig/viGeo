@@ -53,12 +53,9 @@ Decided, by the owner on 2026-12-02
 - The memory budget stays 256 MB for a merged run.
 - A copy of the FAA's New York zip on GitHub is wanted, and is to be asked
   for again before the upload.
-
-Not decided yet
-
-- Which of the two sectionals lies on top. New York does, for now: its
-  seam lies on its two border lines, 40°N and 77°W. `docs/neighbors.md`
-  shows both ways. The owner asked to see them before it is fixed.
+- Of the two sectionals, New York lies on top. The owner chose it after
+  seeing both ways in pictures, which `docs/neighbors.md` has. Its seam
+  lies on New York's two border lines, 40°N and 77°W.
 
 Verified, on edition 10/29/2026 of both charts
 

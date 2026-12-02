@@ -146,9 +146,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   It is the sixth chart of the sample set, with every check of its own. It
   is cut at its two border lines, 77°W and 40°N, and the file's last
   column, which is blank paper, is cut out.
-- The merged sample is `washington+new-york`, with New York on top. That
-  order is Claude's recommendation: the owner is to confirm it after
-  seeing both ways in pictures (`docs/neighbors.md`). GDAL's
+- The merged sample is `washington+new-york`, with New York on top. The
+  owner chose that order on 2026-12-02, after seeing both ways in
+  pictures (`docs/neighbors.md`). GDAL's
   reference for it is each chart reprojected and cropped as before, then
   `gdal raster mosaic` on the same pixel grid, then tiled. The checks of
   one chart's positions and boundary are passed over for it, and three
