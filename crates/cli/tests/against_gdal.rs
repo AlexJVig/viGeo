@@ -17,16 +17,18 @@
 //! saved references belong to: a folder in `testdata/`, such as `current`
 //! for the edition the FAA serves now. `scripts/compare.sh` has GDAL make
 //! its side fresh for it, the reference positions too. Every comparison
-//! with GDAL is made, and the boundary and the memory are checked. The
-//! snapshot and the pictures are passed over: they are viGeo's earlier
-//! output for the pinned edition. `scripts/cycle-chart.sh` runs it so.
+//! with GDAL is made, and the boundary, the sheet and the memory are
+//! checked. The snapshot and the pictures are passed over: they are viGeo's
+//! earlier output for the pinned edition. `scripts/cycle-chart.sh` runs it
+//! so.
 //!
 //! `VIGEO_FAIL_ON_PURPOSE` holds viGeo's tiles against GDAL's one pixel too
 //! far east, so that the pixel comparison fails. It is there to show that
 //! a failed comparison blocks publishing.
 //!
 //! Four comparisons with GDAL 3.13.3, one with the chart's crop boundary,
-//! two with viGeo's own earlier output, and one check of its memory.
+//! one of the chart's file with the file that boundary was measured on, two
+//! with viGeo's own earlier output, and one check of its memory.
 //! `docs/comparison.md` says how both sides are set up and where the
 //! thresholds come from.
 //!
@@ -58,20 +60,29 @@
 //! viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes,
 //! through the `pmtiles` crate, which shares no code with viGeo's writer.
 //!
-//! 8. Memory. The run that made viGeo's file, on the most threads the
+//! 8. Sheet. The chart's file must have the size of the file its boundary
+//!    was measured on, and its four corners must lie in the same places, to
+//!    about a meter. A boundary is measured on one edition and used for the
+//!    later ones, and both sides of every other comparison are cut at the
+//!    same boundary. So this is the one check that can fail when the FAA
+//!    has laid a sheet out anew. It cannot see an inset that has moved
+//!    within a sheet of the same size and place.
+//!
+//! 9. Memory. The run that made viGeo's file, on the most threads the
 //!    program takes by itself, must have stayed under the memory budget.
 //!
-//! 9. Merging, for merged charts only. At the highest zoom the merged
-//!    tiles must be each chart's own tiles, the later chart's laid over the
-//!    earlier one's. The tiles that show both charts are counted, and none
-//!    of them may differ from GDAL's. And along the line where the charts
-//!    meet, no pixel may be empty.
+//! 10. Merging, for merged charts only. At the highest zoom the merged
+//!     tiles must be each chart's own tiles, the later chart's laid over
+//!     the earlier one's. The tiles that show both charts are counted, and
+//!     none of them may differ from GDAL's. And along the line where the
+//!     charts meet, no pixel may be empty.
 //!
 //! The comparisons are themselves checked: with viGeo's side moved by one
 //! pixel, the position comparison must fail, and the pixel comparison must
 //! fail at every zoom. With the boundary moved by one pixel, the boundary
-//! comparison must fail. With the charts laid over one another the other
-//! way, the merging comparison must fail.
+//! comparison must fail. With the file one pixel larger, or moved by one
+//! pixel, the sheet check must fail. With the charts laid over one another
+//! the other way, the merging comparison must fail.
 //!
 //! The chart and the tiles are not in the repo, so these tests only run on
 //! request. This makes both tile sets and then runs them:
@@ -94,6 +105,7 @@ use std::sync::LazyLock;
 
 use pmtiles::PmTilesReader;
 use vigeo_core::{GeoTransform, RasterSource};
+use vigeo_faa_charts::Sheet;
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_proj::{WebMercator, projection_for};
 use vigeo_warp::{Target, average_half_rgba8, lay_over_rgba8, source_positions};
@@ -1295,6 +1307,103 @@ fn a_boundary_one_pixel_tighter_is_noticed() {
         assert!(
             *outside > 0,
             "the boundary comparison passes with {what} moved by one pixel"
+        );
+    }
+}
+
+// Sheet
+
+/// A chart file's size and where its four corners lie, as a `sheet` line of
+/// `charts.txt` has them. `aside` and `down` move the file by so many of
+/// its own pixels, for the check of the check.
+fn sheet_of(chart: &Path, aside: f64, down: f64) -> Sheet {
+    let reader = GeoTiffReader::open(chart).unwrap();
+    let (width, height) = reader.size();
+    let geo_transform = reader.geo_transform().unwrap();
+    let projection = projection_for(reader.crs().unwrap()).unwrap();
+    let (w, h) = (f64::from(width), f64::from(height));
+    let mut corners = [[0.0, 0.0], [w, 0.0], [w, h], [0.0, h]].map(|[pixel, line]| {
+        let (x, y) = geo_transform.apply(pixel + aside, line + down);
+        [x, y]
+    });
+    projection.inverse(&mut corners);
+    Sheet {
+        width,
+        height,
+        corners,
+    }
+}
+
+/// The sheet the sample chart's boundary was measured on, as the chart list
+/// has it. A chart without one fails, with the line for this file.
+fn measured_sheet(file: &Sheet) -> Sheet {
+    let name = Path::new(sample().file).file_stem().unwrap();
+    let name = name.to_str().unwrap();
+    let chart = vigeo_faa_charts::chart_named(name).expect("the sample chart is listed");
+    chart.sheet.unwrap_or_else(|| {
+        panic!("{name} has no sheet line in charts.txt. This file's is:\n{file}")
+    })
+}
+
+#[test]
+#[ignore = "needs the chart: run scripts/compare.sh"]
+fn the_file_is_the_sheet_the_boundary_was_measured_on() {
+    if !one_chart("sheet") {
+        return;
+    }
+    let file = sheet_of(&sample_chart(), 0.0, 0.0);
+    let measured = measured_sheet(&file);
+    assert!(
+        measured.same_as(&file),
+        "sheet: the file is not the sheet the chart's boundary was measured on.\n  \
+         measured: {measured}\n  \
+         the file: {file}\n\
+         The FAA may have laid the sheet out anew. Look at the tiles along the \
+         boundary and at the insets. If the boundary holds, put the file's line \
+         in crates/faa-charts/charts.txt. If it does not, measure it again."
+    );
+    println!(
+        "sheet: {} by {} pixels, and no corner lies farther than {:.1e} of a degree from where the boundary was measured",
+        file.width,
+        file.height,
+        measured.farthest_corner(&file)
+    );
+}
+
+#[test]
+#[ignore = "needs the chart: run scripts/compare.sh"]
+fn a_sheet_one_pixel_larger_or_one_pixel_off_is_noticed() {
+    if !one_chart("sheet, one pixel off") {
+        return;
+    }
+    let chart = sample_chart();
+    let file = sheet_of(&chart, 0.0, 0.0);
+    let measured = measured_sheet(&file);
+    let mut wider = file.clone();
+    wider.width += 1;
+    let mut higher = file.clone();
+    higher.height += 1;
+    let cases = [
+        ("one pixel wider", wider),
+        ("one pixel higher", higher),
+        ("moved one pixel aside", sheet_of(&chart, 1.0, 0.0)),
+        ("moved one pixel down", sheet_of(&chart, 0.0, 1.0)),
+    ];
+    for (what, sheet) in cases {
+        if (sheet.width, sheet.height) == (measured.width, measured.height) {
+            println!(
+                "sheet: a file {what} has a corner {:.1e} of a degree off",
+                measured.farthest_corner(&sheet)
+            );
+        } else {
+            println!(
+                "sheet: a file {what} is {} by {} pixels",
+                sheet.width, sheet.height
+            );
+        }
+        assert!(
+            !measured.same_as(&sheet),
+            "the sheet check passes for a file {what}"
         );
     }
 }

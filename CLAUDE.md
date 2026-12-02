@@ -182,6 +182,13 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   chart is new. So ask before any run by hand that publishes, and before
   pushing a chart into the cycle. Only its publishing job may write to
   the repo.
+- The sheet check (M12), which the owner said to build on 2026-12-02: a
+  chart's file must have the size of the file its boundary was measured
+  on, and its four corners must lie in the same places, within 0.00001
+  degrees. `charts.txt` has a `sheet` line with those numbers for each
+  chart. A chart that fails keeps the set from being published until the
+  new sheet has been looked at. It cannot see an inset that moved within a
+  sheet of the same size and place. The tolerance is Claude's choice.
 - `VIGEO_EDITION=<folder>` compares another edition of a chart than the
   pinned one, from `testdata/<folder>/`. Edition 98 of the Washington
   sectional is in `testdata/edition-98/` for that. The owner allowed that

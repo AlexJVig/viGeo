@@ -105,6 +105,7 @@ the same address and with the same checksum, is not fetched again.
 | GDAL's lower zooms are viGeo's average of the zoom above | yes |
 | No chart pixel lies outside the boundary | yes |
 | The places measured on the sheet are cut away or kept | yes |
+| The file is the sheet the boundary was measured on | yes |
 | Memory stays within 256 MB on 16 threads | yes |
 | One side moved by one pixel makes a check fail | yes |
 | Snapshot of viGeo's earlier output | no: a new edition has none |
@@ -329,14 +330,29 @@ VIGEO_EDITION=edition-98 scripts/compare.sh washington
 So for this chart the boundary held over one change of edition. That is one
 chart and one pair of editions.
 
-**What the checks cannot see.** Every check compares viGeo with GDAL, and
-both are given the same boundary. If the FAA moved an inset on a sheet, or
-redrew a sheet with another outline, both sides would cut in the old place,
-agree with one another, and pass. The tiles would then show a piece of
-legend or inset, or miss a piece of chart. Nothing in the cycle looks at
-what is drawn. A check that would notice is proposed and not built: fail a
-chart whose file has another size or position than the edition its
-boundary was measured on.
+**What the comparison cannot see.** Every comparison is between viGeo and
+GDAL, and both are given the same boundary. If the FAA moved an inset on a
+sheet, or redrew a sheet with another outline, both sides would cut in the
+old place, agree with one another, and pass. The tiles would then show a
+piece of legend or inset, or miss a piece of chart.
+
+**The sheet check.** So one check holds the chart's file against the file
+its boundary was measured on. It must have the same size in pixels, and its
+four corners must lie in the same places, to about a meter. The chart list
+has those numbers for each chart, in a `sheet` line. A chart whose file
+differs fails, and with it the whole set, on every run, until somebody has
+looked at the new sheet. Then either the new file's line goes into the
+list, or the boundary is measured again. The failure names both files'
+numbers and says so. [comparison.md](comparison.md) has the check. It was
+built on 2026-12-02, when the owner said so, before a scheduled run could
+publish an edition that nobody had looked at.
+
+Edition 98 of the Washington sectional passes it: the file is 16708 by
+12341 pixels with its corners where edition 99's are.
+
+**It is a sign and no proof.** A sheet of the same size and in the same
+place can still have an inset in another place, or a legend that has
+grown. Nothing in the cycle looks at what is drawn.
 
 ## Tried here
 
@@ -471,7 +487,9 @@ was published.
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
   that date, and at what hour, is to be seen then.
-- **Whether a boundary holds on edition 100**, for all six charts.
+- **Whether a boundary holds on edition 100**, for all six charts. The
+  sheet check will say whether each file has the size and the place of the
+  edition its boundary was measured on, and no more than that.
 - **GitHub's rule on idle repos.** GitHub turns a scheduled workflow off in
   a public repo that has had no activity for 60 days, and sends a notice
   first. Its documentation does not say what counts as activity. A cycle is

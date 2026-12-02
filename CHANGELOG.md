@@ -50,10 +50,21 @@ Added
   one pixel east and fails, to show that a failed comparison blocks
   publishing.
 - `docs/chart-cycle.md`.
+- `sheet` lines in `charts.txt`, which say what file a chart's boundary was
+  measured on: its width and height in pixels, and the longitude and
+  latitude of its four corners. `Sheet` in `vigeo-faa-charts` holds them,
+  and `Sheet::same_as` says whether another file has the same size and lies
+  in the same place, to about a meter.
+- The sheet check, one more check of the comparison: the chart's file must
+  be the size and in the place of the file its boundary was measured on.
+  It runs for every chart, in the sample set and in the chart cycle. There
+  a chart that fails it keeps the set from being published. A second check
+  requires it to fail for a file one pixel larger or moved by one pixel.
+  The owner said to build it on 2026-12-02.
 
 Changed
 
-- `Chart` in `vigeo-faa-charts` has a new field, `served`.
+- `Chart` in `vigeo-faa-charts` has two new fields, `served` and `sheet`.
 - A cycle's tile file says in its metadata which chart and edition it is,
   that it is not for navigation, what of the sheet is left out, and where
   the FAA's full sheet is. A file made by `vigeo tile` without the two new
@@ -115,6 +126,15 @@ Verified, on 2026-12-02 on a Mac
   new" with a manifest of the same editions.
 - The sample set still passes: all six charts and the two merged, with
   their snapshots unchanged.
+- The sheet check passes for the six charts, each with no corner farther
+  than 4.6e-7 of a degree from its listed place, and for edition 98 of the
+  Washington sectional, whose file has the size and the place of edition
+  99's. With it, all seven comparisons pass, their snapshots unchanged, and
+  so do the 230 tests.
+- The sheet check fails for the New York sectional's file standing in for
+  the Washington sectional, and names both files' size and corners. It
+  fails for each chart's own file made one pixel wider or higher, or moved
+  by one pixel.
 
 Found
 
@@ -126,9 +146,9 @@ Found
   FAA's server gives the file under that name too.
 - The comparison cannot see a sheet whose layout the FAA has changed. Both
   sides are given the same boundary, so they would cut in the old place,
-  agree, and pass. A check that would notice is proposed and not built:
-  fail a chart whose file has another size or position than the edition its
-  boundary was measured on.
+  agree, and pass. The sheet check is there for that. It notices a file of
+  another size or in another place. It does not notice an inset that moved
+  within a sheet of the same size and place.
 - The plan said that a new edition has no measured places to check. It
   has: the places are longitudes and latitudes, and that check runs in a
   cycle too.
@@ -182,6 +202,7 @@ Fixed
 Not checked
 
 - A run on the schedule. None has happened yet.
+- The sheet check on GitHub, in CI and in a run of the cycle.
 - A run that is asked to publish with one chart failing and the others
   passing. The switch that makes a comparison fail does so for every
   chart.

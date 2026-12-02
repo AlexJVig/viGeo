@@ -267,10 +267,10 @@ scripts/compare.sh washington
 
 This has viGeo write its PMTiles file and GDAL cut its reference tiles for
 a sample chart, and compares them: positions, the set of tiles, every
-pixel, the crop boundary, viGeo's own earlier output, and the memory it
-held. It also moves viGeo's side by one pixel and requires the comparison
-to fail. CI runs it for six charts and for two of them merged, on every
-change, each in a job of its own.
+pixel, the crop boundary, the size and place of the chart's file, viGeo's
+own earlier output, and the memory it held. It also moves viGeo's side by
+one pixel and requires the comparison to fail. CI runs it for six charts
+and for two of them merged, on every change, each in a job of its own.
 [docs/comparison.md](docs/comparison.md) describes the setup, the results
 and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`
 make GDAL's side on their own.

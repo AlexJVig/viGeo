@@ -26,7 +26,7 @@ the checks. With another chart's name it does the same for that chart:
 `point-barrow`, `hawaiian-islands`, `baltimore-washington-tac`, `enr-l34`
 or `new-york`. With `washington+new-york` it merges those two. It needs
 cargo and a running Docker, and takes one to two and a half minutes a chart
-on a recent Mac. viGeo works on 16 threads in it, whatever the machine has: check 8
+on a recent Mac. viGeo works on 16 threads in it, whatever the machine has: check 9
 says why. CI runs the same script in a "GDAL comparison" job for each chart,
 and one for the two merged.
 
@@ -48,7 +48,10 @@ This takes the chart from `testdata/edition-98/washington/` and writes into
 `out/edition-98/washington/`. GDAL's reference positions are made fresh by
 `scripts/gdal-positions.sh`, as GDAL's tiles always are. The snapshot, the
 pictures and the positions of the inset charts are passed over. Every other
-check runs as it is, with the same thresholds. If the chart's folder holds
+check runs as it is, with the same thresholds. One of them, the sheet check,
+is there for this: it says whether the other edition's file is the size and
+in the place of the file the boundary was measured on. If the chart's folder
+holds
 an `edition.json` with a `description` or an `attribution`, viGeo's file
 gets those texts in its metadata. Merged charts are not compared this way.
 The chart cycle compares each chart's edition in effect like this:
@@ -336,7 +339,38 @@ pixel there is the mean of the zoom 12 pixels under it, and where it
 straddles the boundary it shows the ones that were kept. The comparison
 with GDAL covers them.
 
-### 8. Memory
+### 8. Sheet
+
+A boundary is measured on one edition of a chart and used for the later
+ones. Every other check gives viGeo and GDAL the same boundary. So if the
+FAA laid a sheet out anew, both sides would cut in the old place, agree,
+and pass. This check holds the chart's file against the file its boundary
+was measured on. The chart list describes that file in a `sheet` line: its
+width and height in pixels, and the longitude and latitude of its four
+corners.
+
+- Measured: 16708 by 12341 pixels, as listed, and no corner farther than
+  4.5e-7 of a degree from its listed place. That much comes from the list
+  giving its numbers to a millionth of a degree.
+- Threshold: the same size, and every corner within 0.00001 degrees of its
+  listed place, in longitude and in latitude. That is about a meter, a
+  fortieth of a sectional's pixel.
+
+For the pinned edition this holds the list against the file it was made
+from. The check is there for another edition. Edition 98 of the Washington
+sectional passes it with the same numbers as edition 99.
+
+The check was also tried on a file that is laid out otherwise: the New
+York sectional's file, standing in for the Washington sectional. It fails,
+and names both files' size and corners.
+
+A chart with no `sheet` line fails too, and the failure gives the line for
+its file. That is how a new chart gets its line.
+
+What it cannot see is anything that is drawn differently on a sheet of the
+same size and in the same place, such as an inset that has moved.
+
+### 9. Memory
 
 viGeo must stay under its memory budget while it tiles the chart: 256 MB,
 by its own count. [speed.md](speed.md) says where the number comes from and
@@ -351,11 +385,11 @@ number of threads, so nothing else in the comparison changes with it.
 - Measured: 195 MB held at most, on 16 threads.
 - Threshold: 256 MB, and the run must have been made on 16 threads.
 
-### 9. Merging
+### 10. Merging
 
-For two charts merged into one set of tiles, checks 2 to 5 and 8 are made
+For two charts merged into one set of tiles, checks 2 to 5 and 9 are made
 on the merged tiles, against GDAL's own merging of the same charts. Checks
-1 and 7 belong to one chart and are passed over, because each chart has
+1, 7 and 8 belong to one chart and are passed over, because each chart has
 them in a run of its own. Three checks of the merging take their place: the
 merged tiles must be each chart's own tiles laid over one another, the
 tiles along the seam must be GDAL's, and no pixel along the seam may be
@@ -364,7 +398,7 @@ empty. [neighbors.md](neighbors.md) has them, with their results.
 ### The checks, checked
 
 A comparison that cannot fail proves nothing. So every run also repeats
-three of the checks with one side moved by one pixel, and requires them to
+four of the checks with one side moved by one pixel, and requires them to
 fail. A run for merged charts repeats the merging check with the charts
 laid over one another the other way, and requires that to fail.
 
@@ -377,6 +411,10 @@ laid over one another the other way, and requires that to fail.
 - Boundary, with the boundary moved by one zoom 12 pixel: the west limit
   moved east leaves 15,672 chart pixels outside, the south limit moved
   north 20,749, and the cut-outs moved west 19,535.
+- Sheet, with the file one pixel wider, one pixel higher, or moved by one
+  of its own pixels aside or down: each must fail, and does. Moved aside,
+  a corner lies 5.0e-4 of a degree off, fifty times the threshold. Moved
+  down, 3.8e-4.
 
 ## GDAL as shipped
 
