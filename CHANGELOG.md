@@ -190,6 +190,10 @@ Verified, on GitHub on 2026-12-02, on commit a5fc909
   files.
 - A sixth run, with nothing ticked, found the published set and said that
   nothing is new. It published nothing more.
+- With the sheet check, on commit bd52eab, CI passed with all eight jobs,
+  and a seventh run of the cycle, with nothing ticked, passed for all six
+  charts with 20 checks each. The sheet check gave the same numbers on
+  GitHub's machines as on the Mac.
 
 Fixed
 
@@ -202,7 +206,7 @@ Fixed
 Not checked
 
 - A run on the schedule. None has happened yet.
-- The sheet check on GitHub, in CI and in a run of the cycle.
+- The sheet check on a new edition. Edition 100 is the first it will see.
 - A run that is asked to publish with one chart failing and the others
   passing. The switch that makes a comparison fail does so for every
   chart.

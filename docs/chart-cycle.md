@@ -380,9 +380,9 @@ and a missing zip file or one without the chart in it fails.
 
 ## On GitHub
 
-On 2026-12-02 the workflow ran six times on GitHub, started by hand. The
-fifth run published a set. The first two runs were on commit a5fc909, and
-the other four on a306405.
+On 2026-12-02 the workflow ran seven times on GitHub, started by hand. The
+fifth run published a set. The first two runs were on commit a5fc909, the
+next four on a306405, and the seventh on bd52eab.
 
 **The first run** took 4 minutes 36 seconds. The first job named the same
 six editions, found no set published, and called all six new. Each chart's
@@ -469,6 +469,12 @@ nothing is new: every chart is published in its edition in effect. That is
 the answer at which a run on the schedule would stop. A run by hand tiles
 and compares in any case, and all six charts passed again. Nothing more
 was published.
+
+**The seventh run** was the first with the sheet check, and had nothing
+ticked. It took 4 minutes 9 seconds. All six charts passed, each with 20
+checks now. The sheet check gave the numbers it gives on the Mac: each
+file has its listed size, and no corner lies farther than 4.6e-7 of a
+degree from its listed place. Nothing was published.
 
 ## Not checked yet
 
