@@ -18,10 +18,15 @@ pub struct Sample {
     pub positions: &'static str,
     /// The snapshot of viGeo's tiles, a file in this crate.
     pub snapshot: &'static str,
+    /// For charts that are merged: the names of their samples, in the order
+    /// they are given to `vigeo tile`, so the last one lies on top. The
+    /// folder, the file and the positions are then those samples' own.
+    pub parts: &'static [&'static str],
 }
 
-/// The sample charts that are tiled and compared.
-pub const SAMPLES: [Sample; 5] = [
+/// The sample charts that are tiled and compared, and after them the
+/// charts that are tiled into one set of tiles.
+pub const SAMPLES: [Sample; 7] = [
     Sample {
         name: "washington",
         folder: "Washington",
@@ -29,6 +34,7 @@ pub const SAMPLES: [Sample; 5] = [
         edition: 99,
         positions: include_str!("../reference/washington-ed99.positions.txt"),
         snapshot: "tests/reference/washington-ed99.tiles.txt",
+        parts: &[],
     },
     Sample {
         name: "point-barrow",
@@ -37,6 +43,7 @@ pub const SAMPLES: [Sample; 5] = [
         edition: 99,
         positions: include_str!("../reference/point-barrow-ed99.positions.txt"),
         snapshot: "tests/reference/point-barrow-ed99.tiles.txt",
+        parts: &[],
     },
     Sample {
         name: "hawaiian-islands",
@@ -45,6 +52,7 @@ pub const SAMPLES: [Sample; 5] = [
         edition: 99,
         positions: include_str!("../reference/hawaiian-islands-ed99.positions.txt"),
         snapshot: "tests/reference/hawaiian-islands-ed99.tiles.txt",
+        parts: &[],
     },
     Sample {
         name: "baltimore-washington-tac",
@@ -53,6 +61,7 @@ pub const SAMPLES: [Sample; 5] = [
         edition: 6,
         positions: include_str!("../reference/baltimore-washington-tac-ed6.positions.txt"),
         snapshot: "tests/reference/baltimore-washington-tac-ed6.tiles.txt",
+        parts: &[],
     },
     Sample {
         name: "enr-l34",
@@ -61,6 +70,25 @@ pub const SAMPLES: [Sample; 5] = [
         edition: 6,
         positions: include_str!("../reference/enr-l34-ed6.positions.txt"),
         snapshot: "tests/reference/enr-l34-ed6.tiles.txt",
+        parts: &[],
+    },
+    Sample {
+        name: "new-york",
+        folder: "New_York",
+        file: "New York SEC.tif",
+        edition: 99,
+        positions: include_str!("../reference/new-york-ed99.positions.txt"),
+        snapshot: "tests/reference/new-york-ed99.tiles.txt",
+        parts: &[],
+    },
+    Sample {
+        name: "washington+new-york",
+        folder: "",
+        file: "",
+        edition: 99,
+        positions: "",
+        snapshot: "tests/reference/washington-and-new-york-ed99.tiles.txt",
+        parts: &["washington", "new-york"],
     },
 ];
 
@@ -73,10 +101,15 @@ pub fn repo() -> PathBuf {
 /// names, as `scripts/compare.sh` sets it, or the Washington sectional.
 pub fn sample() -> &'static Sample {
     let name = std::env::var("VIGEO_SAMPLE").unwrap_or_else(|_| "washington".to_string());
+    sample_named(&name)
+}
+
+/// A sample by its name in the scripts.
+pub fn sample_named(name: &str) -> &'static Sample {
     SAMPLES
         .iter()
         .find(|sample| sample.name == name)
-        .unwrap_or_else(|| panic!("VIGEO_SAMPLE names {name}, which is not a sample chart"))
+        .unwrap_or_else(|| panic!("{name} is not a sample chart"))
 }
 
 /// A file in a sample's folder in `testdata/`. The saved references belong

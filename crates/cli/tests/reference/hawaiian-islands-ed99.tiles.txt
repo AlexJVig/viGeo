@@ -1,8 +1,8 @@
-# viGeo's tiles for the Washington sectional, edition 99, as "vigeo tile"
+# viGeo's tiles for the sample hawaiian-islands, edition 99, as "vigeo tile"
 # writes them with its defaults. One line per tile: zoom/column/row, then a
 # checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for
 # the PMTiles file as a whole: its length in bytes, then its checksum.
-# Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
+# Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh hawaiian-islands
 10/54/446 2407742e6dbe2438
 10/54/447 212e0f19e4ce3988
 10/54/448 5a660180b32d356f

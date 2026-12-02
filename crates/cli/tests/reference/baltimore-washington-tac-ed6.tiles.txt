@@ -1,8 +1,8 @@
-# viGeo's tiles for the Washington sectional, edition 99, as "vigeo tile"
+# viGeo's tiles for the sample baltimore-washington-tac, edition 6, as "vigeo tile"
 # writes them with its defaults. One line per tile: zoom/column/row, then a
 # checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for
 # the PMTiles file as a whole: its length in bytes, then its checksum.
-# Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
+# Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh baltimore-washington-tac
 10/289/388 76c8e13f544bd980
 10/289/389 3e4bd843cdbdbc54
 10/289/390 c8724038bba1dda3

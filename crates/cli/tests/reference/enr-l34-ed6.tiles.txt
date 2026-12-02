@@ -1,8 +1,8 @@
-# viGeo's tiles for the Washington sectional, edition 99, as "vigeo tile"
+# viGeo's tiles for the sample enr-l34, edition 6, as "vigeo tile"
 # writes them with its defaults. One line per tile: zoom/column/row, then a
 # checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for
 # the PMTiles file as a whole: its length in bytes, then its checksum.
-# Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
+# Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh enr-l34
 10/287/393 a841b3991fc137e7
 10/288/392 ec228adda0e345a6
 10/288/393 173fe0c79d052fc5

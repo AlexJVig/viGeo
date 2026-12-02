@@ -5,6 +5,14 @@
 //! Washington sectional alone and are passed over for another chart: the
 //! pictures of its zoom levels and of its corner.
 //!
+//! `VIGEO_SAMPLE` may also name charts that are merged into one set of
+//! tiles, as `washington+new-york`. The comparisons with GDAL's tiles, the
+//! snapshot and the memory check are then made on the merged tiles, against
+//! GDAL's own merging of the same charts. The checks of one chart's
+//! positions and boundary are passed over, because each chart has them in a
+//! run of its own, and three checks of the merging take their place. They
+//! are at the end of this list.
+//!
 //! Four comparisons with GDAL 3.13.3, one with the chart's crop boundary,
 //! two with viGeo's own earlier output, and one check of its memory.
 //! `docs/comparison.md` says how both sides are set up and where the
@@ -41,10 +49,17 @@
 //! 8. Memory. The run that made viGeo's file, on the most threads the
 //!    program takes by itself, must have stayed under the memory budget.
 //!
+//! 9. Merging, for merged charts only. At the highest zoom the merged
+//!    tiles must be each chart's own tiles, the later chart's laid over the
+//!    earlier one's. The tiles that show both charts are counted, and none
+//!    of them may differ from GDAL's. And along the line where the charts
+//!    meet, no pixel may be empty.
+//!
 //! The comparisons are themselves checked: with viGeo's side moved by one
 //! pixel, the position comparison must fail, and the pixel comparison must
 //! fail at every zoom. With the boundary moved by one pixel, the boundary
-//! comparison must fail.
+//! comparison must fail. With the charts laid over one another the other
+//! way, the merging comparison must fail.
 //!
 //! The chart and the tiles are not in the repo, so these tests only run on
 //! request. This makes both tile sets and then runs them:
@@ -69,9 +84,9 @@ use pmtiles::PmTilesReader;
 use vigeo_core::{GeoTransform, RasterSource};
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_proj::{WebMercator, projection_for};
-use vigeo_warp::{Target, average_half_rgba8, source_positions};
+use vigeo_warp::{Target, average_half_rgba8, lay_over_rgba8, source_positions};
 
-use common::{compare_folder, repo, sample, sample_chart};
+use common::{Sample, compare_folder, repo, sample, sample_chart, sample_named};
 
 /// The farthest viGeo's position for a point may lie from GDAL's, in chart
 /// pixels: a millionth of a pixel, which is 0.04 mm on the ground. The first
@@ -188,6 +203,17 @@ fn position_distances_on(
     (largest, smallest, place)
 }
 
+/// Whether the sample is one chart. A check that belongs to a chart by
+/// itself is passed over for charts that are merged: each of them has it in
+/// a run of its own.
+fn one_chart(check: &str) -> bool {
+    let one = sample().parts.is_empty();
+    if !one {
+        println!("{check}: passed over for merged charts, each has it in a run of its own");
+    }
+    one
+}
+
 fn chart_geo_transform() -> GeoTransform {
     GeoTiffReader::open(sample_chart())
         .unwrap()
@@ -198,6 +224,9 @@ fn chart_geo_transform() -> GeoTransform {
 #[test]
 #[ignore = "needs the Washington chart: run scripts/compare.sh"]
 fn positions_agree_with_gdal() {
+    if !one_chart("positions") {
+        return;
+    }
     let (largest, _, place) = position_distances(&chart_geo_transform());
     println!(
         "positions: the farthest from GDAL's is {largest:.3e} of a chart pixel, at {} {}",
@@ -212,6 +241,9 @@ fn positions_agree_with_gdal() {
 #[test]
 #[ignore = "needs the Washington chart: run scripts/compare.sh"]
 fn a_one_pixel_offset_in_position_fails() {
+    if !one_chart("positions, one pixel off") {
+        return;
+    }
     // The chart laid one pixel too far along its rows: east, for a chart
     // that does not lie turned.
     let geo_transform = chart_geo_transform();
@@ -324,8 +356,12 @@ fn tile_at(longitude: f64, latitude: f64, z: u8) -> (u32, u32) {
 }
 
 fn vigeo_file() -> VigeoFile {
-    let path = vigeo_path();
-    let reader = PmTilesReader::new_with_path(&path).unwrap();
+    pmtiles_file(&vigeo_path())
+}
+
+/// Any PMTiles file that viGeo wrote.
+fn pmtiles_file(path: &Path) -> VigeoFile {
+    let reader = PmTilesReader::new_with_path(path).unwrap();
     let header = reader.get_header();
     assert_eq!(header.tile_type, pmtiles::TileType::Png);
     assert_eq!(header.tile_compression, pmtiles::Compression::None);
@@ -353,7 +389,7 @@ fn vigeo_file() -> VigeoFile {
     // The file's own count of its tiles, at byte 72 of its header, shows
     // that none lies outside the area that was searched.
     let mut start = [0u8; 80];
-    fs::File::open(&path)
+    fs::File::open(path)
         .unwrap()
         .read_exact(&mut start)
         .unwrap();
@@ -877,6 +913,19 @@ fn file_checksum(path: &Path) -> (u64, u64) {
     }
 }
 
+/// The lines a snapshot file starts with: whose tiles it holds, and how it
+/// is read and remade.
+fn snapshot_heading(sample: &Sample) -> String {
+    format!(
+        "# viGeo's tiles for the sample {}, edition {}, as \"vigeo tile\"\n\
+         # writes them with its defaults. One line per tile: zoom/column/row, then a\n\
+         # checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for\n\
+         # the PMTiles file as a whole: its length in bytes, then its checksum.\n\
+         # Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh {}\n",
+        sample.name, sample.edition, sample.name
+    )
+}
+
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_same_tiles_as_the_snapshot() {
@@ -895,13 +944,7 @@ fn the_same_tiles_as_the_snapshot() {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(sample().snapshot);
 
     if std::env::var_os("VIGEO_REMAKE_SNAPSHOT").is_some() {
-        let mut text = String::from(
-            "# viGeo's tiles for the Washington sectional, edition 99, as \"vigeo tile\"\n\
-             # writes them with its defaults. One line per tile: zoom/column/row, then a\n\
-             # checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for\n\
-             # the PMTiles file as a whole: its length in bytes, then its checksum.\n\
-             # Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh\n",
-        );
+        let mut text = snapshot_heading(sample());
         for (tile, sum) in &now {
             writeln!(text, "{tile} {sum}").unwrap();
         }
@@ -1165,6 +1208,9 @@ static BOUNDARY: LazyLock<BoundaryCount> = LazyLock::new(|| {
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn no_pixel_of_the_chart_lies_outside_its_boundary() {
+    if !one_chart("boundary") {
+        return;
+    }
     let count = &*BOUNDARY;
     println!(
         "boundary: {} of {} chart pixels at the highest zoom lie outside it",
@@ -1180,6 +1226,9 @@ fn no_pixel_of_the_chart_lies_outside_its_boundary() {
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn a_boundary_one_pixel_tighter_is_noticed() {
+    if !one_chart("boundary, one pixel tighter") {
+        return;
+    }
     for (what, outside) in &BOUNDARY.outside_moved {
         println!("boundary: with {what} moved by one pixel, {outside} pixels lie outside");
         assert!(
@@ -1414,6 +1463,32 @@ const ENROUTE_CHART: [Place; 6] = [
     ("Washington National Airport", -77.037721, 38.851440),
 ];
 
+/// The same for the New York sectional, Washington's neighbor to the north.
+/// The points beside the border lines are eight chart pixels outside them,
+/// and the blank column is the file's last one.
+const NEW_YORK_NOT_CHART: [Place; 5] = [
+    ("the legend", -77.53715, 41.91106),
+    ("the margin below the chart", -73.33648, 39.83294),
+    ("the blank column at the east edge", -68.78497, 42.30832),
+    ("the paper west of the border line", -77.00409, 41.93186),
+    ("the paper south of the border line", -73.33745, 39.99772),
+];
+
+/// Eight chart pixels inside each border line, four pixels inside the east
+/// and north edges, and Harrisburg International Airport, which the
+/// Washington sectional shows too.
+const NEW_YORK_CHART: [Place; 5] = [
+    ("the chart inside the west border line", -76.99593, 41.93216),
+    (
+        "the chart inside the south border line",
+        -73.33748,
+        40.00382,
+    ),
+    ("the chart at the east edge", -68.78702, 42.30840),
+    ("the chart at the north edge", -73.36434, 44.29215),
+    ("Harrisburg International Airport", -76.762619, 40.193192),
+];
+
 /// A place on a sheet: what it is, its longitude and its latitude.
 type Place = (&'static str, f64, f64);
 
@@ -1426,6 +1501,7 @@ fn places() -> (&'static [Place], &'static [Place]) {
         "hawaiian-islands" => (&HAWAIIAN_ISLANDS_NOT_CHART, &HAWAIIAN_ISLANDS_CHART),
         "baltimore-washington-tac" => (&TERMINAL_AREA_NOT_CHART, &TERMINAL_AREA_CHART),
         "enr-l34" => (&ENROUTE_NOT_CHART, &ENROUTE_CHART),
+        "new-york" => (&NEW_YORK_NOT_CHART, &NEW_YORK_CHART),
         _ => (&[], &[]),
     }
 }
@@ -1433,6 +1509,9 @@ fn places() -> (&'static [Place], &'static [Place]) {
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_legend_the_margins_and_the_inset_are_gone() {
+    if !one_chart("places") {
+        return;
+    }
     let vigeo = vigeo_file();
     let top = vigeo.zooms.1;
     // Whether the pixel that holds a place shows chart.
@@ -1679,12 +1758,15 @@ fn the_pictures_of_the_crop_show_the_tiles() {
         .unwrap_or(lowest);
     let whole = match sample().name {
         "washington" => "docs/cropping/washington-cropped.png".to_string(),
+        name if !sample().parts.is_empty() => {
+            format!("docs/neighbors/{}.png", name.replace('+', "-and-"))
+        }
         name => format!("docs/sample-set/{name}.png"),
     };
     check_picture(
         &repo().join(whole),
         &picture_of_the_whole(&vigeo, z),
-        "the cropped chart",
+        "the whole of the tiles",
     );
     if sample().name == "washington" {
         check_picture(
@@ -1693,4 +1775,313 @@ fn the_pictures_of_the_crop_show_the_tiles() {
             "the south-west corner",
         );
     }
+}
+
+// Merged charts
+
+/// The two samples that are merged, the one that lies under the other
+/// first, or `None` when the tests are run for one chart.
+fn merged_charts(check: &str) -> Option<[&'static Sample; 2]> {
+    match sample().parts {
+        [] => {
+            println!("{check}: passed over, the sample is one chart");
+            None
+        }
+        [lower, upper] => Some([sample_named(lower), sample_named(upper)]),
+        parts => panic!("the checks of merging are written for two charts, not {parts:?}"),
+    }
+}
+
+/// One of the merged charts tiled by itself: the file `scripts/compare.sh`
+/// leaves beside the merged one. The chart must be of the edition the
+/// snapshot belongs to.
+fn own_file(chart: &Sample) -> VigeoFile {
+    common::file_of(chart, chart.file);
+    let path = compare_folder().join(format!("vigeo-{}.pmtiles", chart.name));
+    assert!(
+        path.is_file(),
+        "{} is missing: run scripts/compare.sh {}",
+        path.display(),
+        sample().name
+    );
+    pmtiles_file(&path)
+}
+
+/// The merged tiles of the highest zoom against each chart's own tiles.
+struct Merging {
+    /// The tiles of the highest zoom in the merged file.
+    tiles: usize,
+    /// The tiles only the merged file has, and those only a chart's own
+    /// file has.
+    only_merged: Vec<Address>,
+    only_own: Vec<Address>,
+    pixels: u64,
+    /// The pixels that are not what the charts' own tiles give, with the
+    /// chart named later laid over the other one.
+    different: u64,
+    /// The same with the charts laid over one another the other way.
+    different_the_other_way: u64,
+    /// The pixels that both charts have, and those of them in which the two
+    /// charts show something else.
+    in_both: u64,
+    in_both_and_unlike: u64,
+    /// The tiles that show both charts.
+    seam: Vec<Address>,
+}
+
+static MERGING: LazyLock<Merging> = LazyLock::new(|| {
+    let [lower, upper] = merged_charts("merging").expect("the sample is merged charts");
+    let merged = vigeo_file();
+    let top = merged.zooms.1;
+    let (lower, upper) = (own_file(lower), own_file(upper));
+    assert_eq!((lower.zooms.1, upper.zooms.1), (top, top));
+
+    let at_top = |file: &VigeoFile| -> BTreeSet<Address> {
+        let tiles = file.tiles.iter().filter(|tile| tile.0 == top);
+        tiles.copied().collect()
+    };
+    let (in_merged, in_lower, in_upper) = (at_top(&merged), at_top(&lower), at_top(&upper));
+    let own: BTreeSet<Address> = in_lower.union(&in_upper).copied().collect();
+    // A tile that a file does not have is empty.
+    let pixels_of = |file: &VigeoFile, tile: Address, whose: &str| -> Vec<u8> {
+        match file.tiles.contains(&tile) {
+            true => decode(&(file.read)(tile), &format!("{whose} {}", name(tile))),
+            false => vec![0u8; TILE * TILE * 4],
+        }
+    };
+
+    let mut count = Merging {
+        tiles: in_merged.len(),
+        only_merged: in_merged.difference(&own).copied().collect(),
+        only_own: own.difference(&in_merged).copied().collect(),
+        pixels: 0,
+        different: 0,
+        different_the_other_way: 0,
+        in_both: 0,
+        in_both_and_unlike: 0,
+        seam: Vec::new(),
+    };
+    for &tile in in_merged.union(&own) {
+        let ours = pixels_of(&merged, tile, "the merged");
+        let below = pixels_of(&lower, tile, "the lower chart's");
+        let above = pixels_of(&upper, tile, "the upper chart's");
+        let (mut from_above, mut from_below) = (false, false);
+        let pixels = ours.as_chunks::<4>().0.iter();
+        let charts = below
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(above.as_chunks::<4>().0);
+        for (ours, (below, above)) in pixels.zip(charts) {
+            // A pixel of the upper chart where it has one, and the lower
+            // chart's otherwise. The other way, the lower chart's first.
+            let expected = if above[3] != 0 { above } else { below };
+            let the_other_way = if below[3] != 0 { below } else { above };
+            count.pixels += 1;
+            count.different += u64::from(ours != expected);
+            count.different_the_other_way += u64::from(ours != the_other_way);
+            count.in_both += u64::from(above[3] != 0 && below[3] != 0);
+            count.in_both_and_unlike += u64::from(above[3] != 0 && below[3] != 0 && above != below);
+            from_above |= above[3] != 0;
+            from_below |= above[3] == 0 && below[3] != 0;
+        }
+        if from_above && from_below {
+            count.seam.push(tile);
+        }
+    }
+    count
+});
+
+#[test]
+#[ignore = "needs the merged tiles: run scripts/compare.sh washington+new-york"]
+fn merged_tiles_are_each_charts_own_tiles_laid_over_one_another() {
+    if merged_charts("merging").is_none() {
+        return;
+    }
+    let merging = &*MERGING;
+    println!(
+        "merging: {} tiles at the highest zoom, and {} of {} pixels are not the later chart's \
+         laid over the earlier one's",
+        merging.tiles, merging.different, merging.pixels
+    );
+    println!(
+        "merging: both charts have {} of the pixels, and show something else in {} of them; \
+         laid over the other way, {} pixels would differ",
+        merging.in_both, merging.in_both_and_unlike, merging.different_the_other_way
+    );
+    assert!(merging.tiles > 0, "there are no merged tiles");
+    assert!(
+        merging.only_merged.is_empty() && merging.only_own.is_empty(),
+        "only the merged file has {}, only a chart's own file has {}",
+        names(&merging.only_merged),
+        names(&merging.only_own)
+    );
+    assert_eq!(
+        merging.different, 0,
+        "the merged tiles are not the charts' own tiles laid over one another"
+    );
+    // The check is itself checked: the order of the charts must matter.
+    assert!(merging.in_both > 0, "the charts do not overlap");
+    assert!(
+        merging.different_the_other_way > 0,
+        "the merging comparison passes with the charts laid over the other way"
+    );
+}
+
+#[test]
+#[ignore = "needs both merged tile sets: run scripts/compare.sh washington+new-york"]
+fn the_tiles_along_the_seam_are_gdals() {
+    if merged_charts("seam").is_none() {
+        return;
+    }
+    let (merging, comparison) = (&*MERGING, &*COMPARISON);
+    let seam: BTreeSet<Address> = merging.seam.iter().copied().collect();
+    let differ: Vec<Address> = comparison
+        .tiles_that_differ
+        .iter()
+        .map(|(tile, _)| *tile)
+        .chain(comparison.only_vigeo.iter().copied())
+        .filter(|tile| seam.contains(tile))
+        .collect();
+    println!(
+        "seam: {} tiles of the highest zoom show both charts, and {} of them differ from GDAL's",
+        seam.len(),
+        differ.len()
+    );
+    assert!(!seam.is_empty(), "no tile shows both charts");
+    assert!(
+        differ.is_empty(),
+        "tiles along the seam differ from GDAL's: {}",
+        names(&differ)
+    );
+}
+
+/// A box of longitudes and latitudes along the seam of two merged charts,
+/// which they must fill, and one beyond both of them, which must be empty:
+/// west, south, east and north of each.
+///
+/// The Washington chart ends on the north at the edge of its sheet, a
+/// little above 40.2 N, and New York's south border line is on 40 N and its
+/// west one on 77 W. The first box lies across the line on 40 N, from
+/// Washington's west border to near its east edge. The second lies north of
+/// Washington's sheet and west of New York's border.
+fn seam_boxes() -> ([f64; 4], [f64; 4]) {
+    match sample().name {
+        "washington+new-york" => (
+            [-78.99, 39.90, -71.90, 40.15],
+            [-78.99, 40.30, -77.01, 40.40],
+        ),
+        name => panic!("no seam is written down for {name}"),
+    }
+}
+
+/// How many pixels of a zoom have their centers in a box of longitudes and
+/// latitudes, and how many of those are empty.
+fn pixels_in(file: &VigeoFile, z: u8, [west, south, east, north]: [f64; 4]) -> (u64, u64) {
+    let [left, top] = pixel_position(west, north, z);
+    let [right, bottom] = pixel_position(east, south, z);
+    // The pixels whose centers lie in the box.
+    let (first, last) = (
+        ((left - 0.5).ceil() as usize, (top - 0.5).ceil() as usize),
+        (
+            (right - 0.5).floor() as usize,
+            (bottom - 0.5).floor() as usize,
+        ),
+    );
+    let (mut pixels, mut empty) = (0u64, 0u64);
+    // A row of tiles at a time, so that little is held.
+    let mut line = first.1;
+    while line <= last.1 {
+        let lines = (TILE - line % TILE).min(last.1 - line + 1);
+        let strip = pixels_at(file, z, (first.0, line), (last.0 - first.0 + 1, lines));
+        for pixel in strip.as_chunks::<4>().0 {
+            pixels += 1;
+            empty += u64::from(pixel[3] == 0);
+        }
+        line += lines;
+    }
+    (pixels, empty)
+}
+
+#[test]
+#[ignore = "needs the merged tiles: run scripts/compare.sh washington+new-york"]
+fn there_is_no_gap_along_the_seam() {
+    if merged_charts("seam").is_none() {
+        return;
+    }
+    let (along, beyond) = seam_boxes();
+    let merged = vigeo_file();
+    let top = merged.zooms.1;
+    let (pixels, empty) = pixels_in(&merged, top, along);
+    println!("seam: {empty} of {pixels} pixels in the box along it are empty");
+    assert!(pixels > 1_000_000, "the box along the seam is too small");
+    assert_eq!(empty, 0, "there is a gap between the charts");
+    // The check is itself checked, on a box that neither chart reaches.
+    let (pixels, empty) = pixels_in(&merged, top, beyond);
+    println!("seam: {empty} of {pixels} pixels in the box beyond both charts are empty");
+    assert!(pixels > 100_000, "the box beyond the charts is too small");
+    assert_eq!(empty, pixels, "something is drawn beyond both charts");
+}
+
+/// A rectangle of the highest zoom from each chart's own tiles, one laid
+/// over the other, and then halved once: what the zoom below shows there.
+/// `corner` and `size` are on the grid of the zoom below.
+fn laid_over_and_halved(
+    below: &VigeoFile,
+    above: &VigeoFile,
+    top: u8,
+    corner: (usize, usize),
+    size: (usize, usize),
+) -> Vec<u8> {
+    let (corner, twice) = ((corner.0 * 2, corner.1 * 2), (size.0 * 2, size.1 * 2));
+    let mut pixels = pixels_at(below, top, corner, twice);
+    lay_over_rgba8(&pixels_at(above, top, corner, twice), &mut pixels);
+    let mut halved = vec![0u8; size.0 * size.1 * 4];
+    average_half_rgba8(&pixels, size.0, size.1, &mut halved);
+    halved
+}
+
+#[test]
+#[ignore = "needs the merged tiles: run scripts/compare.sh washington+new-york"]
+fn the_pictures_of_the_seam_show_the_tiles() {
+    let Some([lower, upper]) = merged_charts("pictures") else {
+        return;
+    };
+    // Around Harrisburg, where New York's two border lines meet inside the
+    // Washington chart, one zoom below full detail.
+    const CENTER: (f64, f64) = (-76.9, 40.14);
+    const SIZE: (usize, usize) = (768, 640);
+    let merged = vigeo_file();
+    let top = merged.zooms.1;
+    let (below, above) = (own_file(lower), own_file(upper));
+    let [x, y] = pixel_position(CENTER.0, CENTER.1, top - 1);
+    let corner = (x as usize - SIZE.0 / 2, y as usize - SIZE.1 / 2);
+    let png = |pixels: &[u8]| {
+        vigeo_format_png::encode_rgba8(SIZE.0 as u32, SIZE.1 as u32, pixels).unwrap()
+    };
+
+    // As the charts are merged: the tiles themselves. The charts' own
+    // tiles, laid over one another and halved, must give the same picture.
+    let as_merged = pixels_at(&merged, top - 1, corner, SIZE);
+    assert!(
+        laid_over_and_halved(&below, &above, top, corner, SIZE) == as_merged,
+        "the charts' own tiles do not give the merged picture"
+    );
+    check_picture(
+        &repo().join(format!(
+            "docs/neighbors/harrisburg-{}-on-top.png",
+            upper.name
+        )),
+        &png(&as_merged),
+        &format!("the seam with {} on top", upper.name),
+    );
+    // The other way, made the same way from the charts' own tiles.
+    check_picture(
+        &repo().join(format!(
+            "docs/neighbors/harrisburg-{}-on-top.png",
+            lower.name
+        )),
+        &png(&laid_over_and_halved(&above, &below, top, corner, SIZE)),
+        &format!("the seam with {} on top", lower.name),
+    );
 }

@@ -28,7 +28,8 @@ jobs:
       - name: Tests
         run: cargo test --workspace --locked
 
-  # viGeo against GDAL on each chart of the sample set: docs/comparison.md.
+  # viGeo against GDAL on each chart of the sample set, and on two charts
+  # merged into one set of tiles: docs/comparison.md and docs/neighbors.md.
   compare:
     name: GDAL comparison, ${{ matrix.chart }}
     runs-on: ubuntu-latest
@@ -42,13 +43,15 @@ jobs:
           - hawaiian-islands
           - baltimore-washington-tac
           - enr-l34
+          - new-york
+          - washington+new-york
     steps:
       - uses: actions/checkout@v7
 
       - name: Install the pinned Rust toolchain
         run: rustup toolchain install --no-self-update
 
-      # A chart is 19 to 58 MB and comes from the FAA. It is kept between
+      # A chart is 19 to 85 MB and comes from the FAA. It is kept between
       # runs, under a key that changes when the script's list changes.
       - name: Keep the sample chart between runs
         uses: actions/cache@v6
@@ -56,8 +59,10 @@ jobs:
           path: testdata
           key: sample-chart-${{ matrix.chart }}-${{ hashFiles('scripts/fetch-sample.sh') }}
 
+      # Merged charts are named with a plus between them, and fetched each
+      # by its own name.
       - name: Fetch the sample chart
-        run: scripts/fetch-sample.sh ${{ matrix.chart }}
+        run: scripts/fetch-sample.sh $(echo "${{ matrix.chart }}" | tr '+' ' ')
 
       # GDAL runs from its pinned container image, which Docker pulls here.
       - name: Compare with GDAL

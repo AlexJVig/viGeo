@@ -1,8 +1,8 @@
-# viGeo's tiles for the Washington sectional, edition 99, as "vigeo tile"
+# viGeo's tiles for the sample point-barrow, edition 99, as "vigeo tile"
 # writes them with its defaults. One line per tile: zoom/column/row, then a
 # checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for
 # the PMTiles file as a whole: its length in bytes, then its checksum.
-# Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
+# Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh point-barrow
 10/100/208 04e002ea154c0a39
 10/100/209 884cc9df07cb9d9d
 10/100/210 72c4fcd2e4c1a6f0
