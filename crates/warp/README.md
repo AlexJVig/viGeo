@@ -22,6 +22,10 @@ Raster reprojection and resampling in pure Rust. Part of [viGeo](https://github.
   less any number of polygon holes. This is how a raster is cropped to a
   boundary. GDAL's warper keeps the same
   pixels for a cutline.
+- `lay_over_rgba8` lays one raster of red, green, blue and alpha pixels over
+  another: a pixel of the upper one where it has one, and the lower one's
+  otherwise, with nothing mixed. This is how rasters that overlap are
+  merged. GDAL's `gdal raster mosaic` gives the same pixels.
 - `Held` keeps one window of a source in memory, so that many small windows
   can be cut from one neighborhood with a single read. `source_window` says
   which part of a source a target window needs. Reads outside the held

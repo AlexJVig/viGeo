@@ -14,6 +14,8 @@
 //!   below full detail.
 //! - [`clear_outside`] clears the pixels of a target window that lie outside
 //!   a [`Region`], which is how a raster is cropped to a boundary.
+//! - [`lay_over_rgba8`] lays one raster over another, which is how rasters
+//!   that overlap are merged.
 //! - [`Held`] keeps one window of a source in memory, so that many small
 //!   windows can be cut from it with one read, and [`source_window`] says
 //!   which part of a source a target window needs.
@@ -28,6 +30,7 @@ mod held;
 mod near;
 mod opaque;
 mod outline;
+mod over;
 mod region;
 
 pub use average::average_half_rgba8;
@@ -37,4 +40,5 @@ pub use held::{Held, source_window};
 pub use near::{Target, source_positions, warp_near};
 pub use opaque::Opaque;
 pub use outline::outline_bounds;
+pub use over::lay_over_rgba8;
 pub use region::{Region, clear_outside};
