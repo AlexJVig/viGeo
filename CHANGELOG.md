@@ -145,6 +145,10 @@ Verified, on GitHub on 2026-12-02, on commit a5fc909
 - With the fix below, on commit a306405, CI passed again with all eight
   jobs, and the cycle ran by hand a third time with publishing off: all six
   chart jobs passed and handed on their tile files, in 5 minutes 3 seconds.
+- On commit a306405 it ran a fourth time, asked to publish and made to fail
+  on purpose at once. All six chart jobs failed at the pixel check, and the
+  publishing job was skipped. The repo had the same releases and tags
+  after the run as before it, and no draft of a release.
 
 Fixed
 
@@ -156,8 +160,10 @@ Fixed
 
 Not checked
 
-- The publishing job. It has never run: neither in a run that publishes,
-  nor in one with publishing on and a chart that fails.
+- The publishing job itself. It has never run, as no run has published.
+- A run that is asked to publish with one chart failing and the others
+  passing. The switch that makes a comparison fail does so for every
+  chart.
 - When the lookup service changes over to edition 100, which is dated
   12/24/2026, and whether the boundaries hold on it.
 

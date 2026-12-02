@@ -272,9 +272,10 @@ five charts' files all there: "hawaiian-islands has no tiles: its
 comparison failed or did not run". It wrote no manifest.
 
 In the workflow the same happens across jobs: the chart's job fails, and
-the publishing job does not start. On a schedule, a chart that fails keeps
-failing every day until the cause is dealt with, and the set published
-before stays the newest one.
+the publishing job does not start. That was tried on GitHub with
+publishing asked for: the fourth run, under "On GitHub" below. On a
+schedule, a chart that fails keeps failing every day until the cause is
+dealt with, and the set published before stays the newest one.
 
 ## Does a boundary hold from one edition to the next?
 
@@ -338,8 +339,9 @@ and a missing zip file or one without the chart in it fails.
 
 ## On GitHub
 
-On 2026-12-02 the workflow ran three times on GitHub, started by hand, with
-publishing off each time. The first two runs were on commit a5fc909.
+On 2026-12-02 the workflow ran four times on GitHub, started by hand.
+Publishing was off in the first three. The first two runs were on commit
+a5fc909.
 
 **The first run** took 4 minutes 36 seconds. The first job named the same
 six editions, found no set published, and called all six new. Each chart's
@@ -375,16 +377,37 @@ took 5 minutes 3 seconds. All six chart jobs passed and handed on their
 tile files, 1.23 GB together. The slowest, Point Barrow's, took 4 minutes
 35 seconds. The most memory was Washington's again, 204 MB.
 
-Publishing was off in all three runs, so the publishing job would not have
-started in any case. What the runs show is that a chart's job fails when
-its comparison fails or its tile file cannot be made. That the publishing
-job then stays away with publishing on is in the workflow's condition, and
-is not tried yet.
+Publishing was off in these three runs, so the publishing job would not
+have started in any case. What they show is that a chart's job fails when
+its comparison fails or its tile file cannot be made.
+
+**The fourth run**, on commit a306405 too, was asked to publish and made to
+fail on purpose, both at once. It took 4 minutes 35 seconds. All six chart
+jobs failed at the pixel check, with their other 17 checks passing, and
+none handed on a tile file. The publishing job was skipped. After the run
+the repo had the same six releases and the same six tags as before it, and
+no draft of a release. The one file the run kept was the FAA's answers.
+
+Two things about that run:
+
+- GitHub's record of a run does not say what was ticked when it was
+  started. That this run was asked to publish is known from the command
+  that started it, `gh workflow run cycle.yml -f publish=true -f
+  fail-on-purpose=true`. That it was made to fail is in each chart job's
+  own output.
+- The switch fails every chart. A run that is asked to publish with one
+  chart failing and the others passing is not tried on GitHub. The
+  workflow's condition asks for every chart's job to have passed, and
+  behind it the manifest script refuses a set with a chart missing, which
+  was tried on the Mac.
 
 ## Not checked yet
 
-- **The publishing job.** It has never run: neither in a run that
-  publishes, nor in one with publishing on and a chart that fails.
+- **The publishing job.** It has never run. In the one run that was asked
+  to publish, every chart failed on purpose and the job was skipped, as it
+  should be. What the job does is untried until the first run that
+  publishes: collecting the tile files, the manifest script on GitHub's
+  machine, and making the release.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
