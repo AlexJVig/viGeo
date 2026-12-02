@@ -7,8 +7,8 @@ compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
 So far it covers the six charts viGeo has a crop boundary for, and it runs
-by hand only. It has run on GitHub with publishing off, and has published
-nothing yet.
+by hand only. Its first set was published on 2026-12-02, as the release
+[`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29).
 
 ## The steps
 
@@ -241,8 +241,9 @@ It is turned on in steps, by the owner's decision of 2026-12-02:
 - **Now: by hand only.** The workflow starts from its "Run workflow" button
   on GitHub's Actions page. It tiles and compares, and publishes nothing
   unless "publish" is ticked.
-- **Next: the first run that publishes**, by hand, when the owner says so.
-- **Then: the schedule**, when the owner says so: once a day. A run on the
+- **Done: the first run that publishes**, by hand, on 2026-12-02, when the
+  owner said so.
+- **Next: the schedule**, when the owner says so: once a day. A run on the
   schedule does nothing when every chart is published in its edition in
   effect. When one is not, it tiles, compares and publishes all of them.
   The lines that tell a scheduled run from one by hand are in the workflow
@@ -339,9 +340,9 @@ and a missing zip file or one without the chart in it fails.
 
 ## On GitHub
 
-On 2026-12-02 the workflow ran four times on GitHub, started by hand.
-Publishing was off in the first three. The first two runs were on commit
-a5fc909.
+On 2026-12-02 the workflow ran six times on GitHub, started by hand. The
+fifth run published a set. The first two runs were on commit a5fc909, and
+the other four on a306405.
 
 **The first run** took 4 minutes 36 seconds. The first job named the same
 six editions, found no set published, and called all six new. Each chart's
@@ -401,13 +402,45 @@ Two things about that run:
   behind it the manifest script refuses a set with a chart missing, which
   was tried on the Mac.
 
+**The fifth run published.** It was started with "publish" ticked, when
+the owner said so, and took 5 minutes 23 seconds. All six chart jobs
+passed. Then the publishing job ran for the first time, for 28 seconds. It
+collected the six tile files, the manifest script found the set complete,
+and the release was made as a draft, filled, and published as
+[`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29).
+
+Checked afterwards, from what GitHub says about each file of a release,
+which is its length and its SHA-256. The tile files were not fetched for
+it.
+
+- The release holds seven files: six tile files and `manifest.json`. Each
+  tile file has the length and the SHA-256 the manifest gives for it. The
+  six are 1,227,130,404 bytes together.
+- The manifest names viGeo's commit a306405, and gives every chart's
+  comparison as passed. The release's tag stands on that commit.
+- The release is not the one GitHub calls the latest.
+- The six tile files are the same bytes as the six made on the Mac
+  earlier that day, by their SHA-256. The Mac is an Arm machine with
+  macOS, and GitHub's machines are x86-64 with Linux.
+
+**The sixth run** had nothing ticked and took 3 minutes 48 seconds. Its
+first job found the published set, read its manifest, and said that
+nothing is new: every chart is published in its edition in effect. That is
+the answer at which a run on the schedule would stop. A run by hand tiles
+and compares in any case, and all six charts passed again. Nothing more
+was published.
+
 ## Not checked yet
 
-- **The publishing job.** It has never run. In the one run that was asked
-  to publish, every chart failed on purpose and the job was skipped, as it
-  should be. What the job does is untried until the first run that
-  publishes: collecting the tile files, the manifest script on GitHub's
-  machine, and making the release.
+- **A run on the schedule.** There is no schedule yet. What a scheduled
+  run does is in the workflow's conditions and has not happened: it leaves
+  the charts alone when nothing is new, and it tiles, compares and
+  publishes when something is.
+- **Publishing with one chart failing** and the others passing. See the
+  fourth run above.
+- **A second set within one cycle**, which is to get a number after the
+  date, and **the step that removes a draft** that could not be finished.
+  Neither has happened.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on

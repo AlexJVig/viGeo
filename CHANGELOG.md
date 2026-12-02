@@ -10,7 +10,7 @@ been released yet.
 The first of two blocks: the whole machine, for the six charts that have a
 crop boundary. The milestone is not finished. Its "done when" asks for a
 scheduled run that publishes a complete set, and so far the workflow starts
-by hand only and has published nothing.
+by hand only. Its first set was published by hand on 2026-12-02.
 
 Added
 
@@ -149,6 +149,16 @@ Verified, on GitHub on 2026-12-02, on commit a5fc909
   on purpose at once. All six chart jobs failed at the pixel check, and the
   publishing job was skipped. The repo had the same releases and tags
   after the run as before it, and no draft of a release.
+- The fifth run published, when the owner said so: the release
+  `charts-2026-10-29`, with six tile files of 1.23 GB together and the
+  manifest. The publishing job ran for the first time, in 28 seconds, and
+  the whole run took 5 minutes 23 seconds. Every tile file in the release
+  has the length and the SHA-256 its manifest gives.
+- The six published files are the same bytes as the six made on the Mac.
+  An Arm machine with macOS and x86-64 machines with Linux gave the same
+  files.
+- A sixth run, with nothing ticked, found the published set and said that
+  nothing is new. It published nothing more.
 
 Fixed
 
@@ -160,10 +170,12 @@ Fixed
 
 Not checked
 
-- The publishing job itself. It has never run, as no run has published.
+- A run on the schedule. There is no schedule yet.
 - A run that is asked to publish with one chart failing and the others
   passing. The switch that makes a comparison fail does so for every
   chart.
+- A second set within one cycle, and the step that removes a draft that
+  could not be finished. Neither has happened.
 - When the lookup service changes over to edition 100, which is dated
   12/24/2026, and whether the boundaries hold on it.
 
