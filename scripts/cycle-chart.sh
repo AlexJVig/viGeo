@@ -126,10 +126,12 @@ summary="$(cat "${out}/vigeo.txt")"
 in_summary() {
   printf '%s\n' "${summary}" | sed -n "s/^zooms \([0-9]*\) to \([0-9]*\), \([0-9]*\)-pixel tiles: \([0-9]*\) written,.*/\\$1/p"
 }
-# One of the lines the checks printed: the first that starts with the word
-# and with what is to follow it.
+# One of the lines the checks printed: the first that holds the word and
+# what is to follow it. The checks run side by side, and the test program
+# may have written the start of a line of its own, "test ... ", in front of
+# a check's line. So the word need not stand at the start.
 printed() {
-  sed -n "/^$1: $2/{s/^$1: //p;q;}" "${out}/comparison.txt"
+  sed -n "/$1: $2/{s/^.*$1: //p;q;}" "${out}/comparison.txt"
 }
 positions="$(printed positions 'the farthest from GDAL')"
 structure="$(printed structure '[0-9]* tiles on both sides')"
