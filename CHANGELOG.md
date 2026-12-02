@@ -31,6 +31,9 @@ Added
 - CI runs the comparison for the New York chart and for the pair, each in a
   job of its own.
 - `docs/neighbors.md`, with pictures of the seam both ways.
+- A copy of the FAA's zip for the New York chart, unaltered, as a release
+  file on the GitHub repo, under the tag `sample-chart-new-york-99`.
+  `scripts/fetch-sample.sh` tries the FAA first and that copy second.
 
 Changed
 
@@ -52,7 +55,8 @@ Decided, by the owner on 2026-12-02
 - CI gets a job for New York and one for the pair.
 - The memory budget stays 256 MB for a merged run.
 - A copy of the FAA's New York zip on GitHub is wanted, and is to be asked
-  for again before the upload.
+  for again before the upload. The owner allowed the upload the same day,
+  after the chart had passed in CI.
 - Of the two sectionals, New York lies on top. The owner chose it after
   seeing both ways in pictures, which `docs/neighbors.md` has. Its seam
   lies on New York's two border lines, 40°N and 77°W.
@@ -86,6 +90,9 @@ Verified, on edition 10/29/2026 of both charts
   holds 207 MB on 16 threads there, and New York 175 MB. The jobs ran side
   by side. New York's took 4 minutes 23 seconds, and the slowest, the
   pair's, 9 minutes 48 seconds.
+- The copy of the New York zip on GitHub is the FAA's file byte for byte.
+  The fetch script falls back to it: tried with a copy of the script
+  whose FAA address fails.
 
 Found
 

@@ -14,11 +14,10 @@ cropped and compared with GDAL on every change.
 | New York sectional | Washington's neighbor to the north | `New York SEC.tif` |
 
 All are of the edition dated 10/29/2026. `scripts/fetch-sample.sh` fetches
-them from the FAA, each pinned by its checksum. The FAA's zip for each of
-the first five is also kept, unaltered, as a
+them from the FAA, each pinned by its checksum. The FAA's zip for each is
+also kept, unaltered, as a
 [release file](https://github.com/AlexJVig/viGeo/releases) on this repo,
-and the script falls back to that copy. The New York sectional has no such
-copy yet.
+and the script falls back to that copy.
 
 ## Results
 

@@ -157,8 +157,10 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
 - The memory budget stays 256 MB for merged charts. The charts that reach
   a block share what a thread may hold, and a chart that does not reach it
   holds nothing meanwhile.
-- A copy of the FAA's New York zip on GitHub is wanted once the chart
-  passes. Ask again before uploading it.
+- The FAA's file for the New York chart is kept as a GitHub release file
+  too, unaltered, since 2026-12-02, with the owner's go: tag
+  `sample-chart-new-york-99`. The fetch script falls back to it. Ask
+  again before any other upload.
 
 ## Commands
 
