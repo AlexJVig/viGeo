@@ -13,6 +13,18 @@
 //! run of its own, and three checks of the merging take their place. They
 //! are at the end of this list.
 //!
+//! `VIGEO_EDITION` names another edition of the chart than the one the
+//! saved references belong to: a folder in `testdata/`, such as `current`
+//! for the edition the FAA serves now. `scripts/compare.sh` has GDAL make
+//! its side fresh for it, the reference positions too. Every comparison
+//! with GDAL is made, and the boundary and the memory are checked. The
+//! snapshot and the pictures are passed over: they are viGeo's earlier
+//! output for the pinned edition. `scripts/cycle-chart.sh` runs it so.
+//!
+//! `VIGEO_FAIL_ON_PURPOSE` holds viGeo's tiles against GDAL's one pixel too
+//! far east, so that the pixel comparison fails. It is there to show that
+//! a failed comparison blocks publishing.
+//!
 //! Four comparisons with GDAL 3.13.3, one with the chart's crop boundary,
 //! two with viGeo's own earlier output, and one check of its memory.
 //! `docs/comparison.md` says how both sides are set up and where the
@@ -86,7 +98,7 @@ use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_proj::{WebMercator, projection_for};
 use vigeo_warp::{Target, average_half_rgba8, lay_over_rgba8, source_positions};
 
-use common::{Sample, compare_folder, repo, sample, sample_chart, sample_named};
+use common::{Sample, compare_folder, other_edition, repo, sample, sample_chart, sample_named};
 
 /// The farthest viGeo's position for a point may lie from GDAL's, in chart
 /// pixels: a millionth of a pixel, which is 0.04 mm on the ground. The first
@@ -168,7 +180,34 @@ fn gdal_positions(positions: &str) -> (Target, Vec<[f64; 2]>) {
 /// The largest and the smallest distance, in chart pixels, between viGeo's
 /// positions and GDAL's, and the map position where the largest one is.
 fn position_distances(geo_transform: &GeoTransform) -> (f64, f64, (f64, f64)) {
-    position_distances_on(&sample_chart(), sample().positions, geo_transform)
+    position_distances_on(&sample_chart(), &reference_positions(), geo_transform)
+}
+
+/// GDAL's reference positions for the sample chart: the saved ones, or for
+/// another edition the ones `scripts/compare.sh` had GDAL make from that
+/// edition's file.
+fn reference_positions() -> String {
+    if other_edition().is_none() {
+        return sample().positions.to_string();
+    }
+    let path = compare_folder().join("positions.txt");
+    fs::read_to_string(&path)
+        .unwrap_or_else(|_| panic!("{} is missing: run scripts/compare.sh", path.display()))
+}
+
+/// Whether the chart is of the edition the saved references belong to. A
+/// check against viGeo's own earlier output is passed over for another
+/// edition, which has none.
+fn pinned_edition(check: &str) -> bool {
+    match other_edition() {
+        None => true,
+        Some(edition) => {
+            println!(
+                "{check}: passed over for the edition in testdata/{edition}, which has no saved reference"
+            );
+            false
+        }
+    }
 }
 
 /// The same for any chart file and its reference positions.
@@ -277,6 +316,9 @@ const INSETS: [(&str, &str); 2] = [
 fn positions_on_two_inset_charts_agree_with_gdal() {
     if sample().name != "hawaiian-islands" {
         println!("positions: the inset charts come with the Hawaiian sectional only");
+        return;
+    }
+    if !pinned_edition("positions on the inset charts") {
         return;
     }
     for (file, positions) in INSETS {
@@ -668,20 +710,34 @@ fn the_same_tiles_as_gdal() {
 fn the_same_pixels_as_gdal() {
     let comparison = &*COMPARISON;
     let top = comparison.vigeo_zooms.1;
-    let all =
-        |pick: fn(&ZoomCount) -> u64| -> u64 { comparison.as_they_are.values().map(pick).sum() };
+    // To show that a failed comparison blocks publishing, viGeo's tiles
+    // can be held one pixel too far east, as the check after this one
+    // holds them. This comparison must then fail.
+    let on_purpose = std::env::var("VIGEO_FAIL_ON_PURPOSE").is_ok_and(|set| !set.is_empty());
+    let counts = if on_purpose {
+        println!("pixels: viGeo's tiles are held one pixel east, on purpose");
+        &comparison.moved_east
+    } else {
+        &comparison.as_they_are
+    };
+    let all = |pick: fn(&ZoomCount) -> u64| -> u64 { counts.values().map(pick).sum() };
+    // The tiles that differ are counted for the tiles as they are only.
+    let in_tiles = if on_purpose {
+        String::new()
+    } else {
+        format!(", in {} tiles", comparison.tiles_that_differ.len())
+    };
     println!(
-        "pixels: {} of {} differ from GDAL's, in {} tiles; {} of them have chart on one side only",
+        "pixels: {} of {} differ from GDAL's{in_tiles}; {} of them have chart on one side only",
         all(|zoom| zoom.different),
         all(|zoom| zoom.compared),
-        comparison.tiles_that_differ.len(),
         all(|zoom| zoom.chart_on_one_side)
     );
-    for (z, zoom) in comparison.as_they_are.iter().rev() {
+    for (z, zoom) in counts.iter().rev() {
         println!(
             "  zoom {z}: {} tiles, {} of {} pixels differ, {:.4} percent, by at most {}; \
              values higher than GDAL's {}, lower {}, alpha values {}",
-            zoom.tiles,
+            comparison.as_they_are[z].tiles,
             zoom.different,
             zoom.compared,
             zoom.share(),
@@ -691,13 +747,15 @@ fn the_same_pixels_as_gdal() {
             zoom.alpha
         );
     }
-    let mut worst = comparison.tiles_that_differ.clone();
-    worst.sort_by_key(|&(_, different)| std::cmp::Reverse(different));
-    for (tile, different) in worst.iter().take(8) {
-        println!("  {}: {different}", name(*tile));
+    if !on_purpose {
+        let mut worst = comparison.tiles_that_differ.clone();
+        worst.sort_by_key(|&(_, different)| std::cmp::Reverse(different));
+        for (tile, different) in worst.iter().take(8) {
+            println!("  {}: {different}", name(*tile));
+        }
     }
-    assert!(comparison.as_they_are.contains_key(&top));
-    for (z, zoom) in &comparison.as_they_are {
+    assert!(counts.contains_key(&top));
+    for (z, zoom) in counts {
         if let Err(why) = zoom.verdict(*z, top) {
             panic!("zoom {z}: {why}");
         }
@@ -929,6 +987,9 @@ fn snapshot_heading(sample: &Sample) -> String {
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_same_tiles_as_the_snapshot() {
+    if !pinned_edition("snapshot") {
+        return;
+    }
     let vigeo = vigeo_file();
     let mut now: BTreeMap<String, String> = vigeo
         .tiles
@@ -1723,6 +1784,9 @@ fn check_picture(path: &Path, now: &[u8], what: &str) {
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_pictures_of_the_zoom_levels_show_the_tiles() {
+    if !pinned_edition("pictures of the zoom levels") {
+        return;
+    }
     if sample().name != "washington" {
         println!("pictures: the zoom levels are shown for the Washington sectional only");
         return;
@@ -1739,6 +1803,9 @@ fn the_pictures_of_the_zoom_levels_show_the_tiles() {
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
 fn the_pictures_of_the_crop_show_the_tiles() {
+    if !pinned_edition("pictures of the crop") {
+        return;
+    }
     let vigeo = vigeo_file();
     let (lowest, top) = vigeo.zooms;
     // The whole chart at the highest of the three lowest zooms at which it

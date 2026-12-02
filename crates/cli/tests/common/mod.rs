@@ -112,9 +112,34 @@ pub fn sample_named(name: &str) -> &'static Sample {
         .unwrap_or_else(|| panic!("{name} is not a sample chart"))
 }
 
+/// Another edition of the charts than the one the saved references belong
+/// to: the name of its folder in `testdata/` and in `out/`, as
+/// `VIGEO_EDITION` gives it. `scripts/compare.sh` passes it on. `None` for
+/// the pinned edition.
+pub fn other_edition() -> Option<String> {
+    std::env::var("VIGEO_EDITION")
+        .ok()
+        .filter(|edition| !edition.is_empty())
+}
+
 /// A file in a sample's folder in `testdata/`. The saved references belong
-/// to one edition, so any other edition of the chart is refused.
+/// to one edition, so any other edition of the chart is refused there.
+/// Another edition has a folder of its own, with a folder for each chart
+/// by its name in the scripts, and is taken as it is.
 pub fn file_of(sample: &Sample, file: &str) -> PathBuf {
+    if let Some(edition) = other_edition() {
+        let path = repo()
+            .join("testdata")
+            .join(&edition)
+            .join(sample.name)
+            .join(file);
+        assert!(
+            path.exists(),
+            "{file} is not in testdata/{edition}/{}",
+            sample.name
+        );
+        return path;
+    }
     let dir = repo().join("testdata").join(sample.folder);
     let path = dir.join(file);
     assert!(
@@ -142,7 +167,9 @@ pub fn chart() -> PathBuf {
     file_of(&SAMPLES[0], SAMPLES[0].file)
 }
 
-/// Where `scripts/compare.sh` leaves both tile sets of the sample.
+/// Where `scripts/compare.sh` leaves both tile sets of the sample: in
+/// `out/compare/`, or for another edition in a folder of that edition's.
 pub fn compare_folder() -> PathBuf {
-    repo().join("out/compare").join(sample().name)
+    let set = other_edition().unwrap_or_else(|| "compare".to_string());
+    repo().join("out").join(set).join(sample().name)
 }

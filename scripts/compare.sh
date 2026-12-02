@@ -16,14 +16,24 @@
 # New York sectional on top. Both sides merge them, and viGeo also tiles
 # each chart by itself, for the checks of the merging.
 #
+# VIGEO_EDITION names another edition of a chart than the pinned one: a
+# folder in testdata/ with a folder for each chart, by its name here.
+# scripts/cycle-chart.sh fills testdata/current/ with the edition the FAA
+# serves now, and runs this script so. GDAL then makes the reference
+# positions fresh as well, and both sides go to out/<that folder>/<chart>/.
+# The snapshot and the pictures belong to the pinned edition and are
+# passed over. A description and an attribution in the chart's
+# edition.json go into viGeo's file.
+#
 # Usage: scripts/compare.sh [<chart>]
 # Needs: bash, cargo, a running Docker, and the chart from
-#        scripts/fetch-sample.sh.
+#        scripts/fetch-sample.sh. With VIGEO_EDITION, jq as well.
 
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 name="${1:-washington}"
+edition="${VIGEO_EDITION:-}"
 # The file of one chart, within testdata/.
 file_of() {
   case "$1" in
@@ -50,19 +60,31 @@ for part in "${parts[@]}"; do
     echo "  new-york, or washington+new-york for the two merged" >&2
     exit 2
   fi
-  if [[ ! -f "${root}/testdata/${file}" ]]; then
-    echo "error: the chart is not in testdata/: run scripts/fetch-sample.sh ${part}" >&2
+  if [[ -n "${edition}" ]]; then
+    chart="${root}/testdata/${edition}/${part}/$(basename "${file}")"
+    fetch="scripts/cycle-chart.sh ${part}"
+  else
+    chart="${root}/testdata/${file}"
+    fetch="scripts/fetch-sample.sh ${part}"
+  fi
+  if [[ ! -f "${chart}" ]]; then
+    echo "error: the chart is not in testdata/: run ${fetch}" >&2
     exit 1
   fi
-  charts+=("${root}/testdata/${file}")
+  charts+=("${chart}")
 done
-out="${root}/out/compare/${name}"
+if [[ -n "${edition}" && ${#parts[@]} -gt 1 ]]; then
+  echo "error: merged charts are compared for the pinned edition only" >&2
+  exit 2
+fi
+out="${root}/out/${edition:-compare}/${name}"
 
 cd "${root}"
 cargo build --release --locked -p vigeo
 
 # Both tile sets are made fresh every time.
-rm -rf "${out}/vigeo.pmtiles" "${out}/vigeo.txt" "${out}/vigeo" "${out}/gdal"
+rm -rf "${out}/vigeo.pmtiles" "${out}/vigeo.txt" "${out}/vigeo" "${out}/gdal" \
+  "${out}/positions.txt"
 for part in "${parts[@]}"; do
   rm -f "${out}/vigeo-${part}.pmtiles"
 done
@@ -72,7 +94,19 @@ mkdir -p "${out}"
 # chose, and GDAL is given the same ones. It works with 16 threads here,
 # whatever the machine has: that is the most it takes by itself, and where
 # it holds the most memory. The file is the same bytes with any number.
-summary="$(target/release/vigeo tile "${charts[@]}" "${out}/vigeo.pmtiles" --threads 16)"
+# Another edition's file says what it is, if its stamp has the words.
+about=()
+stamp="$(dirname "${charts[0]}")/edition.json"
+if [[ -n "${edition}" && -f "${stamp}" ]]; then
+  for key in description attribution; do
+    text="$(jq -r --arg key "${key}" '.[$key] // empty' "${stamp}")"
+    if [[ -n "${text}" ]]; then
+      about+=("--${key}" "${text}")
+    fi
+  done
+fi
+summary="$(target/release/vigeo tile "${charts[@]}" "${out}/vigeo.pmtiles" --threads 16 \
+  ${about[@]+"${about[@]}"})"
 echo "${summary}"
 # The line is kept for the memory ceiling test, which reads from it how much
 # memory this run held at most.
@@ -112,5 +146,10 @@ for index in "${!charts[@]}"; do
   given+=("${boundary[@]}")
 done
 scripts/gdal-tiles.sh "${charts[0]}" "${zooms% *}" "${zooms#* }" "${out}/gdal" "${given[@]}"
+
+# Another edition has no saved reference positions, so GDAL makes them now.
+if [[ -n "${edition}" ]]; then
+  scripts/gdal-positions.sh "${name}"
+fi
 
 VIGEO_SAMPLE="${name}" cargo test --release --locked -p vigeo --test against_gdal -- --include-ignored --nocapture

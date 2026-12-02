@@ -12,6 +12,11 @@
 # positions are checked for: samoan-islands-inset, south of the equator, and
 # mariana-islands-inset, in east longitudes.
 #
+# VIGEO_EDITION names another edition of a chart than the pinned one, as
+# scripts/compare.sh describes it. The positions for it are not saved in
+# the repo: they go to out/<that folder>/<chart>/positions.txt, beside the
+# tiles that are compared.
+#
 # Usage: scripts/gdal-positions.sh <chart>
 # Needs: bash, a running Docker, and the chart from scripts/fetch-sample.sh.
 
@@ -48,11 +53,22 @@ step="$4"
 label="$5"
 reference="$6-ed${edition}.positions.txt"
 
+if [[ -n "${VIGEO_EDITION:-}" ]]; then
+  # Another edition: its file, its own number, and a place beside its tiles.
+  chart_dir="${root}/testdata/${VIGEO_EDITION}/$6"
+  out="${root}/out/${VIGEO_EDITION}/$6"
+  reference="positions.txt"
+  edition="$(sed -n 's/.*"editionNumber":\([0-9]*\).*/\1/p' "${chart_dir}/edition.json" 2>/dev/null || true)"
+  edition="${edition:-not known}"
+  mkdir -p "${out}"
+fi
+
 if [[ ! -f "${chart_dir}/${file}" ]]; then
-  echo "error: ${file} is not in testdata/: run scripts/fetch-sample.sh" >&2
+  echo "error: ${file} is not in ${chart_dir}" >&2
   exit 1
 fi
-if ! grep -q "\"editionNumber\":${edition}," "${chart_dir}/edition.json" 2>/dev/null; then
+if [[ -z "${VIGEO_EDITION:-}" ]] &&
+  ! grep -q "\"editionNumber\":${edition}," "${chart_dir}/edition.json" 2>/dev/null; then
   echo "error: testdata/ holds another edition than ${edition}, which the reference file belongs to" >&2
   exit 1
 fi

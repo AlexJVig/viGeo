@@ -34,6 +34,30 @@ GDAL is version 3.13.3 with PROJ 9.8.1, from the container image
 `ghcr.io/osgeo/gdal:alpine-small-3.13.3`. On 2026-11-28 that tag's digest
 was `sha256:58e21a794e3e49c2882a078cf39625aa8d1f86188e0273f74156e9f3f3cd0253`.
 
+### Another edition
+
+The saved reference positions, the snapshots and the pictures belong to the
+pinned edition of each chart. Another edition of a chart is compared
+without them:
+
+```sh
+VIGEO_EDITION=edition-98 scripts/compare.sh washington
+```
+
+This takes the chart from `testdata/edition-98/washington/` and writes into
+`out/edition-98/washington/`. GDAL's reference positions are made fresh by
+`scripts/gdal-positions.sh`, as GDAL's tiles always are. The snapshot, the
+pictures and the positions of the inset charts are passed over. Every other
+check runs as it is, with the same thresholds. If the chart's folder holds
+an `edition.json` with a `description` or an `attribution`, viGeo's file
+gets those texts in its metadata. Merged charts are not compared this way.
+The chart cycle compares each chart's edition in effect like this:
+[chart-cycle.md](chart-cycle.md).
+
+With `VIGEO_FAIL_ON_PURPOSE=1` the pixel check holds viGeo's tiles one
+pixel east of where they are, and so it fails. The chart cycle uses that to
+show that a failed comparison blocks publishing.
+
 ## How GDAL is set up
 
 GDAL is set up to do what viGeo does, so that a difference means a real
