@@ -142,6 +142,9 @@ Verified, on GitHub on 2026-12-02, on commit a5fc909
 - It ran again made to fail on purpose. All six chart jobs failed at the
   pixel check, with their other 17 checks passing, and handed on no tile
   file. The publishing job did not start in either run.
+- With the fix below, on commit a306405, CI passed again with all eight
+  jobs, and the cycle ran by hand a third time with publishing off: all six
+  chart jobs passed and handed on their tile files, in 5 minutes 3 seconds.
 
 Fixed
 
@@ -155,7 +158,6 @@ Not checked
 
 - The publishing job. It has never run: neither in a run that publishes,
   nor in one with publishing on and a chart that fails.
-- The corrected script on GitHub.
 - When the lookup service changes over to edition 100, which is dated
   12/24/2026, and whether the boundaries hold on it.
 

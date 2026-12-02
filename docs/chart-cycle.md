@@ -338,8 +338,8 @@ and a missing zip file or one without the chart in it fails.
 
 ## On GitHub
 
-On 2026-12-02 the workflow ran twice on GitHub, started by hand, on commit
-a5fc909, with publishing off both times.
+On 2026-12-02 the workflow ran three times on GitHub, started by hand, with
+publishing off each time. The first two runs were on commit a5fc909.
 
 **The first run** took 4 minutes 36 seconds. The first job named the same
 six editions, found no set published, and called all six new. Each chart's
@@ -370,7 +370,12 @@ seconds. All six chart jobs failed at the pixel check, with their other 17
 checks passing. None handed on a tile file, and the publishing job did not
 start.
 
-Publishing was off in both runs, so the publishing job would not have
+**The third run** was on commit a306405, with the corrected script, and
+took 5 minutes 3 seconds. All six chart jobs passed and handed on their
+tile files, 1.23 GB together. The slowest, Point Barrow's, took 4 minutes
+35 seconds. The most memory was Washington's again, 204 MB.
+
+Publishing was off in all three runs, so the publishing job would not have
 started in any case. What the runs show is that a chart's job fails when
 its comparison fails or its tile file cannot be made. That the publishing
 job then stays away with publishing on is in the workflow's condition, and
@@ -380,7 +385,6 @@ is not tried yet.
 
 - **The publishing job.** It has never run: neither in a run that
   publishes, nor in one with publishing on and a chart that fails.
-- **The corrected script on GitHub.** It is tried here only.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
