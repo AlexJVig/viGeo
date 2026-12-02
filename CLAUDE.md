@@ -175,11 +175,13 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   and date and the FAA as the source, say "not for navigation" and what of
   the sheet is left out, and give the address of the FAA's full sheet. That
   is the answer to the FAA's line about keeping all notations.
-- The cycle's workflow is turned on in steps. It runs by hand only. The
-  first run that publishes was made on 2026-12-02, with the owner's go:
-  the release `charts-2026-10-29`. Ask again before any other run that
-  publishes, and before adding the schedule. Only its publishing job may
-  write to the repo.
+- The cycle's workflow was turned on in steps, each with the owner's go,
+  all on 2026-12-02: by hand only, then the first run that publishes (the
+  release `charts-2026-10-29`), then the schedule, once a day at 10:17
+  UTC. A run on the schedule publishes by itself when an edition or a
+  chart is new. So ask before any run by hand that publishes, and before
+  pushing a chart into the cycle. Only its publishing job may write to
+  the repo.
 - `VIGEO_EDITION=<folder>` compares another edition of a chart than the
   pinned one, from `testdata/<folder>/`. Edition 98 of the Washington
   sectional is in `testdata/edition-98/` for that. The owner allowed that

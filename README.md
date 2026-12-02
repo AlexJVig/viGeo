@@ -18,7 +18,7 @@ main body, and cut it into PNG map tiles on all the machine's cores, from
 full detail down through the zoomed-out levels, packed into one PMTiles
 file. It can merge neighboring charts into one set of tiles. A chart cycle
 that fetches, tiles, compares and publishes each new edition is built and
-runs by hand. Its first set of tiles is the release
+has a daily schedule on GitHub. Its first set of tiles is the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29).
 [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
@@ -252,8 +252,10 @@ lists every file with its checksum, the FAA file it was made from and the
 comparison's result.
 
 `.github/workflows/cycle.yml` runs the same on GitHub and publishes a set
-as a release. So far it covers the six charts that have a crop boundary,
-and it starts by hand only. The first set it published is the release
+as a release. So far it covers the six charts that have a crop boundary.
+It runs once a day, and publishes when the FAA has a new edition in effect.
+No run on the schedule has published yet. The first set, published by
+hand, is the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29).
 [docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
 

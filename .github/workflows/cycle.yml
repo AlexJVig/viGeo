@@ -5,9 +5,17 @@ name: Chart cycle
 # manifest: docs/chart-cycle.md. If one chart's comparison fails, nothing is
 # published.
 #
-# So far it runs by hand only, from the Actions page, and it publishes only
-# when it is asked to. It has no schedule yet.
+# It runs once a day, and by hand from the Actions page. A run on the
+# schedule stops after its first job when every chart is published in its
+# edition in effect. When one is not, it tiles, compares and publishes. A
+# run by hand tiles and compares in any case, and publishes only when it is
+# asked to.
 on:
+  # Every day at 10:17 UTC. The minute is away from the full hour, when
+  # GitHub is busiest and starts scheduled runs late. GitHub takes the
+  # schedule from this file as it stands on the default branch.
+  schedule:
+    - cron: "17 10 * * *"
   workflow_dispatch:
     inputs:
       publish:

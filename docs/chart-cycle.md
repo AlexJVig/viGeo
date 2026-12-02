@@ -6,8 +6,10 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-So far it covers the six charts viGeo has a crop boundary for, and it runs
-by hand only. Its first set was published on 2026-12-02, as the release
+So far it covers the six charts viGeo has a crop boundary for. Its
+workflow has a daily schedule since 2026-12-02, and no run has been started
+by the schedule yet. Its first set was published by hand that day, as the
+release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29).
 
 ## The steps
@@ -236,22 +238,44 @@ Only the publishing job may write to the repo, and only to make releases.
 The other jobs can read and no more. The workflow uses no secret beside
 the token GitHub gives every run.
 
-It is turned on in steps, by the owner's decision of 2026-12-02:
+It was turned on in steps, by the owner's decision of 2026-12-02, each
+step when the owner said so. All three were taken that day.
 
-- **Now: by hand only.** The workflow starts from its "Run workflow" button
-  on GitHub's Actions page. It tiles and compares, and publishes nothing
-  unless "publish" is ticked.
-- **Done: the first run that publishes**, by hand, on 2026-12-02, when the
-  owner said so.
-- **Next: the schedule**, when the owner says so: once a day. A run on the
-  schedule does nothing when every chart is published in its edition in
-  effect. When one is not, it tiles, compares and publishes all of them.
-  The lines that tell a scheduled run from one by hand are in the workflow
-  already. The schedule itself is not.
+- **By hand only**, at first. The workflow starts from its "Run workflow"
+  button on GitHub's Actions page. It tiles and compares, and publishes
+  nothing unless "publish" is ticked. That stays as it is.
+- **The first run that publishes**, by hand.
+- **The schedule**: once a day. A run on the schedule does nothing more
+  when every chart is published in its edition in effect. When one is not,
+  it tiles, compares and publishes all of them.
 
 An edition is published on the day the FAA's lookup service names it as the
 one in effect, and not before. A run by hand has a second switch,
-"fail-on-purpose", for the next section.
+"fail-on-purpose", for the section after the next.
+
+## The schedule
+
+GitHub starts the daily run by itself, on its own machines, from the
+workflow as it stands on the main branch. Nobody's computer has to be on.
+
+- **The hour is 10:17 UTC.** The FAA's editions are said to take effect at
+  09:01 UTC on their date. That was looked for on the FAA's pages on
+  2026-12-02 and not found there, so it is not confirmed. At what hour the
+  lookup service changes over is not known either. If it does so after
+  10:17 UTC, the set comes a day late, and the hour is to be moved.
+- **GitHub does not promise the hour.** It may start a scheduled run late
+  when it is busy, most of all at the full hour, and it may drop one. A
+  dropped run costs a day: the next one finds the same new edition.
+- **A new chart is published like a new edition.** A chart that gets a
+  `served` line in `charts.txt` is not in the published set. So the first
+  scheduled run after it reaches the main branch tiles, compares and
+  publishes a whole new set, with a number after the date. A chart is to
+  reach the main branch only when it is meant to be published.
+- **A run that fails sends the owner a mail**, each day until the cause is
+  dealt with. A run that finds nothing new tells nobody. It shows on the
+  Actions page only.
+- **GitHub may turn the schedule off** in a repo with no activity for 60
+  days. See "Not checked yet".
 
 ## A failed comparison blocks publishing
 
@@ -432,10 +456,12 @@ was published.
 
 ## Not checked yet
 
-- **A run on the schedule.** There is no schedule yet. What a scheduled
-  run does is in the workflow's conditions and has not happened: it leaves
-  the charts alone when nothing is new, and it tiles, compares and
-  publishes when something is.
+- **A run on the schedule.** None has happened yet. What a scheduled run
+  does is in the workflow's conditions: it leaves the charts alone when
+  nothing is new, and it tiles, compares and publishes when something is.
+  The first is to be seen on the day after the schedule reaches GitHub.
+  The second cannot be seen before 12/24/2026, when edition 100 takes
+  effect.
 - **Publishing with one chart failing** and the others passing. See the
   fourth run above.
 - **A second set within one cycle**, which is to get a number after the

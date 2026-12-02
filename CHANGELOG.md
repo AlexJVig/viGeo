@@ -9,8 +9,10 @@ been released yet.
 
 The first of two blocks: the whole machine, for the six charts that have a
 crop boundary. The milestone is not finished. Its "done when" asks for a
-scheduled run that publishes a complete set, and so far the workflow starts
-by hand only. Its first set was published by hand on 2026-12-02.
+scheduled run that publishes a complete set. A set was published by hand
+on 2026-12-02, and the workflow got its daily schedule that day. A run on
+the schedule can publish at the earliest on 12/24/2026, when the next
+edition takes effect.
 
 Added
 
@@ -36,8 +38,10 @@ Added
   effect that is not in the manifest published last.
 - `.github/workflows/cycle.yml`, which runs the scripts on GitHub, one job
   for each chart, and publishes a set as a release named
-  `charts-<the edition's date>`. It starts by hand only, and publishes only
-  when it is asked to. Only its publishing job may write to the repo.
+  `charts-<the edition's date>`. It runs once a day, at 10:17 UTC, and by
+  hand. A run on the schedule publishes when an edition or a chart is new.
+  A run by hand publishes only when it is asked to. Only its publishing
+  job may write to the repo.
 - `VIGEO_EDITION=<folder>` for `scripts/compare.sh`, which compares another
   edition of a chart than the pinned one, from `testdata/<folder>/`. GDAL's
   reference positions are then made fresh, and the snapshot, the pictures
@@ -73,7 +77,8 @@ Decided, by the owner on 2026-12-02
   give the address of the FAA's full sheet. That answers the FAA's line
   about keeping all notations.
 - The workflow is turned on in steps: by hand only at first, then a first
-  run that publishes, then the schedule, each with the owner's go.
+  run that publishes, then the schedule, each with the owner's go. All
+  three steps were taken on 2026-12-02.
 - One download: edition 98 of the Washington sectional, kept out of git.
 
 Verified, on 2026-12-02 on a Mac
@@ -130,6 +135,12 @@ Found
 - GitHub's documentation says that a scheduled workflow in a public repo is
   turned off after 60 days without activity, and does not say what counts
   as activity.
+- With the schedule on, a chart that is added to the cycle is published by
+  the next scheduled run, as a whole new set, with nobody asked. So a
+  chart is to reach the main branch only when it is meant to be published.
+- The hour at which the FAA's editions take effect, said to be 09:01 UTC,
+  was not found on the FAA's pages. The hour of the daily run, 10:17 UTC,
+  rests on it and may have to be moved.
 
 Verified, on GitHub on 2026-12-02, on commit a5fc909
 
@@ -170,7 +181,7 @@ Fixed
 
 Not checked
 
-- A run on the schedule. There is no schedule yet.
+- A run on the schedule. None has happened yet.
 - A run that is asked to publish with one chart failing and the others
   passing. The switch that makes a comparison fail does so for every
   chart.
