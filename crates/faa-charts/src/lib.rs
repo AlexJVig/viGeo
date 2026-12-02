@@ -238,6 +238,16 @@ mod tests {
         assert!(chart.boundary.body.is_none());
         assert_eq!(chart.boundary.cutouts.len(), 1);
 
+        // So is New York, Washington's neighbor to the north. Its blank
+        // paper is one column of pixels along the east edge.
+        let chart = chart_named("New York SEC").expect("the chart is listed");
+        assert_eq!(chart.boundary.west, Some(-77.0));
+        assert_eq!(chart.boundary.south, Some(40.0));
+        assert_eq!((chart.boundary.east, chart.boundary.north), (None, None));
+        assert!(chart.boundary.body.is_none());
+        assert_eq!(chart.boundary.cutouts.len(), 1);
+        assert_eq!(chart.boundary.cutouts[0].len(), 44);
+
         // The others have a body of their own and nothing else.
         for (name, corners) in [
             ("Hawaiian Islands SEC", 112),
@@ -258,7 +268,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 5);
+        assert_eq!(charts().len(), 6);
     }
 
     #[test]

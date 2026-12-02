@@ -19,9 +19,9 @@ body and a cut-out are polygons of longitudes and latitudes. The crate only
 holds these numbers. Applying them to a raster is
 the job of `vigeo-warp` and the program.
 
-Five charts are listed so far: the Washington, Point Barrow and Hawaiian
-Islands sectionals, the Baltimore-Washington terminal area chart, and the
-IFR enroute low chart L-34.
+Six charts are listed so far: the Washington, New York, Point Barrow and
+Hawaiian Islands sectionals, the Baltimore-Washington terminal area chart,
+and the IFR enroute low chart L-34.
 
 No dependencies.
 

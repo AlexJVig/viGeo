@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Fetches the sample charts into testdata/, which git ignores.
 #
-# The sample set is five FAA charts, all of the edition dated 10/29/2026:
+# The sample set is six FAA charts, all of the edition dated 10/29/2026:
 #
 #   washington                 the Washington sectional
 #   point-barrow               the Point Barrow sectional, in Alaska
 #   hawaiian-islands           the Hawaiian Islands sectional
 #   baltimore-washington-tac   the Baltimore-Washington terminal area chart
 #   enr-l34                    the IFR enroute low altitude chart L-34
+#   new-york                   the New York sectional, Washington's neighbor
 #
 # The saved GDAL reports, the reference positions and the snapshots belong
 # to that edition, so this fetches exactly that one and checks each chart
@@ -20,11 +21,12 @@
 # the current one, but not the one before that. If that holds, the FAA stops
 # serving this edition about 02/18/2027. So the FAA's file is also kept,
 # unaltered, as a release file on viGeo's GitHub repo, and that copy is
-# tried second. Every chart of the sample set has such a copy. The FAA has
-# said that its digital products are in the public domain.
+# tried second. Every chart of the sample set but the New York sectional
+# has such a copy. The FAA has said that its digital products are in the
+# public domain.
 #
 # Usage: scripts/fetch-sample.sh [<chart>...]
-#        With no name, all five are fetched.
+#        With no name, all six are fetched.
 # Needs: bash, curl, unzip, and sha256sum or shasum.
 
 set -euo pipefail
@@ -42,6 +44,7 @@ point-barrow|Point_Barrow|Point Barrow SEC.tif|99|87cc7b08c70ace8c8615bcf8640a96
 hawaiian-islands|Hawaiian_Islands|Hawaiian Islands SEC.tif|99|480a89eaecff8caa287380734f54f5b064bc7aef3cbcbc2d87f668354cbb9849|${faa}/visual/10-29-2026/sectional-files/Hawaiian_Islands.zip ${ours}/sample-chart-hawaiian-islands-99/Hawaiian_Islands.zip
 baltimore-washington-tac|Baltimore-Washington_TAC|Baltimore-Washington TAC.tif|6|e813c66730f77681c6182b2b90275287ac9201588ef85dc7cd58e7e9a5c81865|${faa}/visual/10-29-2026/tac-files/Baltimore-Washington_TAC.zip ${ours}/sample-chart-baltimore-washington-tac-6/Baltimore-Washington_TAC.zip
 enr-l34|ENR_L34|ENR_L34.tif|6|3591fdbcf7f8ad8981841910bc6c2405debc81d50be4c97bd842bff7c54ddc20|${faa}/enroute/10-29-2026/enr_l34.zip ${ours}/sample-chart-enr-l34-6/enr_l34.zip
+new-york|New_York|New York SEC.tif|99|2eb7e2b7e1eaf0d8da3bdeba62c70f1bd7781956a87f6e6d7e99411e41ea4f24|${faa}/visual/10-29-2026/sectional-files/New_York.zip
 "
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -33,10 +33,11 @@ case "${1:-}" in
   samoan-islands-inset) set -- Hawaiian_Islands "Samoan Islands Inset SEC.tif" 99 10000 "the Samoan Islands inset of the Hawaiian Islands sectional" "$1" ;;
   mariana-islands-inset) set -- Hawaiian_Islands "Mariana Islands Inset SEC.tif" 99 10000 "the Mariana Islands inset of the Hawaiian Islands sectional" "$1" ;;
   enr-l34) set -- ENR_L34 "ENR_L34.tif" 6 25000 "the IFR enroute low altitude chart L-34" "$1" ;;
+  new-york) set -- New_York "New York SEC.tif" 99 25000 "the New York sectional" "$1" ;;
   *)
     echo "usage: scripts/gdal-positions.sh <chart>" >&2
     echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac," >&2
-    echo "  enr-l34, samoan-islands-inset or mariana-islands-inset" >&2
+    echo "  enr-l34, new-york, samoan-islands-inset or mariana-islands-inset" >&2
     exit 2
     ;;
 esac
