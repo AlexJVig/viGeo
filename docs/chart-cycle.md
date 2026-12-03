@@ -6,11 +6,12 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-So far it covers the six charts viGeo has a crop boundary for. Its
+It covers the charts viGeo has a crop boundary for, eleven so far. Its
 workflow has a daily schedule since 2026-12-02, and no run has been started
 by the schedule yet. Its first set was published by hand that day, as the
 release
-[`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29).
+[`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
+with the six charts there were then.
 
 ## The steps
 
@@ -40,7 +41,7 @@ Git ignores both.
 
 `vigeo charts` lists the charts of the cycle. A chart is in it when its
 entry in `crates/faa-charts/charts.txt` has a `served` line, which says
-where the FAA serves it. All six charts with a boundary have one:
+where the FAA serves it. All eleven charts with a boundary have one:
 
 | Name in the cycle | Chart | Its file in the FAA's zip |
 |---|---|---|
@@ -50,12 +51,24 @@ where the FAA serves it. All six charts with a boundary have one:
 | `hawaiian-islands` | Hawaiian Islands sectional | `Hawaiian Islands SEC.tif` |
 | `baltimore-washington-tac` | Baltimore-Washington terminal area chart | `Baltimore-Washington TAC.tif` |
 | `enr-l34` | IFR enroute low chart L-34 | `ENR_L34.tif` |
+| `charlotte` | Charlotte sectional | `Charlotte SEC.tif` |
+| `cincinnati` | Cincinnati sectional | `Cincinnati SEC.tif` |
+| `detroit` | Detroit sectional | `Detroit SEC.tif` |
+| `atlanta` | Atlanta sectional | `Atlanta SEC.tif` |
+| `jacksonville` | Jacksonville sectional | `Jacksonville SEC.tif` |
 
 A chart's name in the cycle is the name of the FAA's zip file, in small
 letters and with dashes. A chart without a boundary would be tiled whole,
 legend and all, so it stays out until it has one. The FAA has 53
-sectionals, and four of them are among these six. The other 49 are the
-second block of this milestone.
+sectionals. The first six charts, which are the sample set, have four of
+them. The other 49 are the second block of this milestone, and come in
+groups: the last five of the table are the first group, and 44 are still
+to come. [cropping.md](cropping.md) says how their boundaries are
+measured.
+
+A chart that is new in the list is new to the cycle as well. The next run
+on the schedule after it reaches GitHub tiles every chart and publishes a
+whole set with it.
 
 ## Asking the FAA
 
@@ -215,11 +228,12 @@ only when every file is in it. A draft that could not be finished is
 removed.
 
 A release takes up to 1000 files of up to 2 GiB each, with no limit on the
-whole. The six charts' files are 1.2 GB together, and the largest is 393
-MB. GitHub's file server answers requests for a part of a file, which is
-how a PMTiles file is read. But it does not send the header a web page on
-another site needs to read from it. So the files are for download, and for
-apps. A map page in a browser needs another host, which is M14's question.
+whole. The first six charts' files are 1.2 GB together, and all eleven are
+2.8 GB. The largest is 393 MB. GitHub's file server answers requests for a
+part of a file, which is how a PMTiles file is read. But it does not send
+the header a web page on another site needs to read from it. So the files
+are for download, and for apps. A map page in a browser needs another
+host, which is M14's question.
 
 There is no merged file yet: each chart has its own. Which chart lies on
 top where two overlap needs a rule first, and that is for later.
@@ -379,7 +393,35 @@ fetched again for this. The fetching was tried by itself, from a zip file
 on the disk: a chart is unpacked and stamped, a second run leaves it alone,
 and a missing zip file or one without the chart in it fails.
 
+### With the first five of the other sectionals
+
+On 2026-12-02 the Charlotte, Cincinnati, Detroit, Atlanta and Jacksonville
+sectionals got their boundaries, and the scripts ran on this Mac for
+them, in edition 99. The lookup service was asked for all eleven charts.
+The five chart files were on the disk from the survey of the other
+sectionals, with their checksums written down, and were not fetched again.
+
+| Chart | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
+|---|---|---|---|---|---|---|
+| Charlotte sectional | 6,500 | 245 MB | 2.3e-10 | 0 | 204 MB | 113 s |
+| Cincinnati sectional | 7,072 | 392 MB | 2.7e-10 | 0 | 179 MB | 120 s |
+| Detroit sectional | 8,446 | 348 MB | 2.3e-10 | 0 | 182 MB | 118 s |
+| Atlanta sectional | 6,604 | 384 MB | 1.6e-10 | 0 | 204 MB | 103 s |
+| Jacksonville sectional | 5,277 | 189 MB | 1.3e-10 | 0 | 168 MB | 86 s |
+
+Each passed every check, the places measured on its sheet among them. The
+five files are 1.56 GB together. viGeo's tiling took 8 to 16 seconds of
+each step. The numbers are of one run each, on a machine that was busy
+with other work: an earlier run of the same five took up to 147 seconds a
+chart and held up to 207 MB.
+
+The manifest script then found the set complete, with the six tile files
+that were there from before: eleven charts, 2.79 GB.
+
 ## On GitHub
+
+The runs below were made with the first six charts. No run on GitHub has
+had the eleven yet: the five new ones are not pushed.
 
 On 2026-12-02 the workflow ran seven times on GitHub, started by hand. The
 fifth run published a set. The first two runs were on commit a5fc909, the
@@ -489,12 +531,14 @@ degree from its listed place. Nothing was published.
   fourth run above.
 - **A second set within one cycle**, which is to get a number after the
   date, and **the step that removes a draft** that could not be finished.
-  Neither has happened.
+  Neither has happened. The first run on the schedule after the five new
+  charts reach GitHub is to make such a set, `charts-2026-10-29-2`, with
+  eleven charts.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
   that date, and at what hour, is to be seen then.
-- **Whether a boundary holds on edition 100**, for all six charts. The
+- **Whether a boundary holds on edition 100**, for all eleven charts. The
   sheet check will say whether each file has the size and the place of the
   edition its boundary was measured on, and no more than that.
 - **GitHub's rule on idle repos.** GitHub turns a scheduled workflow off in

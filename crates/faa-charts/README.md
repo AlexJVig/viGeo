@@ -36,9 +36,10 @@ anew, and that the boundary is to be looked at again. A file that does may
 still have an inset in another place. The crate does not read a file: the
 caller gives it the file's size and corners.
 
-Six charts are listed so far: the Washington, New York, Point Barrow and
-Hawaiian Islands sectionals, the Baltimore-Washington terminal area chart,
-and the IFR enroute low chart L-34.
+Eleven charts are listed so far: the Washington, New York, Charlotte,
+Cincinnati, Detroit, Atlanta, Jacksonville, Point Barrow and Hawaiian
+Islands sectionals, the Baltimore-Washington terminal area chart, and the
+IFR enroute low chart L-34.
 
 No dependencies.
 

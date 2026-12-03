@@ -204,6 +204,103 @@ The other five charts of the sample set have a boundary as well.
   takes it away: its inner side runs a twentieth of a pixel inside the
   column before it, in pieces of 600 pixels. The sheet has no inset.
 
+### The sectionals beyond the sample set
+
+The other sectionals get their boundaries in groups. The first group is
+Charlotte, Cincinnati, Detroit, Atlanta and Jacksonville, each measured on
+its file of edition 99. All five are built like Washington: a west and a
+south limit on the border lines, and cut-outs for what else the sheet has
+on the other two sides. They were measured by scripts that read every
+pixel along a side. The scripts are not in the repo.
+
+**Paper, lines and tint.** A pixel is paper when none of its three color
+values is under 247: white, and the faint fringes around print. It is dark
+when none of them reaches 110, as the black lines are. Everything else is
+tint, the chart's ground. The gray in which the Detroit sectional prints
+Canada has the values 240, 240 and 242, and is tint.
+
+**A border line** is looked for at 80 points along the meridian or the
+parallel of a round value. A point counts when a dark line lies within
+three pixels of where the chart's georeferencing puts the value, with paper
+outside it and tint inside. On the ten lines of these charts 56 to 66
+points count. The line's middle lies within three quarters of a pixel of
+the value at the median of a line's points. At single points it lies up to
+2.95 pixels off, and the rule looks no farther than three. The points that
+do not count were looked at on two of the lines: they lie beyond the end
+of the body, or on a tick of the border's scale, or where other print
+touches the line. The limit is the round value, as on Washington.
+
+**A side without a border line.** The chart runs to the sheet's edge
+there, but its tint ends short of the edge in places, along a ragged line,
+and bands and lines of the chart run on across the blank paper beyond it.
+The tint's edge is found on every line of pixels read from the sheet's
+edge inward:
+
+1. Whether a stretch of the side has blank paper at all is decided from
+   how many paper pixels each line starts with.
+2. Which colors are bands and lines over blank paper is learned from the
+   sheet. Print that lies before the place where the chart begins as solid
+   print, with paper after it, counts when its color was seen so 20 times
+   and makes up under a quarter of a percent of the chart inside. Charlotte
+   has 22 such colors, and the other four none.
+3. The tint begins at the first run of six pixels with no paper and no
+   such band among them, and with three pixels of tint at least. A place
+   more than 12 pixels deeper than the blank paper is on the lines around
+   is not believed: a lake in the color of a band is not blank paper.
+4. Peaks up to 20 lines wide are dropped and dips up to 30 lines wide are
+   filled. Those are lines that run straight in from the edge, and labels
+   that lie across it.
+
+The cut runs three pixels inside the tint's edge, as on Washington. It is
+a line of corners that stays within a pixel and a half of that. Where the
+tint reaches the sheet's edge, the cut runs a pixel outside the sheet. A
+side with blank paper on fewer than one line in fifty is left as it is.
+Where a white box of the chart reaches the blank paper, the cut steps in
+around the box. Atlanta's east side has one, behind a label, and
+Cincinnati's north side has one.
+
+**A frame line** along a side is taken as the terminal area chart's is:
+the body runs down the line's middle.
+
+**An inset** is a white panel with a black line around it. The line is
+looked for on 41 lines of pixels across each side of the panel, and its
+outer edge is taken where most of them have it, which must be half of them
+at least. The cut-out's sides run six pixels outside that, as around
+Washington's inset. Where the panel runs to the sheet's edge, the cut-out
+runs past the edge.
+
+- **Charlotte sectional.** Limits on 82°W and 32°N. Along the north the
+  blank paper is up to 36 pixels deep and ragged, from the west border to
+  77°25'W. From there to 76°39'W it is thin, five pixels at most, and east
+  of that there is none. One cut-out of 149 corners takes it away. The
+  east side is printed to the last column but for 122 rows, and is left as
+  it is.
+- **Cincinnati sectional.** Limits on 85°W and 36°N. The north side is
+  printed to the first row on four columns in five. The rest has one to
+  six rows of white, and one white box 37 pixels high. Along the east runs
+  a strip of 8 to 10 pixels. One cut-out of 248 corners takes both away.
+- **Detroit sectional.** Limits on 85°W and 40°N. Canada is printed in
+  gray and is kept, as Point Barrow's gray part is. The blank paper is one
+  to four pixels along most of the north side, 8 at most, and one or two
+  along the east. One cut-out of 185 corners.
+- **Atlanta sectional.** Limits on 88°W and 32°N. A black frame line runs
+  along the top, two pixels wide, on rows 930 and 931 of the file. Above
+  it the sheet has its legend, tables and notes, and three scale bars
+  along the line. The body ends in the line's middle. Along the east runs
+  a strip of blank paper of 26 pixels. One cut-out of 118 corners takes
+  away both.
+- **Jacksonville sectional.** Limits on 85°W and 28°N. The chart is
+  printed to the first row. It has two insets: the Jacksonville area in
+  the sheet's north-east corner, running to both edges, and the Tampa area
+  in the south-west. Each has a cut-out, of 46 and 38 corners. The east
+  side is printed to the last column but for 72 rows, and is left as it
+  is.
+
+The sides along a cut are in pieces of 300 pixels at most, and stray from
+a line that is straight on the sheet by less than 0.08 of a pixel.
+[chart-cycle.md](chart-cycle.md) has what the comparison with GDAL gave
+for the five.
+
 ### Long sides in pieces
 
 A polygon's sides are straight on the web map, and a line that is straight

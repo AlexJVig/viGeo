@@ -44,8 +44,9 @@ has pictures.
 An FAA chart file shows the whole printed sheet: the chart, a legend,
 tables and notes around it, and sometimes an inset map printed over it. A
 chart that viGeo knows by its file's name is cropped to its main body, and
-the tiles are transparent everywhere else. So far it knows six charts: the
-Washington, New York, Point Barrow and Hawaiian Islands sectionals, the
+the tiles are transparent everywhere else. So far it knows eleven charts:
+the Washington, New York, Charlotte, Cincinnati, Detroit, Atlanta,
+Jacksonville, Point Barrow and Hawaiian Islands sectionals, the
 Baltimore-Washington terminal area chart and the IFR enroute low chart
 L-34. Any other file is tiled whole.
 [docs/cropping.md](docs/cropping.md) has pictures, and says what is left
@@ -252,11 +253,12 @@ lists every file with its checksum, the FAA file it was made from and the
 comparison's result.
 
 `.github/workflows/cycle.yml` runs the same on GitHub and publishes a set
-as a release. So far it covers the six charts that have a crop boundary.
-It runs once a day, and publishes when the FAA has a new edition in effect.
-No run on the schedule has published yet. The first set, published by
-hand, is the release
-[`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29).
+as a release. It covers the charts that have a crop boundary, eleven so
+far. It runs once a day, and publishes when the FAA has a new edition in
+effect or a chart is new in the list. No run on the schedule has published
+yet. The first set, published by hand, is the release
+[`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
+with the six charts there were then.
 [docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
 
 ## Comparing with GDAL
@@ -269,8 +271,9 @@ This has viGeo write its PMTiles file and GDAL cut its reference tiles for
 a sample chart, and compares them: positions, the set of tiles, every
 pixel, the crop boundary, the size and place of the chart's file, viGeo's
 own earlier output, and the memory it held. It also moves viGeo's side by
-one pixel and requires the comparison to fail. CI runs it for six charts
-and for two of them merged, on every change, each in a job of its own.
+one pixel and requires the comparison to fail. CI runs it for the six
+charts of the sample set and for two of them merged, on every change, each
+in a job of its own.
 [docs/comparison.md](docs/comparison.md) describes the setup, the results
 and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`
 make GDAL's side on their own.

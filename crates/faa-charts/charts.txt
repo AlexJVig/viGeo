@@ -223,10 +223,11 @@ sheet 17951 12354, -89.244486 36.528219, -80.745892 36.563090, -80.958400 31.850
 # south, and nowhere more than 3.0.
 west -88
 south 32
-# On the north the body ends at a black frame line, with a strip of tables
-# above it. The line is straight on the sheet, on rows 930 and 931 of the
-# file from the west border line to the east end of the chart, and does not
-# follow a parallel. The body runs down its middle, as on the terminal area
+# On the north the body ends at a black frame line. Above it the sheet has
+# its legend, tables and notes, and three scale bars along the line. The
+# line is straight on the sheet, on rows 930 and 931 of the file from the
+# west border line to the east end of the chart, and does not follow a
+# parallel. The body runs down its middle, as on the terminal area
 # chart. On the east the chart has no border line, and its tint stops 26
 # pixels short of the file's edge. This cut-out takes away all that lies
 # north of the frame line's middle, and the blank paper along the east side:

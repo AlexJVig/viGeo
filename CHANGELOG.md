@@ -8,8 +8,27 @@ been released yet.
 ### M12 Chart cycle automation, second block
 
 The second block: the other 49 sectionals, in groups. It is not finished.
-So far the comparison has been made ready for them. No chart has been
-added yet.
+The comparison has been made ready for them, and the first group of five
+has its boundaries: Charlotte, Cincinnati, Detroit, Atlanta and
+Jacksonville. That group waits for the owner's review and is not pushed,
+so the cycle on GitHub does not have these charts yet. 44 sectionals are
+still to come.
+
+Added
+
+- A boundary for each of the Charlotte, Cincinnati, Detroit, Atlanta and
+  Jacksonville sectionals, measured on the files of edition 99. Each has a
+  west and a south limit on its border lines, and cut-outs for what else
+  its sheet has: the blank paper along the north and east edges, the
+  legend, tables and scale bars above Atlanta's frame line, and
+  Jacksonville's two insets.
+  Each has a `served` and a `sheet` line as well, so `vigeo charts` lists
+  eleven charts, and the cycle takes eleven.
+- 83 places measured on those five sheets, for the boundary check: 45 that
+  must be gone and 38 that must be there.
+- `docs/cropping.md` says how a sheet is measured: what counts as paper, how
+  a border line is looked for, how the edge of the chart's tint is found on
+  a side without one, and how an inset's frame is.
 
 Changed
 
@@ -38,10 +57,32 @@ Verified
   within the thresholds, 194.7 MB of memory. It failed the four checks
   that ask for its `sheet` line and its places, and no other. The entry
   was taken out again.
+- Each of the five new charts passes the comparison in the edition in
+  effect, which is edition 99: positions within 2.7e-10 of a chart pixel,
+  the same tiles as GDAL's, no differing pixel at full detail, every place
+  gone or there as measured, and 167 to 207 MB of memory. The numbers for
+  each are in `docs/chart-cycle.md`.
+- The cuts were looked at in pictures of the sheet at full size, with the
+  boundary drawn over it: the whole of Charlotte's north side, of
+  Cincinnati's north and east sides, of Detroit's north side and of
+  Atlanta's frame line, the corners of Atlanta's body, and the corners of
+  Jacksonville's insets. Detroit's and Atlanta's east sides were looked at
+  in a few places only.
+- The Washington sample passes with the eleven charts in the list, and its
+  snapshot is unchanged.
+- The cycle's own scripts ran on the Mac for the five, and the manifest
+  script found the set of eleven complete.
 
 Not checked
 
 - CI, which runs after a push.
+- The cycle on GitHub with eleven charts. The run on the schedule after
+  the push will find five charts new, tile all eleven and publish a second
+  set for the cycle of 10/29/2026, which is to be named
+  `charts-2026-10-29-2`. No second set within a cycle has been made yet.
+- The sample set's other five charts and the merged pair were not compared
+  again. Nothing that they read has changed but the chart list, which has
+  five more entries.
 
 ### M12 Chart cycle automation, first block
 
