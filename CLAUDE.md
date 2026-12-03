@@ -193,6 +193,24 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   pinned one, from `testdata/<folder>/`. Edition 98 of the Washington
   sectional is in `testdata/edition-98/` for that. The owner allowed that
   one download.
+- The other sectionals (M12's second block), decided by the owner on
+  2026-12-02. They get their boundaries in groups. Every chart gets places
+  measured on its sheet, some that must be gone and some that must be
+  there. The owner reviews each group before its push, on pages that show
+  each sheet with its boundary drawn over it and stay out of the repo. A
+  push puts the group into the cycle, and the schedule publishes a whole
+  new set the morning after. So ask before each such push. Insets and
+  blank paper are cut out, legends and margins are left out, and gray
+  parts are kept, without asking each time. A sheet that fits none of
+  this goes to the owner. The Western Aleutian Islands sectional waits.
+- The first group, accepted by the owner on 2026-12-03: Charlotte,
+  Cincinnati, Detroit, Atlanta and Jacksonville. With it he accepted how a
+  sheet is measured, which is in `docs/cropping.md`. The limits are the
+  round values of the border lines. On a side without a border line the
+  cut runs three pixels inside the edge of the chart's tint, and a side
+  with white on fewer than one line in fifty is left as it is. A frame
+  line is cut down its middle. An inset is cut six pixels outside its
+  black line. The numbers in these rules are Claude's choice.
 
 ## Commands
 

@@ -10,9 +10,9 @@ been released yet.
 The second block: the other 49 sectionals, in groups. It is not finished.
 The comparison has been made ready for them, and the first group of five
 has its boundaries: Charlotte, Cincinnati, Detroit, Atlanta and
-Jacksonville. That group waits for the owner's review and is not pushed,
-so the cycle on GitHub does not have these charts yet. 44 sectionals are
-still to come.
+Jacksonville. The owner accepted that group on 2026-12-03. It is not
+pushed yet, so the cycle on GitHub does not have these charts. 44
+sectionals are still to come.
 
 Added
 
