@@ -163,7 +163,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   again before any other upload.
 - The chart cycle (M12), decided by the owner on 2026-12-02. It goes in
   two blocks: first the whole machine, for the six charts that have a
-  boundary, then the other 47 sectionals, in groups. A set of tiles is one
+  boundary, then the other 49 sectionals, in groups. A set of tiles is one
   GitHub release for a chart cycle, `charts-<the edition's date>`, with one
   PMTiles file for each chart and a manifest. There is no merged file yet.
 - A run asks the FAA for each chart's edition in effect, and publishes only

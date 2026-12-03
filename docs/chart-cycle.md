@@ -54,7 +54,8 @@ where the FAA serves it. All six charts with a boundary have one:
 A chart's name in the cycle is the name of the FAA's zip file, in small
 letters and with dashes. A chart without a boundary would be tiled whole,
 legend and all, so it stays out until it has one. The FAA has 53
-sectionals. The other 47 are the second block of this milestone.
+sectionals, and four of them are among these six. The other 49 are the
+second block of this milestone.
 
 ## Asking the FAA
 
