@@ -5,6 +5,44 @@ been released yet.
 
 ## Unreleased
 
+### M12 Chart cycle automation, second block
+
+The second block: the other 49 sectionals, in groups. It is not finished.
+So far the comparison has been made ready for them. No chart has been
+added yet.
+
+Changed
+
+- The comparison takes any chart that `vigeo charts` lists, in another
+  edition than the pinned one: `VIGEO_EDITION=current scripts/compare.sh
+  <chart>`. Before, it knew the six charts of the sample set only. A chart
+  outside the sample set has no saved references, so GDAL's side is made
+  fresh for it, and the grid of its reference positions gets a step worked
+  out from the chart's width.
+- The places measured on each chart's sheet, which the boundary check
+  looks up in the tiles, are in one file,
+  `crates/cli/tests/reference/places.txt`. They were constants in the test
+  code. They are the same 61 places.
+- A plain test, which needs no chart, fails when a chart of the cycle has
+  no places in that file, or when the file names a chart the list does not
+  have.
+
+Verified
+
+- The Washington sample passes with its places read from the file, 17 gone
+  and 11 kept, and its snapshot unchanged. The Point Barrow sectional of
+  the edition in effect passes through the changed scripts.
+- A throwaway entry for the Albuquerque sectional, with two limits and
+  nothing else, went through the comparison: positions within 1.1e-10 of a
+  chart pixel on a grid of 39 columns, the same tiles and pixels as GDAL's
+  within the thresholds, 194.7 MB of memory. It failed the four checks
+  that ask for its `sheet` line and its places, and no other. The entry
+  was taken out again.
+
+Not checked
+
+- CI, which runs after a push.
+
 ### M12 Chart cycle automation, first block
 
 The first of two blocks: the whole machine, for the six charts that have a
@@ -73,8 +111,9 @@ Changed
 Decided, by the owner on 2026-12-02
 
 - Two blocks, as in M10: the whole machine for the six charts that have a
-  boundary, then the other 47 sectionals, in groups. Other kinds of chart
-  are for later.
+  boundary, then the other 49 sectionals, in groups. Other kinds of chart
+  are for later. (This said 47 at first, which was a miscount: the FAA has
+  53 sectionals, and four of them have a boundary.)
 - A set goes to one GitHub release for each chart cycle. Its files are for
   download: a map page needs another host, which is M14's question.
 - One file for each chart, and no merged file yet.
@@ -217,7 +256,7 @@ Not checked
 
 Not in this block
 
-- The other 47 sectionals. Their files together are about 16 GB, more than
+- The other 49 sectionals. Their files together are about 16 GB, more than
   the publishing job's disk holds at once, so it will have to take them one
   at a time.
 - One merged file for a region and the rule for which chart lies on top,

@@ -57,6 +57,13 @@ gets those texts in its metadata. Merged charts are not compared this way.
 The chart cycle compares each chart's edition in effect like this:
 [chart-cycle.md](chart-cycle.md).
 
+A chart outside the sample set is compared this way only, since it has no
+saved references. It may be any chart that `vigeo charts` lists, by its
+name there, with its file in `testdata/<edition>/<name>/`. The grid of its
+reference positions gets a step worked out from the chart's width on the
+web map: the one that gives forty columns or a few less, in whole multiples
+of 5,000 meters.
+
 With `VIGEO_FAIL_ON_PURPOSE=1` the pixel check holds viGeo's tiles one
 pixel east of where they are, and so it fails. The chart cycle uses that to
 show that a failed comparison blocks publishing.
@@ -322,6 +329,9 @@ own formulas, apart from the code that crops.
 Second, places measured on the sheet itself must be gone or still there.
 They were measured in chart pixels on edition 99 and converted with the
 chart's own georeferencing, so they do not depend on the listed boundary.
+Every chart's places are in one file,
+`crates/cli/tests/reference/places.txt`, and a chart of the cycle that has
+none there fails the plain tests. The Washington sectional's are these.
 
 - Gone, 17 places: a point in the legend, one in the tables below the
   chart, one in the margin three chart pixels outside each border line,
