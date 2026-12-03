@@ -15,7 +15,7 @@ fn every_chart_is_listed_with_its_four_parts() {
         .lines()
         .map(|line| line.split('\t').collect())
         .collect();
-    assert_eq!(lines.len(), 6);
+    assert_eq!(lines.len(), 11);
     assert_eq!(
         lines[0],
         [

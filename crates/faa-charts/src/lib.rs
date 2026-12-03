@@ -443,7 +443,30 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 6);
+        assert_eq!(charts().len(), 11);
+    }
+
+    #[test]
+    fn the_built_in_list_has_the_first_sectionals_beyond_the_sample_set() {
+        // Each is built like Washington: a border line in the west and in
+        // the south, and one cut-out for what lies beyond the chart in
+        // the north and east. Jacksonville is printed to the sheet's edge
+        // there, and its two cut-outs are its insets.
+        for (name, west, south, cutouts) in [
+            ("Charlotte SEC", -82.0, 32.0, 1),
+            ("Cincinnati SEC", -85.0, 36.0, 1),
+            ("Detroit SEC", -85.0, 40.0, 1),
+            ("Atlanta SEC", -88.0, 32.0, 1),
+            ("Jacksonville SEC", -85.0, 28.0, 2),
+        ] {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = chart.boundary;
+            assert_eq!(boundary.west, Some(west), "{name}");
+            assert_eq!(boundary.south, Some(south), "{name}");
+            assert_eq!((boundary.east, boundary.north), (None, None), "{name}");
+            assert!(boundary.body.is_none(), "{name}");
+            assert_eq!(boundary.cutouts.len(), cutouts, "{name}");
+        }
     }
 
     #[test]
@@ -455,7 +478,8 @@ mod tests {
                 served.short_name()
             })
             .collect();
-        // The names the scripts have for the sample charts.
+        // The names the scripts have for the sample charts, which come
+        // first, and for the sectionals added after them.
         assert_eq!(
             short_names,
             [
@@ -464,7 +488,12 @@ mod tests {
                 "hawaiian-islands",
                 "baltimore-washington-tac",
                 "enr-l34",
-                "new-york"
+                "new-york",
+                "charlotte",
+                "cincinnati",
+                "detroit",
+                "atlanta",
+                "jacksonville"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
