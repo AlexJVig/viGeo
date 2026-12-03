@@ -443,7 +443,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 11);
+        assert_eq!(charts().len(), 20);
     }
 
     #[test]
@@ -466,6 +466,35 @@ mod tests {
             assert_eq!((boundary.east, boundary.north), (None, None), "{name}");
             assert!(boundary.body.is_none(), "{name}");
             assert_eq!(boundary.cutouts.len(), cutouts, "{name}");
+        }
+    }
+
+    #[test]
+    fn the_built_in_list_has_the_second_group_of_sectionals() {
+        // Built like the first group, each with one cut-out. New Orleans
+        // is printed to the sheet's edge, and its cut-out is a diagram
+        // printed over the chart. Miami's body is not a rectangle: a part
+        // of it reaches up to a border line in the north, which is a
+        // limit, and its cut-out takes away what lies beside that part.
+        for (name, west, south, north) in [
+            ("Halifax SEC", -69.0, 44.0, None),
+            ("Montreal SEC", -77.0, 44.0, None),
+            ("Lake Huron SEC", -85.0, 44.0, None),
+            ("Green Bay SEC", -93.0, 44.0, None),
+            ("Chicago SEC", -93.0, 40.0, None),
+            ("St Louis SEC", -91.0, 36.0, None),
+            ("Memphis SEC", -95.0, 32.0, None),
+            ("New Orleans SEC", -91.0, 28.0, None),
+            ("Miami SEC", -83.0, 24.0, Some(28.5)),
+        ] {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = chart.boundary;
+            assert_eq!(boundary.west, Some(west), "{name}");
+            assert_eq!(boundary.south, Some(south), "{name}");
+            assert_eq!(boundary.north, north, "{name}");
+            assert_eq!(boundary.east, None, "{name}");
+            assert!(boundary.body.is_none(), "{name}");
+            assert_eq!(boundary.cutouts.len(), 1, "{name}");
         }
     }
 
@@ -493,7 +522,16 @@ mod tests {
                 "cincinnati",
                 "detroit",
                 "atlanta",
-                "jacksonville"
+                "jacksonville",
+                "halifax",
+                "montreal",
+                "lake-huron",
+                "green-bay",
+                "chicago",
+                "st-louis",
+                "memphis",
+                "new-orleans",
+                "miami"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
