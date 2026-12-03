@@ -1,0 +1,146 @@
+# Places measured on each chart's sheet, for the check of its crop boundary.
+#
+# The comparison with GDAL cannot find a wrong boundary: both sides are
+# given the same one. So each chart has places here that were measured on
+# its sheet by themselves, in chart pixels, and converted with the chart's
+# own georeferencing. The comparison looks each of them up in viGeo's tiles
+# of the highest zoom.
+#
+# An entry starts with a "chart" line, which names the chart as
+# crates/faa-charts/charts.txt does. The lines after it belong to that
+# chart:
+#
+#   gone
+#       A place that is not part of the chart's body: the legend, a margin,
+#       blank paper, an inset. The tiles must be empty there.
+#   kept
+#       A place that is part of the body, close to its boundary or well
+#       inside. The tiles must show the chart there.
+#
+# Each gives a longitude and a latitude in degrees, with west and south
+# negative, and then says what the place is. Lines that start with "#" and
+# empty lines are skipped.
+
+chart Washington SEC
+# Measured on edition 99. The points on the inset's frame are on its black
+# line. The two margin points are three chart pixels outside the body's
+# border lines. The four on blank paper are between the edge of the chart's
+# tint and the edge of the file.
+gone -79.43132 37.92975 the legend
+gone -75.94911 35.77736 the tables below the chart
+gone -79.0016 37.6 the margin west of the border line
+gone -76.0 35.9988 the margin south of the border line
+gone -71.71375 39.07912 the blank paper along the east edge, in the north
+gone -71.82583 36.79157 the blank paper along the east edge, in the south
+gone -72.99512 40.25284 the blank paper along the north edge
+gone -72.00225 40.23054 the blank paper along the north edge, near the corner
+gone -72.47031 37.26796 the middle of the inset
+gone -72.45086 37.76466 the north side of the inset's frame
+gone -72.48923 36.77874 the south side of the inset's frame
+gone -73.06720 37.28133 the west side of the inset's frame
+gone -71.87294 37.25164 the east side of the inset's frame
+gone -73.05430 37.77569 the north-west corner of the inset's frame
+gone -71.85243 37.75043 the north-east corner of the inset's frame
+gone -71.89169 36.76451 the south-east corner of the inset's frame
+gone -73.07985 36.78988 the south-west corner of the inset's frame
+# Three chart pixels inside each border line, thirteen or fourteen outside
+# each side of the inset's frame, which is seven beyond the cut-out, and
+# ten or more inside the line where the blank paper is cut away.
+kept -78.9984 37.6 the chart east of the west border line
+kept -76.0 36.0012 the chart north of the south border line
+kept -71.72743 39.07953 the ocean inside the east edge, in the north
+kept -71.84243 36.79207 the ocean inside the east edge, in the south
+kept -72.99539 40.24485 the ocean inside the north edge
+kept -73.83943 40.26705 the chart's top row west of the blank paper
+kept -72.45065 37.77000 the ocean north of the inset
+kept -72.48944 36.77340 the ocean south of the inset
+kept -73.07389 37.28146 the ocean west of the inset
+kept -71.86602 37.25143 the ocean east of the inset
+kept -77.037721 38.851440 Washington National Airport
+
+chart Point Barrow SEC
+# The margin points are three chart pixels outside the two border lines,
+# and the two on blank paper are between the edge of the chart's tint and
+# the edge of the file.
+gone -157.61593 69.86094 the legend
+gone -149.59701 67.82543 the tables below the chart
+gone -157.0033 70.0 the margin west of the border line
+gone -150.0 67.9989 the margin south of the border line
+gone -149.74036 72.33842 the blank paper along the north edge
+gone -140.19005 69.85145 the blank paper along the east edge
+# Three chart pixels inside each border line, seventeen or more inside the
+# line where the blank paper is cut away, and a place well inside.
+kept -156.9967 70.0 the chart east of the west border line
+kept -150.0 68.0011 the chart north of the south border line
+kept -149.73988 72.32630 the chart inside the north edge
+kept -140.22822 69.85333 the gray part inside the east edge
+kept -156.77 71.29 a place well inside the chart, by Utqiagvik
+
+chart Hawaiian Islands SEC
+# The sheet lies turned. The four points on paper are five chart pixels
+# outside the tint's edge, at the middle of each side of the body.
+gone -160.49343 23.22779 the legend at the north-west end
+gone -159.22264 20.79811 the notes along the south-west side
+gone -156.88548 21.87176 the paper beyond the north-east side
+gone -158.11643 20.14843 the paper beyond the south-west side
+gone -160.33937 22.75074 the paper beyond the north-west side
+gone -154.73875 19.22409 the paper beyond the south-east side
+# Eight chart pixels inside the tint's edge at the middle of each side,
+# which is five inside the body's own line, and a place well inside.
+kept -156.88849 21.86764 the chart inside the north-east side
+kept -158.11349 20.15258 the chart inside the south-west side
+kept -160.33486 22.74803 the chart inside the north-west side
+kept -154.74304 19.22695 the chart inside the south-east side
+kept -157.92 21.32 a place well inside the chart, by Honolulu
+
+chart Baltimore-Washington TAC
+# The margin points are three and a half chart pixels outside the middle
+# of the frame's line, at the middle of each side.
+gone -78.52863 39.06217 the legend
+gone -78.32893 38.98774 the margin west of the frame
+gone -75.76880 38.98771 the margin east of the frame
+gone -77.05295 39.80413 the margin north of the frame
+gone -77.05289 38.18894 the margin south of the frame
+# Three and a half chart pixels inside the middle of the frame's line on
+# each side, and Washington National Airport.
+kept -78.32721 38.98776 the chart inside the frame's west side
+kept -75.77052 38.98773 the chart inside the frame's east side
+kept -77.05295 39.80259 the chart inside the frame's north side
+kept -77.05289 38.19048 the chart inside the frame's south side
+kept -77.037721 38.851440 Washington National Airport
+
+chart ENR_L34
+# The chart lies turned in its file. The margin points are eight chart
+# pixels outside the middle of the frame's line, which is nine pixels wide.
+gone -77.68253 37.69795 the margin west of the frame
+gone -76.92954 40.17172 the margin north of the frame
+gone -74.75345 38.75852 the margin south of the frame
+gone -71.19740 42.55770 the margin east of the frame
+gone -72.58916 43.17336 the middle of the Boston inset
+gone -73.03108 43.03135 the gap between the frame and the inset
+gone -75.99202 41.10362 the strip of scale bars above the chart
+# Eight chart pixels inside the middle of the frame's line on each side
+# and beside the inset, and Washington National Airport.
+kept -77.67883 37.70161 the chart inside the frame's west side
+kept -76.92480 40.16875 the chart inside the frame's north side
+kept -74.75829 38.76177 the chart inside the frame's south side
+kept -71.20172 42.55426 the chart inside the frame's east side
+kept -73.09621 42.97752 the chart inside the frame beside the inset
+kept -77.037721 38.851440 Washington National Airport
+
+chart New York SEC
+# The points beside the border lines are eight chart pixels outside them,
+# and the blank column is the file's last one.
+gone -77.53715 41.91106 the legend
+gone -73.33648 39.83294 the margin below the chart
+gone -68.78497 42.30832 the blank column at the east edge
+gone -77.00409 41.93186 the paper west of the border line
+gone -73.33745 39.99772 the paper south of the border line
+# Eight chart pixels inside each border line, four pixels inside the east
+# and north edges, and Harrisburg International Airport, which the
+# Washington sectional shows too.
+kept -76.99593 41.93216 the chart inside the west border line
+kept -73.33748 40.00382 the chart inside the south border line
+kept -68.78702 42.30840 the chart at the east edge
+kept -73.36434 44.29215 the chart at the north edge
+kept -76.762619 40.193192 Harrisburg International Airport

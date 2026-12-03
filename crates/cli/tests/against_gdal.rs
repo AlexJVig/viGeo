@@ -55,7 +55,8 @@
 //!    the same boundary, so comparisons 2 to 4 also cover the crop. And
 //!    places measured on the sheet itself must be gone or still there: the
 //!    legend, the margins, the blank paper along two edges and the inset's
-//!    frame on one side, the chart right beside them on the other.
+//!    frame on one side, the chart right beside them on the other. They
+//!    are in `reference/places.txt`, for every chart.
 //!
 //! viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes,
 //! through the `pmtiles` crate, which shares no code with viGeo's writer.
@@ -1408,271 +1409,104 @@ fn a_sheet_one_pixel_larger_or_one_pixel_off_is_noticed() {
     }
 }
 
-/// Places on the sheet that are not part of the chart's body, as longitude
-/// and latitude. They were measured on edition 99 in chart pixels and
-/// converted with the chart's own georeferencing. The points on the inset's
-/// frame are on its black line. The two margin points are three chart
-/// pixels outside the body's border lines. The four on blank paper are
-/// between the edge of the chart's tint and the edge of the file.
-const WASHINGTON_NOT_CHART: [(&str, f64, f64); 17] = [
-    ("the legend", -79.43132, 37.92975),
-    ("the tables below the chart", -75.94911, 35.77736),
-    ("the margin west of the border line", -79.0016, 37.6),
-    ("the margin south of the border line", -76.0, 35.9988),
-    (
-        "the blank paper along the east edge, in the north",
-        -71.71375,
-        39.07912,
-    ),
-    (
-        "the blank paper along the east edge, in the south",
-        -71.82583,
-        36.79157,
-    ),
-    ("the blank paper along the north edge", -72.99512, 40.25284),
-    (
-        "the blank paper along the north edge, near the corner",
-        -72.00225,
-        40.23054,
-    ),
-    ("the middle of the inset", -72.47031, 37.26796),
-    ("the north side of the inset's frame", -72.45086, 37.76466),
-    ("the south side of the inset's frame", -72.48923, 36.77874),
-    ("the west side of the inset's frame", -73.06720, 37.28133),
-    ("the east side of the inset's frame", -71.87294, 37.25164),
-    (
-        "the north-west corner of the inset's frame",
-        -73.05430,
-        37.77569,
-    ),
-    (
-        "the north-east corner of the inset's frame",
-        -71.85243,
-        37.75043,
-    ),
-    (
-        "the south-east corner of the inset's frame",
-        -71.89169,
-        36.76451,
-    ),
-    (
-        "the south-west corner of the inset's frame",
-        -73.07985,
-        36.78988,
-    ),
-];
-
-/// Places that are part of the chart's body and close to its boundary: three
-/// chart pixels inside each border line, thirteen or fourteen outside each
-/// side of the inset's frame, which is seven beyond the cut-out, and ten or
-/// more inside the line where the blank paper is cut away.
-const WASHINGTON_CHART: [(&str, f64, f64); 11] = [
-    ("the chart east of the west border line", -78.9984, 37.6),
-    ("the chart north of the south border line", -76.0, 36.0012),
-    (
-        "the ocean inside the east edge, in the north",
-        -71.72743,
-        39.07953,
-    ),
-    (
-        "the ocean inside the east edge, in the south",
-        -71.84243,
-        36.79207,
-    ),
-    ("the ocean inside the north edge", -72.99539, 40.24485),
-    (
-        "the chart's top row west of the blank paper",
-        -73.83943,
-        40.26705,
-    ),
-    ("the ocean north of the inset", -72.45065, 37.77000),
-    ("the ocean south of the inset", -72.48944, 36.77340),
-    ("the ocean west of the inset", -73.07389, 37.28146),
-    ("the ocean east of the inset", -71.86602, 37.25143),
-    (
-        "Washington National Airport",
-        PICTURE_CENTER.0,
-        PICTURE_CENTER.1,
-    ),
-];
-
-/// The same for the Point Barrow sectional. The margin points are three
-/// chart pixels outside its two border lines, and the two on blank paper
-/// are between the edge of the chart's tint and the edge of the file.
-const POINT_BARROW_NOT_CHART: [Place; 6] = [
-    ("the legend", -157.61593, 69.86094),
-    ("the tables below the chart", -149.59701, 67.82543),
-    ("the margin west of the border line", -157.0033, 70.0),
-    ("the margin south of the border line", -150.0, 67.9989),
-    ("the blank paper along the north edge", -149.74036, 72.33842),
-    ("the blank paper along the east edge", -140.19005, 69.85145),
-];
-
-/// Three chart pixels inside each border line, seventeen or more inside the
-/// line where the blank paper is cut away, and a place well inside.
-const POINT_BARROW_CHART: [Place; 5] = [
-    ("the chart east of the west border line", -156.9967, 70.0),
-    ("the chart north of the south border line", -150.0, 68.0011),
-    ("the chart inside the north edge", -149.73988, 72.32630),
-    ("the gray part inside the east edge", -140.22822, 69.85333),
-    (
-        "a place well inside the chart, by Utqiagvik",
-        -156.77,
-        71.29,
-    ),
-];
-
-/// The same for the Hawaiian Islands sectional, whose sheet lies turned.
-/// The four points on paper are five chart pixels outside the tint's edge,
-/// at the middle of each side of the body.
-const HAWAIIAN_ISLANDS_NOT_CHART: [Place; 6] = [
-    ("the legend at the north-west end", -160.49343, 23.22779),
-    ("the notes along the south-west side", -159.22264, 20.79811),
-    ("the paper beyond the north-east side", -156.88548, 21.87176),
-    ("the paper beyond the south-west side", -158.11643, 20.14843),
-    ("the paper beyond the north-west side", -160.33937, 22.75074),
-    ("the paper beyond the south-east side", -154.73875, 19.22409),
-];
-
-/// Eight chart pixels inside the tint's edge at the middle of each side,
-/// which is five inside the body's own line, and a place well inside.
-const HAWAIIAN_ISLANDS_CHART: [Place; 5] = [
-    ("the chart inside the north-east side", -156.88849, 21.86764),
-    ("the chart inside the south-west side", -158.11349, 20.15258),
-    ("the chart inside the north-west side", -160.33486, 22.74803),
-    ("the chart inside the south-east side", -154.74304, 19.22695),
-    ("a place well inside the chart, by Honolulu", -157.92, 21.32),
-];
-
-/// The same for the Baltimore-Washington terminal area chart. The margin
-/// points are three and a half chart pixels outside the middle of the
-/// frame's line, at the middle of each side.
-const TERMINAL_AREA_NOT_CHART: [Place; 5] = [
-    ("the legend", -78.52863, 39.06217),
-    ("the margin west of the frame", -78.32893, 38.98774),
-    ("the margin east of the frame", -75.76880, 38.98771),
-    ("the margin north of the frame", -77.05295, 39.80413),
-    ("the margin south of the frame", -77.05289, 38.18894),
-];
-
-/// Three and a half chart pixels inside the middle of the frame's line on
-/// each side, and Washington National Airport.
-const TERMINAL_AREA_CHART: [Place; 5] = [
-    (
-        "the chart inside the frame's west side",
-        -78.32721,
-        38.98776,
-    ),
-    (
-        "the chart inside the frame's east side",
-        -75.77052,
-        38.98773,
-    ),
-    (
-        "the chart inside the frame's north side",
-        -77.05295,
-        39.80259,
-    ),
-    (
-        "the chart inside the frame's south side",
-        -77.05289,
-        38.19048,
-    ),
-    ("Washington National Airport", -77.037721, 38.851440),
-];
-
-/// The same for the IFR enroute chart L-34, which lies turned in its file.
-/// The margin points are eight chart pixels outside the middle of the
-/// frame's line, which is nine pixels wide.
-const ENROUTE_NOT_CHART: [Place; 7] = [
-    ("the margin west of the frame", -77.68253, 37.69795),
-    ("the margin north of the frame", -76.92954, 40.17172),
-    ("the margin south of the frame", -74.75345, 38.75852),
-    ("the margin east of the frame", -71.19740, 42.55770),
-    ("the middle of the Boston inset", -72.58916, 43.17336),
-    (
-        "the gap between the frame and the inset",
-        -73.03108,
-        43.03135,
-    ),
-    (
-        "the strip of scale bars above the chart",
-        -75.99202,
-        41.10362,
-    ),
-];
-
-/// Eight chart pixels inside the middle of the frame's line on each side
-/// and beside the inset, and Washington National Airport.
-const ENROUTE_CHART: [Place; 6] = [
-    (
-        "the chart inside the frame's west side",
-        -77.67883,
-        37.70161,
-    ),
-    (
-        "the chart inside the frame's north side",
-        -76.92480,
-        40.16875,
-    ),
-    (
-        "the chart inside the frame's south side",
-        -74.75829,
-        38.76177,
-    ),
-    (
-        "the chart inside the frame's east side",
-        -71.20172,
-        42.55426,
-    ),
-    (
-        "the chart inside the frame beside the inset",
-        -73.09621,
-        42.97752,
-    ),
-    ("Washington National Airport", -77.037721, 38.851440),
-];
-
-/// The same for the New York sectional, Washington's neighbor to the north.
-/// The points beside the border lines are eight chart pixels outside them,
-/// and the blank column is the file's last one.
-const NEW_YORK_NOT_CHART: [Place; 5] = [
-    ("the legend", -77.53715, 41.91106),
-    ("the margin below the chart", -73.33648, 39.83294),
-    ("the blank column at the east edge", -68.78497, 42.30832),
-    ("the paper west of the border line", -77.00409, 41.93186),
-    ("the paper south of the border line", -73.33745, 39.99772),
-];
-
-/// Eight chart pixels inside each border line, four pixels inside the east
-/// and north edges, and Harrisburg International Airport, which the
-/// Washington sectional shows too.
-const NEW_YORK_CHART: [Place; 5] = [
-    ("the chart inside the west border line", -76.99593, 41.93216),
-    (
-        "the chart inside the south border line",
-        -73.33748,
-        40.00382,
-    ),
-    ("the chart at the east edge", -68.78702, 42.30840),
-    ("the chart at the north edge", -73.36434, 44.29215),
-    ("Harrisburg International Airport", -76.762619, 40.193192),
-];
+/// The places measured on the charts' sheets. The file itself says how it
+/// is written.
+const PLACES: &str = include_str!("reference/places.txt");
 
 /// A place on a sheet: what it is, its longitude and its latitude.
 type Place = (&'static str, f64, f64);
 
-/// The places measured on the sample chart's sheet: those that are not part
-/// of the chart's body, and those that are and lie close to its boundary.
-fn places() -> (&'static [Place], &'static [Place]) {
-    match sample().name {
-        "washington" => (&WASHINGTON_NOT_CHART, &WASHINGTON_CHART),
-        "point-barrow" => (&POINT_BARROW_NOT_CHART, &POINT_BARROW_CHART),
-        "hawaiian-islands" => (&HAWAIIAN_ISLANDS_NOT_CHART, &HAWAIIAN_ISLANDS_CHART),
-        "baltimore-washington-tac" => (&TERMINAL_AREA_NOT_CHART, &TERMINAL_AREA_CHART),
-        "enr-l34" => (&ENROUTE_NOT_CHART, &ENROUTE_CHART),
-        "new-york" => (&NEW_YORK_NOT_CHART, &NEW_YORK_CHART),
-        _ => (&[], &[]),
+/// The places measured on one chart's sheet, by the chart's name in the
+/// chart list: those that are not part of the chart's body, and those that
+/// are and lie close to its boundary. Both are empty for a chart the file
+/// does not have.
+fn places_of(chart: &str) -> (Vec<Place>, Vec<Place>) {
+    let (mut gone, mut kept) = (Vec::new(), Vec::new());
+    let mut ours = false;
+    for line in PLACES.lines().map(str::trim) {
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let mut words = line.splitn(2, ' ');
+        let word = words.next().unwrap();
+        let rest = words.next().unwrap_or("").trim();
+        if word == "chart" {
+            ours = rest == chart;
+            continue;
+        }
+        // A longitude, a latitude, and then what the place is.
+        let mut parts = rest.splitn(3, ' ');
+        let mut number = || -> f64 {
+            parts
+                .next()
+                .and_then(|part| part.parse().ok())
+                .unwrap_or_else(|| panic!("places.txt: no position in {line:?}"))
+        };
+        let (longitude, latitude) = (number(), number());
+        let what = parts.next().map_or("", str::trim);
+        assert!(
+            !what.is_empty(),
+            "places.txt: {line:?} does not say what it is"
+        );
+        let list = match word {
+            "gone" => &mut gone,
+            "kept" => &mut kept,
+            _ => panic!("places.txt: {line:?} starts with no word of the file's"),
+        };
+        if ours {
+            list.push((what, longitude, latitude));
+        }
+    }
+    (gone, kept)
+}
+
+/// The names of the charts that have places in the file.
+fn charts_with_places() -> Vec<&'static str> {
+    PLACES
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("chart "))
+        .map(str::trim)
+        .collect()
+}
+
+/// The places measured on the sample chart's sheet.
+fn places() -> (Vec<Place>, Vec<Place>) {
+    let name = Path::new(sample().file).file_stem().unwrap();
+    places_of(name.to_str().unwrap())
+}
+
+/// This one needs no chart and no tiles, and runs with the plain tests.
+#[test]
+fn every_chart_of_the_cycle_has_places_measured_on_its_sheet() {
+    let listed = vigeo_faa_charts::charts();
+    for chart in listed.iter().filter(|chart| chart.served.is_some()) {
+        let (gone, kept) = places_of(&chart.name);
+        assert!(
+            !gone.is_empty() && !kept.is_empty(),
+            "{} has {} places that must be gone and {} that must be kept in reference/places.txt",
+            chart.name,
+            gone.len(),
+            kept.len()
+        );
+        for (what, longitude, latitude) in gone.iter().chain(&kept) {
+            assert!(
+                (-180.0..=180.0).contains(longitude) && (-90.0..=90.0).contains(latitude),
+                "{}: {what} is at no longitude and latitude",
+                chart.name
+            );
+        }
+    }
+    let with_places = charts_with_places();
+    for name in &with_places {
+        assert!(
+            listed.iter().any(|chart| chart.name == *name),
+            "reference/places.txt has places for {name}, which is no chart of the list"
+        );
+        assert_eq!(
+            with_places.iter().filter(|other| other == &name).count(),
+            1,
+            "reference/places.txt has {name} twice"
+        );
     }
 }
 
@@ -1694,13 +1528,13 @@ fn the_legend_the_margins_and_the_inset_are_gone() {
         !not_chart.is_empty() && !chart.is_empty(),
         "no places are measured on this chart's sheet"
     );
-    for (what, longitude, latitude) in not_chart {
+    for (what, longitude, latitude) in &not_chart {
         assert!(
             !shows_chart(*longitude, *latitude),
             "{what} is in the tiles"
         );
     }
-    for (what, longitude, latitude) in chart {
+    for (what, longitude, latitude) in &chart {
         assert!(shows_chart(*longitude, *latitude), "{what} is cut away");
     }
     println!(
