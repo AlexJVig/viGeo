@@ -3,6 +3,7 @@
 #![allow(dead_code)]
 
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 /// One chart of the sample set.
 pub struct Sample {
@@ -97,11 +98,49 @@ pub fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-/// The sample chart the tests are run for: the one that `VIGEO_SAMPLE`
-/// names, as `scripts/compare.sh` sets it, or the Washington sectional.
+/// The chart the tests are run for: the one that `VIGEO_SAMPLE` names, as
+/// `scripts/compare.sh` sets it, or the Washington sectional. It is a chart
+/// of the sample set, or, in another edition than the pinned one, any chart
+/// of the chart list that the FAA serves.
 pub fn sample() -> &'static Sample {
-    let name = std::env::var("VIGEO_SAMPLE").unwrap_or_else(|_| "washington".to_string());
-    sample_named(&name)
+    static SAMPLE: OnceLock<&'static Sample> = OnceLock::new();
+    SAMPLE.get_or_init(|| {
+        let name = std::env::var("VIGEO_SAMPLE").unwrap_or_else(|_| "washington".to_string());
+        match SAMPLES.iter().find(|sample| sample.name == name) {
+            Some(sample) => sample,
+            None => listed_chart(&name),
+        }
+    })
+}
+
+/// A chart of the chart list that is not in the sample set, by its short
+/// name there. It has no saved references, so it is compared in another
+/// edition only, where GDAL's side is made fresh and the snapshot is passed
+/// over.
+fn listed_chart(name: &str) -> &'static Sample {
+    assert!(
+        other_edition().is_some(),
+        "{name} is not a sample chart. A chart outside the sample set has no saved \
+         references, and is compared with VIGEO_EDITION set"
+    );
+    let chart = vigeo_faa_charts::charts()
+        .into_iter()
+        .find(|chart| {
+            chart
+                .served
+                .as_ref()
+                .is_some_and(|served| served.short_name() == name)
+        })
+        .unwrap_or_else(|| panic!("{name} is not a sample chart, and no chart of the list"));
+    Box::leak(Box::new(Sample {
+        name: name.to_string().leak(),
+        folder: "",
+        file: format!("{}.tif", chart.name).leak(),
+        edition: 0,
+        positions: "",
+        snapshot: "",
+        parts: &[],
+    }))
 }
 
 /// A sample by its name in the scripts.

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Compares viGeo with GDAL on a chart of the sample set.
+# Compares viGeo with GDAL on a chart.
 #
-# The chart is named as scripts/fetch-sample.sh names it: washington,
-# point-barrow, hawaiian-islands, baltimore-washington-tac, enr-l34 or
-# new-york. Without a name it is the Washington sectional.
+# The chart is one of the sample set, named as scripts/fetch-sample.sh
+# names it: washington, point-barrow, hawaiian-islands,
+# baltimore-washington-tac, enr-l34 or new-york. Without a name it is the
+# Washington sectional.
 #
 # It has viGeo write its PMTiles file and GDAL cut its reference tiles into
 # the git-ignored out/compare/<chart>/, then runs the comparison tests: position,
@@ -17,7 +18,9 @@
 # each chart by itself, for the checks of the merging.
 #
 # VIGEO_EDITION names another edition of a chart than the pinned one: a
-# folder in testdata/ with a folder for each chart, by its name here.
+# folder in testdata/ with a folder for each chart, by its name here. The
+# chart may then be any chart that "vigeo charts" lists, by its name there:
+# the sample set's charts have saved references, and the others have none.
 # scripts/cycle-chart.sh fills testdata/current/ with the edition the FAA
 # serves now, and runs this script so. GDAL then makes the reference
 # positions fresh as well, and both sides go to out/<that folder>/<chart>/.
@@ -34,7 +37,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 name="${1:-washington}"
 edition="${VIGEO_EDITION:-}"
-# The file of one chart, within testdata/.
+# The file of one chart of the sample set, within testdata/.
 file_of() {
   case "$1" in
     washington) echo "Washington/Washington SEC.tif" ;;
@@ -52,18 +55,29 @@ case "${name}" in
   washington+new-york) parts=(washington new-york) ;;
   *) parts=("${name}") ;;
 esac
+cd "${root}"
+cargo build --release --locked -p vigeo
+
 charts=()
 for part in "${parts[@]}"; do
-  if ! file="$(file_of "${part}")"; then
-    echo "usage: scripts/compare.sh [<chart>]" >&2
-    echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac, enr-l34," >&2
-    echo "  new-york, or washington+new-york for the two merged" >&2
-    exit 2
-  fi
   if [[ -n "${edition}" ]]; then
-    chart="${root}/testdata/${edition}/${part}/$(basename "${file}")"
+    # Another edition: the chart's file is the one the chart list names.
+    file="$(target/release/vigeo charts | awk -F '\t' -v name="${part}" '$1 == name { print $2 }')"
+    if [[ -z "${file}" ]]; then
+      echo "error: ${part} is not a chart that vigeo lists. Its charts are:" >&2
+      target/release/vigeo charts | awk -F '\t' '{ print "  " $1 }' >&2
+      exit 2
+    fi
+    chart="${root}/testdata/${edition}/${part}/${file}"
     fetch="scripts/cycle-chart.sh ${part}"
   else
+    if ! file="$(file_of "${part}")"; then
+      echo "usage: scripts/compare.sh [<chart>]" >&2
+      echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac, enr-l34," >&2
+      echo "  new-york, or washington+new-york for the two merged" >&2
+      echo "  With VIGEO_EDITION, any chart that \"vigeo charts\" lists." >&2
+      exit 2
+    fi
     chart="${root}/testdata/${file}"
     fetch="scripts/fetch-sample.sh ${part}"
   fi
@@ -78,9 +92,6 @@ if [[ -n "${edition}" && ${#parts[@]} -gt 1 ]]; then
   exit 2
 fi
 out="${root}/out/${edition:-compare}/${name}"
-
-cd "${root}"
-cargo build --release --locked -p vigeo
 
 # Both tile sets are made fresh every time.
 rm -rf "${out}/vigeo.pmtiles" "${out}/vigeo.txt" "${out}/vigeo" "${out}/gdal" \

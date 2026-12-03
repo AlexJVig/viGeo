@@ -15,10 +15,13 @@
 # VIGEO_EDITION names another edition of a chart than the pinned one, as
 # scripts/compare.sh describes it. The positions for it are not saved in
 # the repo: they go to out/<that folder>/<chart>/positions.txt, beside the
-# tiles that are compared.
+# tiles that are compared. The chart may then be any chart that "vigeo
+# charts" lists. One outside the sample set gets a distance between
+# positions that is worked out from its size.
 #
 # Usage: scripts/gdal-positions.sh <chart>
 # Needs: bash, a running Docker, and the chart from scripts/fetch-sample.sh.
+#        For a chart outside the sample set, cargo as well.
 
 set -euo pipefail
 
@@ -29,7 +32,8 @@ out="${root}/crates/cli/tests/reference"
 # For each chart: its folder in testdata/, its file, its edition, the
 # distance between positions in metres on the web map grid, and what the
 # reference file calls it. The distance gives each chart a grid of some
-# forty columns.
+# forty columns. "auto" is the distance that gives forty columns or a few
+# less, in whole multiples of 5,000 metres.
 case "${1:-}" in
   washington) set -- Washington "Washington SEC.tif" 99 20000 "the Washington sectional" "$1" ;;
   point-barrow) set -- Point_Barrow "Point Barrow SEC.tif" 99 60000 "the Point Barrow sectional" "$1" ;;
@@ -40,10 +44,21 @@ case "${1:-}" in
   enr-l34) set -- ENR_L34 "ENR_L34.tif" 6 25000 "the IFR enroute low altitude chart L-34" "$1" ;;
   new-york) set -- New_York "New York SEC.tif" 99 25000 "the New York sectional" "$1" ;;
   *)
-    echo "usage: scripts/gdal-positions.sh <chart>" >&2
-    echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac," >&2
-    echo "  enr-l34, new-york, samoan-islands-inset or mariana-islands-inset" >&2
-    exit 2
+    # A chart outside the sample set, in another edition: its file is the
+    # one the chart list names.
+    listed=""
+    if [[ -n "${VIGEO_EDITION:-}" && -n "${1:-}" ]]; then
+      listed="$(cd "${root}" && cargo build --release --locked -p vigeo >&2 &&
+        target/release/vigeo charts | awk -F '\t' -v name="$1" '$1 == name { print $2 }')"
+    fi
+    if [[ -z "${listed}" ]]; then
+      echo "usage: scripts/gdal-positions.sh <chart>" >&2
+      echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac," >&2
+      echo "  enr-l34, new-york, samoan-islands-inset or mariana-islands-inset" >&2
+      echo "  With VIGEO_EDITION, any chart that \"vigeo charts\" lists." >&2
+      exit 2
+    fi
+    set -- "" "${listed}" 0 auto "the chart ${listed%.tif}" "$1"
     ;;
 esac
 chart_dir="${root}/testdata/$1"
@@ -107,7 +122,8 @@ grid="$(awk -v w="${width}" -v h="${height}" 'BEGIN {
     NR == 1 { minx = maxx = $1; miny = maxy = $2 }
     { if ($1 < minx) minx = $1; if ($1 > maxx) maxx = $1
       if ($2 < miny) miny = $2; if ($2 > maxy) maxy = $2 }
-    END { printf "%d %d %d %d %d\n", floor(minx / s) * s, ceil(maxy / s) * s, s,
+    END { if (s == "auto") { s = ceil((maxx - minx) / 40 / 5000) * 5000; if (s < 5000) s = 5000 }
+          printf "%d %d %d %d %d\n", floor(minx / s) * s, ceil(maxy / s) * s, s,
             ceil(maxx / s) - floor(minx / s) + 1, ceil(maxy / s) - floor(miny / s) + 1 }')"
 
 echo "${grid}" | awk '{
