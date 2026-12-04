@@ -306,7 +306,7 @@ gone -77.00164 46.09994 the margin west of the border line
 gone -72.70001 43.99886 the margin south of the border line
 gone -76.98911 48.24067 the blank paper along the north edge
 gone -71.40935 48.29182 the blank paper along the north edge, farther along
-gone -68.32176 48.21955 the blank paper along the east edge
+gone -68.32403 48.19260 the blank paper along the east edge
 gone -68.64675 44.11682 the blank paper along the east edge, farther along
 # Three chart pixels inside each border line, ten inside the line where the
 # blank paper is cut away, and the middle of the body.
@@ -314,7 +314,7 @@ kept -76.99836 46.10006 the chart east of the west border line
 kept -72.69999 44.00114 the chart north of the south border line
 kept -76.98827 48.22909 the chart inside the north edge
 kept -71.40981 48.27567 the chart inside the north edge, farther along
-kept -68.33851 48.22018 the chart inside the east edge
+kept -68.34078 48.19323 the chart inside the east edge
 kept -68.66579 44.11754 the chart inside the east edge, farther along
 kept -72.74135 46.15832 the middle of the chart's body
 
@@ -328,7 +328,7 @@ gone -85.00164 46.09994 the margin west of the border line
 gone -80.70001 43.99886 the margin south of the border line
 gone -84.98966 48.23572 the blank paper along the north edge
 gone -79.31891 48.28495 the blank paper along the north edge, farther along
-gone -76.32984 48.20820 the blank paper along the east edge
+gone -76.33177 48.18543 the blank paper along the east edge
 gone -76.66464 44.02336 the blank paper along the east edge, farther along
 # Three chart pixels inside each border line, ten inside the line where the
 # blank paper is cut away, and the middle of the body.
@@ -336,7 +336,7 @@ kept -84.99836 46.10006 the chart east of the west border line
 kept -80.69999 44.00114 the chart north of the south border line
 kept -84.98913 48.22850 the chart inside the north edge
 kept -79.31925 48.27393 the chart inside the north edge, farther along
-kept -76.33892 48.20854 the chart inside the east edge
+kept -76.34085 48.18577 the chart inside the east edge
 kept -76.67863 44.02389 the chart inside the east edge, farther along
 kept -80.74927 46.15310 the middle of the chart's body
 
