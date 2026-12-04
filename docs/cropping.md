@@ -301,6 +301,130 @@ a line that is straight on the sheet by less than 0.08 of a pixel.
 [chart-cycle.md](chart-cycle.md) has what the comparison with GDAL gave
 for the five.
 
+### The second group
+
+The second group is Halifax, Montreal, Lake Huron, Green Bay, Chicago,
+St. Louis, Memphis, New Orleans and Miami, each measured on its file of
+edition 99 with the same scripts. Eight are built like the first group.
+Miami's body is not a rectangle.
+
+On the eighteen west and south border lines of these charts 52 to 67 of
+the 80 points count. The line's middle lies within 0.55 of a pixel of the
+value at the median on seventeen of them. On Halifax's south line it lies
+0.82 of a pixel off, which is more than the three quarters that held for
+the first group. At single points it lies up to 2.33 pixels off.
+
+The group had cases the first one did not, and the rules grew by this
+much:
+
+- **Print that stands in the blank paper.** A line, a band or a symbol of
+  the chart may cross the blank paper well short of the tint. Such a run
+  of print is passed over when it begins more than 12 pixels short of the
+  blank paper's depth on the lines around, and 8 pixels of paper in a row
+  follow it before that depth. This holds for where the tint begins, and
+  for the place taken instead when that is not believed, which is now the
+  line's first print of any color. Without it Memphis kept a notch of
+  blank paper where a band crosses it, and Montreal kept a column of it
+  under a symbol at the sheet's edge. The first group's five entries come
+  out the same with it, corner for corner.
+- **An inset's black line** may be two to eight pixels thick. New
+  Orleans's is five or six.
+- **A panel that lies turned.** Where a panel's sides do not run along the
+  file's rows and columns, each side is a straight line fitted to where
+  the black line's outer edge is found on 41 lines of pixels. A point more
+  than a pixel and a half off the line is dropped, and the line is fitted
+  again. The corners are where the four lines meet, and the cut-out runs
+  six pixels outside them.
+- **A frame line that slants** is a straight line fitted in the same way
+  to the line's middle in every column, and the body runs down that.
+- **A border line along a part of the body** is looked for at 40 points
+  along that part.
+
+The nine charts:
+
+- **Halifax sectional.** Limits on 69°W and 44°N. Most of the sheet is
+  Canada, printed in gray, and is kept. Along the whole east side runs a
+  strip of blank paper, 6 to 22 pixels wide. Along the north the tint
+  stops up to 14 pixels short of the first row west of 64°42'W. In places
+  there the chart's shading is printed to the first row, and the cut steps
+  out to the edge. East of 64°42'W the north side is printed to the first
+  row. One cut-out of 383 corners.
+- **Montreal sectional.** Limits on 77°W and 44°N. Most of the sheet is
+  Canada, in gray. The tint stops well short of the edge along the whole
+  of both sides: by 31 to 63 pixels on the north and by 33 to 49 on the
+  east. Rivers and other lines of the chart, and the ticks at the sheet's
+  edge, are printed across that blank paper without the tint, and go with
+  it. One cut-out of 334 corners.
+- **Lake Huron sectional.** Limits on 85°W and 44°N. Most of the sheet is
+  Canada, in gray. Blank paper runs along the whole of both sides: up to
+  32 pixels deep on the north, and up to 28 on the east, where it grows
+  toward the south. One cut-out of 314 corners.
+- **Green Bay sectional.** Limits on 93°W and 44°N. Canada is in gray and
+  is kept. Along the north the blank paper is ragged and up to 31 pixels
+  deep, between 91°30'W and 85°03'W. On the east one row in ten ends in
+  white, nine pixels at most, between 46°40'N and 45°07'N. One cut-out of
+  199 corners.
+- **Chicago sectional.** Limits on 93°W and 40°N. A black frame line runs
+  along the top, two pixels wide, on rows 837 and 838 of the file. Above
+  it the sheet has tables of frequencies, notes and scale bars. The
+  baseline of one scale bar lies 30 rows higher and is nearly as long.
+  The scripts took it for the frame line at first, and the pictures
+  showed that. Along the east runs a strip of blank paper on most rows,
+  4 to 9 pixels wide on most of them and 16 at most. One cut-out of 233
+  corners takes away both.
+- **St. Louis sectional.** Limits on 91°W and 36°N. The chart is printed
+  to the first row but for 64 columns, which are left as they are. Along
+  the east runs a strip of four pixels, from top to bottom, and one white
+  box behind a label reaches 30 pixels in. One cut-out of 53 corners.
+- **Memphis sectional.** Limits on 95°W and 32°N. The chart is printed to
+  the last column but for 39 rows, which are left as they are. Along the
+  north the blank paper is ragged, on nearly the whole side: a few pixels
+  deep in the west and up to 52 in the east. One cut-out of 118 corners.
+- **New Orleans sectional.** Limits on 91°W and 28°N. The chart is printed
+  to the first row and to the last column, but for 35 columns and 82 rows,
+  which are left as they are. A diagram of the Eglin and Valparaiso
+  terminal area is printed over the Gulf, south of the place itself: a
+  white panel with a black line around it, which lies turned a little. It
+  shows the area's airspace and is not at its place on the chart, so it is
+  cut out as an inset. Its four sides fit straight lines on 31 to 39 of
+  the 41 lines, within 0.7 of a pixel. One cut-out of 40 corners.
+- **Miami sectional.** Limits on 83°W and 24°N, and a north limit on
+  28°30'N. Between 83°W and 82°W the chart reaches up to a border line on
+  28°30'N, and that part ends in the east at a border line on 82°W. The
+  two lines count at 38 and 32 of their 40 points, with the middle 0.55
+  and 0.29 of a pixel from the value at the median. East of 82°W the body
+  ends lower, at a black frame line with notes and small diagrams above
+  it. That line slants: it falls from row 1040 of the file at 82°W to row
+  1050 at the east edge. Of its 13,084 columns, 12,517 have the line's
+  middle within three quarters of a pixel of the fitted line. On the east
+  the tint ends along a slanted straight line, 141 pixels from the edge
+  under the frame line and at the edge from 25°57'N on. One cut-out of 89
+  corners takes away what lies east of 82°W and north of the frame line,
+  and the blank paper on the east. Its side on 82°W is in one piece: a
+  meridian is straight on the web map.
+
+The places for the boundary check are taken by the same scripts. The nine
+sheets have 145 of them, 76 that must be gone and 69 that must be there,
+in `crates/cli/tests/reference/places.txt`. On the first run of the check,
+one of them failed on Montreal and on Lake Huron: the chart "inside the
+east edge". The script had taken the east edge's two places, one gone and
+one there, on row 15 of the sheet, in its north-east corner. The blank
+paper along the north edge lies there too, 32 pixels deep on Montreal and
+27 on Lake Huron. So the place that was to be chart was blank paper, and
+the cut-out takes it away, as it should. The places were wrong and the
+boundaries were right. The script now takes no place in the corner where
+the north and the east strip meet. Before it writes the places it tests
+each one against the cut-outs: a place that must be there may lie in no
+cut-out, and a place on blank paper must lie in one. The two places of
+each chart are now on row 86 (Montreal) and row 75 (Lake Huron). Measuring
+the fourteen sheets of both groups again gave the same limits and
+cut-outs, with no character changed, and the same places but for those
+four lines.
+
+The sides along a cut stray from a line that is straight on the sheet by
+less than 0.09 of a pixel. [chart-cycle.md](chart-cycle.md) has what the
+comparison with GDAL gave for the nine.
+
 ### Long sides in pieces
 
 A polygon's sides are straight on the web map, and a line that is straight

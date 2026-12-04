@@ -8,11 +8,13 @@ been released yet.
 ### M12 Chart cycle automation, second block
 
 The second block: the other 49 sectionals, in groups. It is not finished.
-The comparison has been made ready for them, and the first group of five
-has its boundaries: Charlotte, Cincinnati, Detroit, Atlanta and
-Jacksonville. The owner accepted that group on 2026-12-03. It is not
-pushed yet, so the cycle on GitHub does not have these charts. 44
-sectionals are still to come.
+The comparison has been made ready for them, and two groups have their
+boundaries. The first, of five, is Charlotte, Cincinnati, Detroit, Atlanta
+and Jacksonville, and the owner accepted it on 2026-12-03. The second, of
+nine, is Halifax, Montreal, Lake Huron, Green Bay, Chicago, St. Louis,
+Memphis, New Orleans and Miami, and the owner has not reviewed it yet.
+Neither is pushed, so the cycle on GitHub has neither. 35 sectionals are
+still to come.
 
 Added
 
@@ -22,13 +24,32 @@ Added
   its sheet has: the blank paper along the north and east edges, the
   legend, tables and scale bars above Atlanta's frame line, and
   Jacksonville's two insets.
+  Each has a `served` and a `sheet` line as well.
+- A boundary for each of the Halifax, Montreal, Lake Huron, Green Bay,
+  Chicago, St. Louis, Memphis, New Orleans and Miami sectionals, measured
+  on 2026-12-03 on the files of edition 99. Each has a west and a south
+  limit on its border lines, and cut-outs for what else its sheet has:
+  the blank paper along the north and east edges of Halifax, Montreal, Lake
+  Huron and Green Bay, along the east edge of St. Louis and along the north
+  edge of Memphis; the tables, notes and scale bars above Chicago's frame
+  line, and its blank paper on the east; and the Eglin and Valparaiso
+  diagram on New Orleans, which is cut out as an inset. Miami has a north
+  limit on 28°30'N as well, and its body is not a rectangle: east of 82°W
+  it ends at a frame line, with notes and small diagrams above it that are
+  cut out, and the blank paper on the east goes too.
   Each has a `served` and a `sheet` line as well, so `vigeo charts` lists
-  eleven charts, and the cycle takes eleven.
-- 83 places measured on those five sheets, for the boundary check: 45 that
-  must be gone and 38 that must be there.
+  twenty charts now, and the cycle takes twenty.
+- 83 places measured on the first five sheets, for the boundary check: 45
+  that must be gone and 38 that must be there.
+- 145 places measured on the nine sheets of the second group: 76 that must
+  be gone and 69 that must be there.
 - `docs/cropping.md` says how a sheet is measured: what counts as paper, how
   a border line is looked for, how the edge of the chart's tint is found on
   a side without one, and how an inset's frame is.
+- `docs/cropping.md` says what the second group added to the measuring:
+  print that stands in the blank paper, an inset's black line of two to
+  eight pixels, a panel that lies turned, a frame line that slants, and a
+  border line along a part of the body.
 
 Changed
 
@@ -72,17 +93,51 @@ Verified
   snapshot is unchanged.
 - The cycle's own scripts ran on the Mac for the five, and the manifest
   script found the set of eleven complete.
+- Each of the nine new charts passes the comparison in the edition in
+  effect, which is edition 99: positions within 2.0e-10 of a chart pixel,
+  the same tiles as GDAL's, no differing pixel at full detail, every place
+  gone or there as measured, and 155 to 203 MB of memory. The numbers for
+  each are in `docs/chart-cycle.md`.
+- Montreal and Lake Huron failed one check on their first run, the one
+  that looks up the places measured on the sheet. The measuring script had
+  taken the east edge's two places on row 15 of the sheet, in its
+  north-east corner, where the north edge has blank paper, 32 pixels deep
+  on Montreal and 27 on Lake Huron. The place that was to be chart was
+  blank paper, and the cut-out takes it away. So the places were wrong and
+  the boundaries were right. The script now takes no place in that corner
+  and tests every place against the cut-outs before it writes them. The
+  two places of each chart moved to row 86 (Montreal) and row 75 (Lake
+  Huron). On their second run both charts passed all 21 checks, and their
+  tile files have the same sizes as on the first run.
+- The cuts of the nine were looked at in pictures of each sheet at full
+  size, with the cut drawn over it, and `docs/cropping.md` names the
+  mistakes that were found that way. Which windows of each edge were looked
+  at was not written down. The owner's review pages show every edge whole.
+- Measuring the first group's five sheets again with the changed scripts
+  gives the limits, cut-outs and places that the owner accepted, with no
+  character changed.
+- The Washington sample passes with the twenty charts in the list, and its
+  snapshot is unchanged.
+- The cycle's own scripts ran on the Mac for the nine, and the manifest
+  script found the set of twenty complete: 5,327,254,357 bytes of tiles.
+  The largest file of the twenty is New York's, 392,952,646 bytes.
+- The schedule on GitHub started two runs, on 2026-12-04, at 07:10 UTC and
+  at 19:11 UTC, both on commit bd52eab. Each found the published set
+  `charts-2026-10-29`, said that nothing is new, and stopped. The tiling
+  jobs and the publishing job were skipped, and nothing was published.
+  Neither run started at the set hour, 10:17 UTC. No run started on
+  2026-12-03. `docs/chart-cycle.md` has the run numbers.
 
 Not checked
 
 - CI, which runs after a push.
-- The cycle on GitHub with eleven charts. The run on the schedule after
-  the push will find five charts new, tile all eleven and publish a second
-  set for the cycle of 10/29/2026, which is to be named
+- The cycle on GitHub with twenty charts. The run on the schedule after
+  the push will find fourteen charts new, tile all twenty and publish a
+  second set for the cycle of 10/29/2026, which is to be named
   `charts-2026-10-29-2`. No second set within a cycle has been made yet.
 - The sample set's other five charts and the merged pair were not compared
   again. Nothing that they read has changed but the chart list, which has
-  five more entries.
+  fourteen more entries.
 
 ### M12 Chart cycle automation, first block
 

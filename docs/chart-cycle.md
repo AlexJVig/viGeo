@@ -6,10 +6,10 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-It covers the charts viGeo has a crop boundary for, eleven so far. Its
-workflow has a daily schedule since 2026-12-02, and no run has been started
-by the schedule yet. Its first set was published by hand that day, as the
-release
+It covers the charts viGeo has a crop boundary for, twenty so far. Its
+workflow has a daily schedule since 2026-12-02. The schedule has started
+two runs, both on 2026-12-04, and neither published: they found nothing
+new. Its first set was published by hand on 2026-12-02, as the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then.
 
@@ -41,7 +41,7 @@ Git ignores both.
 
 `vigeo charts` lists the charts of the cycle. A chart is in it when its
 entry in `crates/faa-charts/charts.txt` has a `served` line, which says
-where the FAA serves it. All eleven charts with a boundary have one:
+where the FAA serves it. All twenty charts with a boundary have one:
 
 | Name in the cycle | Chart | Its file in the FAA's zip |
 |---|---|---|
@@ -56,15 +56,24 @@ where the FAA serves it. All eleven charts with a boundary have one:
 | `detroit` | Detroit sectional | `Detroit SEC.tif` |
 | `atlanta` | Atlanta sectional | `Atlanta SEC.tif` |
 | `jacksonville` | Jacksonville sectional | `Jacksonville SEC.tif` |
+| `halifax` | Halifax sectional | `Halifax SEC.tif` |
+| `montreal` | Montreal sectional | `Montreal SEC.tif` |
+| `lake-huron` | Lake Huron sectional | `Lake Huron SEC.tif` |
+| `green-bay` | Green Bay sectional | `Green Bay SEC.tif` |
+| `chicago` | Chicago sectional | `Chicago SEC.tif` |
+| `st-louis` | St. Louis sectional | `St Louis SEC.tif` |
+| `memphis` | Memphis sectional | `Memphis SEC.tif` |
+| `new-orleans` | New Orleans sectional | `New Orleans SEC.tif` |
+| `miami` | Miami sectional | `Miami SEC.tif` |
 
 A chart's name in the cycle is the name of the FAA's zip file, in small
 letters and with dashes. A chart without a boundary would be tiled whole,
 legend and all, so it stays out until it has one. The FAA has 53
 sectionals. The first six charts, which are the sample set, have four of
 them. The other 49 are the second block of this milestone, and come in
-groups: the last five of the table are the first group, and 44 are still
-to come. [cropping.md](cropping.md) says how their boundaries are
-measured.
+groups: the five from Charlotte to Jacksonville are the first group, the
+nine after them the second, and 35 are still to come.
+[cropping.md](cropping.md) says how their boundaries are measured.
 
 A chart that is new in the list is new to the cycle as well. The next run
 on the schedule after it reaches GitHub tiles every chart and publishes a
@@ -228,8 +237,8 @@ only when every file is in it. A draft that could not be finished is
 removed.
 
 A release takes up to 1000 files of up to 2 GiB each, with no limit on the
-whole. The first six charts' files are 1.2 GB together, and all eleven are
-2.8 GB. The largest is 393 MB. GitHub's file server answers requests for a
+whole. The first six charts' files are 1.2 GB together, and all twenty are
+5.3 GB. The largest is 393 MB. GitHub's file server answers requests for a
 part of a file, which is how a PMTiles file is read. But it does not send
 the header a web page on another site needs to read from it. So the files
 are for download, and for apps. A map page in a browser needs another
@@ -281,7 +290,8 @@ workflow as it stands on the main branch. Nobody's computer has to be on.
   10:17 UTC, the set comes a day late, and the hour is to be moved.
 - **GitHub does not promise the hour.** It may start a scheduled run late
   when it is busy, most of all at the full hour, and it may drop one. A
-  dropped run costs a day: the next one finds the same new edition.
+  dropped run costs a day: the next one finds the same new edition. The
+  first two runs did not start at the set hour: see "On GitHub".
 - **A new chart is published like a new edition.** A chart that gets a
   `served` line in `charts.txt` is not in the published set. So the first
   scheduled run after it reaches the main branch tiles, compares and
@@ -418,10 +428,59 @@ chart and held up to 207 MB.
 The manifest script then found the set complete, with the six tile files
 that were there from before: eleven charts, 2.79 GB.
 
+### With nine more of the other sectionals
+
+On 2026-12-03 the Halifax, Montreal, Lake Huron, Green Bay, Chicago,
+St. Louis, Memphis, New Orleans and Miami sectionals got their boundaries.
+The scripts ran on this Mac for them, in edition 99: for Halifax on
+2026-12-03, for the other eight on 2026-12-04. The lookup service was
+asked on 2026-12-03, for all twenty charts, and not again on 2026-12-04.
+The nine chart files were on the disk from the survey of the other
+sectionals, with their checksums written down, and were not fetched again.
+
+| Chart | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
+|---|---|---|---|---|---|---|
+| Halifax sectional | 9,148 | 252 MB | 1.9e-10 | 0 | 156 MB | 197 s |
+| Montreal sectional | 9,466 | 369 MB | 1.5e-10 | 0 | 171 MB | 124 s |
+| Lake Huron sectional | 9,431 | 302 MB | 1.9e-10 | 0 | 155 MB | 192 s |
+| Green Bay sectional | 9,740 | 292 MB | 1.9e-10 | 0 | 157 MB | 218 s |
+| Chicago sectional | 8,461 | 353 MB | 8.9e-11 | 0 | 176 MB | 155 s |
+| St. Louis sectional | 7,036 | 323 MB | 1.1e-10 | 0 | 178 MB | 112 s |
+| Memphis sectional | 6,590 | 308 MB | 1.3e-10 | 0 | 193 MB | 140 s |
+| New Orleans sectional | 5,510 | 204 MB | 1.7e-10 | 0 | 203 MB | 89 s |
+| Miami sectional | 5,578 | 139 MB | 1.5e-10 | 0 | 177 MB | 93 s |
+
+Each passed every check, the places measured on its sheet among them. The
+nine files are 2.54 GB together. viGeo's tiling took 9 to 29 seconds of
+each step. The numbers are of one run each, on a machine that was busy
+with other work. For Montreal and Lake Huron the run is their second, as
+told next.
+
+Montreal and Lake Huron failed one check on their first run on
+2026-12-04, the one that looks up the places measured on the sheet, and
+passed the other 20. The script that measures the places had taken the
+east edge's two places on row 15 of the sheet, in its north-east corner.
+The north edge has blank paper there, 32 pixels deep on Montreal and 27 on
+Lake Huron. So the place that was to be chart was blank paper, and the
+cut-out takes it away, as it should. The places were wrong and the
+boundaries were right. The script now takes no place in the corner where
+the north and the east strip meet. It also tests every place against the
+cut-outs before it writes them: a place that must be there may lie in no
+cut-out, and a place on blank paper must lie in one. The two places of
+each chart are now on row 86 (Montreal) and row 75 (Lake Huron).
+Measuring all fourteen sheets of both groups again gave the same limits
+and cut-outs, with no character changed, and the same places but for
+those four lines. On their second run both charts passed all 21 checks,
+and their tile files have the same sizes as on the first run.
+
+The manifest script then found the set complete, with the eleven tile
+files that were there from before: twenty charts, 5.33 GB. The largest of
+the twenty files is New York's, 393 MB.
+
 ## On GitHub
 
-The runs below were made with the first six charts. No run on GitHub has
-had the eleven yet: the five new ones are not pushed.
+The runs by hand below had the first six charts. No run on GitHub has had
+more than those six: the fourteen charts added since are not pushed.
 
 On 2026-12-02 the workflow ran seven times on GitHub, started by hand. The
 fifth run published a set. The first two runs were on commit a5fc909, the
@@ -519,26 +578,39 @@ checks now. The sheet check gave the numbers it gives on the Mac: each
 file has its listed size, and no corner lies farther than 4.6e-7 of a
 degree from its listed place. Nothing was published.
 
+**The first runs on the schedule.** The schedule reached GitHub on
+2026-12-02, set to 10:17 UTC. No run started on 2026-12-03. Two runs
+started on 2026-12-04, at 07:10 UTC (run 47287056717) and at 19:11 UTC (run
+47405748871), both on commit bd52eab. Each took about half a minute: 30 and
+26 seconds. In each, the first job found the published set ("The set
+published last is charts-2026-10-29.") and said that nothing is new
+(`new=false`). The tiling jobs and the publishing job were skipped, and
+nothing was published. Neither run started at the set hour. GitHub's record
+does not say which due time each run belongs to, so how late each was is
+not known. This was read with `gh` on 2026-12-04.
+
 ## Not checked yet
 
-- **A run on the schedule.** None has happened yet. What a scheduled run
-  does is in the workflow's conditions: it leaves the charts alone when
-  nothing is new, and it tiles, compares and publishes when something is.
-  The first is to be seen on the day after the schedule reaches GitHub.
-  The second cannot be seen before 12/24/2026, when edition 100 takes
-  effect.
+- **A run on the schedule that finds something new.** The two runs of
+  2026-12-04 found nothing new, and stopped there, as the workflow's
+  conditions say. A run on the schedule that tiles, compares and publishes
+  has not happened. It will happen when the fourteen new charts reach
+  GitHub, or else on 12/24/2026, when edition 100 takes effect.
 - **Publishing with one chart failing** and the others passing. See the
   fourth run above.
 - **A second set within one cycle**, which is to get a number after the
   date, and **the step that removes a draft** that could not be finished.
-  Neither has happened. The first run on the schedule after the five new
-  charts reach GitHub is to make such a set, `charts-2026-10-29-2`, with
-  eleven charts.
+  Neither has happened. The first run on the schedule after the fourteen
+  new charts reach GitHub is to make such a set, `charts-2026-10-29-2`,
+  with twenty charts.
+- **A set of twenty on GitHub.** None has been made, and no run on GitHub
+  has had more than six charts, so nothing is known about one with twenty.
+  The largest so far had six chart jobs side by side and 1.2 GB.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
   that date, and at what hour, is to be seen then.
-- **Whether a boundary holds on edition 100**, for all eleven charts. The
+- **Whether a boundary holds on edition 100**, for all twenty charts. The
   sheet check will say whether each file has the size and the place of the
   edition its boundary was measured on, and no more than that.
 - **GitHub's rule on idle repos.** GitHub turns a scheduled workflow off in
