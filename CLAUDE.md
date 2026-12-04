@@ -211,6 +211,16 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   with white on fewer than one line in fifty is left as it is. A frame
   line is cut down its middle. An inset is cut six pixels outside its
   black line. The numbers in these rules are Claude's choice.
+- The second group, accepted by the owner on 2026-12-04: Halifax,
+  Montreal, Lake Huron, Green Bay, Chicago, St. Louis, Memphis, New
+  Orleans and Miami. With it he accepted what the group added to how a
+  sheet is measured, which is in `docs/cropping.md`. Print that stands in
+  the blank paper is passed over. A panel that lies turned is cut out six
+  pixels outside its fitted sides. A frame line that slants is followed.
+  A border line may run along a part of the body only: Miami's body is
+  not a rectangle, and has a north limit at 28°30'N. The numbers in these
+  rules are Claude's choice. He said the same day to push both groups,
+  which puts fourteen charts into the cycle.
 
 ## Commands
 

@@ -479,8 +479,9 @@ the twenty files is New York's, 393 MB.
 
 ## On GitHub
 
-The runs by hand below had the first six charts. No run on GitHub has had
-more than those six: the fourteen charts added since are not pushed.
+The runs by hand below had the first six charts, and so had the two runs
+on the schedule. The fourteen charts added since were pushed on
+2026-12-04, after all the runs told of here.
 
 On 2026-12-02 the workflow ran seven times on GitHub, started by hand. The
 fifth run published a set. The first two runs were on commit a5fc909, the
@@ -594,8 +595,8 @@ not known. This was read with `gh` on 2026-12-04.
 - **A run on the schedule that finds something new.** The two runs of
   2026-12-04 found nothing new, and stopped there, as the workflow's
   conditions say. A run on the schedule that tiles, compares and publishes
-  has not happened. It will happen when the fourteen new charts reach
-  GitHub, or else on 12/24/2026, when edition 100 takes effect.
+  has not happened. The first is due after the push of 2026-12-04, which
+  brings the fourteen new charts to GitHub.
 - **Publishing with one chart failing** and the others passing. See the
   fourth run above.
 - **A second set within one cycle**, which is to get a number after the

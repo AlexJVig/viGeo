@@ -12,9 +12,9 @@ The comparison has been made ready for them, and two groups have their
 boundaries. The first, of five, is Charlotte, Cincinnati, Detroit, Atlanta
 and Jacksonville, and the owner accepted it on 2026-12-03. The second, of
 nine, is Halifax, Montreal, Lake Huron, Green Bay, Chicago, St. Louis,
-Memphis, New Orleans and Miami, and the owner has not reviewed it yet.
-Neither is pushed, so the cycle on GitHub has neither. 35 sectionals are
-still to come.
+Memphis, New Orleans and Miami, and the owner accepted it on 2026-12-04.
+He said that day to push both groups, which puts fourteen charts into the
+cycle on GitHub. 35 sectionals are still to come.
 
 Added
 
