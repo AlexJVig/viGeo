@@ -66,6 +66,14 @@ Changed
 - A plain test, which needs no chart, fails when a chart of the cycle has
   no places in that file, or when the file names a chart the list does not
   have.
+- The cycle's workflow runs four times a day, at 04:17, 10:17, 16:17 and
+  22:17 UTC (`17 4,10,16,22 * * *`). It ran once a day, at 10:17 UTC. The
+  owner decided on 2026-12-04 on four runs each day. GitHub had started
+  the first two daily runs at 07:10 and 19:11 UTC on that day, and none on
+  2026-12-03, so not at the set hour. A run that finds nothing new takes
+  about half a minute. The four hours lie six hours apart. The workflow
+  still lets one run go at a time. `README.md`, `docs/chart-cycle.md` and
+  the workflow's comments say four runs a day now.
 
 Verified
 
@@ -138,6 +146,9 @@ Not checked
 - The sample set's other five charts and the merged pair were not compared
   again. Nothing that they read has changed but the chart list, which has
   fourteen more entries.
+- The schedule of four runs a day. No run has started on it yet, and
+  whether GitHub keeps these hours better than it kept the one is not
+  known.
 
 ### M12 Chart cycle automation, first block
 

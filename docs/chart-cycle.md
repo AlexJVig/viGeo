@@ -7,9 +7,11 @@ compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
 It covers the charts viGeo has a crop boundary for, twenty so far. Its
-workflow has a daily schedule since 2026-12-02. The schedule has started
-two runs, both on 2026-12-04, and neither published: they found nothing
-new. Its first set was published by hand on 2026-12-02, as the release
+workflow has had a schedule since 2026-12-02: one run a day, and four a
+day by the owner's decision of 2026-12-04. The schedule of one a day
+started two runs, both on 2026-12-04, and neither published: they found
+nothing new. Its first set was published by hand on 2026-12-02, as the
+release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then.
 
@@ -270,9 +272,10 @@ step when the owner said so. All three were taken that day.
   button on GitHub's Actions page. It tiles and compares, and publishes
   nothing unless "publish" is ticked. That stays as it is.
 - **The first run that publishes**, by hand.
-- **The schedule**: once a day. A run on the schedule does nothing more
-  when every chart is published in its edition in effect. When one is not,
-  it tiles, compares and publishes all of them.
+- **The schedule**: one run a day at first. On 2026-12-04 the owner made it
+  four runs a day. A run on the schedule does nothing more when every
+  chart is published in its edition in effect. When one is not, it tiles,
+  compares and publishes all of them.
 
 An edition is published on the day the FAA's lookup service names it as the
 one in effect, and not before. A run by hand has a second switch,
@@ -280,26 +283,39 @@ one in effect, and not before. A run by hand has a second switch,
 
 ## The schedule
 
-GitHub starts the daily run by itself, on its own machines, from the
+GitHub starts the scheduled runs by itself, on its own machines, from the
 workflow as it stands on the main branch. Nobody's computer has to be on.
 
-- **The hour is 10:17 UTC.** The FAA's editions are said to take effect at
-  09:01 UTC on their date. That was looked for on the FAA's pages on
-  2026-12-02 and not found there, so it is not confirmed. At what hour the
-  lookup service changes over is not known either. If it does so after
-  10:17 UTC, the set comes a day late, and the hour is to be moved.
+- **The hours are 04:17, 10:17, 16:17 and 22:17 UTC.** There was one run a
+  day, at 10:17 UTC, until 2026-12-04. The owner decided on that day on
+  four runs each day. The four hours lie six hours apart. 10:17 stays one
+  of them, as it lies after the 09:01 UTC at which the FAA's editions are
+  said to take effect on their date. That was looked
+  for on the FAA's pages on 2026-12-02 and not found there, so it is not
+  confirmed. At what hour the lookup service changes over is not known
+  either. If it does so after 10:17 UTC and before 22:17 UTC, a later run
+  of the same day is to find the new edition, where one run a day would
+  have found it a day late.
 - **GitHub does not promise the hour.** It may start a scheduled run late
   when it is busy, most of all at the full hour, and it may drop one. A
-  dropped run costs a day: the next one finds the same new edition. The
-  first two runs did not start at the set hour: see "On GitHub".
+  dropped run now costs up to six hours, where it cost a day: the next one
+  finds the same new edition. The first two runs, under the schedule of
+  one a day, did not start at the set hour, and none started on
+  2026-12-03: see "On GitHub". That is why four runs a day were put to the
+  owner. A run that finds nothing new takes about half a minute: 30 and 26
+  seconds were seen. No run has started on the new schedule yet, so
+  whether GitHub keeps these hours better than it kept the one is not
+  known.
+- **One run goes at a time.** The workflow's `concurrency` group lets one
+  run go at once, so two runs cannot publish the same set.
 - **A new chart is published like a new edition.** A chart that gets a
   `served` line in `charts.txt` is not in the published set. So the first
   scheduled run after it reaches the main branch tiles, compares and
   publishes a whole new set, with a number after the date. A chart is to
   reach the main branch only when it is meant to be published.
-- **A run that fails sends the owner a mail**, each day until the cause is
-  dealt with. A run that finds nothing new tells nobody. It shows on the
-  Actions page only.
+- **A run that fails sends the owner a mail**, up to four times a day
+  until the cause is dealt with. A run that finds nothing new tells
+  nobody. It shows on the Actions page only.
 - **GitHub may turn the schedule off** in a repo with no activity for 60
   days. See "Not checked yet".
 
@@ -325,7 +341,7 @@ comparison failed or did not run". It wrote no manifest.
 In the workflow the same happens across jobs: the chart's job fails, and
 the publishing job does not start. That was tried on GitHub with
 publishing asked for: the fourth run, under "On GitHub" below. On a
-schedule, a chart that fails keeps failing every day until the cause is
+schedule, a chart that fails keeps failing on every run until the cause is
 dealt with, and the set published before stays the newest one.
 
 ## Does a boundary hold from one edition to the next?
@@ -579,19 +595,21 @@ checks now. The sheet check gave the numbers it gives on the Mac: each
 file has its listed size, and no corner lies farther than 4.6e-7 of a
 degree from its listed place. Nothing was published.
 
-**The first runs on the schedule.** The schedule reached GitHub on
-2026-12-02, set to 10:17 UTC. No run started on 2026-12-03. Two runs
-started on 2026-12-04, at 07:10 UTC (run 47287056717) and at 19:11 UTC (run
-47405748871), both on commit bd52eab. Each took about half a minute: 30 and
-26 seconds. In each, the first job found the published set ("The set
-published last is charts-2026-10-29.") and said that nothing is new
-(`new=false`). The tiling jobs and the publishing job were skipped, and
-nothing was published. Neither run started at the set hour. GitHub's record
-does not say which due time each run belongs to, so how late each was is
-not known. This was read with `gh` on 2026-12-04.
+**The first runs on the schedule.** The schedule, then one run a day,
+reached GitHub on 2026-12-02, set to 10:17 UTC. No run started on
+2026-12-03. Two runs started on 2026-12-04, at 07:10 UTC (run 47287056717)
+and at 19:11 UTC (run 47405748871), both on commit bd52eab. Each took
+about half a minute: 30 and 26 seconds. In each, the first job found the
+published set ("The set published last is charts-2026-10-29.") and said
+that nothing is new (`new=false`). The tiling jobs and the publishing job
+were skipped, and nothing was published. Neither run started at the set
+hour. GitHub's record does not say which due time each run belongs to, so
+how late each was is not known. This was read with `gh` on 2026-12-04.
 
 ## Not checked yet
 
+- **The schedule of four runs a day.** No run has started on it yet.
+  Whether GitHub keeps its hours better than it kept the one is not known.
 - **A run on the schedule that finds something new.** The two runs of
   2026-12-04 found nothing new, and stopped there, as the workflow's
   conditions say. A run on the schedule that tiles, compares and publishes

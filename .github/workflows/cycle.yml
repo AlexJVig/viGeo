@@ -5,17 +5,18 @@ name: Chart cycle
 # manifest: docs/chart-cycle.md. If one chart's comparison fails, nothing is
 # published.
 #
-# It runs once a day, and by hand from the Actions page. A run on the
-# schedule stops after its first job when every chart is published in its
-# edition in effect. When one is not, it tiles, compares and publishes. A
-# run by hand tiles and compares in any case, and publishes only when it is
-# asked to.
+# It runs four times a day, and by hand from the Actions page. A run on
+# the schedule stops after its first job when every chart is published in
+# its edition in effect. When one is not, it tiles, compares and publishes.
+# A run by hand tiles and compares in any case, and publishes only when it
+# is asked to.
 on:
-  # Every day at 10:17 UTC. The minute is away from the full hour, when
-  # GitHub is busiest and starts scheduled runs late. GitHub takes the
-  # schedule from this file as it stands on the default branch.
+  # Four times a day, at 04:17, 10:17, 16:17 and 22:17 UTC. The minute is
+  # away from the full hour, when GitHub is busiest and starts scheduled
+  # runs late. GitHub takes the schedule from this file as it stands on the
+  # default branch.
   schedule:
-    - cron: "17 10 * * *"
+    - cron: "17 4,10,16,22 * * *"
   workflow_dispatch:
     inputs:
       publish:

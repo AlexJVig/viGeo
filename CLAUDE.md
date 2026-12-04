@@ -221,6 +221,11 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   not a rectangle, and has a north limit at 28°30'N. The numbers in these
   rules are Claude's choice. He said the same day to push both groups,
   which puts fourteen charts into the cycle.
+- The schedule, changed by the owner on 2026-12-04: four runs a day, at
+  04:17, 10:17, 16:17 and 22:17 UTC, in place of the one at 10:17 UTC.
+  GitHub had started the first two daily runs at 07:10 and 19:11 UTC, and
+  none on the day before. The hours are Claude's choice. A run that
+  fails sends its mail each time, so up to four times a day.
 
 ## Commands
 
