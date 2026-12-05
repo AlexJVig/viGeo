@@ -18,9 +18,9 @@ main body, and cut it into PNG map tiles on all the machine's cores, from
 full detail down through the zoomed-out levels, packed into one PMTiles
 file. It can merge neighboring charts into one set of tiles. A chart cycle
 that fetches, tiles, compares and publishes each new edition is built and
-has a schedule of four runs a day on GitHub. Its first set of tiles is the
-release
-[`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29).
+has a schedule of four runs a day on GitHub. A run on it made a set of tiles
+with all forty-one charts, on 2026-12-05: the release
+[`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3).
 [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
@@ -269,7 +269,9 @@ the release
 with the six charts there were then. The first run on the schedule that
 published, on 2026-12-05, made the release
 [`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
-with thirty charts.
+with thirty charts. A second run that day made the release
+[`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
+with all forty-one.
 [docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
 
 ## Comparing with GDAL

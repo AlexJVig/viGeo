@@ -22,18 +22,21 @@ test proves that it is a tie, as Kansas City's one pixel is. And five places
 on Montreal and Lake Huron are cut straight, which changed those two
 boundaries. All ten charts of the group pass every check on the Mac. The
 group, the tie rule and the two boundaries were pushed on 2026-12-04, and CI
-passed on that push. GitHub has thirty charts now. A run of the cycle on the
-schedule tiled and compared all thirty on 2026-12-05, and published them as
-the release `charts-2026-10-29-2`. The fourth, of eleven, is
-Great Falls, Seattle, Klamath Falls, San Francisco, Los Angeles, Las Vegas,
-Salt Lake City, Denver, Albuquerque, Phoenix and El Paso, measured on
-2026-12-05. With it come nine more places cut straight, on seven sheets of
+passed on that push. GitHub then had thirty charts. A run of the cycle on
+the schedule tiled and compared all thirty on 2026-12-05, and published them
+as the release `charts-2026-10-29-2`. The fourth, of eleven, is Great
+Falls, Seattle, Klamath Falls, San Francisco, Los Angeles, Las Vegas, Salt
+Lake City, Denver, Albuquerque, Phoenix and El Paso, measured on 2026-12-05.
+With it come nine more places cut straight, on seven sheets of
 the first four groups, and a change to the cut-outs of twenty-two charts, so
 that they keep within a pixel and a half of the measured cut at the ends of
 their sides. Fifteen of those twenty-two are boundaries that the owner had
-accepted. He accepted the fourth group and both changes on 2026-12-05. They
-are not pushed: the push waits for his word, because it puts eleven charts
-into the cycle. 14 sectionals are still to come.
+accepted. He accepted the fourth group and both changes on 2026-12-05, and
+they were pushed that day, at 19:32 UTC, when he said so. CI passed on that
+push. GitHub has forty-one charts now. A run of the cycle on the schedule
+at 22:42 UTC tiled and compared all forty-one, with the publishing job that
+takes one chart at a time, and published them as the release
+`charts-2026-10-29-3`. 14 sectionals are still to come.
 
 Added
 
@@ -212,8 +215,9 @@ Changed
   uploads into the draft, and not before the draft is made. A step that
   fails stops everything after it, and the job's last step removes the
   draft, as before. The job has `actions: read` beside `contents: write`, to
-  take the run's artifacts. It is still the only job that may write. This
-  is not pushed.
+  take the run's artifacts. It is still the only job that may write. It was
+  pushed on 2026-12-05, with the fourth group, and ran that day for forty-one
+  charts: see "Verified".
 
 Verified
 
@@ -406,8 +410,8 @@ Verified
   thirty tile files are the same bytes as the files made on the Mac from the
   same boundaries. The thirtieth, Twin Cities', could not be held against a
   Mac file: the Mac's record of it was made after one place of its boundary
-  was cut straight (commit d596596, not pushed). The first release,
-  `charts-2026-10-29`, is still there.
+  was cut straight (commit d596596, which was not pushed then). The first
+  release, `charts-2026-10-29`, is still there.
 - Publishing one chart at a time was tried on the Mac on 2026-12-05, with
   the forty-one tile files of that day and a stand-in for `gh`. The stand-in
   copies from a folder where the real one takes an artifact, copies into a
@@ -443,59 +447,89 @@ Verified
     any call.
   - The workflow file parses as YAML. `shellcheck` and `actionlint` are not
     installed on the Mac and were not run.
+- CI passed on GitHub on commit cd1d8de, on 2026-12-05, the push that
+  brought the fourth group, the ten places cut straight, the corners drawn
+  again and the publishing job that takes one chart at a time: eleven
+  commits, 58dc777..cd1d8de, pushed at 19:32 UTC when the owner said so. All
+  eight jobs passed, in 8 minutes 27 seconds (run 47560153686): fmt, clippy
+  and the tests, and the GDAL comparison of the Washington, New York, Point
+  Barrow and Hawaiian Islands sectionals, the terminal area chart, L-34 and
+  the merged pair. So the six charts of the sample set and the merged pair
+  were tiled and compared anew with the chart list of forty-one. On the Mac
+  only the Washington sample had been run with it.
+- The cycle ran on the schedule on GitHub on 2026-12-05 for the second time,
+  and with the publishing job that takes one chart at a time: run
+  47578352917, on commit cd1d8de, started at 22:42 UTC, 23 minutes 49
+  seconds. All 43 jobs passed: the first job, forty-one chart jobs and the
+  publishing job. The first job found eleven charts not published, and ended
+  with `new=true`. All forty-one charts passed every check, with 152.1 to
+  213.2 MB of memory by the program's own count. One has a tie, Kansas
+  City's, the same pixel again. The publishing job took 13 minutes 47
+  seconds, of which filling the draft took 13 minutes 37 seconds, about 20
+  seconds a chart. It published the release `charts-2026-10-29-3`:
+  forty-one tile files of 12,254,374,815 bytes together, which is 12.25 GB,
+  and `manifest.json`, which names commit cd1d8de. So taking a run's own
+  artifacts with `gh run download` from inside the run works, with
+  `actions: read`. The step that removes a draft was skipped, as nothing
+  failed, and has never run. The run started 25 minutes after the 22:17 UTC
+  hour, and no run started for the 16:17 UTC hour that day.
+- The release was checked afterwards from the length and the SHA-256 that
+  GitHub gives for each file of a release. The tile files were not fetched.
+  Each of the forty-one has the length and the SHA-256 that the manifest
+  gives for it, and the manifest gives every chart's comparison as passed.
+  All forty-one are the same bytes as the files made on the Mac, whose
+  manifest names commit c416422, with the same chart list. Twin Cities' is
+  among them. Fourteen of the second set's thirty charts have the same bytes
+  in the third. The other sixteen differ, and they are the sixteen whose
+  boundaries changed. The three sets of the cycle are all there.
+- The comparison's own numbers in the manifest are not the same on GitHub as
+  on the Mac, though viGeo's tile files are the same bytes. The `pixels`
+  line, which counts the pixels below full detail that differ from GDAL's,
+  differs for 39 of the 41 charts, by 2 pixels (Atlanta: 1,757,819 on
+  GitHub, 1,757,821 on the Mac) to 7,006 (Seattle), out of hundreds of
+  millions. Together it is 48,119,510 on GitHub and 48,123,003 on the Mac.
+  The number of tiles that hold such pixels is the same on both for every
+  chart. The `positions` line, the farthest distance from GDAL's, differs
+  for 39 of the 41 too: the largest is 7.256e-10 of a chart pixel on GitHub
+  and 7.318e-10 on the Mac, both far inside the threshold of a millionth of
+  a chart pixel. The `structure` and `boundary` lines are the same for all
+  forty-one. On GitHub itself the numbers repeat: the fourteen charts that
+  did not change have the same `pixels` and `positions` lines in the second
+  set and in the third. The tile files are the same bytes, so the
+  difference lies on GDAL's side or in the comparing. Which of the two was
+  not looked into. Every chart passes on both.
 
 Not checked
 
-- CI for the commits since the push of 2026-12-04: the fourth group, the
-  nine straight cuts and the corners drawn again. CI has not run on them,
-  because they are not pushed.
-- A run on the schedule that finds nothing new, with the set of thirty
-  published, and a run that finds a new edition. So far only new charts have
-  made a run publish.
+- A run on the schedule that finds nothing new, with the set of forty-one
+  published, and a run that finds a new edition. Two runs that found
+  something new have happened, with twenty-four and with eleven new charts.
+  So far only new charts have made a run publish. The next run on the
+  schedule is to stop after its first job.
 - A run that publishes with one chart failing and the others passing. And
   the step that removes a draft that could not be finished, which was
-  skipped in the run of 2026-12-05, as nothing failed, and has never run.
-  With the job as it is changed, a step that fails leaves a draft with some
+  skipped in both runs that published, as nothing failed, and has never run.
+  The draft is made first now, so a step that fails leaves a draft with some
   files in it, and that step is to remove it.
-- The fourth group on GitHub. The eleven charts, the nine straight cuts and
-  the corners drawn again are not pushed. The Mac's boundaries of sixteen of
-  the thirty published charts differ from the published ones for that
-  reason. The owner accepted them on 2026-12-05, and the push waits for his
-  word. After the push, the run on the schedule will find eleven charts new
-  and publish a whole set with forty-one charts if every chart passes, which
-  would be named `charts-2026-10-29-3`. That set is 12.25 GB, and a runner
-  guarantees 14 GB of disk. A set of thirty, 8.13 GB, went through with the
-  tile files taken at once. No step of the job printed how much disk the
-  runner had, so how much room was left is not known. The job is changed to
-  take the files one at a time: see the next item.
-- Publishing one chart at a time on GitHub. It is not pushed, and has not
-  run on GitHub. Open: taking a run's own artifacts with `gh run download`
-  from inside that run. GitHub's changelog of 2023-12-14, on version 4 of
-  artifacts, says an artifact can be downloaded from the API as soon as it
-  is uploaded. Which permission the run's token needs for it was not found
-  written, and the job has `actions: read` for it. Also open: the time for
-  forty-one takes and forty-one uploads, against the job's limit of 45
-  minutes (the run of 2026-12-05 took 8.13 GB at once in 32 seconds and
-  uploaded it in 2 minutes 32 seconds), and how much disk `gh` uses while it
-  unpacks an artifact. The first run that publishes after the push is its
-  first test. If a step fails there, the draft is removed and nothing is
-  published, and the next run on the schedule tries again.
-- Ties. The rule has run on the Mac for forty-one charts and on GitHub for
-  thirty. Both found one tie, Kansas City's, and no other. How often a chart
-  has one is not known. Not looked at: the arithmetic inside GDAL. Not
-  tried: whether GDAL's reference can be given the projection's parameters
-  to all their digits.
-- The sample set's other five charts and the merged pair were not tiled and
-  compared anew on the Mac. Nothing that they read has changed but the chart
-  list, which has thirty-five more entries, and the pixel check, which has
-  the tie rule and ran on their earlier tiles only. The cycle's run on
-  GitHub on 2026-12-05 tiled and compared the five, with the cycle's
-  checks, which have no snapshot, and they passed. The merged pair is not in
-  the cycle, and has no such allowance.
-- The schedule of four runs a day. One run has started on it, at 13:19 UTC
-  on 2026-12-05, 3 hours 2 minutes after the 10:17 UTC hour, and none
-  started near 04:17 UTC that day. Whether GitHub keeps these hours better
-  than it kept the one is not known, and one run is not enough to say.
+- A failing step of the publishing job that takes one chart at a time. Only
+  its good path has run on GitHub, for forty-one charts. The failing paths
+  ran on the Mac, with a stand-in for `gh`. How much disk the runner had is
+  not known, because no step prints it, and `gh`'s disk use while it
+  unpacks an artifact was not measured. The disk was enough for 12.25 GB.
+- Ties. The rule has run on the Mac and on GitHub, for forty-one charts
+  each. Both found one tie, Kansas City's, the same pixel, and no other. How
+  often a chart has one is not known. Not looked at: the arithmetic inside
+  GDAL. Not tried: whether GDAL's reference can be given the projection's
+  parameters to all their digits.
+- The comparison's numbers on the two machines. In the manifest of the third
+  set, the `pixels` and `positions` lines differ from the Mac's for 39 of
+  the 41 charts, though viGeo's tile files are the same bytes. Why was not
+  looked into. Every chart passes on both.
+- The schedule of four runs a day. Two runs have started on it, on
+  2026-12-05: at 13:19 UTC, 3 hours 2 minutes after the 10:17 UTC hour, and
+  at 22:42 UTC, 25 minutes after the 22:17 UTC hour. None started near
+  04:17 UTC, and none for 16:17 UTC. Whether GitHub keeps these hours better
+  than it kept the one is not known, and two runs are not enough to say.
 
 ### M12 Chart cycle automation, first block
 

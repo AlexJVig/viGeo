@@ -6,15 +6,19 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-It covers the charts viGeo has a crop boundary for, forty-one so far, thirty
-of them on GitHub. Its workflow has had a schedule since 2026-12-02: one run
-a day, and four a day by the owner's decision of 2026-12-04. The schedule of
-one a day started two runs, both on 2026-12-04, and neither published: they
-found nothing new. The first run on the schedule of four a day started at
-13:19 UTC on 2026-12-05 and published the second set, as the release
+It covers the charts viGeo has a crop boundary for, forty-one so far, all of
+them on GitHub since 2026-12-05. Its workflow has had a schedule since
+2026-12-02: one run a day, and four a day by the owner's decision of
+2026-12-04. The schedule of one a day started two runs, both on 2026-12-04,
+and neither published: they found nothing new. The first run on the
+schedule of four a day started at 13:19 UTC on 2026-12-05 and published the
+second set, as the release
 [`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
-with the thirty charts GitHub has: see "On GitHub". The first set was
-published by hand on 2026-12-02, as the release
+with thirty charts. The second started at 22:42 UTC the same day and
+published the third set, as the release
+[`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
+with all forty-one: see "On GitHub". The first set was published by hand on
+2026-12-02, as the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then.
 
@@ -276,7 +280,7 @@ A set is published as one GitHub release, named after the cycle:
 `charts-2026-10-29`. The release holds one PMTiles file for each chart and
 `manifest.json`. A set that is made again within a cycle, because a chart
 was added or viGeo changed, gets a number after the date:
-`charts-2026-10-29-2`.
+`charts-2026-10-29-2`, and then `charts-2026-10-29-3`.
 
 The release is made as a draft, which nobody else sees, and is published
 only when every file is in it. A draft that could not be finished is
@@ -308,8 +312,8 @@ made.
 
 A release takes up to 1000 files of up to 2 GiB each, with no limit on the
 whole. The first six charts' files are 1.2 GB together, the thirty of the
-second set are 8.13 GB, and all forty-one, as made on 2026-12-05, are 12.25
-GB. The largest is 506 MB. GitHub's file server answers requests for a part
+second set are 8.13 GB, and the forty-one of the third are 12.25 GB. The
+largest is 506 MB. GitHub's file server answers requests for a part
 of a file, which is how a PMTiles file is read. But it does not send the
 header a web page on another site needs to read from it. So the files are
 for download, and for apps. A map page in a browser needs another host,
@@ -347,8 +351,10 @@ into the draft and deletes it: see "Publishing". The script keeps one tile
 file in its folder at a time. The largest of the forty-one is 506,262,009
 bytes. How much more disk `gh` needs while it unpacks an artifact was not
 measured. The manifest is written from the entries when every chart is in,
-and goes into the draft last. The change is not pushed, and it has not run
-on GitHub: see "Not checked yet".
+and goes into the draft last. The change was pushed on 2026-12-05, and the
+job ran that day, for the set of forty-one: filling the draft took 13
+minutes 37 seconds, and the whole job 13 minutes 47 seconds. See "On
+GitHub".
 
 Only the publishing job may write to the repo, and only to make releases.
 It may also read the run's artifacts: it has `actions: read` beside
@@ -395,9 +401,11 @@ workflow as it stands on the main branch. Nobody's computer has to be on.
   finds nothing new takes about half a minute: 30 and 26 seconds were seen.
   The first run on the new schedule started at 13:19 UTC on 2026-12-05,
   which is 3 hours 2 minutes after the 10:17 UTC hour, and none started
-  near 04:17 UTC that day: see "On GitHub". GitHub's record does not say
-  which hour a run belongs to. So whether GitHub keeps these hours better
-  than it kept the one is not known.
+  near 04:17 UTC that day. The second started at 22:42 UTC that day, 25
+  minutes after the 22:17 UTC hour, and none started for the 16:17 UTC
+  hour: see "On GitHub". GitHub's record does not say which hour a run
+  belongs to. So whether GitHub keeps these hours better than it kept the
+  one is not known.
 - **One run goes at a time.** The workflow's `concurrency` group lets one
   run go at once, so two runs cannot publish the same set.
 - **A new chart is published like a new edition.** A chart that gets a
@@ -844,19 +852,19 @@ commit: 43 tests passed, the snapshot is unchanged at 6,866 tiles and
 243,696,947 bytes, memory was 197.4 MB, and it has no tie.
 
 The owner accepted the fourth group on 2026-12-05, and with it the nine
-straight cuts and the new corners. Nothing of it is pushed. The push waits
-for his word, because it puts eleven charts into the cycle.
+straight cuts and the new corners. It was pushed the same day, when the
+owner said so, and put eleven charts into the cycle: see "On GitHub".
 
 ### Publishing one chart at a time
 
 The publishing job was changed on 2026-12-05 to take the tile files one at
-a time (commit 88fc7da, not pushed): see "The workflow". It was tried on
-this Mac the same day, with the forty-one tile files of that day and a
-stand-in for `gh`. The stand-in is a small script. Where the real `gh` takes
-an artifact, it copies from a folder. Where the real one uploads to a
-release, it copies into a folder. At each call it writes down how many tile
-files lie in the script's folder. The tests ran in copies of the scripts in
-scratch folders, with bash 3.2.
+a time (commit 88fc7da): see "The workflow". It was tried on this Mac the
+same day, with the forty-one tile files of that day and a stand-in for
+`gh`. The stand-in is a small script. Where the real `gh` takes an artifact,
+it copies from a folder. Where the real one uploads to a release, it copies
+into a folder. At each call it writes down how many tile files lie in the
+script's folder. The tests ran in copies of the scripts in scratch folders,
+with bash 3.2.
 
 | Test | Result |
 |---|---|
@@ -888,8 +896,8 @@ worked. The three were then used for what must fail:
 - Without a tag, or without the run's number, it stopped before any call.
 
 The workflow file parses as YAML. `shellcheck` and `actionlint` are not
-installed on the Mac and were not run. None of this has run on GitHub: see
-"Not checked yet".
+installed on the Mac and were not run. The tests above are of the Mac. The
+job ran on GitHub the same day, on its good path only: see "On GitHub".
 
 ## On GitHub
 
@@ -899,9 +907,19 @@ pushed on 2026-12-04, as commit 7f37ac2, with the schedule of four runs a
 day, and CI passed on it: run 47443003238. The ten charts of the third group
 followed on 2026-12-04, up to commit 58dc777, with the tie rule and the new
 boundaries of Montreal and Lake Huron, and CI passed on that too: run
-47471855503. Both pushes came after those runs. So GitHub has thirty
-charts now, and the run of 2026-12-05, told of last, is the first made on
-them. The eleven charts of the fourth group are not on GitHub yet.
+47471855503. Both pushes came after those runs. The run of 13:19 UTC on
+2026-12-05 was the first made on the thirty charts. The eleven charts of
+the fourth group followed on 2026-12-05, at 19:32 UTC, when the owner said
+so. That push was eleven commits, 58dc777..cd1d8de: the fourth group's
+eleven charts, the ten places cut straight (one on Twin Cities, nine on
+seven other sheets), the cut-outs' corners drawn again, the publishing job
+that takes one chart at a time, and the docs. CI passed on it: run
+47560153686, on commit cd1d8de, in 8 minutes 27 seconds. All eight jobs
+passed: fmt, clippy and the tests, and the GDAL comparison of the
+Washington, New York, Point Barrow and Hawaiian Islands sectionals, the
+terminal area chart, L-34, and the merged pair `washington+new-york`. So
+GitHub has forty-one charts now. The run of 22:42 UTC the same day was the
+first made on them. The two runs of 2026-12-05 are told of last.
 
 On 2026-12-02 the workflow ran seven times on GitHub, started by hand. The
 fifth run published a set. The first two runs were on commit a5fc909, the
@@ -1055,8 +1073,9 @@ the draft, filling it and publishing it took 2 minutes 32 seconds. The step
 that removes a draft that was not finished was skipped, as nothing failed,
 so that step has still never run. No step of the job prints how much disk
 the runner had, so how much room was left is not known. What is known is
-that 8.13 GB taken at once fitted. The job has been changed since, to take
-the files one at a time, in a commit that is not pushed: see "The workflow".
+that 8.13 GB taken at once fitted. The job was changed later that day to
+take the files one at a time: see "The workflow", and the run of 22:42 UTC
+below.
 
 The release is
 [`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
@@ -1079,67 +1098,144 @@ not fetched for it. The manifest was.
   with macOS, and GitHub's machines are x86-64 with Linux. The thirtieth,
   Twin Cities', could not be held against a file from the Mac: the Mac's
   record of it was made after one place of its boundary was cut straight
-  (commit d596596, not pushed).
+  (commit d596596, which was not pushed then).
 - The first release, `charts-2026-10-29`, with six charts, is still there
   beside the new one.
 
+**The first run with one chart at a time.** It was run 47578352917, started
+by the schedule on commit cd1d8de at 22:42 UTC on 2026-12-05, and it took 23
+minutes 49 seconds. All 43 jobs passed: the first job, forty-one chart jobs
+and the publishing job. It is the second run on the schedule of four a day.
+It started 25 minutes after the 22:17 UTC hour, and no run started for the
+16:17 UTC hour of that day. GitHub's record does not say which hour a run
+belongs to. The list of runs on the schedule holds four now: 47287056717
+and 47405748871 of 2026-12-04, 47524386872 at 13:19 UTC, and this one. This
+was read with `gh` on 2026-12-05, at about 23:10 UTC.
+
+The first job took 27 seconds. It said "The set published last is
+charts-2026-10-29-2.", named eleven charts as not published, and ended with
+`new=true`.
+
+At most twenty of the forty-one chart jobs ran at one moment. Twenty started
+at 22:42 UTC and the others between 22:44 and 22:47, as earlier ones ended.
+The shortest job was Houston's, 2 minutes 5 seconds, and the longest was
+Great Falls', 6 minutes 1 second. The last one ended at 22:52 UTC. All
+forty-one charts passed every check. Memory, by the program's own count, was
+between 152.1 MB (Billings) and 213.2 MB (Phoenix), under the budget of 256
+MB. One chart has a tie, Kansas City's, and it is the same pixel again: tile
+12/1026/1552, column 99, row 48, with seven pixels passed over at the lower
+zooms. The other forty charts have none.
+
+The publishing job took 13 minutes 47 seconds, the first time in its new
+form. It named the release `charts-2026-10-29-3` and made the draft. Filling
+the draft one chart at a time took 13 minutes 37 seconds for the forty-one
+charts, which is about 20 seconds a chart. For each it took the artifact
+from the run, checked it, uploaded the tile file and deleted it. So taking a
+run's own artifacts with `gh run download` from inside the run works, with
+`actions: read`. The manifest script then said "The set of cycle 2026-10-29
+is complete: 41 charts.", and the manifest went in last. Publishing took a
+second, and the release has the real notes, and not the draft's first note.
+The step that removes a draft was skipped, as nothing failed, so that step
+has still never run.
+
+The old way took thirty files, 8.13 GB, in 32 seconds on the same day, and
+uploaded them in 2 minutes 32 seconds. The new way is slower, and stays far
+inside the job's limit of 45 minutes. No step prints the runner's disk, so
+how much room there was is still not known, and `gh`'s own disk use while it
+unpacks was not measured. It was enough.
+
+The release is
+[`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
+published at 23:05 UTC. Checked afterwards, from what GitHub says about each
+file of a release, which is its length and its SHA-256. The tile files were
+not fetched for it. The manifest was.
+
+- The release holds 42 files: forty-one tile files and `manifest.json`. Each
+  tile file has the length and the SHA-256 the manifest gives for it. The
+  forty-one are 12,254,374,815 bytes together, which is 12.25 GB, and the
+  number the Mac's set has. The forty-one hold 303,708 tiles together. The
+  largest is Great Falls', 506,262,009 bytes, and the smallest is Hawaiian
+  Islands', 58,540,032 bytes.
+- The manifest names viGeo's commit cd1d8de, and gives every chart's
+  comparison as passed. The release's tag stands on that commit. The release
+  is not a draft, and is not the one GitHub calls the latest.
+- All forty-one tile files are the same bytes as the files made on the Mac,
+  by SHA-256. The Mac's manifest names commit c416422, which has the same
+  chart list. That includes Twin Cities', which could not be held against a
+  file from the Mac in the morning. The Mac is an Arm machine with macOS,
+  and GitHub's machines are x86-64 with Linux.
+- Fourteen of the second set's thirty charts have the same bytes in the
+  third. The other sixteen differ, and they are the sixteen whose boundaries
+  changed: Billings, Charlotte, Cheyenne, Chicago, Dallas-Ft Worth, Detroit,
+  Halifax, Houston, Kansas City, Lake Huron, Memphis, Montreal, Omaha, San
+  Antonio, Twin Cities and Wichita. Halifax has 9,147 tiles, as on the Mac.
+- The three sets of the cycle are all there: `charts-2026-10-29` with six
+  charts, `charts-2026-10-29-2` with thirty and `charts-2026-10-29-3` with
+  forty-one.
+
+**The comparison's numbers on the two machines.** This was seen for the
+first time, and is told as it was seen. viGeo's tile files are the same
+bytes on GitHub and on the Mac. But the comparison's own numbers in the
+manifest are not the same.
+
+- The `pixels` line, which counts the pixels below full detail that differ
+  from GDAL's, differs for 39 of the 41 charts. The difference is from 2
+  pixels (Atlanta: 1,757,819 on GitHub, 1,757,821 on the Mac) to 7,006
+  (Seattle), out of hundreds of millions. Together it is 48,119,510 on
+  GitHub and 48,123,003 on the Mac. The number of tiles that hold such
+  pixels is the same on both for every chart.
+- The `positions` line, which gives the farthest distance from GDAL's,
+  differs for 39 of the 41 too. The largest is 7.256e-10 of a chart pixel on
+  GitHub and 7.318e-10 on the Mac, both far inside the threshold of a
+  millionth of a chart pixel.
+- The `structure` and `boundary` lines are the same for all forty-one.
+- On GitHub itself the numbers repeat: the fourteen charts that did not
+  change have the same `pixels` and `positions` lines in the second set and
+  in the third.
+
+The tile files are the same bytes on both machines, so the difference lies
+on GDAL's side or in the comparing. Which of the two was not looked into.
+Every chart passes on both.
+
 ## Not checked yet
 
-- **The schedule of four runs a day.** It reached GitHub on 2026-12-04. One
-  run has started on it, at 13:19 UTC on 2026-12-05, which is 3 hours 2
-  minutes after the 10:17 UTC hour, and none started near 04:17 UTC that
-  day. Whether GitHub keeps its hours better than it kept the one is not
-  known, and one run is not enough to say.
-- **A run on the schedule that finds nothing new, with thirty charts
-  published.** A run that finds something new has happened: it found
-  twenty-four new charts and published. The next run on the schedule is to
-  find nothing new and stop after the first job, as the two runs of
-  2026-12-04 did. That has not been seen with the set of thirty published.
+- **The schedule of four runs a day.** It reached GitHub on 2026-12-04. Two
+  runs have started on it, on 2026-12-05: at 13:19 UTC, 3 hours 2 minutes
+  after the 10:17 UTC hour, and at 22:42 UTC, 25 minutes after the 22:17 UTC
+  hour. None started near 04:17 UTC, and none for 16:17 UTC. GitHub's record
+  does not say which hour a run belongs to. Whether GitHub keeps its hours
+  better than it kept the one is not known, and two runs are not enough to
+  say.
+- **A run on the schedule that finds nothing new, with forty-one charts
+  published.** Two runs that found something new have happened, the first
+  with twenty-four new charts and the second with eleven, and both
+  published. The next run on the schedule is to find nothing new and stop
+  after its first job, as the two runs of 2026-12-04 did. That has not been
+  seen with the set of forty-one published.
 - **A run on the schedule that finds a new edition.** So far only new charts
   have made a run publish. A new edition of a chart has not.
 - **Publishing with one chart failing** and the others passing. See the
   fourth run above.
-- **The step that removes a draft** that could not be finished. A second
-  set within one cycle has been made, and got its number after the date.
-  Nothing failed in that run, so the step was skipped, and it has never run.
-  With the job as it is changed, the draft is made first, so a step that
-  fails leaves a draft with some files in it, and this step is to remove it.
-- **A set of forty-one on GitHub.** A set of thirty has been made: 8.13 GB,
-  from thirty chart jobs, twenty of them at once. The publishing job took
-  the files at once in 32 seconds, and published. How much disk the runner
-  had was not printed, so how much room was left is not known. The set of
-  forty-one is 12.25 GB, and has not been tried. The job is changed to take
-  the files one at a time: see the next point.
-- **Publishing one chart at a time on GitHub.** The owner decided it on
-  2026-12-05, and the change is made (commit 88fc7da) and tried on the Mac
-  with a stand-in for `gh`, but it is not pushed and has not run on GitHub.
-  Open:
-  - Taking a run's own artifacts with `gh run download` from inside that
-    run. GitHub's changelog of 2023-12-14, on version 4 of artifacts, says
-    that an artifact can be downloaded from the API as soon as it is
-    uploaded. Which permission the run's token needs for it was not found
-    written, and the job has `actions: read` for it.
-  - The time for forty-one takes and forty-one uploads, against the job's
-    limit of 45 minutes. The run of 2026-12-05 took 8.13 GB at once in 32
-    seconds and uploaded it in 2 minutes 32 seconds.
-  - How much disk `gh` uses while it unpacks an artifact.
-
-  The first run that publishes after the push is its first test. If a step
-  fails there, the draft is removed and nothing is published, and the next
-  run on the schedule tries again.
-- **The fourth group on GitHub.** The eleven charts, the nine straight cuts
-  (ten with Twin Cities) and the corners drawn again at the ends of sides
-  are not pushed. The Mac's boundaries of sixteen of the thirty published
-  charts differ from the published ones for that reason. The owner accepted
-  them on 2026-12-05, and the push waits for his word. CI has not run on
-  them. After the push, the first run on the schedule finds eleven charts
-  new, and publishes a whole set with forty-one charts if every chart
-  passes. That would be the third set of the cycle, `charts-2026-10-29-3`.
-- **Ties.** The rule has run on the Mac for forty-one charts and on GitHub
-  for thirty. Both found one tie, Kansas City's, and no other. How often a
-  chart has one is not known. Not looked at: the arithmetic inside GDAL. Not
-  tried: whether GDAL's reference can be given the projection's parameters
-  to all their digits.
+- **The step that removes a draft** that could not be finished. Two sets
+  within one cycle have been made, and got their numbers after the date.
+  Nothing failed in either run, so the step was skipped both times, and it
+  has never run. The draft is made first now, so a step that fails leaves a
+  draft with some files in it, and this step is to remove it.
+- **A failing step of the publishing job that takes one chart at a time.**
+  Only the good path has run on GitHub, for forty-one charts. The failing
+  paths ran on the Mac with the stand-in for `gh`: see "Tried here". How
+  much disk the runner had is not known, because no step prints it, and
+  `gh`'s disk use while it unpacks an artifact was not measured. The disk
+  was enough for forty-one charts, 12.25 GB.
+- **Ties.** The rule has run on the Mac and on GitHub, for forty-one charts
+  each. Both found one tie, Kansas City's, the same pixel, and no other. How
+  often a chart has one is not known. Not looked at: the arithmetic inside
+  GDAL. Not tried: whether GDAL's reference can be given the projection's
+  parameters to all their digits.
+- **The comparison's numbers on the two machines.** In the manifest of the
+  third set, the `pixels` and `positions` lines differ from the Mac's for 39
+  of the 41 charts, though viGeo's tile files are the same bytes: see "On
+  GitHub". Why was not looked into. Every chart passes on both.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
