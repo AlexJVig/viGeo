@@ -53,7 +53,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   shift either. GDAL as shipped shifts by up to 0.9 m where it has a state's
   datum grid.
 - The comparison's thresholds, set in M5 with nearest neighbor: positions
-  within a millionth of a chart pixel, and no differing pixel.
+  within a millionth of a chart pixel, and no differing pixel. (Since
+  2026-12-04 a pixel that is proved to be a tie may differ: see below.)
 - The sample chart is edition 99 of the Washington sectional, pinned by date
   and checksum. The FAA's file is also kept, unaltered, as a release file on
   GitHub (tag `sample-chart-washington-99`), and the fetch script falls back
@@ -226,6 +227,28 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   GitHub had started the first two daily runs at 07:10 and 19:11 UTC, and
   none on the day before. The hours are Claude's choice. A run that
   fails sends its mail each time, so up to four times a day.
+- The third group, accepted by the owner on 2026-12-04: Omaha, Kansas
+  City, Wichita, Dallas-Ft Worth, Houston, San Antonio, Brownsville,
+  Cheyenne, Twin Cities and Billings. With it he accepted what the group
+  added to how a sheet is measured, which is in `docs/cropping.md`. A
+  body may end at a frame line along the south: Twin Cities and Billings
+  have no south limit, and keep the strip of chart that is printed
+  between their last ticked parallel, 44°30'N, and that line. Where a
+  band, a hatch or a line of the chart lies over the tint's edge, so that
+  the cut would step out around it by 10 pixels or more, the cut runs
+  straight across, over a stretch named by hand. The numbers in these
+  rules are Claude's choice. He said the same day to cut five such
+  places straight on Montreal and Lake Huron too, which changed two
+  boundaries that he had accepted.
+- A tie in the pixel check, decided by the owner on 2026-12-04, after one
+  pixel of the Kansas City sectional differed from GDAL's. A pixel at
+  full detail may differ when the test proves a tie: by viGeo's own
+  position math its center falls within a millionth of a chart pixel of
+  the line between two chart pixels, and viGeo's color and GDAL's are
+  those of the chart pixels at that line. At most 8 pixels of a chart may
+  be ties, and that number is Claude's choice. The pixels averaged from a
+  tie are passed over at the lower zooms. Merged charts have no such
+  allowance, and every other threshold stays as it is.
 
 ## Commands
 
