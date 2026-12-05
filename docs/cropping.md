@@ -355,11 +355,19 @@ The nine charts:
   of both sides: by 31 to 63 pixels on the north and by 33 to 49 on the
   east. Rivers and other lines of the chart, and the ticks at the sheet's
   edge, are printed across that blank paper without the tint, and go with
-  it. One cut-out of 334 corners.
+  it. In four places a band lies over the tint's edge. The cut runs straight
+  across them, as told for the third group below. They are on columns 11760
+  to 11809 and 13980 to 14035 of the file, on the north, and on rows 10433
+  to 10502 and 10873 to 10939, on the east. A cut that followed the tint
+  would step out around them by 11, 12, 9 and 13 pixels. One cut-out of 316
+  corners.
 - **Lake Huron sectional.** Limits on 85°W and 44°N. Most of the sheet is
   Canada, in gray. Blank paper runs along the whole of both sides: up to
   32 pixels deep on the north, and up to 28 on the east, where it grows
-  toward the south. One cut-out of 314 corners.
+  toward the south. In one place a band lies over the tint's edge, on
+  columns 13818 to 13876 of the file, on the north. The cut runs straight
+  across it, as told for the third group below. A cut that followed the tint
+  would step out around it by 11 pixels. One cut-out of 308 corners.
 - **Green Bay sectional.** Limits on 93°W and 44°N. Canada is in gray and
   is kept. Along the north the blank paper is ragged and up to 31 pixels
   deep, between 91°30'W and 85°03'W. On the east one row in ten ends in
@@ -496,15 +504,18 @@ nearer the edge. It stays as measured. Billings has none. 16 more stretches
 on the four sheets, with steps of 5 to 9 pixels, were looked at in the same
 way, and are left as measured.
 
-The first two groups' fourteen entries come out the same with both
-additions, with no character changed. The fourteen sheets were looked
-through in the same way. The search found 12 stretches, on five charts:
-Halifax 1, Montreal 7, Lake Huron 2, Chicago 1 and Memphis 1. Five are the
-chart's own ground reaching out, one is lines of the chart that run up past
-the edge, and one is a mix. Four on Montreal and one on Lake Huron are of
-the band kind: the cut steps out around a band over the tint's edge, by 9
-to 13 pixels against a straight cut across the place. They are left as
-they were accepted.
+With no stretch named by hand, the first two groups' fourteen entries come
+out the same with both additions, with no character changed. The fourteen
+sheets were looked through in the same way. The search found 12 stretches, on
+five charts: Halifax 1, Montreal 7, Lake Huron 2, Chicago 1 and Memphis 1.
+Five are the chart's own ground reaching out, one is lines of the chart that
+run up past the edge, and one is a mix. Four on Montreal and one on Lake
+Huron are of the band kind: the cut stepped out around a band over the tint's
+edge, by 9 to 13 pixels against a straight cut across the place. The owner
+accepted the two boundaries so. On 2026-12-04 he said to cut these five
+straight too. That changed the two boundaries: Montreal's cut-out has 316
+corners now, where it had 334, and Lake Huron's has 308, where it had 314.
+The places for the boundary check did not change.
 
 The ten charts:
 
