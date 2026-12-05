@@ -277,6 +277,17 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   as print, and the cut runs straight down. Fifteen of the 22 had been
   accepted. The pixel and a half, the 30 lines and the 50 lines within
   which a side counts as reaching the border are Claude's choice.
+- The publishing job, changed by the owner's decision of 2026-12-05: it
+  takes the tile files one at a time. It makes the draft first. Then, for
+  each chart, it takes the chart's tile file from the run, holds it against
+  its entry, puts it into the draft and deletes it
+  (`scripts/cycle-publish.sh`). The manifest is written from the entries
+  when every file is in, and the draft is published last. For that the job
+  may read the run's artifacts. It is still the only job that may write.
+  The reason: the set of forty-one is 12.25 GB, a runner guarantees 14 GB
+  of disk, and fourteen sectionals are still to come. A set of thirty,
+  8.13 GB, was published all at once that morning, by the first run on the
+  schedule of four a day, as `charts-2026-10-29-2`.
 
 ## Commands
 
@@ -291,6 +302,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/cycle-look.sh      # the editions the FAA has in effect
     scripts/cycle-chart.sh <chart>    # fetch one, tile it, compare it
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
+    scripts/cycle-publish.sh <tag>    # in the workflow: fills the draft
     cargo test --release --workspace -- --include-ignored    # real chart too
 
 The last one needs the tiles that `scripts/compare.sh` leaves in
