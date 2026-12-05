@@ -787,9 +787,9 @@ The Washington sample, with `scripts/compare.sh`, passed again on the same
 commit: 43 tests passed, the snapshot is unchanged at 6,866 tiles and
 243,696,947 bytes, memory was 197.4 MB, and it has no tie.
 
-Nothing of the fourth group is pushed, and neither are the nine straight
-cuts and the new corners. The push waits for the owner's review and word,
-because it puts eleven charts into the cycle.
+The owner accepted the fourth group on 2026-12-05, and with it the nine
+straight cuts and the new corners. Nothing of it is pushed. The push waits
+for his word, because it puts eleven charts into the cycle.
 
 ## On GitHub
 
@@ -948,10 +948,11 @@ the schedule of one a day.
   them on GitHub yet. The first run on the schedule finds twenty-four charts
   new, and publishes a whole set with thirty charts if every chart passes.
 - **The fourth group on GitHub.** The eleven charts, the nine straight cuts
-  and the corners drawn again at the ends of sides are not pushed. They wait
-  for the owner's review. CI has not run on them. After the push, the first
-  run on the schedule finds eleven charts new, and publishes a whole set
-  with forty-one charts if every chart passes.
+  and the corners drawn again at the ends of sides are not pushed. The owner
+  accepted them on 2026-12-05, and the push waits for his word. CI has not
+  run on them. After the push, the first run on the schedule finds eleven
+  charts new, and publishes a whole set with forty-one charts if every chart
+  passes.
 - **Ties.** The rule has run on the Mac only. One tie has been found in
   forty-one charts so far, and how often a chart has one is not known. Not
   looked at: the arithmetic inside GDAL. Not tried: whether GDAL's reference

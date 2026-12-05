@@ -28,9 +28,10 @@ Salt Lake City, Denver, Albuquerque, Phoenix and El Paso, measured on
 2026-12-05. With it come nine more places cut straight, on seven sheets of
 the first four groups, and a change to the cut-outs of twenty-two charts, so
 that they keep within a pixel and a half of the measured cut at the ends of
-their sides. Fifteen of those twenty-two are boundaries that the owner
-accepted. The fourth group and both changes wait for his review, and are not
-pushed. 14 sectionals are still to come.
+their sides. Fifteen of those twenty-two are boundaries that the owner had
+accepted. He accepted the fourth group and both changes on 2026-12-05. They
+are not pushed: the push waits for his word, because it puts eleven charts
+into the cycle. 14 sectionals are still to come.
 
 Added
 
@@ -180,8 +181,8 @@ Changed
   over a pixel and a half. The places measured on the sheets did not change,
   and all 550 of them lie on their side of the new cut-outs.
   `docs/cropping.md` tells it. Fifteen of the twenty-two are boundaries that
-  the owner accepted. The change waits for his review, with the fourth
-  group.
+  the owner had accepted. He accepted the change on 2026-12-05, with the
+  fourth group.
 
 Verified
 
@@ -367,12 +368,13 @@ Not checked
   passed on it. No run of the cycle has tiled and compared them on GitHub
   yet. No run on GitHub has had more than six charts so far.
 - The fourth group on GitHub. The eleven charts, the nine straight cuts and
-  the corners drawn again are not pushed, and wait for the owner's review.
-  After the push, the run on the schedule will find eleven charts new and
-  publish a whole set with forty-one charts if every chart passes. That set
-  is 12.25 GB, and the publishing job takes all the tile files at once, on a
-  runner that guarantees 14 GB of disk. Whether that is enough is open: no
-  run on GitHub has had more than six charts.
+  the corners drawn again are not pushed. The owner accepted them on
+  2026-12-05, and the push waits for his word. After the push, the run on
+  the schedule will find eleven charts new and publish a whole set with
+  forty-one charts if every chart passes. That set is 12.25 GB, and the
+  publishing job takes all the tile files at once, on a runner that
+  guarantees 14 GB of disk. Whether that is enough is open: no run on GitHub
+  has had more than six charts.
 - Ties. The rule has run on the Mac only. One tie has been found in
   forty-one charts so far, and how often a chart has one is not known. Not
   looked at: the arithmetic inside GDAL. Not tried: whether GDAL's reference

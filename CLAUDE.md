@@ -249,6 +249,34 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   be ties, and that number is Claude's choice. The pixels averaged from a
   tie are passed over at the lower zooms. Merged charts have no such
   allowance, and every other threshold stays as it is.
+- The fourth group, accepted by the owner on 2026-12-05: Great Falls,
+  Seattle, Klamath Falls, San Francisco, Los Angeles, Las Vegas, Salt Lake
+  City, Denver, Albuquerque, Phoenix and El Paso. With it he accepted what
+  the group added to how a sheet is measured, which is in
+  `docs/cropping.md`. A side may have no line at all: Phoenix's south
+  side is cut along the tint's edge. A frame line along the north may
+  slant, and a border line may show on a part of a side only. A panel in
+  a corner of the sheet is cut out six pixels outside its black line, as
+  an inset is: Los Angeles has two. Great Falls, Seattle, Las Vegas and
+  Denver end at a frame line along the south, and keep the chart that is
+  printed down to it. The land's tint is the edge, in whatever color the
+  land is printed. Water, a band or shading that is printed past it goes
+  with the paper, and where the cut would step out around it by 10 pixels
+  or more, the cut runs straight across, over a stretch named by hand. A
+  stretch may also be named so that the chart's own ground is kept where
+  the measuring takes it for a band or a line. The numbers in these rules
+  are Claude's choice.
+- Two changes to accepted boundaries, which the owner accepted with the
+  fourth group on 2026-12-05. Ten more places are cut straight: one on
+  Twin Cities, and nine on Memphis, Halifax, Lake Huron, Chicago, Kansas
+  City, Houston and Great Falls. And the cut-outs of 22 charts were drawn
+  again, so that each stays within a pixel and a half of the measured cut
+  at the ends of its sides too, also as the program applies it, with
+  sides that are straight on the web map. At the end of an east side that
+  reaches the border, up to 30 lines without blank paper are passed over
+  as print, and the cut runs straight down. Fifteen of the 22 had been
+  accepted. The pixel and a half, the 30 lines and the 50 lines within
+  which a side counts as reaching the border are Claude's choice.
 
 ## Commands
 

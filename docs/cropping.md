@@ -1099,10 +1099,10 @@ is counted twice, and they do not add up to the totals.
 
 Fifteen of the 22 are boundaries that the owner accepted before this change,
 on 2026-12-03 and 2026-12-04. The other seven belong to the fourth group.
-The change waits for his review, with the fourth group. The places measured
-on the sheets did not change, and all 550 of them lie on their side of the
-new cut-outs. [chart-cycle.md](chart-cycle.md) tells how the comparison with
-GDAL went for the 22 charts.
+He accepted the change on 2026-12-05, with the fourth group. The places
+measured on the sheets did not change, and all 550 of them lie on their side
+of the new cut-outs. [chart-cycle.md](chart-cycle.md) tells how the
+comparison with GDAL went for the 22 charts.
 
 ### Long sides in pieces
 
