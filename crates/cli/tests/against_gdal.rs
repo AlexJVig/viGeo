@@ -39,8 +39,14 @@
 //! 2. Structure. viGeo's PMTiles file and GDAL's folder must hold the same
 //!    set of tiles, at every zoom.
 //! 3. Pixels. At the highest zoom each tile's decoded pixels must be the
-//!    same as GDAL's. At each lower zoom a value may lie above GDAL's by one
-//!    for every zoom below the highest, and nothing else may differ.
+//!    same as GDAL's, but for a few ties. A tie is a pixel whose center
+//!    falls on the line between two chart pixels, within the position
+//!    tolerance, where viGeo shows one of them and GDAL the other. The
+//!    test proves each tie from the chart's own pixels. One chart may have
+//!    a few, merged charts none. The pixels averaged from a tie are passed
+//!    over at the lower zooms. At each lower zoom a value may lie above
+//!    GDAL's by one for every zoom below the highest, and nothing else may
+//!    differ.
 //! 4. Averaging. GDAL's tiles of each lower zoom must be what viGeo's
 //!    averaging makes of GDAL's own tiles of the zoom above, but for means
 //!    that end in exactly one half, which GDAL sometimes takes down.
@@ -80,7 +86,8 @@
 //!
 //! The comparisons are themselves checked: with viGeo's side moved by one
 //! pixel, the position comparison must fail, and the pixel comparison must
-//! fail at every zoom. With the boundary moved by one pixel, the boundary
+//! fail at every zoom. No pixel is a tie then: ties are looked for in the
+//! tiles as they are. With the boundary moved by one pixel, the boundary
 //! comparison must fail. With the file one pixel larger, or moved by one
 //! pixel, the sheet check must fail. With the charts laid over one another
 //! the other way, the merging comparison must fail.
@@ -105,11 +112,14 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use pmtiles::PmTilesReader;
-use vigeo_core::{GeoTransform, RasterSource};
+use vigeo_core::{ColorInterp, GeoTransform, Projection, RasterSource, Window};
 use vigeo_faa_charts::Sheet;
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_proj::{WebMercator, projection_for};
-use vigeo_warp::{Target, average_half_rgba8, lay_over_rgba8, source_positions};
+use vigeo_tiles::{TileCoord, TileGrid};
+use vigeo_warp::{
+    ExpandPalette, Opaque, Target, average_half_rgba8, lay_over_rgba8, source_positions,
+};
 
 use common::{Sample, compare_folder, other_edition, repo, sample, sample_chart, sample_named};
 
@@ -119,9 +129,28 @@ use common::{Sample, compare_folder, other_edition, repo, sample, sample_chart, 
 const POSITION_TOLERANCE: f64 = 1e-6;
 
 /// The number of tile pixels that may differ from GDAL's at the highest
-/// zoom, the one cut from the chart. The first run measured none in
-/// 418,840,576.
+/// zoom, the one cut from the chart, not counting the ties that
+/// [`MAX_TIED_PIXELS`] allows. The first run measured none in 418,840,576.
 const MAX_DIFFERENT_PIXELS: u64 = 0;
+
+/// The number of differing pixels at the highest zoom that may be ties. A
+/// tie is a pixel that the test proves to be a choice between two chart
+/// pixels that no position can settle: its center falls on the line between
+/// them, or at the corner of four, within [`POSITION_TOLERANCE`], and the
+/// colors that viGeo and GDAL show are both among the chart pixels at that
+/// line. The two programs' positions agree to a millionth of a pixel and not
+/// beyond it, and nearest neighbor must pick one side of the line, so they
+/// can pick different sides. Charts that are merged have no ties. The number
+/// is not the owner's: it was chosen when the rule was built. The first run
+/// measured 1 on the Kansas City sectional and none on 29 other charts.
+const MAX_TIED_PIXELS: u64 = 8;
+
+/// The most differing pixels of the highest zoom that are kept to be looked
+/// at for ties. If more differ, the check fails anyway: either more than
+/// [`MAX_TIED_PIXELS`] of the kept ones are ties, or more than
+/// [`MAX_DIFFERENT_PIXELS`] of the pixels are no ties.
+const DIFFERING_KEPT: usize = 64;
+const _: () = assert!(DIFFERING_KEPT as u64 >= MAX_DIFFERENT_PIXELS + MAX_TIED_PIXELS);
 
 /// How far one of a pixel's values may lie above GDAL's at a lower zoom, for
 /// each zoom below the highest: 1 at the first, 2 at the second, and so on.
@@ -546,13 +575,20 @@ struct ZoomCount {
     higher: u64,
     lower: u64,
     alpha: u64,
+    /// At the highest zoom: how many of the differing pixels are ties. They
+    /// are counted in `different` as well.
+    tied: u64,
+    /// At a lower zoom: how many pixels were not compared, because they are
+    /// averaged from a tie.
+    passed_over: u64,
 }
 
 impl ZoomCount {
-    fn add(&mut self, ours: &[u8; 4], theirs: &[u8; 4]) {
+    /// Counts a pixel, and says whether it differs.
+    fn add(&mut self, ours: &[u8; 4], theirs: &[u8; 4]) -> bool {
         self.compared += 1;
         if same(ours, theirs) {
-            return;
+            return false;
         }
         self.different += 1;
         self.chart_on_one_side += u64::from(ours[3] == 0 || theirs[3] == 0);
@@ -562,6 +598,7 @@ impl ZoomCount {
             self.lower += u64::from(ours < theirs);
             self.alpha += u64::from(band == 3 && ours != theirs);
         }
+        true
     }
 
     fn share(&self) -> f64 {
@@ -575,13 +612,19 @@ impl ZoomCount {
             return Err("there are no pixels to compare".to_string());
         }
         if z == top {
-            return match within_threshold(self.different) {
-                true => Ok(()),
-                false => Err(format!(
-                    "{} pixels differ, and {MAX_DIFFERENT_PIXELS} may",
-                    self.different
-                )),
-            };
+            let no_ties = self.different.saturating_sub(self.tied);
+            if !within_threshold(no_ties) {
+                return Err(format!(
+                    "{no_ties} pixels differ and are no ties, and {MAX_DIFFERENT_PIXELS} may"
+                ));
+            }
+            if self.tied > MAX_TIED_PIXELS {
+                return Err(format!(
+                    "{} pixels differ and are ties, and {MAX_TIED_PIXELS} may",
+                    self.tied
+                ));
+            }
+            return Ok(());
         }
         let allowed = (top - z).saturating_mul(MAX_VALUE_DIFFERENCE_PER_ZOOM);
         if self.chart_on_one_side > 0 {
@@ -606,6 +649,626 @@ impl ZoomCount {
     }
 }
 
+// Ties
+
+/// A differing pixel of the highest zoom: where it is in its tile, and what
+/// both sides show there.
+#[derive(Clone, Copy, Debug)]
+struct Differing {
+    tile: Address,
+    column: usize,
+    row: usize,
+    ours: [u8; 4],
+    theirs: [u8; 4],
+}
+
+/// What makes a differing pixel a tie.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Between {
+    /// The chart pixels, as column and row in the chart, that viGeo's color
+    /// and GDAL's color are those of.
+    ours_from: (u32, u32),
+    theirs_from: (u32, u32),
+    /// How far the pixel's center lies from the line between the chart
+    /// pixels, in chart pixels. At a corner, the larger of the two
+    /// distances.
+    from_the_line: f64,
+    /// Whether the center is near a line along the columns and along the
+    /// rows both, so that four chart pixels meet.
+    at_a_corner: bool,
+}
+
+/// A differing pixel that is a tie, with where its center falls in the chart.
+#[derive(Clone, Copy, Debug)]
+struct Tie {
+    pixel: Differing,
+    /// The center's column and row in the chart, in chart pixels.
+    position: [f64; 2],
+    between: Between,
+}
+
+/// Whether a differing pixel of the highest zoom is a tie, and between which
+/// chart pixels.
+///
+/// It is a tie when all of this holds:
+///
+/// - Both sides have chart there: both alpha values are 255.
+/// - The pixel's center, at `position` in the chart, which is `width` by
+///   `height` pixels, lies within [`POSITION_TOLERANCE`] of a line between
+///   two chart pixels along the columns, along the rows, or both.
+/// - Both colors are those of chart pixels that meet at that line: the two
+///   on its sides, or the four around a corner. Along a direction in which
+///   the center is near no line, only the chart pixel that holds it counts.
+///   A chart pixel outside the chart does not count, so a line at the
+///   chart's edge is no tie.
+///
+/// `chart_pixel` gives the full color of the chart pixel at a column and a
+/// row. A position that is not a number is no tie, and neither is a pixel
+/// that does not differ.
+fn tie_between(
+    position: [f64; 2],
+    (width, height): (u32, u32),
+    ours: &[u8; 4],
+    theirs: &[u8; 4],
+    mut chart_pixel: impl FnMut(u32, u32) -> [u8; 4],
+) -> Option<Between> {
+    if ours[3] != 255 || theirs[3] != 255 || ours[..3] == theirs[..3] {
+        return None;
+    }
+    if !position.iter().all(|value| value.is_finite()) {
+        return None;
+    }
+    // Along each direction: how far the center is from a line, and which
+    // chart pixels it can be taken for.
+    let mut distances = [0.0f64; 2];
+    let mut near = [false; 2];
+    let mut candidates: [Vec<u32>; 2] = [Vec::new(), Vec::new()];
+    for (direction, size) in [width, height].into_iter().enumerate() {
+        let at = position[direction];
+        let line = at.round();
+        distances[direction] = (at - line).abs();
+        near[direction] = distances[direction] <= POSITION_TOLERANCE;
+        let indexes = if near[direction] {
+            // The line is the left or upper side of the pixel with the
+            // number of the line.
+            [(line as i64).saturating_sub(1), line as i64]
+        } else {
+            [at.floor() as i64; 2]
+        };
+        for index in indexes {
+            let inside = (0..i64::from(size)).contains(&index);
+            if inside && !candidates[direction].contains(&(index as u32)) {
+                candidates[direction].push(index as u32);
+            }
+        }
+    }
+    if !near.contains(&true) {
+        return None;
+    }
+
+    let (mut ours_from, mut theirs_from) = (None, None);
+    for &row in &candidates[1] {
+        for &column in &candidates[0] {
+            let color = chart_pixel(column, row);
+            // A tile pixel with alpha 255 comes from a chart pixel of alpha
+            // 255, whatever the other values say.
+            if color[3] != 255 {
+                continue;
+            }
+            if ours_from.is_none() && color[..3] == ours[..3] {
+                ours_from = Some((column, row));
+            }
+            if theirs_from.is_none() && color[..3] == theirs[..3] {
+                theirs_from = Some((column, row));
+            }
+        }
+    }
+    let from_the_line = (0..2)
+        .filter(|&direction| near[direction])
+        .map(|direction| distances[direction])
+        .fold(0.0, f64::max);
+    Some(Between {
+        ours_from: ours_from?,
+        theirs_from: theirs_from?,
+        from_the_line,
+        at_a_corner: near == [true, true],
+    })
+}
+
+/// The pixel grid of one tile as a target window, the same as `target_of`
+/// in `crates/cli/src/block.rs` makes it for the program's own warp, so
+/// that the positions come out to the last digit.
+fn tile_target(grid: &TileGrid, (z, x, y): Address) -> Target {
+    let bounds = grid.tile_bounds(TileCoord::new(z, x, y).unwrap());
+    let resolution = grid.resolution(z).unwrap();
+    Target {
+        geo_transform: GeoTransform {
+            xorig: bounds.min_x,
+            xscale: resolution,
+            xrot: 0.0,
+            yorig: bounds.max_y,
+            yrot: 0.0,
+            yscale: -resolution,
+        },
+        width: grid.tile_size(),
+        height: grid.tile_size(),
+    }
+}
+
+/// The full color of one chart pixel, read as the program reads it: one
+/// pixel's window of a source that is a palette expanded or red, green and
+/// blue with an alpha.
+fn color_at<S: RasterSource>(source: &mut S, column: u32, row: u32) -> [u8; 4] {
+    let mut color = [0u8; 4];
+    source
+        .read_window(Window::new(column, row, 1, 1), &mut color)
+        .unwrap_or_else(|why| panic!("chart pixel ({column}, {row}) cannot be read: {why}"));
+    color
+}
+
+/// Which of the differing pixels are ties, judged on the sample chart. The
+/// chart is read through the wrappers that the program puts around it, a
+/// pixel at a time.
+fn ties_among(differing: &[Differing]) -> Vec<Tie> {
+    let reader = GeoTiffReader::open(sample_chart()).unwrap();
+    let size = reader.size();
+    let geo_transform = reader.geo_transform().unwrap();
+    let projection = projection_for(reader.crs().unwrap()).unwrap();
+    if reader.color_interp() == ColorInterp::PaletteIndex {
+        let mut source = ExpandPalette::new(reader).unwrap();
+        ties_in(
+            differing,
+            size,
+            &geo_transform,
+            projection.as_ref(),
+            |x, y| color_at(&mut source, x, y),
+        )
+    } else {
+        let mut source = Opaque::new(reader).unwrap();
+        ties_in(
+            differing,
+            size,
+            &geo_transform,
+            projection.as_ref(),
+            |x, y| color_at(&mut source, x, y),
+        )
+    }
+}
+
+/// The ties among differing pixels of a chart of `size` pixels, whose pixels
+/// `chart_pixel` gives. Each center is placed by viGeo's own position math:
+/// the code that the warp runs.
+fn ties_in(
+    differing: &[Differing],
+    size: (u32, u32),
+    geo_transform: &GeoTransform,
+    projection: &dyn Projection,
+    mut chart_pixel: impl FnMut(u32, u32) -> [u8; 4],
+) -> Vec<Tie> {
+    let grid = TileGrid::new(TILE as u32).unwrap();
+    let web_mercator = WebMercator::new();
+    // The positions of one tile's pixels. The differing pixels come in the
+    // order of their tiles.
+    let mut tile: Option<(Address, Vec<[f64; 2]>)> = None;
+    let mut ties = Vec::new();
+    for pixel in differing {
+        if tile.as_ref().is_none_or(|(held, _)| *held != pixel.tile) {
+            let positions = source_positions(
+                geo_transform,
+                projection,
+                &web_mercator,
+                &tile_target(&grid, pixel.tile),
+            )
+            .unwrap();
+            tile = Some((pixel.tile, positions));
+        }
+        let position = tile.as_ref().unwrap().1[pixel.row * TILE + pixel.column];
+        if let Some(between) =
+            tie_between(position, size, &pixel.ours, &pixel.theirs, &mut chart_pixel)
+        {
+            ties.push(Tie {
+                pixel: *pixel,
+                position,
+                between,
+            });
+        }
+    }
+    ties
+}
+
+/// A tie as one line of the report.
+fn tie_line(tie: &Tie) -> String {
+    let Tie {
+        pixel,
+        position,
+        between,
+    } = tie;
+    let color = |[red, green, blue, _]: [u8; 4]| format!("{red},{green},{blue}");
+    format!(
+        "tie: {} column {} row {}: viGeo {} from chart pixel ({}, {}), GDAL {} from ({}, {}); \
+         the center falls at column {:.15} row {:.15} of the chart, {:.1e} of a chart pixel \
+         from the {} between them",
+        name(pixel.tile),
+        pixel.column,
+        pixel.row,
+        color(pixel.ours),
+        between.ours_from.0,
+        between.ours_from.1,
+        color(pixel.theirs),
+        between.theirs_from.0,
+        between.theirs_from.1,
+        position[0],
+        position[1],
+        between.from_the_line,
+        if between.at_a_corner {
+            "corner"
+        } else {
+            "line"
+        },
+    )
+}
+
+/// Where a pixel of one zoom is averaged into, `zooms_down` zooms lower: the
+/// tile that holds that pixel, and its column and row in the tile. A pixel
+/// at column X and row Y of a zoom's grid is made from four at the zoom
+/// above it, so a pixel of the highest zoom lies in the one at X >> k and
+/// Y >> k of the zoom k below.
+fn averaged_into(
+    (z, x, y): Address,
+    (column, row): (usize, usize),
+    zooms_down: u8,
+) -> (Address, (usize, usize)) {
+    let tile = TILE as u64;
+    let at_x = (u64::from(x) * tile + column as u64) >> zooms_down;
+    let at_y = (u64::from(y) * tile + row as u64) >> zooms_down;
+    (
+        (z - zooms_down, (at_x / tile) as u32, (at_y / tile) as u32),
+        ((at_x % tile) as usize, (at_y % tile) as usize),
+    )
+}
+
+/// The pixels of the lower zooms that are not compared, tile by tile, as
+/// column and row in the tile.
+type PassedOver = BTreeMap<Address, Vec<(usize, usize)>>;
+
+/// The pixel at each zoom down to `lowest` that is averaged from each tie.
+fn passed_over_for(ties: &[Tie], lowest: u8) -> PassedOver {
+    let mut passed_over = PassedOver::new();
+    for tie in ties {
+        let (tile, place) = (tie.pixel.tile, (tie.pixel.column, tie.pixel.row));
+        for zooms_down in 1..=tile.0.saturating_sub(lowest) {
+            let (tile, place) = averaged_into(tile, place, zooms_down);
+            let places = passed_over.entry(tile).or_default();
+            if !places.contains(&place) {
+                places.push(place);
+            }
+        }
+    }
+    passed_over
+}
+
+/// These need no chart and no tiles, and run with the plain tests. They use
+/// the numbers of the Kansas City sectional's one tie.
+mod tie_rule {
+    use super::*;
+
+    /// The chart is 16,601 by 12,345 pixels.
+    const SIZE: (u32, u32) = (16601, 12345);
+    /// The center of tile 12/1026/1552's pixel at column 99, row 48.
+    const CENTER: [f64; 2] = [16474.634489068296, 884.9999999998709];
+    const OURS: [u8; 4] = [184, 152, 152, 255];
+    const THEIRS: [u8; 4] = [168, 136, 136, 255];
+
+    /// A chart whose pixels at the line between rows 884 and 885, in
+    /// column 16474, have the two colors, and the rest have colors of their
+    /// own that match neither. Panics for a pixel outside the chart, which
+    /// the rule must never ask for.
+    fn chart(column: u32, row: u32) -> [u8; 4] {
+        assert!(
+            column < SIZE.0 && row < SIZE.1,
+            "chart pixel ({column}, {row}) is outside the chart"
+        );
+        match (column, row) {
+            (16474, 884) => OURS,
+            (16474, 885) => THEIRS,
+            _ => [(column % 100) as u8, (row % 100) as u8, 7, 255],
+        }
+    }
+
+    #[test]
+    fn a_center_on_a_line_between_two_chart_pixels_is_a_tie() {
+        let between = tie_between(CENTER, SIZE, &OURS, &THEIRS, chart).unwrap();
+        assert_eq!(between.ours_from, (16474, 884));
+        assert_eq!(between.theirs_from, (16474, 885));
+        assert!(!between.at_a_corner);
+        // 885 less the row: 1.29e-10 of a chart pixel.
+        assert!((between.from_the_line - 1.29148e-10).abs() < 1e-12);
+        // The same with the colors the other way round.
+        let between = tie_between(CENTER, SIZE, &THEIRS, &OURS, chart).unwrap();
+        assert_eq!(between.ours_from, (16474, 885));
+        assert_eq!(between.theirs_from, (16474, 884));
+    }
+
+    #[test]
+    fn a_center_a_little_less_than_the_tolerance_from_the_line_is_a_tie() {
+        let at = [CENTER[0], 885.0 - 0.9 * POSITION_TOLERANCE];
+        assert!(tie_between(at, SIZE, &OURS, &THEIRS, chart).is_some());
+        let at = [CENTER[0], 885.0 + 0.9 * POSITION_TOLERANCE];
+        assert!(tie_between(at, SIZE, &OURS, &THEIRS, chart).is_some());
+    }
+
+    #[test]
+    fn a_center_two_millionths_from_the_line_is_no_tie() {
+        let at = [CENTER[0], 885.0 - 2e-6];
+        assert_eq!(tie_between(at, SIZE, &OURS, &THEIRS, chart), None);
+        let at = [CENTER[0], 885.0 + 2e-6];
+        assert_eq!(tie_between(at, SIZE, &OURS, &THEIRS, chart), None);
+    }
+
+    #[test]
+    fn a_center_in_the_middle_of_a_chart_pixel_is_no_tie() {
+        // The pixels beside it have the colors, and still it is no tie.
+        let at = [16474.5, 884.5];
+        assert_eq!(tie_between(at, SIZE, &OURS, &THEIRS, chart), None);
+    }
+
+    #[test]
+    fn gdals_color_that_is_not_at_the_line_is_no_tie() {
+        let theirs = [1, 2, 3, 255];
+        assert_eq!(tie_between(CENTER, SIZE, &OURS, &theirs, chart), None);
+    }
+
+    #[test]
+    fn vigeos_color_that_is_not_at_the_line_is_no_tie() {
+        let ours = [1, 2, 3, 255];
+        assert_eq!(tie_between(CENTER, SIZE, &ours, &THEIRS, chart), None);
+    }
+
+    #[test]
+    fn a_color_that_is_beside_the_line_and_not_at_it_is_no_tie() {
+        // A color of the next chart pixel along the row. The center is not
+        // near a line in that direction, so that pixel does not count.
+        let theirs = chart(16475, 885);
+        assert_eq!(tie_between(CENTER, SIZE, &OURS, &theirs, chart), None);
+    }
+
+    #[test]
+    fn a_pixel_with_no_chart_on_one_side_is_no_tie() {
+        let clear = |[red, green, blue, _]: [u8; 4]| [red, green, blue, 0];
+        assert_eq!(
+            tie_between(CENTER, SIZE, &clear(OURS), &THEIRS, chart),
+            None
+        );
+        assert_eq!(
+            tie_between(CENTER, SIZE, &OURS, &clear(THEIRS), chart),
+            None
+        );
+    }
+
+    #[test]
+    fn a_chart_pixel_that_is_not_opaque_does_not_count() {
+        let clear = |column, row| {
+            let [red, green, blue, alpha] = chart(column, row);
+            [
+                red,
+                green,
+                blue,
+                if (column, row) == (16474, 885) {
+                    0
+                } else {
+                    alpha
+                },
+            ]
+        };
+        assert_eq!(tie_between(CENTER, SIZE, &OURS, &THEIRS, clear), None);
+    }
+
+    #[test]
+    fn a_line_at_the_edge_of_the_chart_is_no_tie() {
+        // Each of the four edges, with the chart pixel inside it. The chart
+        // pixel across the line is outside the chart, and the rule must not
+        // ask for it: `chart` panics if it does. The color that is not the
+        // inside pixel's is what the outside pixel would show.
+        let edges = [
+            ([1e-10, 200.4], (0, 200)),
+            ([SIZE.0 as f64 - 1e-10, 200.4], (SIZE.0 - 1, 200)),
+            ([100.4, 1e-10], (100, 0)),
+            ([100.4, SIZE.1 as f64 + 1e-10], (100, SIZE.1 - 1)),
+        ];
+        let outside = [51, 61, 7, 255];
+        for (at, (column, row)) in edges {
+            let inside = chart(column, row);
+            assert_eq!(tie_between(at, SIZE, &inside, &outside, chart), None);
+            assert_eq!(tie_between(at, SIZE, &outside, &inside, chart), None);
+        }
+    }
+
+    #[test]
+    fn a_line_between_two_columns_works_the_same_as_one_between_rows() {
+        let at = [500.0 + 5e-10, 300.4];
+        let (west, east) = (chart(499, 300), chart(500, 300));
+        let mut reads = 0;
+        let read = |column, row| {
+            reads += 1;
+            chart(column, row)
+        };
+        let between = tie_between(at, SIZE, &west, &east, read).unwrap();
+        assert_eq!(between.ours_from, (499, 300));
+        assert_eq!(between.theirs_from, (500, 300));
+        assert!(!between.at_a_corner);
+        assert!((between.from_the_line - 5e-10).abs() < 1e-12);
+        // Only the two pixels at the line were looked at.
+        assert_eq!(reads, 2);
+        // A pixel of the next row is not at the line.
+        let below = chart(500, 301);
+        assert_eq!(tie_between(at, SIZE, &west, &below, chart), None);
+    }
+
+    #[test]
+    fn a_center_near_a_corner_has_four_chart_pixels_to_choose_from() {
+        let at = [500.0 - 3e-10, 300.0 + 4e-10];
+        let four = [(499, 299), (500, 299), (499, 300), (500, 300)].map(|(c, r)| chart(c, r));
+        for (ours, theirs) in [(0, 3), (3, 0), (1, 2), (2, 1), (0, 1), (2, 3)] {
+            let mut reads = 0;
+            let read = |column, row| {
+                reads += 1;
+                chart(column, row)
+            };
+            let between = tie_between(at, SIZE, &four[ours], &four[theirs], read).unwrap();
+            let place = |index: usize| [(499, 299), (500, 299), (499, 300), (500, 300)][index];
+            assert_eq!(between.ours_from, place(ours));
+            assert_eq!(between.theirs_from, place(theirs));
+            assert!(between.at_a_corner);
+            // The larger of the two distances.
+            assert!((between.from_the_line - 4e-10).abs() < 1e-12);
+            assert_eq!(reads, 4);
+        }
+        // Not a pixel next to the four.
+        let beside = chart(501, 300);
+        assert_eq!(tie_between(at, SIZE, &four[0], &beside, chart), None);
+        assert_eq!(tie_between(at, SIZE, &beside, &four[0], chart), None);
+    }
+
+    #[test]
+    fn a_position_that_is_not_a_number_is_no_tie() {
+        for at in [
+            [f64::NAN, CENTER[1]],
+            [CENTER[0], f64::NAN],
+            [f64::INFINITY, CENTER[1]],
+            [CENTER[0], f64::NEG_INFINITY],
+            [f64::NAN, f64::NAN],
+        ] {
+            assert_eq!(tie_between(at, SIZE, &OURS, &THEIRS, chart), None);
+        }
+    }
+
+    #[test]
+    fn a_pixel_that_does_not_differ_is_no_tie() {
+        assert_eq!(tie_between(CENTER, SIZE, &OURS, &OURS, chart), None);
+    }
+
+    #[test]
+    fn a_position_far_outside_the_chart_is_no_tie() {
+        for at in [[-1e300, 5.0], [5.0, 1e300], [-0.5, 20.0], [20.0, -3.0]] {
+            assert_eq!(tie_between(at, SIZE, &OURS, &THEIRS, chart), None);
+        }
+    }
+
+    fn count(different: u64, tied: u64) -> ZoomCount {
+        ZoomCount {
+            compared: 339_738_624,
+            different,
+            tied,
+            ..ZoomCount::default()
+        }
+    }
+
+    #[test]
+    fn the_highest_zoom_may_have_one_difference_that_is_a_tie() {
+        assert_eq!(count(1, 1).verdict(12, 12), Ok(()));
+        assert_eq!(count(0, 0).verdict(12, 12), Ok(()));
+        assert_eq!(
+            count(MAX_TIED_PIXELS, MAX_TIED_PIXELS).verdict(12, 12),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn the_highest_zoom_may_not_have_a_difference_that_is_no_tie() {
+        let why = count(2, 1).verdict(12, 12).unwrap_err();
+        assert_eq!(why, "1 pixels differ and are no ties, and 0 may");
+        let why = count(1, 0).verdict(12, 12).unwrap_err();
+        assert_eq!(why, "1 pixels differ and are no ties, and 0 may");
+    }
+
+    #[test]
+    fn the_highest_zoom_may_not_have_more_ties_than_the_most() {
+        let why = count(9, 9).verdict(12, 12).unwrap_err();
+        assert_eq!(why, "9 pixels differ and are ties, and 8 may");
+    }
+
+    #[test]
+    fn the_passed_over_pixels_change_nothing_at_a_lower_zoom() {
+        let zoom = ZoomCount {
+            compared: 87_097_343,
+            passed_over: 1,
+            ..ZoomCount::default()
+        };
+        assert_eq!(zoom.verdict(11, 12), Ok(()));
+        // And the thresholds there are what they were.
+        let zoom = ZoomCount {
+            different: 1,
+            largest: 2,
+            higher: 1,
+            ..zoom
+        };
+        assert!(zoom.verdict(11, 12).is_err());
+        assert_eq!(zoom.verdict(10, 12), Ok(()));
+    }
+
+    #[test]
+    fn the_pixel_a_tie_is_averaged_into_is_found_at_each_zoom() {
+        // Column 99 and row 48 of tile 12/1026/1552 is column 262,755 and
+        // row 397,360 of zoom 12's grid.
+        let from = ((12, 1026, 1552), (99, 48));
+        assert_eq!(averaged_into(from.0, from.1, 1), ((11, 513, 776), (49, 24)));
+        assert_eq!(averaged_into(from.0, from.1, 7), ((5, 8, 12), (4, 32)));
+        // Two tiles side by side go into one tile a zoom down, a half each:
+        // the right one into its right half.
+        assert_eq!(
+            averaged_into((12, 1027, 0), (255, 255), 1),
+            ((11, 513, 0), (255, 127))
+        );
+        assert_eq!(
+            averaged_into((12, 1027, 1), (0, 0), 1),
+            ((11, 513, 0), (128, 128))
+        );
+    }
+
+    fn tie_at(column: usize, row: usize) -> Tie {
+        Tie {
+            pixel: Differing {
+                tile: (12, 1026, 1552),
+                column,
+                row,
+                ours: OURS,
+                theirs: THEIRS,
+            },
+            position: CENTER,
+            between: tie_between(CENTER, SIZE, &OURS, &THEIRS, chart).unwrap(),
+        }
+    }
+
+    #[test]
+    fn a_tie_is_passed_over_at_every_lower_zoom_once() {
+        let passed_over = passed_over_for(&[tie_at(99, 48)], 5);
+        assert_eq!(passed_over.len(), 7);
+        assert_eq!(passed_over[&(11, 513, 776)], vec![(49, 24)]);
+        assert_eq!(passed_over[&(5, 8, 12)], vec![(4, 32)]);
+        assert!(passed_over.keys().all(|tile| (5..=11).contains(&tile.0)));
+        // A pixel beside it goes into the same pixel one zoom down, which
+        // is passed over once.
+        let passed_over = passed_over_for(&[tie_at(99, 48), tie_at(98, 48)], 5);
+        assert_eq!(passed_over[&(11, 513, 776)], vec![(49, 24)]);
+        // A chart whose lowest zoom is higher has fewer.
+        assert_eq!(passed_over_for(&[tie_at(99, 48)], 10).len(), 2);
+        assert!(passed_over_for(&[], 5).is_empty());
+    }
+
+    #[test]
+    fn a_tie_is_told_in_one_line() {
+        assert_eq!(
+            tie_line(&tie_at(99, 48)),
+            "tie: 12/1026/1552 column 99 row 48: viGeo 184,152,152 from chart pixel \
+             (16474, 884), GDAL 168,136,136 from (16474, 885); the center falls at column \
+             16474.634489068295807 row 884.999999999870852 of the chart, 1.3e-10 of a chart \
+             pixel from the line between them"
+        );
+    }
+}
+
+// Comparing the tiles
+
 /// viGeo's tiles against GDAL's.
 struct Comparison {
     /// The lowest and the highest zoom on each side.
@@ -622,6 +1285,76 @@ struct Comparison {
     /// pixel south.
     moved_east: BTreeMap<u8, ZoomCount>,
     moved_south: BTreeMap<u8, ZoomCount>,
+    /// The differing pixels of the highest zoom, the first
+    /// [`DIFFERING_KEPT`] of them, as the tiles are.
+    differing: Vec<Differing>,
+    /// Those of them that are ties. Merged charts have none.
+    ties: Vec<Tie>,
+}
+
+impl Comparison {
+    /// Compares the tiles in `tiles` that both sides have, and adds them to
+    /// the counts. The pixels in `passed_over` are not compared.
+    fn compare(
+        &mut self,
+        vigeo: &VigeoFile,
+        gdal: &BTreeMap<Address, PathBuf>,
+        tiles: &[Address],
+        passed_over: &PassedOver,
+    ) {
+        let top = self.vigeo_zooms.1;
+        for &tile in tiles {
+            let Some(theirs_file) = gdal.get(&tile) else {
+                continue;
+            };
+            self.shared += 1;
+            let ours = decode(&(vigeo.read)(tile), &format!("viGeo's {}", name(tile)));
+            let theirs = decode(
+                &fs::read(theirs_file).unwrap(),
+                &theirs_file.display().to_string(),
+            );
+            let pixel = |pixels: &[u8], x: usize, y: usize| {
+                let at = (y * TILE + x) * 4;
+                [pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]]
+            };
+            let skipped: &[(usize, usize)] = passed_over.get(&tile).map_or(&[], Vec::as_slice);
+            let as_they_are = self.as_they_are.entry(tile.0).or_default();
+            let moved_east = self.moved_east.entry(tile.0).or_default();
+            let moved_south = self.moved_south.entry(tile.0).or_default();
+            as_they_are.tiles += 1;
+            let before = as_they_are.different;
+            for y in 0..TILE {
+                for x in 0..TILE {
+                    let (ours_here, theirs_here) = (pixel(&ours, x, y), pixel(&theirs, x, y));
+                    if !skipped.is_empty() && skipped.contains(&(x, y)) {
+                        as_they_are.passed_over += 1;
+                    } else if as_they_are.add(&ours_here, &theirs_here)
+                        && tile.0 == top
+                        && self.differing.len() < DIFFERING_KEPT
+                    {
+                        self.differing.push(Differing {
+                            tile,
+                            column: x,
+                            row: y,
+                            ours: ours_here,
+                            theirs: theirs_here,
+                        });
+                    }
+                    // Moved east, a pixel shows what was one place to its west.
+                    if x > 0 {
+                        moved_east.add(&pixel(&ours, x - 1, y), &theirs_here);
+                    }
+                    if y > 0 {
+                        moved_south.add(&pixel(&ours, x, y - 1), &theirs_here);
+                    }
+                }
+            }
+            let different = as_they_are.different - before;
+            if different > 0 {
+                self.tiles_that_differ.push((tile, different));
+            }
+        }
+    }
 }
 
 /// Made once, for all the tests that need it: it reads every tile of both
@@ -649,45 +1382,27 @@ static COMPARISON: LazyLock<Comparison> = LazyLock::new(|| {
         tiles_that_differ: Vec::new(),
         moved_east: BTreeMap::new(),
         moved_south: BTreeMap::new(),
+        differing: Vec::new(),
+        ties: Vec::new(),
     };
 
-    for &tile in &vigeo.tiles {
-        let Some(theirs_file) = gdal.get(&tile) else {
-            continue;
-        };
-        comparison.shared += 1;
-        let ours = decode(&(vigeo.read)(tile), &format!("viGeo's {}", name(tile)));
-        let theirs = decode(
-            &fs::read(theirs_file).unwrap(),
-            &theirs_file.display().to_string(),
-        );
-        let pixel = |pixels: &[u8], x: usize, y: usize| {
-            let at = (y * TILE + x) * 4;
-            [pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]]
-        };
-        let as_they_are = comparison.as_they_are.entry(tile.0).or_default();
-        let moved_east = comparison.moved_east.entry(tile.0).or_default();
-        let moved_south = comparison.moved_south.entry(tile.0).or_default();
-        as_they_are.tiles += 1;
-        let before = as_they_are.different;
-        for y in 0..TILE {
-            for x in 0..TILE {
-                let theirs_here = pixel(&theirs, x, y);
-                as_they_are.add(&pixel(&ours, x, y), &theirs_here);
-                // Moved east, a pixel shows what was one place to its west.
-                if x > 0 {
-                    moved_east.add(&pixel(&ours, x - 1, y), &theirs_here);
-                }
-                if y > 0 {
-                    moved_south.add(&pixel(&ours, x, y - 1), &theirs_here);
-                }
-            }
-        }
-        let different = as_they_are.different - before;
-        if different > 0 {
-            comparison.tiles_that_differ.push((tile, different));
+    // The highest zoom comes first, because its ties decide which pixels of
+    // the lower zooms are passed over.
+    let top = vigeo.zooms.1;
+    let (highest, lower): (Vec<Address>, Vec<Address>) =
+        vigeo.tiles.iter().partition(|tile| tile.0 == top);
+    comparison.compare(&vigeo, &gdal, &highest, &PassedOver::new());
+    // The chart is opened only when something differs. Merged charts have
+    // no ties: the rule is made for one chart, and merged charts are held to
+    // the threshold with no allowance.
+    if !comparison.differing.is_empty() && sample().parts.is_empty() {
+        comparison.ties = ties_among(&comparison.differing);
+        if let Some(count) = comparison.as_they_are.get_mut(&top) {
+            count.tied = comparison.ties.len() as u64;
         }
     }
+    let passed_over = passed_over_for(&comparison.ties, vigeo.zooms.0);
+    comparison.compare(&vigeo, &gdal, &lower, &passed_over);
     comparison
 });
 
@@ -740,11 +1455,15 @@ fn the_same_pixels_as_gdal() {
     } else {
         format!(", in {} tiles", comparison.tiles_that_differ.len())
     };
+    // The first line is read by scripts/cycle-chart.sh, from "pixels: " to
+    // its end, for the manifest. Add to its end only.
     println!(
-        "pixels: {} of {} differ from GDAL's{in_tiles}; {} of them have chart on one side only",
+        "pixels: {} of {} differ from GDAL's{in_tiles}; {} of them have chart on one side only, \
+         and {} at the highest zoom are ties between two chart pixels",
         all(|zoom| zoom.different),
         all(|zoom| zoom.compared),
-        all(|zoom| zoom.chart_on_one_side)
+        all(|zoom| zoom.chart_on_one_side),
+        all(|zoom| zoom.tied)
     );
     for (z, zoom) in counts.iter().rev() {
         println!(
@@ -761,6 +1480,16 @@ fn the_same_pixels_as_gdal() {
         );
     }
     if !on_purpose {
+        // The ties are found in the tiles as they are, never in the moved ones.
+        for tie in &comparison.ties {
+            println!("  {}", tie_line(tie));
+        }
+        if !comparison.ties.is_empty() {
+            let passed_over: u64 = counts.values().map(|zoom| zoom.passed_over).sum();
+            println!(
+                "  passed over at the lower zooms: {passed_over} pixels that are averaged from a tie"
+            );
+        }
         let mut worst = comparison.tiles_that_differ.clone();
         worst.sort_by_key(|&(_, different)| std::cmp::Reverse(different));
         for (tile, different) in worst.iter().take(8) {

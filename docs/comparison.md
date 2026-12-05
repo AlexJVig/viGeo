@@ -212,7 +212,7 @@ all agree.
 
 - Measured: 0 of 330,235,904 pixels differ. Before the crop it was 0 of
   418,840,576.
-- Threshold: none may differ.
+- Threshold: none may differ, except for ties, which are told below.
 
 With nearest neighbor a tolerance on color would mean nothing: a pixel is
 either the same chart pixel or another one. So the threshold is a count.
@@ -221,6 +221,93 @@ The brief expected the outermost ring of pixels at the chart's edge to need
 leaving out. It does not, with nearest neighbor: viGeo's rule for the edge is
 ported from GDAL's warp kernel, and the two agree there too. They also agree
 on every pixel along the crop boundary and around its cut-out.
+
+**Ties.** On 2026-12-04 the owner decided that a differing pixel at zoom 12
+passes if the test proves that it is a tie. A tie is a pixel whose center
+falls on the line between two chart pixels. Nearest neighbor has to take
+one of the two there, and the two programs took different ones. The test
+calls a differing pixel a tie when all of this holds:
+
+- Both sides have chart there: both alpha values are 255.
+- By viGeo's own position math, the pixel's center lies within the position
+  tolerance of a line between two chart pixels. That is a millionth of a
+  chart pixel, along the rows, along the columns, or both.
+- viGeo's color and GDAL's color are both found among the chart pixels that
+  meet at that line: the two beside it, or the four around a corner. In a
+  direction where the center is near no line, only the chart pixel that
+  holds it counts. A chart pixel outside the chart does not count, so a
+  line at the chart's edge gives no tie. The test reads these chart pixels
+  from the chart file, a few at a time, the way the program reads it: a
+  palette is expanded to full color, and full color gets its alpha.
+
+At most 8 pixels of a chart may be ties. The number 8 is not the owner's.
+It was chosen when the rule was built. The first run measured 1 on the
+Kansas City sectional and none on 29 other charts. Every other pixel is
+held to the threshold as before: none may differ. A merged set has no such
+allowance, and nothing in it is a tie. Ties are looked for in viGeo's tiles
+as they are, and not in the tiles moved by one pixel, which must still fail
+(see "The checks, checked"). The test keeps the first 64 differing pixels
+of zoom 12 to look at. If more differ, the check fails anyway. The rule has
+its own tests, which need no chart and run with the plain `cargo test`.
+
+At the lower zooms, the pixel that is averaged from a tie is passed over.
+It is not compared, and the test counts it. For a tie at column X and row Y
+of zoom 12's grid, that is the pixel at column X >> k and row Y >> k of the
+grid of the zoom k below, one pixel at each lower zoom. Every other pixel
+keeps the thresholds of the lower zooms. The pixel has to be passed over,
+because a difference in a tie reaches it: it is made from the tie and three
+pixels that agree, so it differs by a quarter as much, and a tie that
+differs by 16 gives 4 at zoom 11, where 1 is allowed.
+
+The first line of the pixel check's output ends with the number of ties,
+also when there are none:
+
+    pixels: A of B differ from GDAL's, in T tiles; K of them have chart on one side only, and N at the highest zoom are ties between two chart pixels
+
+The chart cycle puts that line into the manifest as it stands. After the
+lines for the zooms, one line for each tie gives its tile and pixel, both
+colors and the chart pixel each comes from, where the center falls in the
+chart, and how far it is from the line. One more line says how many pixels
+were passed over at the lower zooms.
+
+**The Kansas City sectional.** Edition 99 of the Kansas City sectional has
+one tie, found on 2026-12-04. Before the rule, 1 pixel of 339,738,624 at
+zoom 12 differed, and zoom 11 differed by 4 where 1 is allowed, so the
+check failed. With the rule, the check prints this and passes:
+
+    tie: 12/1026/1552 column 99 row 48: viGeo 184,152,152 from chart pixel (16474, 884), GDAL 168,136,136 from (16474, 885); the center falls at column 16474.634489068295807 row 884.999999999870852 of the chart, 1.3e-10 of a chart pixel from the line between them
+    passed over at the lower zooms: 7 pixels that are averaged from a tie
+
+The pixels are two mauve tints, 16 apart in each value. The position check
+allows a millionth of a chart pixel, and on this chart the two programs
+agree within 2.8e-10. The center lies closer than that to the line, so the
+position check cannot say which side GDAL takes.
+
+Why the two programs take different sides was looked into, with the code
+and with arithmetic of 70 digits done apart from both programs. GDAL was
+not run on this one pixel.
+
+- The rule that picks the chart pixel under a position is ported from
+  GDAL's warp kernel (`GWKCheckAndComputeSrcOffsets`, `source_index` in the
+  warp crate). It adds 1e-10 to the position before it drops the fraction,
+  so a position less than 1e-10 below a line counts as on the line and
+  takes the pixel after it. So the row that decides here is 885 - 1e-10.
+- viGeo reads the projection's parameters from the chart file, as doubles.
+  With those doubles the exact row is 884.9999999998828, which is 1.7e-11
+  under 885 - 1e-10. viGeo's own row, 884.9999999998709, is 1.2e-11 lower
+  again, which is the rounding of its doubles. Both give row 884, which is
+  what viGeo shows.
+- GDAL's reference is made with the parameters to 15 figures
+  (`scripts/gdal-no-shift.sh` takes them from `gdalsrsinfo -o proj4`). They
+  are the values that GDAL reads from the file, rounded. With them the
+  exact row is 884.999999999998, which is 9.8e-11 over 885 - 1e-10. That
+  gives row 885, which is what GDAL shows.
+
+So each program takes the pixel that its own parameters give. The two sets
+of parameters differ beyond the 15th figure, and that moves this center by
+about 1.2e-10 of a chart pixel, across the row that decides. Not looked
+at: the arithmetic inside GDAL, and whether GDAL's reference can be given
+the parameters to all their digits.
 
 **The lower zooms.**
 
@@ -244,7 +331,8 @@ on every pixel along the crop boundary and around its cut-out.
   halves down on another processor.
 - Thresholds: a value may lie above GDAL's by at most one for each zoom
   below the highest, so by 1 at zoom 11, 2 at zoom 10, and so on. No value
-  may lie below GDAL's. No alpha value may differ.
+  may lie below GDAL's. No alpha value may differ. The pixels that are
+  averaged from a tie are not compared (see "Ties" above).
 
 The differences are the means ending in one half that GDAL takes down. They
 appear only in tiles that GDAL averages in floating point, which are the
@@ -417,7 +505,8 @@ laid over one another the other way, and requires that to fail.
 - Pixels, with viGeo's tiles moved one pixel east or south: every zoom must
   fail by its own thresholds, and does. At zoom 12, 20.8 percent of the
   pixels differ moved east and 20.6 percent moved south. At the lower zooms
-  between 12 and 40 percent differ.
+  between 12 and 40 percent differ. No pixel of the moved tiles is a tie:
+  ties are looked for in the tiles as they are.
 - Boundary, with the boundary moved by one zoom 12 pixel: the west limit
   moved east leaves 15,672 chart pixels outside, the south limit moved
   north 20,749, and the cut-outs moved west 19,535.
