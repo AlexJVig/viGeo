@@ -146,9 +146,11 @@ jobs:
       && (github.event_name == 'schedule' || inputs.publish)
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # The one job that may write to the repo's releases.
+    # The one job that may write to the repo's releases. It may read the
+    # run's artifacts too, to take each chart's tiles by itself.
     permissions:
       contents: write
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
       CYCLE: ${{ needs.look.outputs.cycle }}
@@ -160,18 +162,6 @@ jobs:
         with:
           name: editions
           path: out/current
-
-      - name: Take every chart's tiles
-        uses: actions/download-artifact@v8
-        with:
-          pattern: tiles-*
-          path: out/current/tiles
-          merge-multiple: true
-
-      # Every chart must be there, in the edition the FAA named, and every
-      # file must be the one its chart's job described.
-      - name: Check that the set is complete and write its manifest
-        run: scripts/cycle-manifest.sh
 
       # A set that is made again within one cycle gets a number after the
       # date.
@@ -187,13 +177,21 @@ jobs:
 
       # The release is a draft, which nobody else sees, until every file is
       # in it.
-      - name: Publish
+      - name: Make the draft
         run: |
           gh release create "${TAG}" --draft --latest=false --target "${GITHUB_SHA}" \
             --title "FAA charts as map tiles, cycle of ${CYCLE}" \
-            --notes-file out/current/notes.md
-          gh release upload "${TAG}" out/current/tiles/*.pmtiles out/current/tiles/manifest.json
-          gh release edit "${TAG}" --draft=false --latest=false
+            --notes "This set is not complete yet."
+
+      # One chart at a time, so that the runner's disk holds one tile file
+      # and not the whole set. Each file is held against its chart's entry
+      # before it goes in, and the manifest is written when all are in.
+      - name: Fill the draft, one chart at a time
+        run: scripts/cycle-publish.sh "${TAG}"
+
+      - name: Publish
+        run: |
+          gh release edit "${TAG}" --notes-file out/current/notes.md --draft=false --latest=false
           echo "Published as ${TAG}." >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Remove a release that was not finished

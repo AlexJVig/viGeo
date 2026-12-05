@@ -18,7 +18,22 @@
 # in the order of their names. It also writes out/current/notes.md, the
 # words that go with the set where it is published.
 #
-# Usage: scripts/cycle-manifest.sh
+# It can be called in three ways.
+#
+# - With no argument it does all of the above, for a set whose tile files
+#   are all in out/current/tiles/ at once.
+# - With --chart <chart> it holds that one chart's entry and tile file
+#   against out/current/editions.json, as above, and does no more. It writes
+#   nothing and removes nothing.
+# - With --entries it does what the first way does, but does not look at the
+#   tile files: only at the entries. It is for a set whose tile files were
+#   taken one at a time, because the whole set is more than a runner's disk
+#   holds (see scripts/cycle-publish.sh). Each file was held with --chart
+#   when it was there, and was deleted after it had been published. An
+#   entry holds its file's length and SHA-256, so the manifest still says
+#   what each file was. A tile file that belongs to no chart still fails.
+#
+# Usage: scripts/cycle-manifest.sh [--chart <chart> | --entries]
 # Needs: bash, git, jq, and sha256sum or shasum.
 
 set -euo pipefail
@@ -37,21 +52,23 @@ sha256() {
   fi
 }
 
-if [[ ! -f "${editions}" ]]; then
-  echo "error: ${editions} is missing: run scripts/cycle-look.sh" >&2
-  exit 1
-fi
-rm -f "${manifest}" "${notes}"
+usage() {
+  echo "usage: scripts/cycle-manifest.sh [--chart <chart> | --entries]" >&2
+  exit 2
+}
 
-# Every chart, held against its entry and its tile file.
-missing=0
-while IFS=$'\t' read -r name number date url; do
-  entry="${tiles}/${name}.json"
-  file="${tiles}/${name}.pmtiles"
-  if [[ ! -f "${entry}" || ! -f "${file}" ]]; then
+# One chart's entry, held against what the FAA's answer says of the chart.
+# The arguments are the chart's name, edition number, edition date and
+# address, and 1 if the tile file is to be held against the entry as well,
+# or 0 if only the entry is. Says what is wrong and returns 1 if something is.
+check_chart() {
+  local name="$1" number="$2" date="$3" url="$4" with_file="$5"
+  local entry="${tiles}/${name}.json"
+  local file="${tiles}/${name}.pmtiles"
+  local bytes
+  if [[ ! -f "${entry}" ]] || [[ "${with_file}" -eq 1 && ! -f "${file}" ]]; then
     echo "error: ${name} has no tiles: its comparison failed or did not run" >&2
-    missing=1
-    continue
+    return 1
   fi
   if ! jq --exit-status --argjson number "${number}" --arg date "${date}" --arg url "${url}" \
     --arg file "${name}.pmtiles" '
@@ -59,62 +76,122 @@ while IFS=$'\t' read -r name number date url; do
       and .tiles.file == $file and .comparison.passed == true
     ' "${entry}" >/dev/null; then
     echo "error: the tiles of ${name} are not of edition ${number} (${date}) from ${url}" >&2
-    missing=1
-    continue
+    return 1
   fi
-  bytes="$(wc -c <"${file}" | tr -d ' ')"
-  if [[ "$(jq --raw-output '.tiles.bytes' "${entry}")" != "${bytes}" ||
-    "$(jq --raw-output '.tiles.sha256' "${entry}")" != "$(sha256 "${file}")" ]]; then
-    echo "error: ${name}.pmtiles is not the file its entry describes" >&2
-    missing=1
+  if [[ "${with_file}" -eq 1 ]]; then
+    bytes="$(wc -c <"${file}" | tr -d ' ')"
+    if [[ "$(jq --raw-output '.tiles.bytes' "${entry}")" != "${bytes}" ||
+      "$(jq --raw-output '.tiles.sha256' "${entry}")" != "$(sha256 "${file}")" ]]; then
+      echo "error: ${name}.pmtiles is not the file its entry describes" >&2
+      return 1
+    fi
   fi
-done < <(jq --raw-output '.charts[] | [.name, .editionNumber, .editionDate, .url] | @tsv' "${editions}")
+}
 
-# And nothing that belongs to no chart.
-for file in "${tiles}"/*.pmtiles; do
-  [[ -e "${file}" ]] || continue
-  name="$(basename "${file}" .pmtiles)"
-  if ! jq --exit-status --arg name "${name}" 'any(.charts[]; .name == $name)' "${editions}" >/dev/null; then
-    echo "error: ${name}.pmtiles belongs to no chart of out/current/editions.json" >&2
-    missing=1
+# The first way and --entries: every chart of editions.json, held against
+# its entry (and its tile file, if the argument is 1), and no tile file
+# that belongs to no chart. If the set is not complete, this fails.
+check_set() {
+  local with_file="$1" missing=0
+  local name number date url file
+  while IFS=$'\t' read -r name number date url; do
+    check_chart "${name}" "${number}" "${date}" "${url}" "${with_file}" || missing=1
+  done < <(jq --raw-output '.charts[] | [.name, .editionNumber, .editionDate, .url] | @tsv' "${editions}")
+
+  # And nothing that belongs to no chart.
+  for file in "${tiles}"/*.pmtiles; do
+    [[ -e "${file}" ]] || continue
+    name="$(basename "${file}" .pmtiles)"
+    if ! jq --exit-status --arg name "${name}" 'any(.charts[]; .name == $name)' "${editions}" >/dev/null; then
+      echo "error: ${name}.pmtiles belongs to no chart of out/current/editions.json" >&2
+      missing=1
+    fi
+  done
+  if [[ ${missing} -ne 0 ]]; then
+    echo "error: the set is not complete, and no manifest is written" >&2
+    exit 1
   fi
-done
-if [[ ${missing} -ne 0 ]]; then
-  echo "error: the set is not complete, and no manifest is written" >&2
+}
+
+# --chart: one chart of editions.json, held against its entry and its file.
+check_one() {
+  local name="$1" line number date url
+  line="$(jq --raw-output --arg name "${name}" '
+      .charts[] | select(.name == $name) | [.name, .editionNumber, .editionDate, .url] | @tsv
+    ' "${editions}")"
+  if [[ -z "${line}" ]]; then
+    echo "error: ${name} is not a chart of out/current/editions.json" >&2
+    exit 1
+  fi
+  IFS=$'\t' read -r name number date url <<<"${line}"
+  check_chart "${name}" "${number}" "${date}" "${url}" 1 || exit 1
+  echo "${name}: the tiles are of edition ${number} (${date}), and are the file their entry describes"
+}
+
+# The manifest and the notes, from the entries of a complete set.
+write_manifest() {
+  # The commit the tiles were made from, marked if the files were changed.
+  local commit name
+  local entries=()
+  commit="$(git -C "${root}" describe --always --dirty --abbrev=40 --exclude '*')"
+  while IFS= read -r name; do
+    entries+=("${tiles}/${name}.json")
+  done < <(jq --raw-output '.charts | map(.name) | sort | .[]' "${editions}")
+
+  jq --slurp --arg cycle "$(jq --raw-output '.cycle' "${editions}")" --arg commit "${commit}" '{
+      cycle: $cycle,
+      notice: "Not for navigation. These tiles are made from the FAA'"'"'s raster charts by viGeo, whose output is not certified for navigation. Each chart is cropped to its main body, and what is left out is named with it. The FAA'"'"'s full sheet is at each chart'"'"'s source address.",
+      vigeo: { repository: "https://github.com/AlexJVig/viGeo", commit: $commit },
+      charts: .
+    }' "${entries[@]}" >"${manifest}"
+
+  jq --raw-output '
+    def mb: (. / 1000000 | round | tostring) + " MB";
+    "This is not a release of viGeo. It holds FAA charts as map tiles, made by viGeo'"'"'s chart cycle from the editions the FAA had in effect.",
+    "",
+    "**Not for navigation.** viGeo'"'"'s output is not certified for navigation. Each chart is cropped to its main body: the legend, the notes and scales in the margins, and any inset maps are left out. `manifest.json` gives the address of the FAA'"'"'s full sheet for each chart.",
+    "",
+    "| Chart | Edition | Dated | File | Size | Zooms | Tiles |",
+    "|---|---|---|---|---|---|---|",
+    (.charts[] | "| \(.chart) | \(.editionNumber) | \(.editionDate) | `\(.tiles.file)` | \(.tiles.bytes | mb) | \(.tiles.minZoom) to \(.tiles.maxZoom) | \(.tiles.count) |"),
+    "",
+    "Each file is one PMTiles file of PNG tiles of \(.charts[0].tiles.tileSize) pixels, on the web map grid. `manifest.json` lists every file with its length, its SHA-256, the box it covers and the FAA file it was made from.",
+    "",
+    "Before this was published, every chart was tiled by \(.charts[0].comparison.with) as well, and viGeo'"'"'s tiles were compared with those: positions, the set of tiles, and every pixel. A chart that fails keeps the whole set from being published. The manifest has each chart'"'"'s result.",
+    "",
+    "Made by viGeo at commit `\(.vigeo.commit)`. The FAA has said that its digital products are in the public domain."
+  ' "${manifest}" >"${notes}"
+
+  echo "The set of cycle $(jq --raw-output '.cycle' "${manifest}") is complete: $(jq --raw-output '.charts | length' "${manifest}") charts."
+  echo "  ${manifest}"
+  echo "  ${notes}"
+}
+
+if [[ $# -eq 0 ]]; then
+  mode=all
+elif [[ $# -eq 1 && "$1" == "--entries" ]]; then
+  mode=entries
+elif [[ $# -eq 2 && "$1" == "--chart" ]]; then
+  mode=chart
+  chart="$2"
+else
+  usage
+fi
+
+if [[ ! -f "${editions}" ]]; then
+  echo "error: ${editions} is missing: run scripts/cycle-look.sh" >&2
   exit 1
 fi
 
-# The commit the tiles were made from, marked if the files were changed.
-commit="$(git -C "${root}" describe --always --dirty --abbrev=40 --exclude '*')"
-entries=()
-while IFS= read -r name; do
-  entries+=("${tiles}/${name}.json")
-done < <(jq --raw-output '.charts | map(.name) | sort | .[]' "${editions}")
+if [[ "${mode}" == chart ]]; then
+  check_one "${chart}"
+  exit 0
+fi
 
-jq --slurp --arg cycle "$(jq --raw-output '.cycle' "${editions}")" --arg commit "${commit}" '{
-    cycle: $cycle,
-    notice: "Not for navigation. These tiles are made from the FAA'"'"'s raster charts by viGeo, whose output is not certified for navigation. Each chart is cropped to its main body, and what is left out is named with it. The FAA'"'"'s full sheet is at each chart'"'"'s source address.",
-    vigeo: { repository: "https://github.com/AlexJVig/viGeo", commit: $commit },
-    charts: .
-  }' "${entries[@]}" >"${manifest}"
-
-jq --raw-output '
-  def mb: (. / 1000000 | round | tostring) + " MB";
-  "This is not a release of viGeo. It holds FAA charts as map tiles, made by viGeo'"'"'s chart cycle from the editions the FAA had in effect.",
-  "",
-  "**Not for navigation.** viGeo'"'"'s output is not certified for navigation. Each chart is cropped to its main body: the legend, the notes and scales in the margins, and any inset maps are left out. `manifest.json` gives the address of the FAA'"'"'s full sheet for each chart.",
-  "",
-  "| Chart | Edition | Dated | File | Size | Zooms | Tiles |",
-  "|---|---|---|---|---|---|---|",
-  (.charts[] | "| \(.chart) | \(.editionNumber) | \(.editionDate) | `\(.tiles.file)` | \(.tiles.bytes | mb) | \(.tiles.minZoom) to \(.tiles.maxZoom) | \(.tiles.count) |"),
-  "",
-  "Each file is one PMTiles file of PNG tiles of \(.charts[0].tiles.tileSize) pixels, on the web map grid. `manifest.json` lists every file with its length, its SHA-256, the box it covers and the FAA file it was made from.",
-  "",
-  "Before this was published, every chart was tiled by \(.charts[0].comparison.with) as well, and viGeo'"'"'s tiles were compared with those: positions, the set of tiles, and every pixel. A chart that fails keeps the whole set from being published. The manifest has each chart'"'"'s result.",
-  "",
-  "Made by viGeo at commit `\(.vigeo.commit)`. The FAA has said that its digital products are in the public domain."
-' "${manifest}" >"${notes}"
-
-echo "The set of cycle $(jq --raw-output '.cycle' "${manifest}") is complete: $(jq --raw-output '.charts | length' "${manifest}") charts."
-echo "  ${manifest}"
-echo "  ${notes}"
+rm -f "${manifest}" "${notes}"
+if [[ "${mode}" == all ]]; then
+  check_set 1
+else
+  check_set 0
+fi
+write_manifest
