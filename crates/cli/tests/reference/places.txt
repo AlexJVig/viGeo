@@ -697,13 +697,16 @@ gone -92.57682 45.18041 the blank paper along the east edge
 gone -92.63511 44.42042 the blank paper along the east edge, farther along
 # Three chart pixels inside the west border line and inside the frame line's
 # middle, ten inside the line where the blank paper is cut away, and the
-# middle of the body.
+# middle of the body. The place in the stretch named by hand lies between
+# the cut and where the cut would have run, at least three chart pixels from
+# each.
 kept -100.99834 46.70006 the chart east of the west border line
 kept -96.81725 44.48761 the chart north of the frame line
 kept -99.95825 49.05519 the chart inside the north edge
 kept -92.30787 49.00872 the chart inside the north edge, farther along
 kept -92.58463 45.18071 the chart inside the east edge
 kept -92.64414 44.42076 the chart inside the east edge, farther along
+kept -92.54062 45.70968 the pale green ground at the east edge, in the stretch named by hand
 kept -96.72749 46.79841 the middle of the chart's body
 
 chart Billings SEC
