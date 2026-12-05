@@ -443,7 +443,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 20);
+        assert_eq!(charts().len(), 30);
     }
 
     #[test]
@@ -499,6 +499,37 @@ mod tests {
     }
 
     #[test]
+    fn the_built_in_list_has_the_third_group_of_sectionals() {
+        // Built like the second group: a border line in the west and, but
+        // for two, in the south, and a cut-out for what lies beyond the
+        // chart in the north and east. Brownsville is printed to the
+        // sheet's east edge, so its cut-out is on the north side only.
+        // Twin Cities and Billings have no border line in the south: their
+        // bodies end at a black frame line, which follows no parallel, and
+        // a second cut-out takes away all that lies south of it.
+        for (name, west, south, cutouts) in [
+            ("Omaha SEC", -101.0, Some(40.0), 1),
+            ("Kansas City SEC", -97.0, Some(36.0), 1),
+            ("Wichita SEC", -104.0, Some(36.0), 1),
+            ("Dallas-Ft Worth SEC", -102.0, Some(32.0), 1),
+            ("Houston SEC", -97.0, Some(28.0), 1),
+            ("San Antonio SEC", -103.0, Some(28.0), 1),
+            ("Brownsville SEC", -103.0, Some(24.0), 1),
+            ("Cheyenne SEC", -109.0, Some(40.0), 1),
+            ("Twin Cities SEC", -101.0, None, 2),
+            ("Billings SEC", -109.0, None, 2),
+        ] {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = chart.boundary;
+            assert_eq!(boundary.west, Some(west), "{name}");
+            assert_eq!(boundary.south, south, "{name}");
+            assert_eq!((boundary.east, boundary.north), (None, None), "{name}");
+            assert!(boundary.body.is_none(), "{name}");
+            assert_eq!(boundary.cutouts.len(), cutouts, "{name}");
+        }
+    }
+
+    #[test]
     fn every_built_in_chart_says_where_the_faa_serves_it() {
         let short_names: Vec<String> = charts()
             .iter()
@@ -531,7 +562,17 @@ mod tests {
                 "st-louis",
                 "memphis",
                 "new-orleans",
-                "miami"
+                "miami",
+                "omaha",
+                "kansas-city",
+                "wichita",
+                "dallas-ft-worth",
+                "houston",
+                "san-antonio",
+                "brownsville",
+                "cheyenne",
+                "twin-cities",
+                "billings"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
