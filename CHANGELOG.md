@@ -22,7 +22,9 @@ test proves that it is a tie, as Kansas City's one pixel is. And five places
 on Montreal and Lake Huron are cut straight, which changed those two
 boundaries. All ten charts of the group pass every check on the Mac. The
 group, the tie rule and the two boundaries were pushed on 2026-12-04, and CI
-passed on that push. GitHub has thirty charts now. The fourth, of eleven, is
+passed on that push. GitHub has thirty charts now. A run of the cycle on the
+schedule tiled and compared all thirty on 2026-12-05, and published them as
+the release `charts-2026-10-29-2`. The fourth, of eleven, is
 Great Falls, Seattle, Klamath Falls, San Francisco, Los Angeles, Las Vegas,
 Salt Lake City, Denver, Albuquerque, Phoenix and El Paso, measured on
 2026-12-05. With it come nine more places cut straight, on seven sheets of
@@ -352,42 +354,70 @@ Verified
   fmt` was clean, `cargo clippy` was clean with `-D warnings`, and `cargo
   test` passed 229 tests, with 0 failed and 28 ignored. The docs have
   changed since, and no source.
+- The cycle ran on the schedule on GitHub on 2026-12-05: run 47524386872,
+  on commit 58dc777, started at 13:19 UTC, 11 minutes 15 seconds. All 32
+  jobs passed: the first job, thirty chart jobs and the publishing job. The
+  first job found twenty-four charts not published, and ended with
+  `new=true`. All thirty charts passed every check, with 150.5 to 206.9 MB
+  of memory by the program's own count. One has a tie, Kansas City's, the
+  same pixel as on the Mac (tile 12/1026/1552, column 99, row 48), with 7
+  pixels passed over at the lower zooms. The publishing job took 3 minutes
+  16 seconds and published the release `charts-2026-10-29-2`: thirty tile
+  files of 8,133,615,762 bytes together, which is 8.13 GB, and
+  `manifest.json`, which names commit 58dc777. It is the first run on the
+  schedule of four a day, the first run on any schedule that found something
+  new and published, and the first second set within a cycle. It started 3
+  hours 2 minutes after the 10:17 UTC hour, and no run started near 04:17
+  UTC that day.
+- The release was checked afterwards from the length and the SHA-256 that
+  GitHub gives for each file of a release. The tile files were not fetched.
+  Each has the length and the SHA-256 that the manifest gives for it, and
+  the manifest gives every chart's comparison as passed. The six charts of
+  the first set have the same bytes in both releases. Twenty-nine of the
+  thirty tile files are the same bytes as the files made on the Mac from the
+  same boundaries. The thirtieth, Twin Cities', could not be held against a
+  Mac file: the Mac's record of it was made after one place of its boundary
+  was cut straight (commit d596596, not pushed). The first release,
+  `charts-2026-10-29`, is still there.
 
 Not checked
 
 - CI for the commits since the push of 2026-12-04: the fourth group, the
   nine straight cuts and the corners drawn again. CI has not run on them,
   because they are not pushed.
-- The cycle on GitHub with thirty charts. The run on the schedule will find
-  twenty-four charts new, tile all thirty and publish a second set for the
-  cycle of 10/29/2026, which is to be named `charts-2026-10-29-2`. No second
-  set within a cycle has been made yet.
-- The third group on GitHub. The owner accepted its ten boundaries, and all
-  ten charts pass every check on the Mac. It was pushed on 2026-12-04, with
-  the tie rule and the new boundaries of Montreal and Lake Huron, and CI
-  passed on it. No run of the cycle has tiled and compared them on GitHub
-  yet. No run on GitHub has had more than six charts so far.
+- A run on the schedule that finds nothing new, with the set of thirty
+  published, and a run that finds a new edition. So far only new charts have
+  made a run publish.
+- A run that publishes with one chart failing and the others passing. And
+  the step that removes a draft that could not be finished, which was
+  skipped in the run of 2026-12-05, as nothing failed, and has never run.
 - The fourth group on GitHub. The eleven charts, the nine straight cuts and
-  the corners drawn again are not pushed. The owner accepted them on
-  2026-12-05, and the push waits for his word. After the push, the run on
-  the schedule will find eleven charts new and publish a whole set with
-  forty-one charts if every chart passes. That set is 12.25 GB, and the
+  the corners drawn again are not pushed. The Mac's boundaries of sixteen of
+  the thirty published charts differ from the published ones for that
+  reason. The owner accepted them on 2026-12-05, and the push waits for his
+  word. After the push, the run on the schedule will find eleven charts new
+  and publish a whole set with forty-one charts if every chart passes, which
+  would be named `charts-2026-10-29-3`. That set is 12.25 GB, and the
   publishing job takes all the tile files at once, on a runner that
-  guarantees 14 GB of disk. Whether that is enough is open: no run on GitHub
-  has had more than six charts.
-- Ties. The rule has run on the Mac only. One tie has been found in
-  forty-one charts so far, and how often a chart has one is not known. Not
-  looked at: the arithmetic inside GDAL. Not tried: whether GDAL's reference
-  can be given the projection's parameters to all their digits.
+  guarantees 14 GB of disk. A set of thirty, 8.13 GB, went through that
+  way. No step of the job prints how much disk the runner had, so how much
+  room was left is not known. Whether 12.25 GB is enough is open.
+- Ties. The rule has run on the Mac for forty-one charts and on GitHub for
+  thirty. Both found one tie, Kansas City's, and no other. How often a chart
+  has one is not known. Not looked at: the arithmetic inside GDAL. Not
+  tried: whether GDAL's reference can be given the projection's parameters
+  to all their digits.
 - The sample set's other five charts and the merged pair were not tiled and
-  compared anew. Nothing that they read has changed but the chart list,
-  which has thirty-five more entries, and the pixel check, which has the tie
-  rule and ran on their earlier tiles only. The merged pair has no such
-  allowance.
-- The schedule of four runs a day. No run had started on it by 10:41 UTC on
-  2026-12-05, though the 04:17 UTC and 10:17 UTC hours of that day had
-  passed, and whether GitHub keeps these hours better than it kept the one
-  is not known.
+  compared anew on the Mac. Nothing that they read has changed but the chart
+  list, which has thirty-five more entries, and the pixel check, which has
+  the tie rule and ran on their earlier tiles only. The cycle's run on
+  GitHub on 2026-12-05 tiled and compared the five, with the cycle's
+  checks, which have no snapshot, and they passed. The merged pair is not in
+  the cycle, and has no such allowance.
+- The schedule of four runs a day. One run has started on it, at 13:19 UTC
+  on 2026-12-05, 3 hours 2 minutes after the 10:17 UTC hour, and none
+  started near 04:17 UTC that day. Whether GitHub keeps these hours better
+  than it kept the one is not known, and one run is not enough to say.
 
 ### M12 Chart cycle automation, first block
 

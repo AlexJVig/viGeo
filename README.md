@@ -260,10 +260,13 @@ comparison's result.
 `.github/workflows/cycle.yml` runs the same on GitHub and publishes a set
 as a release. It covers the charts that have a crop boundary, forty-one so
 far. It runs four times a day, and publishes when the FAA has a new edition
-in effect or a chart is new in the list. No run on the schedule has
-published yet. The first set, published by hand, is the release
+in effect or a chart is new in the list. The first set, published by hand,
+is the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
-with the six charts there were then.
+with the six charts there were then. The first run on the schedule that
+published, on 2026-12-05, made the release
+[`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
+with thirty charts.
 [docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
 
 ## Comparing with GDAL
