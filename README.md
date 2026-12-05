@@ -241,8 +241,9 @@ goes.
 
 ## The chart cycle
 
-The FAA reissues its charts every 56 days. Four scripts and a workflow turn
-the edition in effect into a set of tile files:
+The FAA reissues its charts every 56 days. Five scripts and a workflow turn
+the edition in effect into a set of tile files. The first four run on any
+machine, and these are three of them:
 
 ```sh
 scripts/cycle-look.sh             # asks the FAA which editions are in effect
@@ -258,10 +259,12 @@ lists every file with its checksum, the FAA file it was made from and the
 comparison's result.
 
 `.github/workflows/cycle.yml` runs the same on GitHub and publishes a set
-as a release. It covers the charts that have a crop boundary, forty-one so
-far. It runs four times a day, and publishes when the FAA has a new edition
-in effect or a chart is new in the list. The first set, published by hand,
-is the release
+as a release. The fifth script, `scripts/cycle-publish.sh`, puts the tile
+files into the release one at a time, and is for the workflow only. The
+workflow covers the charts that have a crop boundary, forty-one so far. It
+runs four times a day, and publishes when the FAA has a new edition in
+effect or a chart is new in the list. The first set, published by hand, is
+the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then. The first run on the schedule that
 published, on 2026-12-05, made the release

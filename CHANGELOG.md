@@ -124,6 +124,22 @@ Added
   sheet, a frame line along the south on four more sheets, and three kinds
   of stretch that are named by hand. It tells the searches for steps out of
   the tint, and the check of the cut-outs against the measured cut.
+- `scripts/cycle-publish.sh <tag>`, which fills a draft release with a set's
+  tile files, one chart at a time. For each chart of `editions.json` it
+  takes the chart's artifact, `tiles-<chart>`, from the run with `gh run
+  download`. The artifact must hold `<chart>.pmtiles` and `<chart>.json` and
+  nothing else. It holds them against the FAA's answer with
+  `scripts/cycle-manifest.sh --chart`, uploads the tile file and deletes it.
+  When every chart is in, it writes the manifest with `--entries` and
+  uploads it last. It needs `gh` and the artifacts of a run, so it is for
+  the workflow only.
+- Two new ways to call `scripts/cycle-manifest.sh`. `--chart <chart>` holds
+  one chart's entry and tile file against the FAA's answer, with the same
+  checks, and does no more. `--entries` does what the way with no argument
+  does, but looks only at the entries, and not at the tile files, which are
+  gone in a set that was taken one at a time. A tile file that belongs to no
+  chart still fails. With no argument the script does what it did, and
+  writes the same bytes.
 
 Changed
 
@@ -185,6 +201,19 @@ Changed
   `docs/cropping.md` tells it. Fifteen of the twenty-two are boundaries that
   the owner had accepted. He accepted the change on 2026-12-05, with the
   fourth group.
+- The publishing job takes the tile files one at a time, by the owner's
+  decision of 2026-12-05. It took the tile files of every chart at once.
+  The set of forty-one charts is 12.25 GB, a runner guarantees 14 GB of
+  disk, and fourteen sectionals are still to come. A set of thirty, 8.13 GB,
+  went through the old way on 2026-12-05. Now the job makes the draft first,
+  with a note that says the set is not complete yet. Then `cycle-publish.sh`
+  fills it one chart at a time, and the job puts the notes on the release
+  and publishes it. So the check that the set is complete comes after the
+  uploads into the draft, and not before the draft is made. A step that
+  fails stops everything after it, and the job's last step removes the
+  draft, as before. The job has `actions: read` beside `contents: write`, to
+  take the run's artifacts. It is still the only job that may write. This
+  is not pushed.
 
 Verified
 
@@ -379,6 +408,41 @@ Verified
   Mac file: the Mac's record of it was made after one place of its boundary
   was cut straight (commit d596596, not pushed). The first release,
   `charts-2026-10-29`, is still there.
+- Publishing one chart at a time was tried on the Mac on 2026-12-05, with
+  the forty-one tile files of that day and a stand-in for `gh`. The stand-in
+  copies from a folder where the real one takes an artifact, copies into a
+  folder where the real one uploads to a release, and writes down at each
+  call how many tile files lie in the script's folder. The tests ran in
+  copies of the scripts in scratch folders, with bash 3.2.
+  - `cycle-manifest.sh` with no argument, old and new, on the forty-one: the
+    same bytes of `manifest.json` (63,403) and `notes.md` (4,588), and the
+    same messages and exit on a set with seven faults.
+  - `--chart` passed for each of the forty-one. It failed on a file with one
+    byte changed and the same length, a file one byte shorter, an entry with
+    another edition number, an entry whose comparison did not pass, a
+    missing file, and a name that is no chart of the list. It wrote and
+    removed nothing.
+  - `--entries`, with the forty-one entries and no tile file: the same
+    bytes of manifest and notes. It failed with an entry missing, an entry
+    of another edition, an entry that did not pass, and a tile file that
+    belongs to no chart.
+  - `cycle-publish.sh` with all forty-one made 41 takes and 42 uploads. At
+    every take no tile file lay in the folder, and at every upload of a tile
+    file exactly one. The most there at one time was 506,262,009 bytes,
+    against 12,254,374,815 for the set. The folder that stood for the
+    release held the forty-one files and the manifest, which is byte for
+    byte the one that the way with no argument writes. Each tile file has
+    the length and SHA-256 the manifest gives.
+  - In that run each artifact was unpacked into the folder itself. With
+    three small charts the other way that `gh` may unpack an artifact, a
+    folder named after it, worked too. With one byte changed in the second
+    chart's file, with its artifact missing, and with a third file in it,
+    the script stopped there: the first chart's file was in the "release"
+    and no more, no manifest was written, and the third chart was never
+    taken. Without a tag, or without the run's number, it stopped before
+    any call.
+  - The workflow file parses as YAML. `shellcheck` and `actionlint` are not
+    installed on the Mac and were not run.
 
 Not checked
 
@@ -391,17 +455,31 @@ Not checked
 - A run that publishes with one chart failing and the others passing. And
   the step that removes a draft that could not be finished, which was
   skipped in the run of 2026-12-05, as nothing failed, and has never run.
+  With the job as it is changed, a step that fails leaves a draft with some
+  files in it, and that step is to remove it.
 - The fourth group on GitHub. The eleven charts, the nine straight cuts and
   the corners drawn again are not pushed. The Mac's boundaries of sixteen of
   the thirty published charts differ from the published ones for that
   reason. The owner accepted them on 2026-12-05, and the push waits for his
   word. After the push, the run on the schedule will find eleven charts new
   and publish a whole set with forty-one charts if every chart passes, which
-  would be named `charts-2026-10-29-3`. That set is 12.25 GB, and the
-  publishing job takes all the tile files at once, on a runner that
-  guarantees 14 GB of disk. A set of thirty, 8.13 GB, went through that
-  way. No step of the job prints how much disk the runner had, so how much
-  room was left is not known. Whether 12.25 GB is enough is open.
+  would be named `charts-2026-10-29-3`. That set is 12.25 GB, and a runner
+  guarantees 14 GB of disk. A set of thirty, 8.13 GB, went through with the
+  tile files taken at once. No step of the job printed how much disk the
+  runner had, so how much room was left is not known. The job is changed to
+  take the files one at a time: see the next item.
+- Publishing one chart at a time on GitHub. It is not pushed, and has not
+  run on GitHub. Open: taking a run's own artifacts with `gh run download`
+  from inside that run. GitHub's changelog of 2023-12-14, on version 4 of
+  artifacts, says an artifact can be downloaded from the API as soon as it
+  is uploaded. Which permission the run's token needs for it was not found
+  written, and the job has `actions: read` for it. Also open: the time for
+  forty-one takes and forty-one uploads, against the job's limit of 45
+  minutes (the run of 2026-12-05 took 8.13 GB at once in 32 seconds and
+  uploaded it in 2 minutes 32 seconds), and how much disk `gh` uses while it
+  unpacks an artifact. The first run that publishes after the push is its
+  first test. If a step fails there, the draft is removed and nothing is
+  published, and the next run on the schedule tries again.
 - Ties. The rule has run on the Mac for forty-one charts and on GitHub for
   thirty. Both found one tie, Kansas City's, and no other. How often a chart
   has one is not known. Not looked at: the arithmetic inside GDAL. Not
