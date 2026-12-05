@@ -137,7 +137,7 @@ the same address and with the same checksum, is not fetched again.
 |---|---|
 | Positions agree with GDAL's | yes, with GDAL's positions made fresh |
 | Both sides hold the same tiles | yes |
-| Every pixel agrees with GDAL's | yes |
+| Every pixel agrees with GDAL's, but for ties at full detail | yes |
 | GDAL's lower zooms are viGeo's average of the zoom above | yes |
 | No chart pixel lies outside the boundary | yes |
 | The places measured on the sheet are cut away or kept | yes |
@@ -235,7 +235,10 @@ the tiles, and an entry for each chart:
 the tiles cover: west, south, east, north. The lines under `comparison` are
 what the checks printed. The pixels that differ are all below full detail,
 where GDAL takes some means that end in one half down: comparison.md has
-that.
+that. Since 2026-12-04 the `pixels` line ends with the number of pixels at
+full detail that are ties, which comparison.md tells too. The example above
+has no such ending, and neither have the entries of tile files made before
+that day.
 
 ## Publishing
 
@@ -250,8 +253,8 @@ only when every file is in it. A draft that could not be finished is
 removed.
 
 A release takes up to 1000 files of up to 2 GiB each, with no limit on the
-whole. The first six charts' files are 1.2 GB together, and all twenty are
-5.3 GB. The largest is 393 MB. GitHub's file server answers requests for a
+whole. The first six charts' files are 1.2 GB together, and all thirty are
+8.1 GB. The largest is 393 MB. GitHub's file server answers requests for a
 part of a file, which is how a PMTiles file is read. But it does not send
 the header a web page on another site needs to read from it. So the files
 are for download, and for apps. A map page in a browser needs another
@@ -539,12 +542,7 @@ in tile 12/1026/1552, at column 99 and row 48 of the tile. viGeo's pixel is
 channel. The pixel's center falls on the sheet at column 16474.634489 and
 row 884.999999999999, by PROJ's own program, run on the operation that
 GDAL's reference is made with. That is 1.2e-12 of a pixel from the line
-between sheet rows 884 and 885. To have the position without the rounding of
-doubles, it was worked out again with 70 digits. With the projection's
-parameters as that operation has them, to 15 figures, the center lies
-2.0e-12 of a pixel from the line. With the parameters as the doubles nearest
-to the chart's degrees and minutes, it lies 9.9e-11 from it. All three times
-it is on the side of row 884. viGeo's pixel has the color of sheet pixel
+between sheet rows 884 and 885. viGeo's pixel has the color of sheet pixel
 (16474, 884) and GDAL's has the color of (16474, 885). The four pixels
 around it lie at least 0.026 of a pixel from such a line. At zoom 11, the
 pixel that is averaged from it differs by 4, where 1 is allowed, and it is
@@ -555,20 +553,102 @@ at most, where none may.
 
 The check on positions allows a millionth of a chart pixel. On the grid of
 that check the two programs agree within 2.8e-10 of a chart pixel on this
-chart. This center lies closer than that to the line between two pixels, by
-each of the three calculations, so the two programs may well fall on
-different sides of the line. The calculations put the center on the side of
-the pixel that viGeo takes. Why GDAL comes out on the other side was not
-checked in the arithmetic of either program. The check allows no differing
-pixel at full detail, so it fails. Nothing was changed for it. What to do
-about such a pixel is for the owner to decide, since the threshold is his.
-Until then the third group is not pushed, because a chart that fails keeps
-the whole set from being published.
+chart. This center lies closer than that to the line between two pixels, so
+the position check cannot say which side GDAL takes, and the two programs
+may well fall on different sides of the line.
+
+Why they fall on different sides was worked out afterwards, with arithmetic
+of 70 digits done apart from both programs. GDAL was not run on this one
+pixel. The rule that picks the chart pixel under a position is GDAL's,
+ported in viGeo. It adds 1e-10 to the position before it drops the
+fraction, so the row that decides here is 885 - 1e-10, not 885. viGeo reads
+the projection's parameters from the chart file as doubles. With those, the
+exact row is 884.9999999998828, which is 1.7e-11 under the deciding row:
+row 884, which viGeo shows. GDAL's reference is made with the parameters to
+15 figures. With those, the exact row is 884.999999999998, which is 9.8e-11
+over the deciding row: row 885, which GDAL shows. So each program takes the
+pixel that its own parameters give. The parameters differ beyond the 15th
+figure, and that moves this center by about 1.2e-10 of a chart pixel.
+[comparison.md](comparison.md) has the whole account, with what was not
+looked at.
+
+The check allowed no differing pixel at full detail, so it failed. Nothing
+was changed for it on that run. What to do about such a pixel was for the
+owner to decide, since the threshold is his. He decided on the same day:
+see the next section. The third group was held back meanwhile, because a
+chart that fails keeps the whole set from being published.
 
 The manifest script then found the set incomplete and wrote no manifest:
 Kansas City has no tiles, because the script keeps none for a chart that
 fails. The twenty-nine tile files that are there, the twenty from before and
 the nine of this group, are 7.85 GB together.
+
+### After the owner's decisions on the third group
+
+On 2026-12-04, after the run told of above, the owner made three decisions
+that come with the third group.
+
+- He accepted its ten boundaries.
+- He decided that the pixel check lets a pixel at full detail differ when
+  the test proves that it is a tie: a pixel whose center falls on the line
+  between two chart pixels, where the two programs took different ones. At
+  most 8 pixels of a chart may be ties. The owner did not choose that
+  number. It was chosen when the rule was built. The pixels that are
+  averaged from a tie are passed over at the lower zooms, and a merged set
+  has no such allowance. [comparison.md](comparison.md) has the rule under
+  "Ties". It is built in the test program, with 22 tests of its own that
+  need no chart. The first line of the pixel check's output ends with the
+  number of ties now, and the cycle puts that line into the manifest.
+- He said to cut five places straight on the Montreal sectional (four) and
+  the Lake Huron sectional (one), where a band of the chart lies over the
+  tint's edge. Their boundaries changed. Montreal's cut-out has 316 corners
+  now, where it had 334, and Lake Huron's has 308, where it had 314. The
+  places measured on their sheets did not change.
+  [cropping.md](cropping.md) tells it.
+
+The scripts ran again on this Mac on 2026-12-04, after all that, for the
+three charts that the decisions touch: Kansas City because of the rule, and
+Montreal and Lake Huron because their boundaries changed. The lookup service
+was asked again, for all thirty charts, and named the same editions. The
+three chart files were on the disk and were not fetched again.
+
+| Chart | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
+|---|---|---|---|---|---|---|
+| Kansas City sectional | 7,019 | 284 MB | 2.7e-10 | 1, a tie | 165 MB | 194 s |
+| Montreal sectional | 9,466 | 369 MB | 1.5e-10 | 0 | 172 MB | 260 s |
+| Lake Huron sectional | 9,431 | 302 MB | 1.9e-10 | 0 | 157 MB | 175 s |
+
+Each passed every check. The test program reports 43 passed for each: the
+21 checks and the 22 tests of the tie rule. The three files are 0.95 GB
+together. viGeo's tiling took 15 to 33 seconds of each step. The numbers
+are of one run each. Montreal and Lake Huron have as many tiles as on their
+runs before. Their rows in the table of the nine charts above are of their
+old boundaries, and stay as the record of that run.
+
+Kansas City has one tie, the pixel of the run that failed: tile
+12/1026/1552, column 99 and row 48. The check names the two chart pixels
+that the colors come from, (16474, 884) and (16474, 885), and the center
+lies 1.3e-10 of a chart pixel from the line between them. The other
+339,738,623 pixels of zoom 12 agree with GDAL's. At the lower zooms, 7
+pixels are passed over, one at each zoom from 11 down to 5. The rest of the
+lower zooms are held to the thresholds as for any chart.
+
+The manifest script then found the set complete: thirty charts, 8,133,615,762
+bytes of tiles together, which is 8.13 GB. The largest of the thirty files
+is New York's, 392,952,646 bytes. Twenty-seven of the thirty tile files are
+those of the earlier runs, made before the tie rule. Each of those had no
+differing pixel at full detail, and their lines in this manifest end
+without the count of ties. The lines of the three new files end with it: 1
+for Kansas City, 0 for Montreal and Lake Huron. A run on GitHub makes all
+thirty files fresh.
+
+The Washington sample, with `scripts/compare.sh`, passed with the changed
+check and the thirty charts in the list: 43 tests passed, the snapshot is
+unchanged at 6,866 tiles and 243,696,947 bytes, memory was 192.1 MB, and it
+has no tie.
+
+Nothing of this is pushed. The push waits for the owner's word, because it
+puts ten charts into the cycle.
 
 ## On GitHub
 
@@ -704,20 +784,18 @@ how late each was is not known. This was read with `gh` on 2026-12-04.
   on GitHub has had more than six charts, so nothing is known about one
   with twenty or thirty. The largest so far had six chart jobs side by
   side and 1.2 GB.
-- **The third group on GitHub.** Its ten charts are measured and compared
-  with GDAL on the Mac. Nine pass and Kansas City fails one check, and
-  the group waits for the owner's review and for his word on that. It is
-  not pushed. The first run on the schedule after the push finds ten
-  charts new, and publishes a whole set with thirty charts if every chart
-  passes.
-- **Kansas City's pixel.** One pixel at full detail differs from GDAL's,
-  as told above, and what to do about it is not decided. That the two
-  programs round its position to different sides of the line between two
-  pixels is inferred, and was not checked in the arithmetic of either. How
-  often a chart has such a pixel is not known: the other twenty-nine
-  charts of the list have none at full detail, each in the edition it was
-  compared in. Until the owner has decided, the third group stays out of
-  the cycle on GitHub.
+- **The third group on GitHub.** The owner accepted its ten boundaries on
+  2026-12-04, and all ten charts pass every check on the Mac. It is not
+  pushed, and neither are the tie rule and the new boundaries of Montreal
+  and Lake Huron. The push waits for the owner's word, because it puts ten
+  charts into the cycle. Until it is made, GitHub has the old boundaries of
+  Montreal and Lake Huron, and a run on the schedule tiles those two with
+  them. The first run on the schedule after the push finds ten charts new,
+  and publishes a whole set with thirty charts if every chart passes.
+- **Ties.** The rule has run on the Mac only. One tie has been found in
+  thirty charts so far, and how often a chart has one is not known. Not
+  looked at: the arithmetic inside GDAL. Not tried: whether GDAL's
+  reference can be given the projection's parameters to all their digits.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on

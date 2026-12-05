@@ -16,10 +16,13 @@ Memphis, New Orleans and Miami, and the owner accepted it on 2026-12-04.
 He said that day to push both groups, which puts fourteen charts into the
 cycle on GitHub. The third, of ten, is Omaha, Kansas City, Wichita,
 Dallas-Ft Worth, Houston, San Antonio, Brownsville, Cheyenne, Twin Cities
-and Billings. It is measured and compared with GDAL: nine of its charts
-pass every check, and Kansas City fails one by one pixel. The group waits
-for the owner's review and for his word on that pixel. It is not pushed.
-25 sectionals are still to come.
+and Billings, and the owner accepted it on 2026-12-04. He decided two more
+things that day. The pixel check lets a pixel at full detail differ when
+the test proves that it is a tie, as Kansas City's one pixel is. And five
+places on Montreal and Lake Huron are cut straight, which changed those two
+boundaries. All ten charts of the group pass every check on the Mac. The
+group is not pushed: the push waits for the owner's word, because it puts
+ten charts into the cycle. 25 sectionals are still to come.
 
 Added
 
@@ -71,6 +74,15 @@ Added
   frame line along the south, which has its paper under it where a frame
   line along the top has it above, and a band that lies over the tint's
   edge, which is cut straight across by hand over a stretch named for it.
+- A rule for ties in the pixel check, decided by the owner on 2026-12-04. A
+  differing pixel at full detail passes when the test proves that it is a
+  tie: its center falls within the position tolerance of the line between
+  two chart pixels, and both programs' colors are those of chart pixels
+  that meet at that line. At most 8 pixels of a chart may be ties, a number
+  that is not the owner's. The pixels that are averaged from a tie are
+  passed over at the lower zooms. A merged set has no such allowance. The
+  rule has 22 tests of its own, which need no chart and run with the plain
+  `cargo test`. `docs/comparison.md` tells it.
 
 Changed
 
@@ -95,6 +107,18 @@ Changed
   about half a minute. The four hours lie six hours apart. The workflow
   still lets one run go at a time. `README.md`, `docs/chart-cycle.md` and
   the workflow's comments say four runs a day now.
+- The boundaries of the Montreal and Lake Huron sectionals. The owner said
+  on 2026-12-04 to cut five places straight, four on Montreal and one on
+  Lake Huron, where a band of the chart lies over the tint's edge and the
+  cut-out stepped out around it by 9 to 13 pixels. Montreal's cut-out has
+  316 corners now, where it had 334, and Lake Huron's has 308, where it had
+  314. The places measured on their sheets did not change.
+  `docs/cropping.md` tells it.
+- The first line of the pixel check's output ends with the number of ties
+  at the highest zoom, also when there are none. The cycle puts that line
+  into the manifest as it stands, so the manifest's `pixels` text ends with
+  it now. After the lines for the zooms, one line for each tie and one for
+  the pixels passed over at the lower zooms are printed.
 
 Verified
 
@@ -165,15 +189,20 @@ Verified
   the same tiles as GDAL's, no differing pixel at full detail, every place
   gone or there as measured, and 156 to 187 MB of memory. The numbers for
   each are in `docs/chart-cycle.md`.
-- Kansas City does not pass. One pixel of 339,738,624 at full detail differs
-  from GDAL's, and the check allows none. The pixel's center lies within
-  1e-10 of a pixel of the line between two rows of the sheet. viGeo takes
-  the sheet pixel on one side of that line and GDAL the one on the other.
-  Worked out with 70 digits, the center is on the side of the pixel that
-  viGeo takes. At zoom 11 the pixel averaged from it differs by 4, where 1
-  is allowed. The other 20 checks pass, the position check among them, at
-  2.7e-10 of a chart pixel. Nothing was changed for it.
-  `docs/chart-cycle.md` has the facts.
+- On its first run Kansas City did not pass. One pixel of 339,738,624 at
+  full detail differed from GDAL's, and the check allowed none. At zoom 11
+  the pixel averaged from it differed by 4, where 1 is allowed. The other 20
+  checks passed, the position check among them, at 2.7e-10 of a chart
+  pixel. Nothing was changed for it on that run. Why the two programs take
+  different chart pixels was worked out afterwards, with arithmetic of 70
+  digits. GDAL's rule, ported in viGeo, adds 1e-10 to a position before it
+  drops the fraction, so the row that decides is 885 - 1e-10. With the
+  projection's parameters as viGeo reads them from the chart file, the
+  exact row is 884.9999999998828, which is row 884, as viGeo has it. With
+  the parameters to 15 figures, as GDAL's reference has them, it is
+  884.999999999998, which is row 885, as GDAL has it. So each program takes
+  the pixel that its own parameters give. `docs/comparison.md` has the
+  whole account, and `docs/chart-cycle.md` has the facts.
 - Measuring the fourteen sheets of the first two groups again with the
   changed scripts gives the limits, cut-outs and places that the owner
   accepted, with no character changed.
@@ -189,31 +218,69 @@ Verified
   and at both of its ends.
 - The Washington sample passes with the thirty charts in the list, and its
   snapshot is unchanged.
-- The cycle's own scripts ran on the Mac for the ten. The manifest script
-  found the set incomplete and wrote no manifest, because Kansas City has no
-  tiles: the script keeps none for a chart that fails. The 29 tile files
-  that are there are 7,849,751,557 bytes together.
+- On the first run of the ten, the cycle's own scripts ran on the Mac for
+  them. The manifest script found the set incomplete and wrote no manifest,
+  because Kansas City has no tiles: the script keeps none for a chart that
+  fails. The 29 tile files that are there are 7,849,751,557 bytes together.
+- After the owner's decisions the cycle's own scripts ran again on the Mac,
+  on 2026-12-04, for Kansas City, Montreal and Lake Huron. Kansas City
+  passes every check: 7,019 tiles, 283,870,069 bytes, the farthest
+  position 2.718e-10 of a chart pixel, one pixel at full detail differs and
+  it is a tie, 7 pixels are passed over at the lower zooms, one at each
+  zoom, 164.8 MB of memory, 3 minutes 14 seconds. The test program reports
+  43 passed: the 21 checks and the 22 tests of the tie rule. Montreal
+  passes with its new boundary: 9,466 tiles, as before, 368,887,251 bytes,
+  1.488e-10, no differing pixel at full detail, 171.9 MB, 4 minutes 20
+  seconds. Lake Huron passes with its new boundary: 9,431 tiles, as before,
+  301,977,495 bytes, 1.947e-10, no differing pixel at full detail, 156.5 MB,
+  2 minutes 55 seconds.
+- The manifest script then found the set complete: thirty charts,
+  8,133,615,762 bytes of tiles together. The largest file is New York's,
+  392,952,646 bytes. Twenty-seven of the thirty tile files are those of the
+  earlier runs, made before the tie rule. Each of those had no differing
+  pixel at full detail, and their lines in this manifest end without the
+  count of ties. A run on GitHub makes all thirty fresh.
+- The Washington sample passes with the changed check and the thirty
+  charts: 43 passed, the snapshot is unchanged at 6866 tiles and
+  243,696,947 bytes, memory is 192.1 MB, and it has no tie.
+- The changed pixel check also ran on the tile sets that were on the disk
+  from the last comparisons of the sample set's other five charts and of
+  the merged pair. It passes on each, and none has a tie.
+- `cargo fmt` and `cargo clippy` are clean. The tests, run with
+  `cargo test --workspace --locked`, give 228 passed, 0 failed and 28
+  ignored.
+- While the tie rule was built, it was tried on the tiles of Kansas City's
+  failed run. With GDAL's pixel changed to a color that is on neither side
+  of the line, the check fails. With a second pixel of the tile changed, it
+  fails with "1 pixels differ and are no ties". With the tiles moved one
+  pixel, it fails as before.
 
 Not checked
 
-- CI for the commits of the third group, which runs after a push.
+- CI for the commits since the push of 2026-12-04: the third group, the
+  tie rule and the new boundaries of Montreal and Lake Huron. CI has not
+  run on them, because they are not pushed.
 - The cycle on GitHub with twenty charts. The run on the schedule after
   the push will find fourteen charts new, tile all twenty and publish a
   second set for the cycle of 10/29/2026, which is to be named
   `charts-2026-10-29-2`. No second set within a cycle has been made yet.
-- The third group on GitHub. It is not pushed: nine of its charts pass and
-  Kansas City fails one check, and the owner has not reviewed it. If it is
-  pushed with every chart passing, the run on the schedule after the push
-  will find ten charts new, tile all thirty and publish a whole set. No run
-  on GitHub has had more than six charts so far.
-- What to do about Kansas City's one pixel. That the two programs round its
-  position to different sides of the line between two pixels is inferred,
-  and was not checked in the arithmetic of either. How often a chart has
-  such a pixel is not known: the other twenty-nine charts of the list have
-  none at full detail, each in the edition it was compared in.
-- The sample set's other five charts and the merged pair were not compared
-  again. Nothing that they read has changed but the chart list, which has
-  twenty-four more entries.
+- The third group on GitHub. The owner accepted its ten boundaries, and all
+  ten charts pass every check on the Mac. It is not pushed, and neither are
+  the tie rule and the new boundaries of Montreal and Lake Huron. Until it
+  is, GitHub has the old boundaries of Montreal and Lake Huron, and a run
+  on the schedule tiles those two with them. If the group is pushed with
+  every chart passing, the run on the schedule after the push will find ten
+  charts new, tile all thirty and publish a whole set. No run on GitHub has
+  had more than six charts so far.
+- Ties. The rule has run on the Mac only. One tie has been found in thirty
+  charts so far, and how often a chart has one is not known. Not looked at:
+  the arithmetic inside GDAL. Not tried: whether GDAL's reference can be
+  given the projection's parameters to all their digits.
+- The sample set's other five charts and the merged pair were not tiled
+  and compared anew. Nothing that they read has changed but the chart list,
+  which has twenty-four more entries, and the pixel check, which has the
+  tie rule and ran on their earlier tiles only. The merged pair has no
+  such allowance.
 - The schedule of four runs a day. No run has started on it yet, and
   whether GitHub keeps these hours better than it kept the one is not
   known.
