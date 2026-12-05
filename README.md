@@ -45,16 +45,17 @@ has pictures.
 An FAA chart file shows the whole printed sheet: the chart, a legend,
 tables and notes around it, and sometimes an inset map printed over it. A
 chart that viGeo knows by its file's name is cropped to its main body, and
-the tiles are transparent everywhere else. So far it knows thirty charts:
-twenty-eight sectionals, the Baltimore-Washington terminal area chart and
-the IFR enroute low chart L-34. The sectionals are Washington, New York,
+the tiles are transparent everywhere else. So far it knows forty-one charts:
+thirty-nine sectionals, the Baltimore-Washington terminal area chart and the
+IFR enroute low chart L-34. The sectionals are Washington, New York,
 Charlotte, Cincinnati, Detroit, Atlanta, Jacksonville, Halifax, Montreal,
 Lake Huron, Green Bay, Chicago, St. Louis, Memphis, New Orleans, Miami,
 Omaha, Kansas City, Wichita, Dallas-Ft Worth, Houston, San Antonio,
-Brownsville, Cheyenne, Twin Cities, Billings, Point Barrow and Hawaiian
-Islands. Any other file is tiled whole.
-[docs/cropping.md](docs/cropping.md) has pictures, and says what is left
-out.
+Brownsville, Cheyenne, Twin Cities, Billings, Great Falls, Seattle, Klamath
+Falls, San Francisco, Los Angeles, Las Vegas, Salt Lake City, Denver,
+Albuquerque, Phoenix, El Paso, Point Barrow and Hawaiian Islands. Any other
+file is tiled whole. [docs/cropping.md](docs/cropping.md) has pictures, and
+says what is left out.
 
 Several charts of one scale can be tiled into one set of tiles:
 
@@ -257,7 +258,7 @@ lists every file with its checksum, the FAA file it was made from and the
 comparison's result.
 
 `.github/workflows/cycle.yml` runs the same on GitHub and publishes a set
-as a release. It covers the charts that have a crop boundary, thirty so
+as a release. It covers the charts that have a crop boundary, forty-one so
 far. It runs four times a day, and publishes when the FAA has a new edition
 in effect or a chart is new in the list. No run on the schedule has
 published yet. The first set, published by hand, is the release

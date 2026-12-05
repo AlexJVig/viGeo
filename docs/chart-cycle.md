@@ -6,12 +6,13 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-It covers the charts viGeo has a crop boundary for, thirty so far. Its
-workflow has had a schedule since 2026-12-02: one run a day, and four a
-day by the owner's decision of 2026-12-04. The schedule of one a day
-started two runs, both on 2026-12-04, and neither published: they found
-nothing new. Its first set was published by hand on 2026-12-02, as the
-release
+It covers the charts viGeo has a crop boundary for, forty-one so far, thirty
+of them on GitHub. Its workflow has had a schedule since 2026-12-02: one run
+a day, and four a day by the owner's decision of 2026-12-04. The schedule of
+one a day started two runs, both on 2026-12-04, and neither published: they
+found nothing new. No run on the schedule of four a day had started by 10:41
+UTC on 2026-12-05: see "On GitHub". Its first set was published by hand on
+2026-12-02, as the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then.
 
@@ -43,7 +44,7 @@ Git ignores both.
 
 `vigeo charts` lists the charts of the cycle. A chart is in it when its
 entry in `crates/faa-charts/charts.txt` has a `served` line, which says
-where the FAA serves it. All thirty charts with a boundary have one:
+where the FAA serves it. All forty-one charts with a boundary have one:
 
 | Name in the cycle | Chart | Its file in the FAA's zip |
 |---|---|---|
@@ -77,16 +78,27 @@ where the FAA serves it. All thirty charts with a boundary have one:
 | `cheyenne` | Cheyenne sectional | `Cheyenne SEC.tif` |
 | `twin-cities` | Twin Cities sectional | `Twin Cities SEC.tif` |
 | `billings` | Billings sectional | `Billings SEC.tif` |
+| `great-falls` | Great Falls sectional | `Great Falls SEC.tif` |
+| `seattle` | Seattle sectional | `Seattle SEC.tif` |
+| `klamath-falls` | Klamath Falls sectional | `Klamath Falls SEC.tif` |
+| `san-francisco` | San Francisco sectional | `San Francisco SEC.tif` |
+| `los-angeles` | Los Angeles sectional | `Los Angeles SEC.tif` |
+| `las-vegas` | Las Vegas sectional | `Las Vegas SEC.tif` |
+| `salt-lake-city` | Salt Lake City sectional | `Salt Lake City SEC.tif` |
+| `denver` | Denver sectional | `Denver SEC.tif` |
+| `albuquerque` | Albuquerque sectional | `Albuquerque SEC.tif` |
+| `phoenix` | Phoenix sectional | `Phoenix SEC.tif` |
+| `el-paso` | El Paso sectional | `El Paso SEC.tif` |
 
 A chart's name in the cycle is the name of the FAA's zip file, in small
 letters and with dashes. A chart without a boundary would be tiled whole,
-legend and all, so it stays out until it has one. The FAA has 53
-sectionals. The first six charts, which are the sample set, have four of
-them. The other 49 are the second block of this milestone, and come in
-groups: the five from Charlotte to Jacksonville are the first group, the
-nine after them the second, the ten after them the third, and 25 are
-still to come.
-[cropping.md](cropping.md) says how their boundaries are measured.
+legend and all, so it stays out until it has one. The FAA has 53 sectionals.
+The first six charts, which are the sample set, have four of them. The other
+49 are the second block of this milestone, and come in groups: the five from
+Charlotte to Jacksonville are the first group, the nine after them the
+second, the ten after them the third, the eleven after them the fourth, and
+14 are still to come. [cropping.md](cropping.md) says how their boundaries
+are measured.
 
 A chart that is new in the list is new to the cycle as well. The next run
 on the schedule after it reaches GitHub tiles every chart and publishes a
@@ -253,12 +265,12 @@ only when every file is in it. A draft that could not be finished is
 removed.
 
 A release takes up to 1000 files of up to 2 GiB each, with no limit on the
-whole. The first six charts' files are 1.2 GB together, and all thirty are
-8.1 GB. The largest is 393 MB. GitHub's file server answers requests for a
-part of a file, which is how a PMTiles file is read. But it does not send
-the header a web page on another site needs to read from it. So the files
-are for download, and for apps. A map page in a browser needs another
-host, which is M14's question.
+whole. The first six charts' files are 1.2 GB together, and all forty-one,
+as made on 2026-12-05, are 12.25 GB. The largest is 506 MB. GitHub's file
+server answers requests for a part of a file, which is how a PMTiles file is
+read. But it does not send the header a web page on another site needs to
+read from it. So the files are for download, and for apps. A map page in a
+browser needs another host, which is M14's question.
 
 There is no merged file yet: each chart has its own. Which chart lies on
 top where two overlap needs a rule first, and that is for later.
@@ -274,6 +286,15 @@ top where two overlap needs a rule first, and that is for later.
    on. A job whose comparison fails hands on nothing.
 3. **Publish the set.** One job, and only if every chart's job passed. It
    collects the tile files, runs `cycle-manifest.sh`, and makes the release.
+
+The publishing job takes the tile files of every chart at once, in one step,
+and keeps them on one disk. A GitHub runner guarantees 14 GB of disk. The
+set of forty-one charts measures 12,254,374,815 bytes, as made on
+2026-12-05, which is 12.25 GB. No run on GitHub has had more than six
+charts, so nothing is known about a publishing job with thirty or forty-one.
+Whether the disk is enough, with the manifest and the release's upload on
+top, is an open point. The workflow could take the files one at a time
+instead. It does not.
 
 Only the publishing job may write to the repo, and only to make releases.
 The other jobs can read and no more. The workflow uses no secret beside
@@ -313,12 +334,13 @@ workflow as it stands on the main branch. Nobody's computer has to be on.
 - **GitHub does not promise the hour.** It may start a scheduled run late
   when it is busy, most of all at the full hour, and it may drop one. A
   dropped run now costs up to six hours, where it cost a day: the next one
-  finds the same new edition. The first two runs, under the schedule of
-  one a day, did not start at the set hour, and none started on
-  2026-12-03: see "On GitHub". That is why four runs a day were put to the
-  owner. A run that finds nothing new takes about half a minute: 30 and 26
-  seconds were seen. No run has started on the new schedule yet, so
-  whether GitHub keeps these hours better than it kept the one is not
+  finds the same new edition. The first two runs, under the schedule of one
+  a day, did not start at the set hour, and none started on 2026-12-03: see
+  "On GitHub". That is why four runs a day were put to the owner. A run that
+  finds nothing new takes about half a minute: 30 and 26 seconds were seen.
+  No run had started on the new schedule by 10:41 UTC on 2026-12-05, though
+  the 04:17 UTC and 10:17 UTC hours of that day had passed: see "On GitHub".
+  So whether GitHub keeps these hours better than it kept the one is not
   known.
 - **One run goes at a time.** The workflow's `concurrency` group lets one
   run go at once, so two runs cannot publish the same set.
@@ -601,10 +623,10 @@ that come with the third group.
   number of ties now, and the cycle puts that line into the manifest.
 - He said to cut five places straight on the Montreal sectional (four) and
   the Lake Huron sectional (one), where a band of the chart lies over the
-  tint's edge. Their boundaries changed. Montreal's cut-out has 316 corners
-  now, where it had 334, and Lake Huron's has 308, where it had 314. The
-  places measured on their sheets did not change.
-  [cropping.md](cropping.md) tells it.
+  tint's edge. Their boundaries changed. Montreal's cut-out got 316 corners,
+  where it had 334, and Lake Huron's got 308, where it had 314. Both changed
+  again on 2026-12-05: see the fourth group below. The places measured on
+  their sheets did not change. [cropping.md](cropping.md) tells it.
 
 The scripts ran again on this Mac on 2026-12-04, after all that, for the
 three charts that the decisions touch: Kansas City because of the rule, and
@@ -647,15 +669,139 @@ check and the thirty charts in the list: 43 tests passed, the snapshot is
 unchanged at 6,866 tiles and 243,696,947 bytes, memory was 192.1 MB, and it
 has no tie.
 
-Nothing of this is pushed. The push waits for the owner's word, because it
-puts ten charts into the cycle.
+All of this was pushed on 2026-12-04, up to commit 58dc777, with the ten
+charts. CI passed on it: run 47471855503, all eight jobs.
+
+### With eleven more of the other sectionals
+
+On 2026-12-05 the Great Falls, Seattle, Klamath Falls, San Francisco, Los
+Angeles, Las Vegas, Salt Lake City, Denver, Albuquerque, Phoenix and El Paso
+sectionals got their boundaries. The scripts ran on this Mac for them, in
+edition 99, and for Twin Cities again, since one place of its boundary was
+cut straight. The lookup service was asked on 2026-12-05, for all forty-one
+charts. The eleven chart files were on the disk from the survey of the other
+sectionals, with their checksums written down, and were not fetched again.
+
+| Chart | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
+|---|---|---|---|---|---|---|
+| Great Falls sectional | 10,284 | 506 MB | 1.7e-10 | 0 | 177 MB | 181 s |
+| Seattle sectional | 10,308 | 483 MB | 1.1e-10 | 0 | 181 MB | 164 s |
+| Klamath Falls sectional | 9,158 | 418 MB | 2.0e-10 | 0 | 186 MB | 113 s |
+| San Francisco sectional | 7,120 | 336 MB | 7.3e-10 | 0 | 199 MB | 91 s |
+| Los Angeles sectional | 5,845 | 274 MB | 7.0e-10 | 0 | 185 MB | 109 s |
+| Las Vegas sectional | 7,351 | 370 MB | 2.2e-10 | 0 | 180 MB | 99 s |
+| Salt Lake City sectional | 9,140 | 451 MB | 9.5e-11 | 0 | 174 MB | 98 s |
+| Denver sectional | 7,290 | 375 MB | 1.2e-10 | 0 | 185 MB | 123 s |
+| Albuquerque sectional | 6,637 | 276 MB | 1.1e-10 | 0 | 197 MB | 95 s |
+| Phoenix sectional | 6,802 | 396 MB | 1.1e-10 | 0 | 197 MB | 121 s |
+| El Paso sectional | 5,792 | 235 MB | 1.5e-10 | 0 | 194 MB | 74 s |
+| Twin Cities sectional | 10,314 | 323 MB | 1.1e-10 | 0 | 154 MB | 137 s |
+
+Each passed every check, the places measured on its sheet among them. The
+test program reports 43 passed for each. The twelve files are 4.44 GB
+together. viGeo's tiling took 10 to 23 seconds of each step. The numbers are
+of one run each, on commit 8d335d6. No chart had a tie. Twin Cities' row is
+of its boundary with the straight cut. Its row in the table of the ten
+charts above is of the old boundary, and stays as the record of that run.
+
+After that run the manifest script found the set complete: forty-one charts,
+12,254,407,359 bytes of tiles together, which is 12.25 GB. The largest of
+the forty-one files was Great Falls's, 506,269,375 bytes. Twenty-nine of the
+forty-one tile files were those of earlier runs.
+
+The Washington sample, with `scripts/compare.sh`, passed with the forty-one
+charts in the list: 43 tests passed, the snapshot is unchanged at 6,866
+tiles and 243,696,947 bytes, memory was 189.5 MB, and it has no tie.
+
+**The boundaries changed after that run.** The same day, the boundaries of
+twenty-four of the forty-one charts changed. Nine places on seven sheets
+were cut straight, and the cut-outs of twenty-two charts were drawn again at
+the ends of their sides. [cropping.md](cropping.md) tells both. The
+twenty-four are Charlotte, Detroit, Halifax, Montreal, Lake Huron, Chicago,
+Memphis, Omaha, Kansas City, Wichita, Dallas-Ft Worth, Houston, San Antonio,
+Cheyenne, Twin Cities, Billings, Great Falls, Seattle, Klamath Falls, Los
+Angeles, Denver, Albuquerque, Phoenix and El Paso. The scripts ran again on
+this Mac for them.
+
+| Chart | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
+|---|---|---|---|---|---|---|
+| Charlotte sectional | 6,500 | 245 MB | 2.3e-10 | 0 | 204 MB | 73 s |
+| Detroit sectional | 8,446 | 348 MB | 2.3e-10 | 0 | 183 MB | 112 s |
+| Halifax sectional | 9,147 | 252 MB | 1.9e-10 | 0 | 152 MB | 107 s |
+| Montreal sectional | 9,466 | 369 MB | 1.5e-10 | 0 | 175 MB | 153 s |
+| Lake Huron sectional | 9,431 | 302 MB | 1.9e-10 | 0 | 157 MB | 109 s |
+| Chicago sectional | 8,461 | 353 MB | 8.9e-11 | 0 | 172 MB | 109 s |
+| Memphis sectional | 6,590 | 308 MB | 1.3e-10 | 0 | 198 MB | 87 s |
+| Omaha sectional | 9,167 | 341 MB | 9.3e-11 | 0 | 167 MB | 121 s |
+| Kansas City sectional | 7,019 | 284 MB | 2.7e-10 | 1, a tie | 168 MB | 85 s |
+| Wichita sectional | 7,127 | 240 MB | 7.0e-10 | 0 | 182 MB | 89 s |
+| Dallas-Ft Worth sectional | 6,619 | 277 MB | 1.2e-10 | 0 | 174 MB | 86 s |
+| Houston sectional | 5,709 | 217 MB | 1.4e-10 | 0 | 177 MB | 72 s |
+| San Antonio sectional | 5,781 | 251 MB | 1.5e-10 | 0 | 189 MB | 75 s |
+| Cheyenne sectional | 9,184 | 375 MB | 9.8e-11 | 0 | 172 MB | 110 s |
+| Twin Cities sectional | 10,314 | 323 MB | 1.1e-10 | 0 | 150 MB | 146 s |
+| Billings sectional | 10,334 | 294 MB | 7.7e-11 | 0 | 151 MB | 135 s |
+| Great Falls sectional | 10,284 | 506 MB | 1.7e-10 | 0 | 184 MB | 172 s |
+| Seattle sectional | 10,308 | 483 MB | 1.1e-10 | 0 | 182 MB | 157 s |
+| Klamath Falls sectional | 9,158 | 418 MB | 2.0e-10 | 0 | 185 MB | 111 s |
+| Los Angeles sectional | 5,845 | 274 MB | 7.0e-10 | 0 | 187 MB | 111 s |
+| Denver sectional | 7,290 | 375 MB | 1.2e-10 | 0 | 184 MB | 121 s |
+| Albuquerque sectional | 6,637 | 276 MB | 1.1e-10 | 0 | 199 MB | 85 s |
+| Phoenix sectional | 6,802 | 396 MB | 1.1e-10 | 0 | 194 MB | 114 s |
+| El Paso sectional | 5,792 | 235 MB | 1.5e-10 | 0 | 200 MB | 78 s |
+
+Each passed every check, the places measured on its sheet among them. The
+test program reports 43 passed for each. The farthest position of any is
+7.0e-10 of a chart pixel, where a millionth is allowed. The twenty-four
+files are 7.74 GB together. A run took 72 to 172 seconds, and viGeo's tiling
+9 to 21 seconds of that. Memory was 150 to 204 MB, under the budget of 256
+MB. The numbers are of one run each, on 2026-12-05, on commit 892df8b.
+
+Kansas City has one tie, the same pixel as before: tile 12/1026/1552, column
+99 and row 48. The check names the two chart pixels that the colors come
+from, (16474, 884) and (16474, 885), and the center lies 1.3e-10 of a chart
+pixel from the line between them. It is the one pixel of zoom 12 that
+differs. At the lower zooms, 7 pixels are passed over. No other chart has a
+tie.
+
+Halifax has 9,147 tiles, where it had 9,148 in the run before. The other
+twenty-three have the tile counts of the run before. The tile that went is
+12/1262/1419, at the sheet's north-west corner. It lies above the sheet but
+for its lower right corner, and it held ten chart pixels, in its last row.
+With the corners drawn again at the west end of the north side, the cut-out
+takes those ten, and a tile with no chart is not written. The old cut-out
+and the new one both lie within the pixel and a half of the measured cut
+there. The straight cut on Halifax's north side changes pixels in four
+tiles and takes none away. The tile file was read to check it: its header
+counts 9,147 tiles, and that tile is not among them.
+
+The manifest script then found the set complete again: forty-one charts,
+12,254,374,815 bytes of tiles together, which is 12.25 GB. The largest of
+the forty-one files is Great Falls's, 506,262,009 bytes. Seventeen of the
+forty-one tile files are those of earlier runs, with the same bytes as in
+the manifest after the first run. The twenty-four that were made again all
+differ from the files of that manifest. See "The workflow" for what a set of
+this size means for the publishing job.
+
+The Washington sample, with `scripts/compare.sh`, passed again on the same
+commit: 43 tests passed, the snapshot is unchanged at 6,866 tiles and
+243,696,947 bytes, memory was 197.4 MB, and it has no tie.
+
+Nothing of the fourth group is pushed, and neither are the nine straight
+cuts and the new corners. The push waits for the owner's review and word,
+because it puts eleven charts into the cycle.
 
 ## On GitHub
 
-The runs by hand below had the first six charts, and so had the two runs
-on the schedule. The fourteen charts added since were pushed on
-2026-12-04, after all the runs told of here. The ten charts of the third
-group are not on GitHub yet.
+The runs by hand below had the first six charts, and so had the two runs on
+the schedule. The fourteen charts of the first two groups were pushed on
+2026-12-04, as commit 7f37ac2, with the schedule of four runs a day, and CI
+passed on it: run 47443003238. The ten charts of the third group followed on
+2026-12-04, up to commit 58dc777, with the tie rule and the new boundaries
+of Montreal and Lake Huron, and CI passed on that too: run 47471855503. Both
+pushes came after all the runs told of here. So GitHub has thirty charts
+now, and no run of the workflow has been made on them. The eleven charts of
+the fourth group are not on GitHub yet.
 
 On 2026-12-02 the workflow ran seven times on GitHub, started by hand. The
 fifth run published a set. The first two runs were on commit a5fc909, the
@@ -764,38 +910,52 @@ were skipped, and nothing was published. Neither run started at the set
 hour. GitHub's record does not say which due time each run belongs to, so
 how late each was is not known. This was read with `gh` on 2026-12-04.
 
+**The schedule of four a day** reached GitHub on 2026-12-04, with commit
+7f37ac2. Its first two hours after that were 04:17 UTC and 10:17 UTC on
+2026-12-05. No run had started by 10:41 UTC that day, when the list of runs
+was read with `gh run list --workflow cycle.yml --event schedule --limit 3`:
+it held two runs, and the latest is the one at 19:11 UTC on 2026-12-04, of
+the schedule of one a day.
+
 ## Not checked yet
 
-- **The schedule of four runs a day.** No run has started on it yet.
-  Whether GitHub keeps its hours better than it kept the one is not known.
+- **The schedule of four runs a day.** It reached GitHub on 2026-12-04. No
+  run had started on it by 10:41 UTC on 2026-12-05, though the 04:17 UTC and
+  10:17 UTC hours of that day had passed. Whether GitHub keeps its hours
+  better than it kept the one is not known.
 - **A run on the schedule that finds something new.** The two runs of
   2026-12-04 found nothing new, and stopped there, as the workflow's
   conditions say. A run on the schedule that tiles, compares and publishes
-  has not happened. The first is due after the push of 2026-12-04, which
-  brings the fourteen new charts to GitHub.
+  has not happened. The first is due now: the pushes of 2026-12-04 brought
+  twenty-four new charts to GitHub.
 - **Publishing with one chart failing** and the others passing. See the
   fourth run above.
 - **A second set within one cycle**, which is to get a number after the
   date, and **the step that removes a draft** that could not be finished.
-  Neither has happened. The first run on the schedule after the fourteen
-  new charts reach GitHub is to make such a set, `charts-2026-10-29-2`,
-  with twenty charts.
-- **A set of twenty or thirty on GitHub.** None has been made, and no run
-  on GitHub has had more than six charts, so nothing is known about one
-  with twenty or thirty. The largest so far had six chart jobs side by
-  side and 1.2 GB.
+  Neither has happened. The first run on the schedule after the twenty-four
+  new charts reached GitHub is to make such a set, `charts-2026-10-29-2`,
+  with thirty charts. If the fourth group reaches GitHub before that run,
+  the set has forty-one.
+- **A set of thirty or forty-one on GitHub.** None has been made, and no run
+  on GitHub has had more than six charts, so nothing is known about one with
+  thirty or forty-one. The largest so far had six chart jobs side by side
+  and 1.2 GB. The set of forty-one is 12.25 GB, and the publishing job takes
+  it all at once: see "The workflow".
 - **The third group on GitHub.** The owner accepted its ten boundaries on
-  2026-12-04, and all ten charts pass every check on the Mac. It is not
-  pushed, and neither are the tie rule and the new boundaries of Montreal
-  and Lake Huron. The push waits for the owner's word, because it puts ten
-  charts into the cycle. Until it is made, GitHub has the old boundaries of
-  Montreal and Lake Huron, and a run on the schedule tiles those two with
-  them. The first run on the schedule after the push finds ten charts new,
-  and publishes a whole set with thirty charts if every chart passes.
+  2026-12-04, and all ten charts pass every check on the Mac. It was pushed
+  that day, with the tie rule and the new boundaries of Montreal and Lake
+  Huron, and CI passed on it. No run of the cycle has tiled and compared
+  them on GitHub yet. The first run on the schedule finds twenty-four charts
+  new, and publishes a whole set with thirty charts if every chart passes.
+- **The fourth group on GitHub.** The eleven charts, the nine straight cuts
+  and the corners drawn again at the ends of sides are not pushed. They wait
+  for the owner's review. CI has not run on them. After the push, the first
+  run on the schedule finds eleven charts new, and publishes a whole set
+  with forty-one charts if every chart passes.
 - **Ties.** The rule has run on the Mac only. One tie has been found in
-  thirty charts so far, and how often a chart has one is not known. Not
-  looked at: the arithmetic inside GDAL. Not tried: whether GDAL's
-  reference can be given the projection's parameters to all their digits.
+  forty-one charts so far, and how often a chart has one is not known. Not
+  looked at: the arithmetic inside GDAL. Not tried: whether GDAL's reference
+  can be given the projection's parameters to all their digits.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on

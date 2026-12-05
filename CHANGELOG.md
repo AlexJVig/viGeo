@@ -8,21 +8,29 @@ been released yet.
 ### M12 Chart cycle automation, second block
 
 The second block: the other 49 sectionals, in groups. It is not finished.
-The comparison has been made ready for them, and three groups have their
+The comparison has been made ready for them, and four groups have their
 boundaries. The first, of five, is Charlotte, Cincinnati, Detroit, Atlanta
 and Jacksonville, and the owner accepted it on 2026-12-03. The second, of
 nine, is Halifax, Montreal, Lake Huron, Green Bay, Chicago, St. Louis,
-Memphis, New Orleans and Miami, and the owner accepted it on 2026-12-04.
-He said that day to push both groups, which puts fourteen charts into the
-cycle on GitHub. The third, of ten, is Omaha, Kansas City, Wichita,
-Dallas-Ft Worth, Houston, San Antonio, Brownsville, Cheyenne, Twin Cities
-and Billings, and the owner accepted it on 2026-12-04. He decided two more
-things that day. The pixel check lets a pixel at full detail differ when
-the test proves that it is a tie, as Kansas City's one pixel is. And five
-places on Montreal and Lake Huron are cut straight, which changed those two
+Memphis, New Orleans and Miami, and the owner accepted it on 2026-12-04. He
+said that day to push both groups, which put fourteen charts into the cycle
+on GitHub. The third, of ten, is Omaha, Kansas City, Wichita, Dallas-Ft
+Worth, Houston, San Antonio, Brownsville, Cheyenne, Twin Cities and
+Billings, and the owner accepted it on 2026-12-04. He decided two more
+things that day. The pixel check lets a pixel at full detail differ when the
+test proves that it is a tie, as Kansas City's one pixel is. And five places
+on Montreal and Lake Huron are cut straight, which changed those two
 boundaries. All ten charts of the group pass every check on the Mac. The
-group is not pushed: the push waits for the owner's word, because it puts
-ten charts into the cycle. 25 sectionals are still to come.
+group, the tie rule and the two boundaries were pushed on 2026-12-04, and CI
+passed on that push. GitHub has thirty charts now. The fourth, of eleven, is
+Great Falls, Seattle, Klamath Falls, San Francisco, Los Angeles, Las Vegas,
+Salt Lake City, Denver, Albuquerque, Phoenix and El Paso, measured on
+2026-12-05. With it come nine more places cut straight, on seven sheets of
+the first four groups, and a change to the cut-outs of twenty-two charts, so
+that they keep within a pixel and a half of the measured cut at the ends of
+their sides. Fifteen of those twenty-two are boundaries that the owner
+accepted. The fourth group and both changes wait for his review, and are not
+pushed. 14 sectionals are still to come.
 
 Added
 
@@ -83,6 +91,36 @@ Added
   passed over at the lower zooms. A merged set has no such allowance. The
   rule has 22 tests of its own, which need no chart and run with the plain
   `cargo test`. `docs/comparison.md` tells it.
+- A boundary for each of the Great Falls, Seattle, Klamath Falls, San
+  Francisco, Los Angeles, Las Vegas, Salt Lake City, Denver, Albuquerque,
+  Phoenix and El Paso sectionals, measured on 2026-12-05 on the files of
+  edition 99. Klamath Falls, Albuquerque and El Paso have a west and a south
+  limit on their border lines, and a cut-out for the blank paper along the
+  north and east edges. Salt Lake City has the two limits and no cut-out: it
+  is printed to the first row and the last column. Great Falls, Seattle and
+  Denver have a west limit and no south limit: their bodies end at a frame
+  line along the south. They have a cut-out for the blank paper along the
+  north and east edges, and a second that takes away all that lies south of
+  the frame line. Las Vegas has a west limit, no south limit and that second
+  cut-out only. San Francisco has a west and a south limit, and a cut-out
+  for what lies north of its frame line, which slants. Los Angeles has a
+  frame line that slants too, a west border line that shows on a part of the
+  side only, and two panels in the corners of its sheet, the Legend and the
+  Los Angeles Basin, which are cut out as well. Phoenix has a west limit and
+  a frame line along the north that slants, and no border line and no frame
+  line along the south: the chart is printed to an edge of its own there,
+  and a cut-out takes away the blank paper under it. Each has a `served` and
+  a `sheet` line as well, so `vigeo charts` lists forty-one charts now, and
+  the cycle takes forty-one.
+- 170 places measured on the eleven sheets of the fourth group: 85 that must
+  be gone and 85 that must be there. Twin Cities has one more that must be
+  there, in the ground that its straight cut now keeps.
+- `docs/cropping.md` says what the fourth group added to the measuring: a
+  south side without a border line, a frame line along the north that
+  slants, a border line along a part of a side, panels in the corners of a
+  sheet, a frame line along the south on four more sheets, and three kinds
+  of stretch that are named by hand. It tells the searches for steps out of
+  the tint, and the check of the cut-outs against the measured cut.
 
 Changed
 
@@ -110,15 +148,40 @@ Changed
 - The boundaries of the Montreal and Lake Huron sectionals. The owner said
   on 2026-12-04 to cut five places straight, four on Montreal and one on
   Lake Huron, where a band of the chart lies over the tint's edge and the
-  cut-out stepped out around it by 9 to 13 pixels. Montreal's cut-out has
-  316 corners now, where it had 334, and Lake Huron's has 308, where it had
-  314. The places measured on their sheets did not change.
-  `docs/cropping.md` tells it.
+  cut-out stepped out around it by 9 to 13 pixels. Montreal's cut-out got
+  316 corners, where it had 334, and Lake Huron's got 308, where it had 314.
+  The places measured on their sheets did not change. Both boundaries
+  changed again on 2026-12-05, as told below. `docs/cropping.md` tells it.
 - The first line of the pixel check's output ends with the number of ties
   at the highest zoom, also when there are none. The cycle puts that line
   into the manifest as it stands, so the manifest's `pixels` text ends with
   it now. After the lines for the zooms, one line for each tie and one for
   the pixels passed over at the lower zooms are printed.
+- Nine places are cut straight, on seven sheets of three groups:
+  Halifax, Lake Huron, Chicago and Memphis of the second group, Kansas City
+  and Houston of the third, and Great Falls of the fourth. Each is a band, a
+  river, a lake or shading that lies over or past the tint's edge, where the
+  cut stepped out around it, by 10 pixels at the least and 51 at the most.
+  Six accepted boundaries changed with them. One place on Twin Cities is cut
+  straight too, where the chart's own ground reaches the edge: its cut-out
+  went from 171 corners to 165. `docs/cropping.md` tells each.
+- The cut-outs of twenty-two charts keep within a pixel and a half of the
+  measured cut now, also at the ends of their sides. A check of all 52
+  measured sides, on 30 sheets, found 35 corners of the measured cut farther
+  from the cut-out than that, on 10 sides of 10 sheets, the largest 31.3
+  pixels on the last line of Lake Huron's east side. The fault was in how
+  the cut-out is drawn from the measurement, in four ways: the end of a side
+  (29 sides on 21 sheets), the north-east corner (24 sides on 12 sheets), a
+  piece that is straight on the web map (8 pieces on 6 sheets), and the last
+  lines of an east side that reaches the border, on Lake Huron and El Paso.
+  22 cut-out lines changed, with 4,703 corners where they had 4,678. Inside
+  the charts' limits 2,956 chart pixels go from kept to cut and 2,680 from
+  cut to kept. The largest distance is 1.498 pixels now, and no corner is
+  over a pixel and a half. The places measured on the sheets did not change,
+  and all 550 of them lie on their side of the new cut-outs.
+  `docs/cropping.md` tells it. Fifteen of the twenty-two are boundaries that
+  the owner accepted. The change waits for his review, with the fourth
+  group.
 
 Verified
 
@@ -254,36 +317,75 @@ Verified
   of the line, the check fails. With a second pixel of the tile changed, it
   fails with "1 pixels differ and are no ties". With the tiles moved one
   pixel, it fails as before.
+- CI passed on GitHub on commit 58dc777, on 2026-12-04, the push that
+  brought the third group, the tie rule and the new boundaries of Montreal
+  and Lake Huron: all eight jobs, with a comparison for each chart of the
+  sample set and for the pair (run 47471855503).
+- Each of the twelve charts of the fourth group's first run passes the
+  comparison in the edition in effect, which is edition 99: positions within
+  7.3e-10 of a chart pixel, the same tiles as GDAL's, no differing pixel at
+  full detail, no tie, every place gone or there as measured, and 154 to 199
+  MB of memory. The twelve are the eleven charts of the group and Twin
+  Cities again. That run was on commit 8d335d6. The numbers for each are in
+  `docs/chart-cycle.md`.
+- The Washington sample passes with the forty-one charts in the list, and
+  its snapshot is unchanged: 43 passed, 6,866 tiles and 243,696,947 bytes,
+  189.5 MB of memory, no tie.
+- Each stretch that the three searches for steps out of the tint list was
+  looked at in a picture, enlarged. `docs/cropping.md` says which are cut
+  straight and which stay.
+- Each of the twenty-four charts whose boundaries changed after that run
+  passes the comparison again, in edition 99: positions within 7.0e-10 of a
+  chart pixel, the same tiles as GDAL's, no differing pixel at full detail
+  but one tie, every place gone or there as measured, and 150 to 204 MB of
+  memory. The tie is Kansas City's, the same pixel as before. That run was
+  on 2026-12-05, on commit 892df8b. The numbers for each are in
+  `docs/chart-cycle.md`.
+- The manifest script found the set of forty-one complete after that run:
+  12,254,374,815 bytes of tiles. The largest file is Great Falls's,
+  506,262,009 bytes.
+- The Washington sample passes again on the same commit, and its snapshot is
+  unchanged: 43 passed, 6,866 tiles and 243,696,947 bytes, 197.4 MB of
+  memory, no tie.
+- On the tree of commit 892df8b, at about 09:40 UTC on 2026-12-05, `cargo
+  fmt` was clean, `cargo clippy` was clean with `-D warnings`, and `cargo
+  test` passed 229 tests, with 0 failed and 28 ignored. The docs have
+  changed since, and no source.
 
 Not checked
 
-- CI for the commits since the push of 2026-12-04: the third group, the
-  tie rule and the new boundaries of Montreal and Lake Huron. CI has not
-  run on them, because they are not pushed.
-- The cycle on GitHub with twenty charts. The run on the schedule after
-  the push will find fourteen charts new, tile all twenty and publish a
-  second set for the cycle of 10/29/2026, which is to be named
-  `charts-2026-10-29-2`. No second set within a cycle has been made yet.
+- CI for the commits since the push of 2026-12-04: the fourth group, the
+  nine straight cuts and the corners drawn again. CI has not run on them,
+  because they are not pushed.
+- The cycle on GitHub with thirty charts. The run on the schedule will find
+  twenty-four charts new, tile all thirty and publish a second set for the
+  cycle of 10/29/2026, which is to be named `charts-2026-10-29-2`. No second
+  set within a cycle has been made yet.
 - The third group on GitHub. The owner accepted its ten boundaries, and all
-  ten charts pass every check on the Mac. It is not pushed, and neither are
-  the tie rule and the new boundaries of Montreal and Lake Huron. Until it
-  is, GitHub has the old boundaries of Montreal and Lake Huron, and a run
-  on the schedule tiles those two with them. If the group is pushed with
-  every chart passing, the run on the schedule after the push will find ten
-  charts new, tile all thirty and publish a whole set. No run on GitHub has
-  had more than six charts so far.
-- Ties. The rule has run on the Mac only. One tie has been found in thirty
-  charts so far, and how often a chart has one is not known. Not looked at:
-  the arithmetic inside GDAL. Not tried: whether GDAL's reference can be
-  given the projection's parameters to all their digits.
-- The sample set's other five charts and the merged pair were not tiled
-  and compared anew. Nothing that they read has changed but the chart list,
-  which has twenty-four more entries, and the pixel check, which has the
-  tie rule and ran on their earlier tiles only. The merged pair has no
-  such allowance.
-- The schedule of four runs a day. No run has started on it yet, and
-  whether GitHub keeps these hours better than it kept the one is not
-  known.
+  ten charts pass every check on the Mac. It was pushed on 2026-12-04, with
+  the tie rule and the new boundaries of Montreal and Lake Huron, and CI
+  passed on it. No run of the cycle has tiled and compared them on GitHub
+  yet. No run on GitHub has had more than six charts so far.
+- The fourth group on GitHub. The eleven charts, the nine straight cuts and
+  the corners drawn again are not pushed, and wait for the owner's review.
+  After the push, the run on the schedule will find eleven charts new and
+  publish a whole set with forty-one charts if every chart passes. That set
+  is 12.25 GB, and the publishing job takes all the tile files at once, on a
+  runner that guarantees 14 GB of disk. Whether that is enough is open: no
+  run on GitHub has had more than six charts.
+- Ties. The rule has run on the Mac only. One tie has been found in
+  forty-one charts so far, and how often a chart has one is not known. Not
+  looked at: the arithmetic inside GDAL. Not tried: whether GDAL's reference
+  can be given the projection's parameters to all their digits.
+- The sample set's other five charts and the merged pair were not tiled and
+  compared anew. Nothing that they read has changed but the chart list,
+  which has thirty-five more entries, and the pixel check, which has the tie
+  rule and ran on their earlier tiles only. The merged pair has no such
+  allowance.
+- The schedule of four runs a day. No run had started on it by 10:41 UTC on
+  2026-12-05, though the 04:17 UTC and 10:17 UTC hours of that day had
+  passed, and whether GitHub keeps these hours better than it kept the one
+  is not known.
 
 ### M12 Chart cycle automation, first block
 
