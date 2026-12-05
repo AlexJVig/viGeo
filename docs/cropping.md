@@ -502,8 +502,9 @@ through in the same way. The search found 12 stretches, on five charts:
 Halifax 1, Montreal 7, Lake Huron 2, Chicago 1 and Memphis 1. Five are the
 chart's own ground reaching out, one is lines of the chart that run up past
 the edge, and one is a mix. Four on Montreal and one on Lake Huron are of
-the band kind: the cut steps out by 10 to 13 pixels around a band over the
-tint's edge. They are left as they were accepted.
+the band kind: the cut steps out around a band over the tint's edge, by 9
+to 13 pixels against a straight cut across the place. They are left as
+they were accepted.
 
 The ten charts:
 

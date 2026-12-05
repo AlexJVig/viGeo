@@ -166,12 +166,14 @@ Verified
   gone or there as measured, and 156 to 187 MB of memory. The numbers for
   each are in `docs/chart-cycle.md`.
 - Kansas City does not pass. One pixel of 339,738,624 at full detail differs
-  from GDAL's, and the check allows none. The pixel's center lies 1.2e-12 of
-  a pixel from the line between two rows of the sheet, and viGeo takes the
-  sheet pixel on one side of that line and GDAL the one on the other. At
-  zoom 11 the pixel averaged from it differs by 4, where 1 is allowed. The
-  other 20 checks pass, the position check among them, at 2.7e-10 of a chart
-  pixel. Nothing was changed for it. `docs/chart-cycle.md` has the facts.
+  from GDAL's, and the check allows none. The pixel's center lies within
+  1e-10 of a pixel of the line between two rows of the sheet. viGeo takes
+  the sheet pixel on one side of that line and GDAL the one on the other.
+  Worked out with 70 digits, the center is on the side of the pixel that
+  viGeo takes. At zoom 11 the pixel averaged from it differs by 4, where 1
+  is allowed. The other 20 checks pass, the position check among them, at
+  2.7e-10 of a chart pixel. Nothing was changed for it.
+  `docs/chart-cycle.md` has the facts.
 - Measuring the fourteen sheets of the first two groups again with the
   changed scripts gives the limits, cut-outs and places that the owner
   accepted, with no character changed.

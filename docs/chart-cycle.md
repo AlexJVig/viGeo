@@ -537,26 +537,33 @@ other 20. One pixel of 339,738,624 at full detail differs from GDAL's. It is
 in tile 12/1026/1552, at column 99 and row 48 of the tile. viGeo's pixel is
 184, 152, 152 and GDAL's is 168, 136, 136: two mauve tints, 16 apart in each
 channel. The pixel's center falls on the sheet at column 16474.634489 and
-row 884.999999999999, which is 1.2e-12 of a pixel from the line between
-sheet rows 884 and 885. viGeo's pixel has the color of sheet pixel (16474,
-884) and GDAL's has the color of (16474, 885). The four pixels around it lie
-at least 0.026 of a pixel from such a line. At zoom 11, the pixel that is
-averaged from it differs by 4, where 1 is allowed, and it is the only pixel
-on that zoom that differs by more than 1. The check goes through the zooms
-from 5 up and stops at the first that fails, which is why its message names
-zoom 11. Zoom 12 fails too: one pixel differs there, by 16 at most, where
-none may.
+row 884.999999999999, by PROJ's own program, run on the operation that
+GDAL's reference is made with. That is 1.2e-12 of a pixel from the line
+between sheet rows 884 and 885. To have the position without the rounding of
+doubles, it was worked out again with 70 digits. With the projection's
+parameters as that operation has them, to 15 figures, the center lies
+2.0e-12 of a pixel from the line. With the parameters as the doubles nearest
+to the chart's degrees and minutes, it lies 9.9e-11 from it. All three times
+it is on the side of row 884. viGeo's pixel has the color of sheet pixel
+(16474, 884) and GDAL's has the color of (16474, 885). The four pixels
+around it lie at least 0.026 of a pixel from such a line. At zoom 11, the
+pixel that is averaged from it differs by 4, where 1 is allowed, and it is
+the only pixel on that zoom that differs by more than 1. The check goes
+through the zooms from 5 up and stops at the first that fails, which is why
+its message names zoom 11. Zoom 12 fails too: one pixel differs there, by 16
+at most, where none may.
 
 The check on positions allows a millionth of a chart pixel. On the grid of
-that check the two programs agree within 2.7e-10 of a chart pixel on this
-chart. A position that lies 1.2e-12 of a pixel from the line between two
-pixels is closer to it than that, so the two programs may well fall on
-different sides of the line. That was not checked in the arithmetic of
-either program. The check allows no differing pixel at full detail, so it
-fails. Nothing was changed for it. What to do about such a pixel is for the
-owner to decide, since the threshold is his. Until then the third group is
-not pushed, because a chart that fails keeps the whole set from being
-published.
+that check the two programs agree within 2.8e-10 of a chart pixel on this
+chart. This center lies closer than that to the line between two pixels, by
+each of the three calculations, so the two programs may well fall on
+different sides of the line. The calculations put the center on the side of
+the pixel that viGeo takes. Why GDAL comes out on the other side was not
+checked in the arithmetic of either program. The check allows no differing
+pixel at full detail, so it fails. Nothing was changed for it. What to do
+about such a pixel is for the owner to decide, since the threshold is his.
+Until then the third group is not pushed, because a chart that fails keeps
+the whole set from being published.
 
 The manifest script then found the set incomplete and wrote no manifest:
 Kansas City has no tiles, because the script keeps none for a chart that
