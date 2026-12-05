@@ -6,7 +6,7 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-It covers the charts viGeo has a crop boundary for, twenty so far. Its
+It covers the charts viGeo has a crop boundary for, thirty so far. Its
 workflow has had a schedule since 2026-12-02: one run a day, and four a
 day by the owner's decision of 2026-12-04. The schedule of one a day
 started two runs, both on 2026-12-04, and neither published: they found
@@ -43,7 +43,7 @@ Git ignores both.
 
 `vigeo charts` lists the charts of the cycle. A chart is in it when its
 entry in `crates/faa-charts/charts.txt` has a `served` line, which says
-where the FAA serves it. All twenty charts with a boundary have one:
+where the FAA serves it. All thirty charts with a boundary have one:
 
 | Name in the cycle | Chart | Its file in the FAA's zip |
 |---|---|---|
@@ -67,6 +67,16 @@ where the FAA serves it. All twenty charts with a boundary have one:
 | `memphis` | Memphis sectional | `Memphis SEC.tif` |
 | `new-orleans` | New Orleans sectional | `New Orleans SEC.tif` |
 | `miami` | Miami sectional | `Miami SEC.tif` |
+| `omaha` | Omaha sectional | `Omaha SEC.tif` |
+| `kansas-city` | Kansas City sectional | `Kansas City SEC.tif` |
+| `wichita` | Wichita sectional | `Wichita SEC.tif` |
+| `dallas-ft-worth` | Dallas-Ft Worth sectional | `Dallas-Ft Worth SEC.tif` |
+| `houston` | Houston sectional | `Houston SEC.tif` |
+| `san-antonio` | San Antonio sectional | `San Antonio SEC.tif` |
+| `brownsville` | Brownsville sectional | `Brownsville SEC.tif` |
+| `cheyenne` | Cheyenne sectional | `Cheyenne SEC.tif` |
+| `twin-cities` | Twin Cities sectional | `Twin Cities SEC.tif` |
+| `billings` | Billings sectional | `Billings SEC.tif` |
 
 A chart's name in the cycle is the name of the FAA's zip file, in small
 letters and with dashes. A chart without a boundary would be tiled whole,
@@ -74,7 +84,8 @@ legend and all, so it stays out until it has one. The FAA has 53
 sectionals. The first six charts, which are the sample set, have four of
 them. The other 49 are the second block of this milestone, and come in
 groups: the five from Charlotte to Jacksonville are the first group, the
-nine after them the second, and 35 are still to come.
+nine after them the second, the ten after them the third, and 25 are
+still to come.
 [cropping.md](cropping.md) says how their boundaries are measured.
 
 A chart that is new in the list is new to the cycle as well. The next run
@@ -493,11 +504,71 @@ The manifest script then found the set complete, with the eleven tile
 files that were there from before: twenty charts, 5.33 GB. The largest of
 the twenty files is New York's, 393 MB.
 
+### With ten more of the other sectionals
+
+On 2026-12-04 the Omaha, Kansas City, Wichita, Dallas-Ft Worth, Houston, San
+Antonio, Brownsville, Cheyenne, Twin Cities and Billings sectionals got
+their boundaries. The scripts ran on this Mac for them, in edition 99, on
+2026-12-04. The lookup service was asked on 2026-12-04, for all thirty
+charts. The ten chart files were on the disk from the survey of the other
+sectionals, with their checksums written down, and were not fetched again.
+
+| Chart | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
+|---|---|---|---|---|---|---|
+| Omaha sectional | 9,167 | 341 MB | 9.3e-11 | 0 | 164 MB | 256 s |
+| Kansas City sectional (failed, see below) | 7,019 | 284 MB | 2.7e-10 | 1 | 168 MB | 201 s |
+| Wichita sectional | 7,127 | 240 MB | 7.0e-10 | 0 | 179 MB | 157 s |
+| Dallas-Ft Worth sectional | 6,619 | 277 MB | 1.2e-10 | 0 | 175 MB | 149 s |
+| Houston sectional | 5,709 | 217 MB | 1.4e-10 | 0 | 174 MB | 165 s |
+| San Antonio sectional | 5,781 | 251 MB | 1.5e-10 | 0 | 187 MB | 121 s |
+| Brownsville sectional | 5,412 | 203 MB | 1.2e-10 | 0 | 179 MB | 100 s |
+| Cheyenne sectional | 9,184 | 375 MB | 9.8e-11 | 0 | 173 MB | 246 s |
+| Twin Cities sectional | 10,314 | 323 MB | 1.1e-10 | 0 | 156 MB | 350 s |
+| Billings sectional | 10,334 | 294 MB | 7.7e-11 | 0 | 158 MB | 312 s |
+
+Nine of the ten passed every check, the places measured on their sheets
+among them. The nine files that were kept are 2.52 GB together. viGeo's
+tiling took 13 to 30 seconds of each step. The numbers are of one run each.
+Kansas City's row is that of its run that failed: its tile file was not
+kept.
+
+Kansas City failed one check, `the_same_pixels_as_gdal`, and passed the
+other 20. One pixel of 339,738,624 at full detail differs from GDAL's. It is
+in tile 12/1026/1552, at column 99 and row 48 of the tile. viGeo's pixel is
+184, 152, 152 and GDAL's is 168, 136, 136: two mauve tints, 16 apart in each
+channel. The pixel's center falls on the sheet at column 16474.634489 and
+row 884.999999999999, which is 1.2e-12 of a pixel from the line between
+sheet rows 884 and 885. viGeo's pixel has the color of sheet pixel (16474,
+884) and GDAL's has the color of (16474, 885). The four pixels around it lie
+at least 0.026 of a pixel from such a line. At zoom 11, the pixel that is
+averaged from it differs by 4, where 1 is allowed, and it is the only pixel
+on that zoom that differs by more than 1. The check goes through the zooms
+from 5 up and stops at the first that fails, which is why its message names
+zoom 11. Zoom 12 fails too: one pixel differs there, by 16 at most, where
+none may.
+
+The check on positions allows a millionth of a chart pixel. On the grid of
+that check the two programs agree within 2.7e-10 of a chart pixel on this
+chart. A position that lies 1.2e-12 of a pixel from the line between two
+pixels is closer to it than that, so the two programs may well fall on
+different sides of the line. That was not checked in the arithmetic of
+either program. The check allows no differing pixel at full detail, so it
+fails. Nothing was changed for it. What to do about such a pixel is for the
+owner to decide, since the threshold is his. Until then the third group is
+not pushed, because a chart that fails keeps the whole set from being
+published.
+
+The manifest script then found the set incomplete and wrote no manifest:
+Kansas City has no tiles, because the script keeps none for a chart that
+fails. The twenty-nine tile files that are there, the twenty from before and
+the nine of this group, are 7.85 GB together.
+
 ## On GitHub
 
 The runs by hand below had the first six charts, and so had the two runs
 on the schedule. The fourteen charts added since were pushed on
-2026-12-04, after all the runs told of here.
+2026-12-04, after all the runs told of here. The ten charts of the third
+group are not on GitHub yet.
 
 On 2026-12-02 the workflow ran seven times on GitHub, started by hand. The
 fifth run published a set. The first two runs were on commit a5fc909, the
@@ -622,16 +693,32 @@ how late each was is not known. This was read with `gh` on 2026-12-04.
   Neither has happened. The first run on the schedule after the fourteen
   new charts reach GitHub is to make such a set, `charts-2026-10-29-2`,
   with twenty charts.
-- **A set of twenty on GitHub.** None has been made, and no run on GitHub
-  has had more than six charts, so nothing is known about one with twenty.
-  The largest so far had six chart jobs side by side and 1.2 GB.
+- **A set of twenty or thirty on GitHub.** None has been made, and no run
+  on GitHub has had more than six charts, so nothing is known about one
+  with twenty or thirty. The largest so far had six chart jobs side by
+  side and 1.2 GB.
+- **The third group on GitHub.** Its ten charts are measured and compared
+  with GDAL on the Mac. Nine pass and Kansas City fails one check, and
+  the group waits for the owner's review and for his word on that. It is
+  not pushed. The first run on the schedule after the push finds ten
+  charts new, and publishes a whole set with thirty charts if every chart
+  passes.
+- **Kansas City's pixel.** One pixel at full detail differs from GDAL's,
+  as told above, and what to do about it is not decided. That the two
+  programs round its position to different sides of the line between two
+  pixels is inferred, and was not checked in the arithmetic of either. How
+  often a chart has such a pixel is not known: the other twenty-nine
+  charts of the list have none at full detail, each in the edition it was
+  compared in. Until the owner has decided, the third group stays out of
+  the cycle on GitHub.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
   that date, and at what hour, is to be seen then.
-- **Whether a boundary holds on edition 100**, for all twenty charts. The
-  sheet check will say whether each file has the size and the place of the
-  edition its boundary was measured on, and no more than that.
+- **Whether a boundary holds on edition 100**, for every chart of the
+  cycle. The sheet check will say whether each file has the size and the
+  place of the edition its boundary was measured on, and no more than
+  that.
 - **GitHub's rule on idle repos.** GitHub turns a scheduled workflow off in
   a public repo that has had no activity for 60 days, and sends a notice
   first. Its documentation does not say what counts as activity. A cycle is

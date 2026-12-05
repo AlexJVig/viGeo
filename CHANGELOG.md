@@ -8,13 +8,18 @@ been released yet.
 ### M12 Chart cycle automation, second block
 
 The second block: the other 49 sectionals, in groups. It is not finished.
-The comparison has been made ready for them, and two groups have their
+The comparison has been made ready for them, and three groups have their
 boundaries. The first, of five, is Charlotte, Cincinnati, Detroit, Atlanta
 and Jacksonville, and the owner accepted it on 2026-12-03. The second, of
 nine, is Halifax, Montreal, Lake Huron, Green Bay, Chicago, St. Louis,
 Memphis, New Orleans and Miami, and the owner accepted it on 2026-12-04.
 He said that day to push both groups, which puts fourteen charts into the
-cycle on GitHub. 35 sectionals are still to come.
+cycle on GitHub. The third, of ten, is Omaha, Kansas City, Wichita,
+Dallas-Ft Worth, Houston, San Antonio, Brownsville, Cheyenne, Twin Cities
+and Billings. It is measured and compared with GDAL: nine of its charts
+pass every check, and Kansas City fails one by one pixel. The group waits
+for the owner's review and for his word on that pixel. It is not pushed.
+25 sectionals are still to come.
 
 Added
 
@@ -50,6 +55,22 @@ Added
   print that stands in the blank paper, an inset's black line of two to
   eight pixels, a panel that lies turned, a frame line that slants, and a
   border line along a part of the body.
+- A boundary for each of the Omaha, Kansas City, Wichita, Dallas-Ft Worth,
+  Houston, San Antonio, Brownsville, Cheyenne, Twin Cities and Billings
+  sectionals, measured on 2026-12-04 on the files of edition 99. Each has a
+  west limit on its border line. Eight have a south limit on theirs. Twin
+  Cities and Billings have none: their bodies end at a black frame line, and
+  a second cut-out takes away all that lies south of it. Each has a cut-out
+  for the blank paper along the north and east edges, but for Brownsville's,
+  which is on the north edge only. Each has a `served` and a `sheet` line as
+  well, so `vigeo charts` lists thirty charts now, and the cycle takes
+  thirty.
+- 151 places measured on the ten sheets of the third group: 75 that must be
+  gone and 76 that must be there.
+- `docs/cropping.md` says what the third group added to the measuring: a
+  frame line along the south, which has its paper under it where a frame
+  line along the top has it above, and a band that lies over the tint's
+  edge, which is cut straight across by hand over a stretch named for it.
 
 Changed
 
@@ -135,17 +156,62 @@ Verified
   jobs and the publishing job were skipped, and nothing was published.
   Neither run started at the set hour, 10:17 UTC. No run started on
   2026-12-03. `docs/chart-cycle.md` has the run numbers.
+- CI passed on GitHub on commit 7f37ac2, on 2026-12-04, the push that
+  brought the fourteen charts of the first two groups to GitHub: all eight
+  jobs, with a comparison for each chart of the sample set and for the pair
+  (run 47443003238).
+- Each of nine of the ten new charts passes the comparison in the edition in
+  effect, which is edition 99: positions within 7.1e-10 of a chart pixel,
+  the same tiles as GDAL's, no differing pixel at full detail, every place
+  gone or there as measured, and 156 to 187 MB of memory. The numbers for
+  each are in `docs/chart-cycle.md`.
+- Kansas City does not pass. One pixel of 339,738,624 at full detail differs
+  from GDAL's, and the check allows none. The pixel's center lies 1.2e-12 of
+  a pixel from the line between two rows of the sheet, and viGeo takes the
+  sheet pixel on one side of that line and GDAL the one on the other. At
+  zoom 11 the pixel averaged from it differs by 4, where 1 is allowed. The
+  other 20 checks pass, the position check among them, at 2.7e-10 of a chart
+  pixel. Nothing was changed for it. `docs/chart-cycle.md` has the facts.
+- Measuring the fourteen sheets of the first two groups again with the
+  changed scripts gives the limits, cut-outs and places that the owner
+  accepted, with no character changed.
+- The cuts of the eight sheets from Omaha to Cheyenne were looked at in
+  pictures of their north and east sides, strip by strip, with the cut drawn
+  over it. Each of the 26 stretches where the cut steps out by 10 pixels or
+  more was looked at in a picture of its own, and so was each of the 18
+  straight cuts after it was made. The south and west cuts of these sheets
+  lie on border lines, and were not looked at: only the numbers say
+  something about them. The cuts of Twin Cities and Billings were looked at
+  in the same way on the north and east, and along the whole frame line in
+  the south, strip by strip, with close-ups at five places along the line
+  and at both of its ends.
+- The Washington sample passes with the thirty charts in the list, and its
+  snapshot is unchanged.
+- The cycle's own scripts ran on the Mac for the ten. The manifest script
+  found the set incomplete and wrote no manifest, because Kansas City has no
+  tiles: the script keeps none for a chart that fails. The 29 tile files
+  that are there are 7,849,751,557 bytes together.
 
 Not checked
 
-- CI, which runs after a push.
+- CI for the commits of the third group, which runs after a push.
 - The cycle on GitHub with twenty charts. The run on the schedule after
   the push will find fourteen charts new, tile all twenty and publish a
   second set for the cycle of 10/29/2026, which is to be named
   `charts-2026-10-29-2`. No second set within a cycle has been made yet.
+- The third group on GitHub. It is not pushed: nine of its charts pass and
+  Kansas City fails one check, and the owner has not reviewed it. If it is
+  pushed with every chart passing, the run on the schedule after the push
+  will find ten charts new, tile all thirty and publish a whole set. No run
+  on GitHub has had more than six charts so far.
+- What to do about Kansas City's one pixel. That the two programs round its
+  position to different sides of the line between two pixels is inferred,
+  and was not checked in the arithmetic of either. How often a chart has
+  such a pixel is not known: the other twenty-nine charts of the list have
+  none at full detail, each in the edition it was compared in.
 - The sample set's other five charts and the merged pair were not compared
   again. Nothing that they read has changed but the chart list, which has
-  fourteen more entries.
+  twenty-four more entries.
 - The schedule of four runs a day. No run has started on it yet, and
   whether GitHub keeps these hours better than it kept the one is not
   known.

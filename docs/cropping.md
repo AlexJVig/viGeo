@@ -206,7 +206,8 @@ The other five charts of the sample set have a boundary as well.
 
 ### The sectionals beyond the sample set
 
-The other sectionals get their boundaries in groups. The first group is
+The other sectionals get their boundaries in groups, the first of five
+sheets, the second of nine and the third of ten. The first group is
 Charlotte, Cincinnati, Detroit, Atlanta and Jacksonville, each measured on
 its file of edition 99. All five are built like Washington: a west and a
 south limit on the border lines, and cut-outs for what else the sheet has
@@ -424,6 +425,183 @@ four lines.
 The sides along a cut stray from a line that is straight on the sheet by
 less than 0.09 of a pixel. [chart-cycle.md](chart-cycle.md) has what the
 comparison with GDAL gave for the nine.
+
+### The third group
+
+The third group is Omaha, Kansas City, Wichita, Dallas-Ft Worth, Houston,
+San Antonio, Brownsville, Cheyenne, Twin Cities and Billings, each measured
+on its file of edition 99 with the same scripts. Eight are built like the
+first group: a west and a south limit on the border lines, and cut-outs for
+the blank paper on the other two sides. Twin Cities and Billings have no
+south border line. Their bodies end at a frame line.
+
+Eight sheets have a west and a south border line and two have a west one
+only, which makes eighteen lines. On them 50 to 72 of the 80 points count.
+The line's middle lies within 0.57 of a pixel of the value at the median on
+all eighteen. At single points it lies up to 2.94 pixels off, on Kansas
+City's west line, and the rule looks no farther than three.
+
+The group had cases the first two did not, and the rules grew by this much:
+
+- **A frame line along the south.** Twin Cities and Billings are printed
+  past their last ticked parallel, on 44°30'N, down to a straight black
+  line, which is the top line of the sheet's three scale bars. A parallel
+  curves on the sheet and this line does not, so the strip of chart between
+  them is 34 or 35 pixels high in the middle of the sheet and 212 to 244 at
+  its ends. The body runs down the line's middle, as at a frame line along
+  the north, and the chart has a west limit and no south one: a limit on
+  44°30'N would cut that strip away. The west border line meets the frame
+  line on 44°25'N and is measured from there up. This frame line has its
+  paper under it, where a frame line along the north has it above. So in
+  each column, in a window of rows named by hand, the first run of dark
+  pixels, one to four thick, with paper under it, is taken for the line.
+  Twin Cities' line lies on rows 12132 and 12133 of the file and does not
+  slant. Billings's slants: fitted as a straight line it rises from row
+  12117 at its west end to row 12109 at its east end, and of its 15,703
+  columns, 14,161 have the line's middle within three quarters of a pixel
+  of the fitted line. The cut follows the fitted line there, as on Miami. A
+  second cut-out takes away all that lies south of the line, of 76 corners
+  on each sheet.
+- **A band over the tint's edge.** A band, a hatch or a line of the chart
+  may lie over the tint's edge and run on across the blank paper beyond it,
+  with no paper between it and the tint. The rule for bands learns a band's
+  color on lines where paper lies between the band and the tint. The rule
+  for print in the blank paper wants 8 pixels of paper in a row after the
+  print. Neither finds such a band, so it was not passed over, and the cut
+  stepped out around it toward the sheet's edge. A stretch like that is
+  named by hand, by its first and last column or row, and the cut runs
+  straight across it, from the depth of the blank paper at the line before
+  the stretch to the depth at the line after it, rounded to a whole pixel.
+  Before that the first and last line are moved outward, each to the first
+  line whose depth lies within 2 pixels of the depth 40 lines farther out,
+  and then by 3 lines more.
+
+Every stretch where the cut lies 10 pixels or more nearer the sheet's edge
+than on the lines 40 to each side, up to 400 lines wide, was looked at in a
+picture of the stretch, enlarged. On the eight sheets from Omaha to Cheyenne
+there are 26: Kansas City 8, Wichita 7, Dallas-Ft Worth 4 and Houston 7.
+Omaha, San Antonio, Brownsville and Cheyenne have none. Eight of the 26 are
+the chart's own ground reaching out, such as the top of a lake or a patch of
+darker land with an outline. They stay as measured. The other 18 are a band,
+a hatch, a line or a symbol over the tint's edge, and are cut straight:
+three on Kansas City, seven on Wichita, four on Dallas-Ft Worth and four on
+Houston. They are 40 to 195 lines wide. Against the straight line the cut
+had stepped out by up to 42 pixels. Wichita's are the deepest: on columns
+9235 to 9314 the cut had stepped out by 42 pixels, to where the blank paper
+is 14 pixels deep, against 56 on both sides. Houston's first stretch,
+columns 4069 to 4118, was set by hand, since the rule alone gave ends that
+differ by 18 pixels. On Twin Cities the same search found one more, 428
+columns wide, next to the white band, where the chart's own ground lies
+nearer the edge. It stays as measured. Billings has none. 16 more stretches
+on the four sheets, with steps of 5 to 9 pixels, were looked at in the same
+way, and are left as measured.
+
+The first two groups' fourteen entries come out the same with both
+additions, with no character changed. The fourteen sheets were looked
+through in the same way. The search found 12 stretches, on five charts:
+Halifax 1, Montreal 7, Lake Huron 2, Chicago 1 and Memphis 1. Five are the
+chart's own ground reaching out, one is lines of the chart that run up past
+the edge, and one is a mix. Four on Montreal and one on Lake Huron are of
+the band kind: the cut steps out by 10 to 13 pixels around a band over the
+tint's edge. They are left as they were accepted.
+
+The ten charts:
+
+- **Omaha sectional.** Limits on 101°W and 40°N. On the north the tint stops
+  short of the edge by 1 to 7 pixels on most columns and by 12 at most, and
+  on about one column in seven it is printed to the first row. On the east
+  it is printed to the last column on about nine rows in ten. The other rows
+  end in white pixels, 1 to 4 of them on most. A white box behind a label,
+  near 44°21'N, reaches 38 pixels in over 25 rows, and the cut steps in
+  around it. One cut-out of 218 corners.
+- **Kansas City sectional.** Limits on 97°W and 36°N. The tint stops short
+  of the edge on nearly the whole of both sides. On the north it does so by
+  7 to 9 pixels at the west end and by more toward the east, 36 to 38 at the
+  east end, but for three short places where it comes within 6 pixels of the
+  edge. On the east it does so by 3 to 5 pixels at the north end, and by 16
+  to 20 from about the middle of the side to the south end. Bands and lines
+  of the chart run on across the blank paper and go with it. Three stretches
+  are cut straight: two on the north, 31 to 36 pixels deep, and one on the
+  east, 13 to 14 pixels deep. One cut-out of 249 corners.
+- **Wichita sectional.** Limits on 104°W and 36°N. On the north the tint
+  stops short along the whole side: by 26 to 28 pixels at the west end, by
+  60 to 62 near the middle and by 58 to 60 at the east end. On the east it
+  stops short by 38 to 40 pixels at the north end, by less and less down to
+  38°40'N, by 0 to 3 from there to 37°29'N, by 3 to 33 from there to
+  36°21'N, and by 0 to 2 from there to the south end. Bands and lines of the
+  chart run on across the blank paper and go with it. Seven stretches are
+  cut straight: six on the north, 38 to 59 pixels deep, and one on the east,
+  11 pixels deep. One cut-out of 244 corners.
+- **Dallas-Ft Worth sectional.** Limits on 102°W and 32°N. On the north the
+  tint stops short by 7 pixels at most, and on about one column in two it is
+  printed to the first row. On the east it stops short by 21 to 34 pixels
+  along the whole side. The last 14 columns of the file are white. On about
+  three rows in five a strip of very pale gray, 5 to 20 pixels wide and with
+  faint shapes in it, lies between that white and the tint. It goes with the
+  blank paper. Four stretches are cut straight, all on the east, 24 to 33
+  pixels deep. One cut-out of 225 corners.
+- **Houston sectional.** Limits on 97°W and 28°N. On the north the tint
+  stops short by 19 to 23 pixels on most of the side. At two places, 228 and
+  98 columns wide, it comes within 2 pixels of the edge. On the east it
+  comes within 2 pixels of the edge on most rows down to 29°11'N. Below that
+  it stops short by 3 pixels at first, by more and more to 19, and by 15 to
+  19 on most of the rest. Four stretches are cut straight: three on the
+  north, 20 to 21 pixels deep, and one on the east, 18 pixels deep. One
+  cut-out of 198 corners.
+- **San Antonio sectional.** Limits on 103°W and 28°N. On the north the tint
+  stops short by 2 to 3 pixels at the west end, by 0 to 1 for 339 columns
+  after that, then by 4 to 5 and by 6 to 7 toward the east. Near 98°12'W a
+  white box reaches 57 pixels in, and the cut steps in around it. On the
+  east the tint stops short along the whole side: by 41 to 43 pixels at the
+  north end, by 57 to 59 between 28°41'N and 28°22'N, and by 32 to 35 at the
+  south end. From 28°27'N south it ends at a black line with ticks, which
+  slants a little against the file's columns. The cut-out runs along that
+  line, three pixels inside the tint's edge. One cut-out of 152 corners.
+- **Brownsville sectional.** Limits on 103°W and 24°N. Mexico, in the west
+  and south, is printed in gray and is kept. On the north the tint stops
+  short by 3 to 4 pixels on most columns and by 10 at most, and on about one
+  column in nineteen it is printed to the first row. The east is printed to
+  the last column but for 48 rows, which end in up to 22 white pixels and
+  are left as they are. One cut-out of 111 corners, on the north side only.
+- **Cheyenne sectional.** Limits on 109°W and 40°N. The tint stops short of
+  the edge by a few pixels only. On the north it does so by 1 to 3 pixels
+  along most of the side and by 7 to 9 for about 60 columns near 108°16'W,
+  and from 100°57'W to the east end it is printed to the first row. On the
+  east it does so by 0 to 2 pixels along the whole side. One cut-out of 125
+  corners.
+- **Twin Cities sectional.** A west limit on 101°W, and no south limit: the
+  body ends at a frame line, as told above. The part outside U.S. airspace,
+  in the north-east, is printed in gray with limited information, as a note
+  on the chart says, and is kept. On the north the tint stops short along
+  the whole side, by 6 to 27 pixels. Near 95°33'W a white band about 38
+  pixels wide comes down from the edge and on through the chart. The cut-out
+  goes in 48 to 50 pixels along it, and the rest of the band stays. On the
+  east the tint stops short by 1 pixel on most rows, by 6 or fewer on 19
+  rows in 20, and by 27 at most. Bands and lines of the chart that run on
+  across the blank paper go with it. Two cut-outs: 171 corners on the north
+  and east, and 76 south of the frame line.
+- **Billings sectional.** A west limit on 109°W, and no south limit: the
+  body ends at a frame line, as told above. A strip along the north side,
+  north of the boundary line printed on 49°N, is Canada, so labeled on the
+  chart. It is printed in gray with limited information, as a note on the
+  chart says, and is kept. On the north the tint stops short by 5 to 7
+  pixels along nearly the whole side, but for 113 columns near the
+  north-east corner, from 100°22'W to 100°18'W, where it comes within 2. On
+  the east it stops short by 1 to 8 pixels, and on about one row in ten it
+  is printed to the last column. Bands and lines of the chart that run on
+  across the blank paper go with it. Two cut-outs: 186 corners on the north
+  and east, and 76 south of the frame line.
+
+The places for the boundary check are taken by the same scripts. The ten
+sheets have 151 of them, 75 that must be gone and 76 that must be there, in
+`crates/cli/tests/reference/places.txt`. On Twin Cities and Billings the
+places by the south lie on the two sides of the frame line: one just south
+of it, which must be gone, and one just north of it, which must be there.
+Cutting the 18 stretches straight changed none of the places.
+
+The sides along a cut stray from a line that is straight on the sheet by
+less than 0.09 of a pixel. [chart-cycle.md](chart-cycle.md) has what the
+comparison with GDAL gave for the ten.
 
 ### Long sides in pieces
 
