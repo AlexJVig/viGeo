@@ -735,3 +735,278 @@ kept -100.28171 48.98108 the chart inside the east edge
 kept -100.64456 44.41567 the chart inside the east edge, farther along
 kept -100.28454 48.82564 the chart's third column from the east edge, where it is printed to the edge
 kept -104.72899 46.79533 the middle of the chart's body
+
+chart Great Falls SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's west border line and outside the middle of the frame
+# line along its bottom. The one in the scale bars is 45 pixels south of the
+# frame line's middle. The four on blank paper are halfway between the edge
+# of the file and the edge of the chart's tint.
+gone -117.67669 46.64421 the legend
+gone -112.81760 44.47029 the scale bars below the chart
+gone -117.00166 46.69994 the margin west of the border line
+gone -112.81755 44.48631 the margin south of the frame line
+gone -116.48202 49.04138 the blank paper along the north edge
+gone -108.34356 49.00532 the blank paper along the north edge, farther along
+gone -108.27284 48.97472 the blank paper along the east edge
+gone -108.63203 44.46750 the blank paper along the east edge, farther along
+# Three chart pixels inside the west border line and inside the frame line's
+# middle, ten inside the line where the blank paper is cut away, the chart's
+# third row where it is printed to the edge of the sheet, and the middle of
+# the body. The four places in the stretches named by hand each lie between
+# the cut and where the cut would have run, at least three chart pixels from
+# each.
+kept -116.99834 46.70006 the chart east of the west border line
+kept -112.81755 44.48860 the chart north of the frame line
+kept -116.48152 49.03361 the chart inside the north edge
+kept -108.34405 48.99964 the chart inside the north edge, farther along
+kept -108.28406 48.97515 the chart inside the east edge
+kept -108.63974 44.46779 the chart inside the east edge, farther along
+kept -108.77979 49.02059 the chart's third row, where it is printed to the sheet's edge
+kept -116.35397 49.04525 the gray ground at the north edge, in the first stretch named by hand
+kept -114.93386 49.07519 the gray ground at the north edge, in the second stretch named by hand
+kept -114.04706 49.08382 the gray ground at the north edge, in the third stretch named by hand
+kept -108.33578 49.00180 the gray strip at the north edge, in the fourth stretch named by hand
+kept -112.72863 46.79253 the middle of the chart's body
+
+chart Seattle SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's west border line and outside the middle of the frame
+# line along its bottom. The one in the scale bars is 45 pixels south of the
+# frame line's middle. The four on blank paper are halfway between the edge
+# of the file and the edge of the chart's tint.
+gone -125.67364 46.65855 the legend
+gone -120.82048 44.46880 the scale bars below the chart
+gone -125.00166 46.69994 the margin west of the border line
+gone -120.82043 44.48482 the margin south of the frame line
+gone -124.98953 49.02948 the blank paper along the north edge
+gone -116.79710 49.02212 the blank paper along the north edge, farther along
+gone -116.27131 48.97656 the blank paper along the east edge
+gone -116.62488 44.59005 the blank paper along the east edge, farther along
+# Three chart pixels inside the west border line and inside the frame line's
+# middle, ten inside the line where the blank paper is cut away, the chart's
+# third row and third column from the edge where it is printed to the edge
+# of the sheet, and the middle of the body.
+kept -124.99834 46.70006 the chart east of the west border line
+kept -120.82042 44.48711 the chart north of the frame line
+kept -124.98906 49.02303 the chart inside the north edge
+kept -116.79763 49.01530 the chart inside the north edge, farther along
+kept -116.28110 48.97693 the chart inside the east edge
+kept -116.63447 44.59041 the chart inside the east edge, farther along
+kept -120.43271 49.09222 the chart's third row, where it is printed to the sheet's edge
+kept -116.46496 46.64710 the chart's third column from the east edge, where it is printed to the edge
+kept -120.72866 46.79274 the middle of the chart's body
+
+chart Klamath Falls SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The three on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint.
+gone -125.48495 42.15520 the legend
+gone -121.37161 39.94123 the notes and scale bars below the chart
+gone -125.00154 42.19994 the margin west of the border line
+gone -120.80000 39.99886 the margin south of the border line
+gone -124.99056 44.53990 the blank paper along the north edge
+gone -116.66427 43.99923 the blank paper along the east edge
+gone -116.93691 40.00706 the blank paper along the east edge, farther along
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, the chart's third row where it is printed to the
+# edge of the sheet, and the middle of the body.
+kept -124.99846 42.20006 the chart east of the west border line
+kept -120.80000 40.00114 the chart north of the south border line
+kept -124.99014 44.53362 the chart inside the north edge
+kept -116.67219 43.99953 the chart inside the east edge
+kept -116.94408 40.00733 the chart inside the east edge, farther along
+kept -119.27307 44.59642 the chart's third row, where it is printed to the sheet's edge
+kept -120.89293 42.30429 the middle of the chart's body
+
+chart San Francisco SEC
+# Measured on edition 99. The three margin points are three chart pixels
+# outside the body's two border lines and outside the middle of the frame
+# line along its top.
+gone -125.40259 38.22429 the legend
+gone -121.76848 35.96595 the notes and scale bars below the chart
+gone -125.00145 38.29996 the margin west of the border line
+gone -121.30000 35.99885 the margin south of the border line
+gone -121.78962 40.45035 the tables above the chart
+gone -121.29335 40.26332 the margin north of the frame line
+# Three chart pixels inside each border line and inside the frame line's
+# middle, the chart's third column from the edge where it is printed to the
+# edge of the sheet, and the middle of the body.
+kept -124.99855 38.30004 the chart east of the west border line
+kept -121.30000 36.00115 the chart north of the south border line
+kept -121.29336 40.26104 the chart south of the frame line
+kept -117.75655 38.10398 the chart's third column from the east edge, where it is printed to the edge
+kept -121.37320 38.13302 the middle of the chart's body
+
+chart Los Angeles SEC
+# Measured on edition 99. The three margin points are three chart pixels
+# outside the body's two border lines and outside the middle of the frame
+# line along its top. The two on blank paper are halfway between the edge of
+# the file and the edge of the chart's tint. The points on the panels'
+# frames are on their black lines.
+gone -122.13928 34.25656 the legend
+gone -118.45280 31.97886 the notes and scale bars below the chart
+gone -122.00137 33.89996 the margin west of the border line
+gone -118.30000 31.99886 the margin south of the border line
+gone -118.45201 36.41081 the tables above the chart
+gone -118.29124 36.15028 the margin north of the frame line
+gone -114.54403 35.97170 the blank paper along the east edge
+gone -114.65469 33.90817 the blank paper along the east edge, farther along
+gone -121.93930 35.40902 the middle of the Legend panel
+gone -121.58702 35.15891 the east side of the Legend panel's frame
+gone -121.76804 34.23798 the south side of the Legend panel's frame
+gone -121.55375 34.24382 the south-east corner of the Legend panel's frame
+gone -121.12754 32.76585 the middle of the Basin panel
+gone -121.07506 33.55460 the north side of the Basin panel's frame
+gone -120.09553 32.78505 the east side of the Basin panel's frame
+gone -120.11093 33.57101 the north-east corner of the Basin panel's frame
+# Three chart pixels inside each border line and inside the frame line's
+# middle, ten inside the line where the blank paper is cut away, thirteen
+# chart pixels outside each side of the panels' frames, which is seven
+# beyond the cut-outs, and the middle of the body. The two places in the
+# stretches named by hand each lie between the cut and where the cut would
+# have run, at least three chart pixels from each.
+kept -121.99863 33.90004 the chart east of the west border line
+kept -118.30000 32.00114 the chart north of the south border line
+kept -118.29125 36.14799 the chart south of the frame line
+kept -114.55366 35.97202 the chart inside the east edge
+kept -114.67505 33.90883 the chart inside the east edge, farther along
+kept -121.58005 35.15909 the chart east of the Legend panel
+kept -121.76780 34.23225 the chart south of the Legend panel
+kept -121.07524 33.56033 the chart north of the Basin panel
+kept -120.08876 32.78514 the chart east of the Basin panel
+kept -114.59117 35.07604 the yellow of a city at the east edge, in the first stretch named by hand
+kept -114.66339 33.80070 the light green ground at the east edge, in the second stretch named by hand
+kept -118.31112 34.07369 the middle of the chart's body
+
+chart Las Vegas SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's west border line and outside the middle of the frame
+# line along its bottom. The one below the frame line, beside the degree
+# numbers, is 45 pixels south of the frame line's middle.
+gone -118.69368 37.70826 the legend
+gone -114.45702 35.61745 the margin below the frame line, beside the degree numbers
+gone -118.00144 37.79996 the margin west of the border line
+gone -114.45702 35.63349 the margin south of the frame line
+# Three chart pixels inside the west border line and inside the frame line's
+# middle, the chart's third row and third column from the edge where it is
+# printed to the edge of the sheet, and the middle of the body.
+kept -117.99856 37.80004 the chart east of the west border line
+kept -114.45701 35.63578 the chart north of the frame line
+kept -114.34907 40.11967 the chart's third row, where it is printed to the sheet's edge
+kept -110.81112 37.82475 the chart's third column from the east edge, where it is printed to the edge
+kept -114.40484 37.87952 the middle of the chart's body
+
+chart Salt Lake City SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines.
+gone -117.47894 42.15688 the legend
+gone -113.36272 39.94545 the notes and scale bars below the chart
+gone -117.00154 42.19994 the margin west of the border line
+gone -112.80000 39.99886 the margin south of the border line
+# Three chart pixels inside each border line, the chart's third row and
+# third column from the edge where it is printed to the edge of the sheet,
+# and the middle of the body.
+kept -116.99846 42.20006 the chart east of the west border line
+kept -112.80000 40.00114 the chart north of the south border line
+kept -112.80847 44.60367 the chart's third row, where it is printed to the sheet's edge
+kept -108.78161 42.26067 the chart's third column from the east edge, where it is printed to the edge
+kept -112.88998 42.30153 the middle of the chart's body
+
+chart Denver SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's west border line and outside the middle of the frame
+# line along its bottom. The one below the frame line, beside the degree
+# numbers, is 45 pixels south of the frame line's middle. The four on blank
+# paper are halfway between the edge of the file and the edge of the chart's
+# tint.
+gone -111.40655 37.70145 the legend
+gone -107.47259 35.61859 the margin below the frame line, beside the degree numbers
+gone -111.00144 37.79996 the margin west of the border line
+gone -107.47258 35.63464 the margin south of the frame line
+gone -110.55808 40.08565 the blank paper along the north edge
+gone -104.75733 40.09534 the blank paper along the north edge, farther along
+gone -103.75600 39.24632 the blank paper along the east edge
+gone -103.92679 35.59011 the blank paper along the east edge, farther along
+# Three chart pixels inside the west border line and inside the frame line's
+# middle, ten inside the line where the blank paper is cut away, the chart's
+# third row where it is printed to the edge of the sheet, and the middle of
+# the body.
+kept -110.99856 37.80004 the chart east of the west border line
+kept -107.47258 35.63693 the chart north of the frame line
+kept -110.55775 40.07766 the chart inside the north edge
+kept -104.75754 40.08982 the chart inside the north edge, farther along
+kept -103.76727 39.24665 the chart inside the east edge
+kept -103.93614 35.59039 the chart inside the east edge, farther along
+kept -104.19058 40.08143 the chart's third row, where it is printed to the sheet's edge
+kept -107.40987 37.88251 the middle of the chart's body
+
+chart Albuquerque SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint.
+gone -109.54020 33.86822 the legend
+gone -105.97196 31.79262 the notes and scale bars below the chart
+gone -109.00138 34.09996 the margin west of the border line
+gone -105.40000 31.99886 the margin south of the border line
+gone -108.99134 36.23265 the blank paper along the north edge
+gone -101.79951 36.22489 the blank paper along the north edge, farther along
+gone -101.77222 36.19881 the blank paper along the east edge
+gone -101.94577 32.48836 the blank paper along the east edge, farther along
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, and the middle of the body.
+kept -108.99862 34.10004 the chart east of the west border line
+kept -105.40000 32.00114 the chart north of the south border line
+kept -108.99086 36.22159 the chart inside the north edge
+kept -101.79992 36.21631 the chart inside the north edge, farther along
+kept -101.78541 36.19922 the chart inside the east edge
+kept -101.96151 32.48886 the chart inside the east edge, farther along
+kept -105.43137 34.14283 the middle of the chart's body
+
+chart Phoenix SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's west border line and outside the middle of the frame
+# line along its top. The four on blank paper are halfway between the edge
+# of the file and the edge of the chart's tint.
+gone -116.50255 33.58370 the legend
+gone -116.00137 33.59996 the margin west of the border line
+gone -112.93083 35.87277 the tables above the chart
+gone -112.39150 35.74838 the margin north of the frame line
+gone -108.74011 35.67490 the blank paper along the east edge
+gone -108.86587 33.01840 the blank paper along the east edge, farther along
+gone -115.07183 31.28647 the blank paper along the south edge
+gone -108.97483 31.25778 the blank paper along the south edge, farther along
+# Three chart pixels inside the west border line and inside the frame line's
+# middle, ten inside the line where the blank paper is cut away, and the
+# middle of the body.
+kept -115.99863 33.60004 the chart east of the west border line
+kept -112.39151 35.74609 the chart south of the frame line
+kept -108.74900 35.67518 the chart inside the east edge
+kept -108.87696 33.01876 the chart inside the east edge, farther along
+kept -115.07226 31.30076 the chart inside the south edge
+kept -108.97424 31.27167 the chart inside the south edge, farther along
+kept -112.41738 33.52474 the middle of the chart's body
+
+chart El Paso SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint.
+gone -109.38926 29.88596 the legend
+gone -106.15139 27.78780 the notes and scale bars below the chart
+gone -109.00132 30.09997 the margin west of the border line
+gone -105.70000 27.99885 the margin south of the border line
+gone -107.00695 32.26851 the blank paper along the north edge
+gone -102.61978 32.22995 the blank paper along the north edge, farther along
+gone -102.45867 31.86901 the blank paper along the east edge
+gone -102.57089 28.39889 the blank paper along the east edge, farther along
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, the chart's third row where it is printed to the
+# edge of the sheet, and the middle of the body.
+kept -108.99868 30.10003 the chart east of the west border line
+kept -105.70000 28.00115 the chart north of the south border line
+kept -107.00690 32.26298 the chart inside the north edge
+kept -102.61999 32.22366 the chart inside the north edge, farther along
+kept -102.46872 31.86926 the chart inside the east edge
+kept -102.57716 28.39905 the chart inside the east edge, farther along
+kept -105.48984 32.27022 the chart's third row, where it is printed to the sheet's edge
+kept -105.75683 30.13789 the middle of the chart's body

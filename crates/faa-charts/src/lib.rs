@@ -443,7 +443,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 30);
+        assert_eq!(charts().len(), 41);
     }
 
     #[test]
@@ -530,6 +530,43 @@ mod tests {
     }
 
     #[test]
+    fn the_built_in_list_has_the_fourth_group_of_sectionals() {
+        // Built like the third group: a border line in the west and, but
+        // for five, in the south, and cut-outs for what lies beyond the
+        // chart. Great Falls, Seattle, Las Vegas and Denver have no border
+        // line in the south: their bodies end at a black frame line, and a
+        // cut-out takes away all that lies south of it. Phoenix has none
+        // either: its body runs down to a straight edge of the tint, and a
+        // cut-out takes the blank paper there. San Francisco, Los Angeles
+        // and Phoenix have a frame line along the north, which a cut-out
+        // follows. Las Vegas is printed to the sheet's edge in the north
+        // and east, so it has the cut-out in the south only, and Salt Lake
+        // City is printed to the edge on both sides and has none. Los
+        // Angeles has two more, for its legend and an inset.
+        for (name, west, south, cutouts) in [
+            ("Great Falls SEC", -117.0, None, 2),
+            ("Seattle SEC", -125.0, None, 2),
+            ("Klamath Falls SEC", -125.0, Some(40.0), 1),
+            ("San Francisco SEC", -125.0, Some(36.0), 1),
+            ("Los Angeles SEC", -122.0, Some(32.0), 3),
+            ("Las Vegas SEC", -118.0, None, 1),
+            ("Salt Lake City SEC", -117.0, Some(40.0), 0),
+            ("Denver SEC", -111.0, None, 2),
+            ("Albuquerque SEC", -109.0, Some(32.0), 1),
+            ("Phoenix SEC", -116.0, None, 2),
+            ("El Paso SEC", -109.0, Some(28.0), 1),
+        ] {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = chart.boundary;
+            assert_eq!(boundary.west, Some(west), "{name}");
+            assert_eq!(boundary.south, south, "{name}");
+            assert_eq!((boundary.east, boundary.north), (None, None), "{name}");
+            assert!(boundary.body.is_none(), "{name}");
+            assert_eq!(boundary.cutouts.len(), cutouts, "{name}");
+        }
+    }
+
+    #[test]
     fn every_built_in_chart_says_where_the_faa_serves_it() {
         let short_names: Vec<String> = charts()
             .iter()
@@ -572,7 +609,18 @@ mod tests {
                 "brownsville",
                 "cheyenne",
                 "twin-cities",
-                "billings"
+                "billings",
+                "great-falls",
+                "seattle",
+                "klamath-falls",
+                "san-francisco",
+                "los-angeles",
+                "las-vegas",
+                "salt-lake-city",
+                "denver",
+                "albuquerque",
+                "phoenix",
+                "el-paso"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
