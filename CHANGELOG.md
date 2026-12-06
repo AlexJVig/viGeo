@@ -496,8 +496,37 @@ Verified
   forty-one. On GitHub itself the numbers repeat: the fourteen charts that
   did not change have the same `pixels` and `positions` lines in the second
   set and in the third. The tile files are the same bytes, so the
-  difference lies on GDAL's side or in the comparing. Which of the two was
-  not looked into. Every chart passes on both.
+  difference lies on GDAL's side or in the comparing. It was looked into on
+  the Mac the same day (see the next bullet). Every chart passes on both.
+- The difference was looked into on the Mac on 2026-12-05, with two charts:
+  the Baltimore-Washington terminal area chart (edition 6) and the
+  Washington sectional (edition 99). GDAL's pinned image holds a build for
+  Arm, which the Mac runs, and one for x86-64, which GitHub runs. The owner
+  allowed the download of the x86-64 build (40 MB) that day. It was taken
+  by its digest and run emulated, and the tag still names the Arm build. No
+  file of the repo was changed: `scripts/compare.sh` ran as it is. All four
+  runs passed, and each chart's tile file from viGeo was the same bytes in
+  both of its runs.
+  - Pixels that differ from GDAL's, and the farthest position, in chart
+    pixels. Terminal area chart, Arm build: 684,492 of 254,672,896 in 211
+    tiles, 3.080e-10. x86-64 build: 685,687 in 211 tiles, 2.836e-10.
+    Washington, Arm: 869,918 of 449,970,176 in 292 tiles, 2.601e-10.
+    x86-64: 869,916 in 292 tiles, 2.473e-10. The Arm runs give the Mac's
+    lines in the manifest, and the x86-64 runs give GitHub's `pixels`
+    lines. The `pixels` line goes with GDAL's build, not with the machine.
+  - GDAL's tiles of the two builds differ in 66 tile files (terminal area
+    chart, 2,881 pixels) and 56 (Washington, 293 pixels), none at the
+    highest zoom, each by 1. In the pixels whose four pixels above are the
+    same in both builds (1,873 and 228), every color value that differs is
+    a mean ending in one half that one build takes up and the other down.
+  - GDAL's reference positions differ between its builds in their last
+    digits. The largest difference seen is 1.0e-10 of a chart pixel.
+    viGeo's own positions differ between macOS and Linux on Arm at 220 of
+    1,452 positions and 288 of 1,728. The largest seen is 6.9e-11. `vigeo
+    tile` wrote the same bytes on both for three charts, Kansas City's tie
+    among them.
+  - Washington's `positions` line on GitHub, 2.074e-10 at -8640000
+    4260000, is not accounted for.
 
 Not checked
 
@@ -521,10 +550,12 @@ Not checked
   often a chart has one is not known. Not looked at: the arithmetic inside
   GDAL. Not tried: whether GDAL's reference can be given the projection's
   parameters to all their digits.
-- The comparison's numbers on the two machines. In the manifest of the third
-  set, the `pixels` and `positions` lines differ from the Mac's for 39 of
-  the 41 charts, though viGeo's tile files are the same bytes. Why was not
-  looked into. Every chart passes on both.
+- The comparison's numbers on the two machines. Washington's `positions`
+  line on GitHub is not accounted for: GDAL's x86-64 build on a real x86-64
+  processor may print another last digit than it does emulated, or viGeo's
+  positions may have other bits on x86-64 Linux. A run on GitHub's own
+  machines would tell the two apart. Not looked at: the other 39 charts
+  with GDAL's x86-64 build, and a real x86-64 machine other than GitHub's.
 - The schedule of four runs a day. Two runs have started on it, on
   2026-12-05: at 13:19 UTC, 3 hours 2 minutes after the 10:17 UTC hour, and
   at 22:42 UTC, 25 minutes after the 22:17 UTC hour. None started near

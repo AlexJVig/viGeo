@@ -899,6 +899,44 @@ The workflow file parses as YAML. `shellcheck` and `actionlint` are not
 installed on the Mac and were not run. The tests above are of the Mac. The
 job ran on GitHub the same day, on its good path only: see "On GitHub".
 
+### The comparison with GDAL's other build
+
+The comparison's numbers that differ between the Mac and GitHub (see "On
+GitHub") were looked into on the Mac on 2026-12-05. GDAL's pinned image
+holds a build for Arm, which the Mac runs, and a build for x86-64, which
+GitHub runs. Two charts were run with each: the Baltimore-Washington
+terminal area chart and the Washington sectional. The x86-64 build was
+taken by its digest and run emulated on the Mac, with the owner's go for
+the download of 40 MB. No file of the repo was changed: `scripts/compare.sh`
+ran as it is. All four runs passed.
+
+| Chart | GDAL's build | `pixels`: differ from GDAL's | `positions`: the farthest from GDAL's |
+|---|---|---|---|
+| Baltimore-Washington terminal area chart | Arm | 684,492 of 254,672,896, in 211 tiles | 3.080e-10 of a chart pixel, at -8520000 4664000 |
+| Baltimore-Washington terminal area chart | x86-64 | 685,687 of 254,672,896, in 211 tiles | 2.836e-10, at -8488000 4792000 |
+| Washington | Arm | 869,918 of 449,970,176, in 292 tiles | 2.601e-10, at -8180000 4320000 |
+| Washington | x86-64 | 869,916 of 449,970,176, in 292 tiles | 2.473e-10, at -8040000 4320000 |
+
+What it showed, in short:
+
+- The `pixels` line goes with GDAL's build. The x86-64 build, run on the
+  Mac, gives GitHub's count for both charts, and the Arm build gives the
+  Mac's.
+- GDAL's two builds differ only below the highest zoom, by 1, at means
+  ending in one half that one build takes up and the other down.
+- GDAL's reference positions differ between its two builds in their last
+  digits. The largest difference seen is 1.0e-10 of a chart pixel.
+- viGeo's own positions have other last bits on Linux than on macOS. The
+  largest difference seen is 6.9e-11 of a chart pixel.
+- viGeo's tiles are the same bytes on macOS and on Linux for three charts,
+  the Kansas City tie included.
+- One line is not accounted for: Washington's `positions` line on GitHub,
+  2.074e-10 at -8640000 4260000. None of the four combinations tried on the
+  Mac gives it.
+
+The detail is in [comparison.md](comparison.md), under "GDAL's two builds,
+and viGeo on two platforms".
+
 ## On GitHub
 
 The runs by hand below had the first six charts, and so had the two runs on
@@ -1173,10 +1211,11 @@ not fetched for it. The manifest was.
   charts, `charts-2026-10-29-2` with thirty and `charts-2026-10-29-3` with
   forty-one.
 
-**The comparison's numbers on the two machines.** This was seen for the
-first time, and is told as it was seen. viGeo's tile files are the same
-bytes on GitHub and on the Mac. But the comparison's own numbers in the
-manifest are not the same.
+**The comparison's numbers on the two machines.** viGeo's tile files are
+the same bytes on GitHub and on the Mac. But the comparison's own numbers
+in the manifest are not the same. For the Washington sample's `pixels` line
+this has been known since M7: see [comparison.md](comparison.md). Here it
+showed for 39 of the 41 charts, and for the `positions` line too.
 
 - The `pixels` line, which counts the pixels below full detail that differ
   from GDAL's, differs for 39 of the 41 charts. The difference is from 2
@@ -1194,7 +1233,8 @@ manifest are not the same.
   in the third.
 
 The tile files are the same bytes on both machines, so the difference lies
-on GDAL's side or in the comparing. Which of the two was not looked into.
+on GDAL's side or in the comparing. It was looked into on the Mac on the
+same day: see "The comparison with GDAL's other build" under "Tried here".
 Every chart passes on both.
 
 ## Not checked yet
@@ -1232,10 +1272,13 @@ Every chart passes on both.
   often a chart has one is not known. Not looked at: the arithmetic inside
   GDAL. Not tried: whether GDAL's reference can be given the projection's
   parameters to all their digits.
-- **The comparison's numbers on the two machines.** In the manifest of the
-  third set, the `pixels` and `positions` lines differ from the Mac's for 39
-  of the 41 charts, though viGeo's tile files are the same bytes: see "On
-  GitHub". Why was not looked into. Every chart passes on both.
+- **The comparison's numbers on the two machines.** Washington's
+  `positions` line on GitHub is not accounted for: GDAL's x86-64 build on a
+  real x86-64 processor may print another last digit than it does emulated,
+  or viGeo's positions may have other bits on x86-64 Linux. A run on
+  GitHub's own machines would tell the two apart. Not looked at: the other
+  39 charts with GDAL's x86-64 build, and a real x86-64 machine other than
+  GitHub's.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
