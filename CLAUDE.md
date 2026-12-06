@@ -288,6 +288,12 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   of disk, and fourteen sectionals are still to come. A set of thirty,
   8.13 GB, was published all at once that morning, by the first run on the
   schedule of four a day, as `charts-2026-10-29-2`.
+- GDAL's other build, allowed by the owner on 2026-12-05 for one check:
+  the pinned image's build for x86-64, a download of 40 MB, is on the Mac
+  beside the Arm build. It was taken by its digest, so the tag still names
+  the Arm build there and the scripts run as before. It was run emulated,
+  to see why the comparison's numbers differ between the Mac and GitHub
+  (`docs/comparison.md`). Ask again before any other download.
 
 ## Commands
 
