@@ -443,7 +443,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 41);
+        assert_eq!(charts().len(), 54);
     }
 
     #[test]
@@ -567,6 +567,45 @@ mod tests {
     }
 
     #[test]
+    fn the_built_in_list_has_the_fifth_group_of_sectionals() {
+        // Built like the fourth group: a border line in the west and, but
+        // for three, in the south, and cut-outs for what lies beyond the
+        // chart. Four west limits lie on a half degree and not on a whole
+        // one: 171 30 W for Cape Lisburne and Nome, 151 30 W for Anchorage
+        // and 152 30 W for Seward. Bethel, Seward and Cold Bay have no
+        // border line in the south: their bodies end at a black frame
+        // line, and a cut-out takes away all that lies south of it. Each
+        // chart has a cut-out for the blank paper along its north and east
+        // sides, but Nome and Dawson, whose north side is left as it is,
+        // have it along the east side only. Nome has one more cut-out, for
+        // a panel, Juneau three, for an inset and two panels, Ketchikan and
+        // Kodiak one each, and Dutch Harbor two, for insets.
+        for (name, west, south, cutouts) in [
+            ("Cape Lisburne SEC", -171.5, Some(68.0), 1),
+            ("Nome SEC", -171.5, Some(64.0), 2),
+            ("Fairbanks SEC", -158.0, Some(64.0), 1),
+            ("Dawson SEC", -145.0, Some(64.0), 1),
+            ("Bethel SEC", -173.0, None, 2),
+            ("McGrath SEC", -162.0, Some(60.0), 1),
+            ("Anchorage SEC", -151.5, Some(60.0), 1),
+            ("Seward SEC", -152.5, None, 2),
+            ("Juneau SEC", -141.0, Some(56.0), 4),
+            ("Ketchikan SEC", -139.0, Some(52.0), 2),
+            ("Kodiak SEC", -162.0, Some(56.0), 2),
+            ("Cold Bay SEC", -164.0, None, 2),
+            ("Dutch Harbor SEC", -173.0, Some(52.0), 3),
+        ] {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = chart.boundary;
+            assert_eq!(boundary.west, Some(west), "{name}");
+            assert_eq!(boundary.south, south, "{name}");
+            assert_eq!((boundary.east, boundary.north), (None, None), "{name}");
+            assert!(boundary.body.is_none(), "{name}");
+            assert_eq!(boundary.cutouts.len(), cutouts, "{name}");
+        }
+    }
+
+    #[test]
     fn every_built_in_chart_says_where_the_faa_serves_it() {
         let short_names: Vec<String> = charts()
             .iter()
@@ -620,7 +659,20 @@ mod tests {
                 "denver",
                 "albuquerque",
                 "phoenix",
-                "el-paso"
+                "el-paso",
+                "cape-lisburne",
+                "nome",
+                "fairbanks",
+                "dawson",
+                "bethel",
+                "mcgrath",
+                "anchorage",
+                "seward",
+                "juneau",
+                "ketchikan",
+                "kodiak",
+                "cold-bay",
+                "dutch-harbor"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();

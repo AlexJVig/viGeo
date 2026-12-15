@@ -1010,3 +1010,432 @@ kept -102.46872 31.86926 the chart inside the east edge
 kept -102.57716 28.39905 the chart inside the east edge, farther along
 kept -105.48984 32.27022 the chart's third row, where it is printed to the sheet's edge
 kept -105.75683 30.13789 the middle of the chart's body
+
+chart Cape Lisburne SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint.
+gone -172.82357 69.78692 the legend
+gone -165.08449 67.82367 the margin below the chart
+gone -171.50331 69.99988 the margin west of the border line
+gone -163.20008 67.99886 the margin south of the border line
+gone -171.47771 72.18009 the blank paper along the north edge
+gone -161.20612 72.26079 the blank paper along the north edge, farther along
+gone -154.95141 72.02546 the blank paper along the east edge
+gone -156.65404 68.04994 the blank paper along the east edge, farther along
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, and the middle of the body.
+kept -171.49669 70.00012 the chart east of the west border line
+kept -163.19992 68.00114 the chart north of the south border line
+kept -171.47549 72.17388 the chart inside the north edge
+kept -161.20737 72.25418 the chart inside the north edge, farther along
+kept -154.97382 72.02656 the chart inside the east edge
+kept -156.67720 68.05108 the chart inside the east edge, farther along
+kept -163.67717 70.14904 the middle of the chart's body
+
+chart Nome SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The two on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint. The points
+# on the panel's frame are on its black line, two chart pixels in from its
+# outer edge.
+gone -172.11511 65.80160 the legend
+gone -165.06673 63.82887 the margin below the chart
+gone -171.50278 65.99988 the margin west of the border line
+gone -164.10003 63.99886 the margin south of the border line
+gone -156.66239 68.07672 the blank paper along the east edge
+gone -157.87863 64.00920 the blank paper along the east edge, farther along
+gone -170.23085 67.62391 the middle of the Lavrentiya/Providenyia panel
+gone -171.27188 67.59897 the west side of the Lavrentiya/Providenyia panel's frame
+gone -170.36207 68.17283 the north side of the Lavrentiya/Providenyia panel's frame
+gone -169.19174 67.65576 the east side of the Lavrentiya/Providenyia panel's frame
+gone -170.10565 67.07508 the south side of the Lavrentiya/Providenyia panel's frame
+gone -171.42306 68.13340 the north-west corner of the Lavrentiya/Providenyia panel's frame
+gone -169.29773 68.20546 the north-east corner of the Lavrentiya/Providenyia panel's frame
+gone -169.09058 67.10589 the south-east corner of the Lavrentiya/Providenyia panel's frame
+gone -171.12035 67.03767 the south-west corner of the Lavrentiya/Providenyia panel's frame
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, the chart's third row where it is printed to the
+# edge of the sheet, thirteen chart pixels outside each side of the panel's
+# frame, which is seven beyond the cut-out, and the middle of the body.
+kept -171.49722 66.00012 the chart east of the west border line
+kept -164.09997 64.00114 the chart north of the south border line
+kept -156.68759 68.07795 the chart inside the east edge
+kept -157.89882 64.01018 the chart inside the east edge, farther along
+kept -164.05825 68.30629 the chart's third row, where it is printed to the sheet's edge
+kept -171.28673 67.59837 the chart west of the Lavrentiya/Providenyia panel
+kept -170.36346 68.17851 the chart north of the Lavrentiya/Providenyia panel
+kept -169.17680 67.65617 the chart east of the Lavrentiya/Providenyia panel
+kept -170.10439 67.06940 the chart south of the Lavrentiya/Providenyia panel
+kept -164.39932 66.15371 the middle of the chart's body
+
+chart Fairbanks SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint.
+gone -158.90340 65.80136 the legend
+gone -152.09961 63.82799 the margin below the chart
+gone -158.00278 65.99988 the margin west of the border line
+gone -150.80003 63.99886 the margin south of the border line
+gone -157.98118 68.18252 the blank paper along the north edge
+gone -148.34276 68.27653 the blank paper along the north edge, farther along
+gone -143.75064 68.02639 the blank paper along the east edge
+gone -144.90021 64.00757 the blank paper along the east edge, farther along
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, and the middle of the body.
+kept -157.99722 66.00012 the chart east of the west border line
+kept -150.79997 64.00114 the chart north of the south border line
+kept -157.97888 68.17440 the chart inside the north edge
+kept -148.34423 68.26591 the chart inside the north edge, farther along
+kept -143.77983 68.02777 the chart inside the east edge
+kept -144.92255 64.00862 the chart inside the east edge, farther along
+kept -151.16907 66.15559 the middle of the chart's body
+
+chart Dawson SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The two on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint.
+gone -145.87846 65.78925 the legend
+gone -139.08369 63.81933 the margin below the chart
+gone -145.00278 65.99988 the margin west of the border line
+gone -137.90003 63.99886 the margin south of the border line
+gone -130.73728 68.11042 the blank paper along the east edge
+gone -131.90609 64.00718 the blank paper along the east edge, farther along
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, the chart's third row where it is printed to the
+# edge of the sheet, and the middle of the body.
+kept -144.99722 66.00012 the chart east of the west border line
+kept -137.89997 64.00114 the chart north of the south border line
+kept -130.77061 68.11199 the chart inside the east edge
+kept -131.92499 64.00807 the chart inside the east edge, farther along
+kept -137.84758 68.30042 the chart's third row, where it is printed to the sheet's edge
+kept -138.17478 66.15064 the middle of the chart's body
+
+chart Bethel SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's west border line and outside the middle of the frame
+# line along its bottom. The one in the scale bars is 45 pixels south of the
+# frame line's middle. The four on blank paper are halfway between the edge
+# of the file and the edge of the chart's tint.
+gone -173.62688 61.83028 the legend
+gone -167.14850 59.68293 the scale bars below the chart
+gone -173.00240 61.79991 the margin west of the border line
+gone -167.14833 59.69891 the margin south of the frame line
+gone -172.98327 64.18441 the blank paper along the north edge
+gone -160.85641 64.13690 the blank paper along the north edge, farther along
+gone -160.46805 63.51504 the blank paper along the east edge
+gone -161.11147 60.52748 the blank paper along the east edge, farther along
+# Three chart pixels inside the west border line and inside the frame line's
+# middle, ten inside the line where the blank paper is cut away, the chart's
+# third column from the edge where it is printed to the edge of the sheet,
+# and the middle of the body.
+kept -172.99760 61.80009 the chart east of the west border line
+kept -167.14831 59.70119 the chart north of the frame line
+kept -172.98139 64.17458 the chart inside the north edge
+kept -160.85889 64.12615 the chart inside the north edge, farther along
+kept -160.48453 63.51582 the chart inside the east edge
+kept -161.12261 60.52801 the chart inside the east edge, farther along
+kept -160.68800 62.54972 the chart's third column from the east edge, where it is printed to the edge
+kept -166.91588 61.99526 the middle of the chart's body
+
+chart McGrath SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint.
+gone -162.81523 61.80666 the legend
+gone -157.02998 59.80023 the margin below the chart
+gone -162.00242 61.99991 the margin west of the border line
+gone -155.90003 59.99886 the margin south of the border line
+gone -160.70605 64.21750 the blank paper along the north edge
+gone -159.05032 64.25090 the blank paper along the north edge, farther along
+gone -149.94653 63.88854 the blank paper along the east edge
+gone -150.23048 62.63863 the blank paper along the east edge, farther along
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, the chart's third row and third column from the
+# edge where it is printed to the edge of the sheet, and the middle of the
+# body.
+kept -161.99758 62.00009 the chart east of the west border line
+kept -155.89997 60.00114 the chart north of the south border line
+kept -160.70528 64.21182 the chart inside the north edge
+kept -159.04990 64.24540 the chart inside the north edge, farther along
+kept -149.95894 63.88911 the chart inside the east edge
+kept -150.24239 62.63918 the chart inside the east edge, farther along
+kept -154.16789 64.24331 the chart's third row, where it is printed to the sheet's edge
+kept -150.50734 61.31406 the chart's third column from the east edge, where it is printed to the edge
+kept -156.17310 62.13576 the middle of the chart's body
+
+chart Anchorage SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint.
+gone -152.36740 61.81123 the legend
+gone -146.56024 59.79746 the margin below the chart
+gone -151.50243 62.09991 the margin west of the border line
+gone -145.40003 59.99886 the margin south of the border line
+gone -149.32320 64.24240 the blank paper along the north edge
+gone -139.42634 64.12231 the blank paper along the north edge, farther along
+gone -139.42031 63.90754 the blank paper along the east edge
+gone -140.22715 60.00732 the blank paper along the east edge, farther along
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, the chart's third column from the edge where it
+# is printed to the edge of the sheet, and the middle of the body.
+kept -151.49757 62.10009 the chart east of the west border line
+kept -145.39997 60.00114 the chart north of the south border line
+kept -149.32115 64.22271 the chart inside the north edge
+kept -139.42914 64.11062 the chart inside the north edge, farther along
+kept -139.45329 63.90906 the chart inside the east edge
+kept -140.24568 60.00818 the chart inside the east edge, farther along
+kept -139.91654 61.56993 the chart's third column from the east edge, where it is printed to the edge
+kept -145.65210 62.14517 the middle of the chart's body
+
+chart Seward SEC
+# Measured on edition 99. The four margin points are three chart pixels
+# outside the body's west border line, outside the middle of the frame line
+# along its bottom, outside the lower part of the line west of the step, and
+# outside the step's vertical line. The one in the scale bars is 45 pixels
+# south of the frame line's middle. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint.
+gone -153.19784 60.25144 the legend
+gone -146.46245 59.26105 the scale bars below the chart
+gone -152.50229 60.29990 the margin west of the border line
+gone -146.46233 59.27702 the margin south of the frame line
+gone -151.91553 59.13617 the margin south of the lower frame line, west of the step
+gone -151.33015 59.17650 the margin just east of the step's vertical line, under the first scale bar
+gone -152.47980 61.47505 the blank paper along the north edge
+gone -140.01501 61.43374 the blank paper along the north edge, farther along
+gone -140.00535 61.22020 the blank paper along the east edge
+gone -140.38819 59.26101 the blank paper along the east edge, farther along
+# Three chart pixels inside the west border line, inside the frame line's
+# middle, inside the lower part of the line west of the step and west of the
+# step's vertical line, one point halfway between the lower part and where
+# the upper part would run on west of the step, ten inside the line where
+# the blank paper is cut away, the chart's third row where it is printed to
+# the edge of the sheet, and the middle of the body.
+kept -152.49771 60.30010 the chart east of the west border line
+kept -146.46231 59.27931 the chart north of the frame line
+kept -151.91825 59.15390 the chart in the patch west of the step, between the lower line and the upper line's extension
+kept -151.91588 59.13844 the chart north of the lower frame line, west of the step
+kept -151.33458 59.17634 the chart just west of the step's vertical line
+kept -152.47835 61.46710 the chart inside the north edge
+kept -140.01646 61.42694 the chart inside the north edge, farther along
+kept -140.02614 61.22122 the chart inside the east edge
+kept -140.40113 59.26164 the chart inside the east edge, farther along
+kept -151.87939 61.50092 the chart's third row, where it is printed to the sheet's edge
+kept -146.34063 60.43792 the middle of the chart's body
+
+chart Juneau SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint. The points
+# on the frames of the insets and panels are on their black lines.
+gone -141.43169 57.79705 the legend
+gone -135.96642 55.79805 the margin below the chart
+gone -141.00215 58.09990 the margin west of the border line
+gone -135.40000 55.99886 the margin south of the border line
+gone -138.40049 60.25361 the blank paper along the north edge
+gone -129.91309 60.16116 the blank paper along the north edge, farther along
+gone -129.71010 60.12827 the blank paper along the east edge
+gone -130.36209 56.11235 the blank paper along the east edge, farther along
+gone -139.88727 58.33031 the middle of the Juneau inset
+gone -139.93227 58.67904 the north side of the Juneau inset's frame
+gone -139.84316 57.98160 the south side of the Juneau inset's frame
+gone -140.82705 58.29354 the west side of the Juneau inset's frame
+gone -138.94569 58.36004 the east side of the Juneau inset's frame
+gone -140.88150 58.64190 the north-west corner of the Juneau inset's frame
+gone -138.98118 58.70908 the north-east corner of the Juneau inset's frame
+gone -138.91091 58.01103 the south-east corner of the Juneau inset's frame
+gone -140.77367 57.94521 the south-west corner of the Juneau inset's frame
+gone -139.89320 58.96596 the middle of the Seward Glacier Area panel
+gone -140.94262 58.90549 the west side of the Seward Glacier Area panel's frame
+gone -139.94857 59.17867 the north side of the Seward Glacier Area panel's frame
+gone -138.84746 58.97838 the east side of the Seward Glacier Area panel's frame
+gone -139.88658 58.70505 the south side of the Seward Glacier Area panel's frame
+gone -140.98035 59.13842 the north-west corner of the Seward Glacier Area panel's frame
+gone -138.87086 59.21182 the north-east corner of the Seward Glacier Area panel's frame
+gone -138.82368 58.73773 the south-east corner of the Seward Glacier Area panel's frame
+gone -140.90425 58.66535 the south-west corner of the Seward Glacier Area panel's frame
+gone -139.06704 56.96168 the middle of the Juneau High Density Traffic Area panel
+gone -140.80934 56.89693 the west side of the Juneau High Density Traffic Area panel's frame
+gone -139.15235 57.79348 the north side of the Juneau High Density Traffic Area panel's frame
+gone -137.31966 57.00128 the east side of the Juneau High Density Traffic Area panel's frame
+gone -138.98558 56.13033 the south side of the Juneau High Density Traffic Area panel's frame
+gone -140.93381 57.72725 the north-west corner of the Juneau High Density Traffic Area panel's frame
+gone -137.36382 57.83403 the north-east corner of the Juneau High Density Traffic Area panel's frame
+gone -137.27749 56.16902 the south-east corner of the Juneau High Density Traffic Area panel's frame
+gone -140.69046 56.06701 the south-west corner of the Juneau High Density Traffic Area panel's frame
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, the chart's third row where it is printed to the
+# edge of the sheet, thirteen chart pixels outside each side of the frames,
+# which is seven beyond the cut-outs, and the middle of the body.
+kept -140.99785 58.10010 the chart east of the west border line
+kept -135.40000 56.00114 the chart north of the south border line
+kept -138.39999 60.24810 the chart inside the north edge
+kept -129.91564 60.14600 the chart inside the north edge, farther along
+kept -129.72149 60.12877 the chart inside the east edge
+kept -130.39970 56.11396 the chart inside the east edge, farther along
+kept -139.72566 60.21719 the chart's third row, where it is printed to the sheet's edge
+kept -139.93296 58.68436 the chart north of the Juneau inset
+kept -139.84250 57.97629 the chart south of the Juneau inset
+kept -140.83712 58.29311 the chart west of the Juneau inset
+kept -138.93557 58.36032 the chart east of the Juneau inset
+kept -140.95361 58.90501 the chart west of the Seward Glacier Area panel
+kept -139.94933 59.18437 the chart north of the Seward Glacier Area panel
+kept -138.83643 58.97867 the chart east of the Seward Glacier Area panel
+kept -139.88584 58.69936 the chart south of the Seward Glacier Area panel
+kept -140.81972 56.89646 the chart west of the Juneau High Density Traffic Area panel
+kept -139.15294 57.79918 the chart north of the Juneau High Density Traffic Area panel
+kept -137.30922 57.00144 the chart east of the Juneau High Density Traffic Area panel
+kept -138.98504 56.12465 the chart south of the Juneau High Density Traffic Area panel
+kept -135.52279 58.14251 the middle of the chart's body
+
+chart Ketchikan SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint. The points
+# on the inset's frame are on its black line.
+gone -139.57211 53.82200 the legend
+gone -134.83249 51.79730 the margin below the chart
+gone -139.00194 54.09993 the margin west of the border line
+gone -134.10001 51.99886 the margin south of the border line
+gone -134.75584 56.25352 the blank paper along the north edge
+gone -130.64278 56.19350 the blank paper along the north edge, farther along
+gone -129.25576 56.09455 the blank paper along the east edge
+gone -129.73431 52.00718 the blank paper along the east edge, farther along
+gone -136.41151 55.22639 the middle of the Ketchikan inset
+gone -136.44269 55.89274 the north side of the Ketchikan inset's frame
+gone -136.38131 54.55950 the south side of the Ketchikan inset's frame
+gone -137.26706 55.21064 the west side of the Ketchikan inset's frame
+gone -135.55542 55.23637 the east side of the Ketchikan inset's frame
+gone -137.31217 55.87675 the north-west corner of the Ketchikan inset's frame
+gone -135.57264 55.90288 the north-east corner of the Ketchikan inset's frame
+gone -135.53874 54.56934 the south-east corner of the Ketchikan inset's frame
+gone -137.22337 54.54399 the south-west corner of the Ketchikan inset's frame
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, the chart's third row where it is printed to the
+# edge of the sheet, thirteen chart pixels outside each side of the inset's
+# frame, which is seven beyond the cut-out, and the middle of the body.
+kept -138.99806 54.10007 the chart east of the west border line
+kept -134.09999 52.00114 the chart north of the south border line
+kept -134.75581 56.24802 the chart inside the north edge
+kept -130.64361 56.18478 the chart inside the north edge, farther along
+kept -129.27372 56.09527 the chart inside the east edge
+kept -129.75002 52.00782 the chart inside the east edge, farther along
+kept -136.88506 56.23160 the chart's third row, where it is printed to the sheet's edge
+kept -136.44294 55.89806 the chart north of the Ketchikan inset
+kept -136.38107 54.55418 the chart south of the Ketchikan inset
+kept -137.27636 55.21044 the chart west of the Ketchikan inset
+kept -135.54611 55.23645 the chart east of the Ketchikan inset
+kept -134.24686 54.12912 the middle of the chart's body
+
+chart Kodiak SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint. The points
+# on the panel's frame are on its black line, two chart pixels in from its
+# outer edge.
+gone -162.45356 57.81558 the legend
+gone -157.00679 55.80678 the margin below the chart
+gone -162.00215 58.09991 the margin west of the border line
+gone -156.30001 55.99886 the margin south of the border line
+gone -158.95410 60.26349 the blank paper along the north edge
+gone -150.75357 60.14647 the blank paper along the north edge, farther along
+gone -150.82916 59.44157 the blank paper along the east edge
+gone -151.37585 56.00721 the blank paper along the east edge, farther along
+gone -152.34295 56.26106 the middle of the Kodiak panel
+gone -153.24997 56.50011 the west side of the Kodiak panel's frame
+gone -152.27998 56.96741 the north side of the Kodiak panel's frame
+gone -151.40079 56.46639 the east side of the Kodiak panel's frame
+gone -153.20164 56.99795 the north-west corner of the Kodiak panel's frame
+gone -151.33860 56.92890 the north-east corner of the Kodiak panel's frame
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, thirteen chart pixels outside each of the three
+# sides of the panel's frame, which is seven beyond the cut-out, and the
+# middle of the body.
+kept -161.99785 58.10009 the chart east of the west border line
+kept -156.29999 56.00114 the chart north of the south border line
+kept -158.95371 60.25760 the chart inside the north edge
+kept -150.75461 60.14079 the chart inside the north edge, farther along
+kept -150.84515 59.44230 the chart inside the east edge
+kept -151.38768 56.00775 the chart inside the east edge, farther along
+kept -153.26026 56.50041 the chart west of the Kodiak panel
+kept -152.27928 56.97310 the chart north of the Kodiak panel
+kept -151.39053 56.46593 the chart east of the Kodiak panel
+kept -156.52636 58.14066 the middle of the chart's body
+
+chart Cold Bay SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's west border line and outside the middle of the frame
+# line along its bottom. The one in the scale bars is 45 pixels south of the
+# frame line's middle. The four on blank paper are halfway between the edge
+# of the file and the edge of the chart's tint.
+gone -164.59443 54.96365 the legend
+gone -159.18752 53.92367 the scale bars below the chart
+gone -164.00198 54.99993 the margin west of the border line
+gone -159.18740 53.93965 the margin south of the frame line
+gone -163.98772 56.17905 the blank paper along the north edge
+gone -154.79266 56.17167 the blank paper along the north edge, farther along
+gone -154.10318 56.01468 the blank paper along the east edge
+gone -154.37440 53.84252 the blank paper along the east edge, farther along
+# Three chart pixels inside the west border line and inside the frame line's
+# middle, ten inside the line where the blank paper is cut away, the chart's
+# third row where it is printed to the edge of the sheet, and the middle of
+# the body.
+kept -163.99802 55.00007 the chart east of the west border line
+kept -159.18738 53.94194 the chart north of the frame line
+kept -163.98706 56.17318 the chart inside the north edge
+kept -154.79330 56.16618 the chart inside the north edge, farther along
+kept -154.11535 56.01519 the chart inside the east edge
+kept -154.38371 53.84291 the chart inside the east edge, farther along
+kept -158.55215 56.25286 the chart's third row, where it is printed to the sheet's edge
+kept -159.11446 55.09939 the middle of the chart's body
+
+chart Dutch Harbor SEC
+# Measured on edition 99. The two margin points are three chart pixels
+# outside the body's border lines. The four on blank paper are halfway
+# between the edge of the file and the edge of the chart's tint. The points
+# on the insets' frames are on their black lines.
+gone -173.51238 53.80832 the legend
+gone -168.70327 51.78175 the margin below the chart
+gone -173.00194 54.09993 the margin west of the border line
+gone -168.00001 51.99886 the margin south of the border line
+gone -170.55276 56.23652 the blank paper along the north edge
+gone -163.23962 56.14741 the blank paper along the north edge, farther along
+gone -163.22082 55.10605 the blank paper along the east edge
+gone -163.58386 52.01045 the blank paper along the east edge, farther along
+gone -170.09847 55.41018 the middle of the Pribilof Islands inset
+gone -170.12600 56.11003 the north side of the Pribilof Islands inset's frame
+gone -170.07185 54.70973 the south side of the Pribilof Islands inset's frame
+gone -170.89154 55.39779 the west side of the Pribilof Islands inset's frame
+gone -169.30501 55.41765 the east side of the Pribilof Islands inset's frame
+gone -170.93272 56.09743 the north-west corner of the Pribilof Islands inset's frame
+gone -169.31888 56.11761 the north-east corner of the Pribilof Islands inset's frame
+gone -169.29160 54.71707 the south-east corner of the Pribilof Islands inset's frame
+gone -170.85173 54.69753 the south-west corner of the Pribilof Islands inset's frame
+gone -166.29675 55.49983 the middle of the Dutch Harbor inset
+gone -166.26373 56.10856 the north side of the Dutch Harbor inset's frame
+gone -166.32881 54.89062 the south side of the Dutch Harbor inset's frame
+gone -167.45336 55.51451 the west side of the Dutch Harbor inset's frame
+gone -165.14126 55.47471 the east side of the Dutch Harbor inset's frame
+gone -167.43767 56.12344 the north-west corner of the Dutch Harbor inset's frame
+gone -165.09097 56.08309 the north-east corner of the Dutch Harbor inset's frame
+gone -165.19009 54.86585 the south-east corner of the Dutch Harbor inset's frame
+gone -167.46859 54.90510 the south-west corner of the Dutch Harbor inset's frame
+# Three chart pixels inside each border line, ten inside the line where the
+# blank paper is cut away, thirteen chart pixels outside each side of the
+# insets' frames, which is seven beyond the cut-outs, and the middle of the
+# body.
+kept -172.99806 54.10007 the chart east of the west border line
+kept -167.99999 52.00114 the chart north of the south border line
+kept -170.55243 56.23007 the chart inside the north edge
+kept -163.24033 56.14192 the chart inside the north edge, farther along
+kept -163.23868 55.10679 the chart inside the east edge
+kept -163.59834 52.01105 the chart inside the east edge, farther along
+kept -170.12621 56.11534 the chart north of the Pribilof Islands inset
+kept -170.07165 54.70440 the chart south of the Pribilof Islands inset
+kept -170.90089 55.39762 the chart west of the Pribilof Islands inset
+kept -169.29565 55.41770 the chart east of the Pribilof Islands inset
+kept -166.26344 56.11387 the chart north of the Dutch Harbor inset
+kept -166.32908 54.88530 the chart south of the Dutch Harbor inset
+kept -167.46273 55.51458 the chart west of the Dutch Harbor inset
+kept -165.13190 55.47447 the chart east of the Dutch Harbor inset
+kept -168.16875 54.12905 the middle of the chart's body
