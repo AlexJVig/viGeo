@@ -18,9 +18,10 @@ main body, and cut it into PNG map tiles on all the machine's cores, from
 full detail down through the zoomed-out levels, packed into one PMTiles
 file. It can merge neighboring charts into one set of tiles. A chart cycle
 that fetches, tiles, compares and publishes each new edition is built and
-has a schedule of four runs a day on GitHub. A run on it made a set of tiles
-with all forty-one charts, on 2026-12-05: the release
-[`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3).
+has a schedule of four runs a day on GitHub. A run of the cycle, started by
+hand, made a set of tiles with all fifty-four charts, on 2026-12-15: the
+release
+[`charts-2026-10-29-4`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-4).
 [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
@@ -265,8 +266,9 @@ a release. The fifth script, `scripts/cycle-publish.sh`, puts the tile files
 into the release one at a time, and is for the workflow only. The workflow
 covers the charts that have a crop boundary: fifty-four since 2026-12-15,
 when the thirteen Alaska sectionals of the fifth group came into the list.
-It runs four times a day, and publishes when the FAA has a new edition in
-effect or a chart is new in the list. The first set, published by hand, is
+It is set to run four times a day, and GitHub has started one or two a day
+since 2026-12-06. It publishes when the FAA has a new edition in effect or a
+chart is new in the list. The first set, published by hand, is
 the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then. The first run on the schedule that
@@ -274,7 +276,10 @@ published, on 2026-12-05, made the release
 [`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
 with thirty charts. A second run that day made the release
 [`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
-with the forty-one charts of that day.
+with the forty-one charts of that day. A run started by hand on 2026-12-15
+made the release
+[`charts-2026-10-29-4`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-4),
+with the fifty-four charts there are now.
 [docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
 
 ## Comparing with GDAL
