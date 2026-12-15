@@ -277,6 +277,24 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   as print, and the cut runs straight down. Fifteen of the 22 had been
   accepted. The pixel and a half, the 30 lines and the 50 lines within
   which a side counts as reaching the border are Claude's choice.
+- The fifth group, accepted by the owner on 2026-12-15: Cape Lisburne, Nome,
+  Fairbanks, Dawson, Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan,
+  Kodiak, Cold Bay and Dutch Harbor, the Alaska sectionals. With it he
+  accepted what the group added to how a sheet is measured, which is in
+  `docs/cropping.md`. Where shading, lines or white ground are printed on
+  past the land's tint, the cut follows the line on which the tint itself
+  ends, and runs straight where no tint reaches that line, over stretches
+  named by hand. Where white ground with print reaches the sheet's edge and
+  there is no such line, nothing is cut. A patch of colored land or a city
+  area that reaches farther out is kept, and the cut steps around it.
+  Bethel, Seward and Cold Bay end at a frame line along the south, Seward's
+  with a step, and keep the legend items that are printed on the strip of
+  chart above it. The numbers in these rules are Claude's choice. One
+  sectional is left, the Western Aleutian Islands.
+- The east sides of Phoenix and El Paso, which he had accepted with the
+  fourth group, were measured again by the same rule, and he accepted the
+  change with the fifth group on 2026-12-15. Phoenix's yellow city area on
+  the east side stays.
 - The publishing job, changed by the owner's decision of 2026-12-05: it
   takes the tile files one at a time. It makes the draft first. Then, for
   each chart, it takes the chart's tile file from the run, holds it against

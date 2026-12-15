@@ -24,17 +24,17 @@ boundaries. All ten charts of the group pass every check on the Mac. The
 group, the tie rule and the two boundaries were pushed on 2026-12-04, and CI
 passed on that push. GitHub then had thirty charts. A run of the cycle on
 the schedule tiled and compared all thirty on 2026-12-05, and published them
-as the release `charts-2026-10-29-2`. The fourth, of eleven, is Great
-Falls, Seattle, Klamath Falls, San Francisco, Los Angeles, Las Vegas, Salt
-Lake City, Denver, Albuquerque, Phoenix and El Paso, measured on 2026-12-05.
-With it come nine more places cut straight, on seven sheets of
-the first four groups, and a change to the cut-outs of twenty-two charts, so
-that they keep within a pixel and a half of the measured cut at the ends of
-their sides. Fifteen of those twenty-two are boundaries that the owner had
-accepted. He accepted the fourth group and both changes on 2026-12-05, and
-they were pushed that day, at 19:32 UTC, when he said so. CI passed on that
-push. GitHub has forty-one charts now. A run of the cycle on the schedule
-at 22:42 UTC tiled and compared all forty-one, with the publishing job that
+as the release `charts-2026-10-29-2`. The fourth, of eleven, is Great Falls,
+Seattle, Klamath Falls, San Francisco, Los Angeles, Las Vegas, Salt Lake
+City, Denver, Albuquerque, Phoenix and El Paso, measured on 2026-12-05. With
+it come nine more places cut straight, on seven sheets of the first four
+groups, and a change to the cut-outs of twenty-two charts, so that they keep
+within a pixel and a half of the measured cut at the ends of their sides.
+Fifteen of those twenty-two are boundaries that the owner had accepted. He
+accepted the fourth group and both changes on 2026-12-05, and they were
+pushed that day, at 19:32 UTC, when he said so. CI passed on that push.
+GitHub then had forty-one charts. A run of the cycle on the schedule at
+22:42 UTC tiled and compared all forty-one, with the publishing job that
 takes one chart at a time, and published them as the release
 `charts-2026-10-29-3`. The fifth, of thirteen, is Cape Lisburne, Nome,
 Fairbanks, Dawson, Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan,
@@ -43,9 +43,9 @@ files of edition 99. With it come new east sides for the Phoenix and El Paso
 sectionals, which the owner accepted on 2026-12-05 with the fourth group:
 they were measured again on 2026-12-15, because pale gray shading that lies
 past the land's tint was kept as chart. All fifteen charts pass every check
-on the Mac. The group waits for the owner's review. Nothing of it is pushed,
-and GitHub still has forty-one charts. One sectional is still to come: the
-Western Aleutian Islands sectional waits.
+on the Mac. The owner accepted the group and the two new east sides on
+2026-12-15. When this was written nothing of it was pushed. One sectional is
+still to come: the Western Aleutian Islands sectional waits.
 
 Added
 
@@ -162,8 +162,8 @@ Added
   1085, the cut still follows a yellow city area. Phoenix's cut-out for the
   north and east has 127 corners, where it had 272, and El Paso's has 201,
   where it had 211. Four of Phoenix's places, along the east edge, are
-  others than before. The owner accepted both boundaries on 2026-12-05. The
-  new east sides wait for his review.
+  others than before. The owner accepted both boundaries on 2026-12-05. He
+  accepted the new east sides on 2026-12-15, with the fifth group.
 - `docs/cropping.md` says what the fifth group added to the measuring: the
   tint's own sharp edge where shading and white ground are printed past the
   land, white ground at the sheet's edge, a line carried on from the lines

@@ -7,23 +7,22 @@ compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
 It covers the charts viGeo has a crop boundary for, fifty-four so far.
-Forty-one of them have been on GitHub since 2026-12-05. The other thirteen,
-the Alaska sectionals of the fifth group, are in the list on this Mac. They
-wait for the owner's review, and nothing of them is pushed, so the cycle on
-GitHub still has forty-one charts. Its workflow has had a schedule since
-2026-12-02: one run a day, and four a day by the owner's decision of
-2026-12-04. The schedule of one a day started two runs, both on 2026-12-04,
-and neither published: they found nothing new. The first run on the schedule
-of four a day started at 13:19 UTC on 2026-12-05 and published the second
-set, as the release
+Forty-one of them have been in the cycle since 2026-12-05. The other
+thirteen, the Alaska sectionals of the fifth group, were accepted by the
+owner on 2026-12-15, and no published set has them yet. Its workflow has had
+a schedule since 2026-12-02: one run a day, and four a day by the owner's
+decision of 2026-12-04. The schedule of one a day started two runs, both on
+2026-12-04, and neither published: they found nothing new. The first run on
+the schedule of four a day started at 13:19 UTC on 2026-12-05 and published
+the second set, as the release
 [`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
 with thirty charts. The second started at 22:42 UTC the same day and
 published the third set, as the release
 [`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
-with all forty-one: see "On GitHub". Thirteen runs on the schedule have
-started since, from 2026-12-06 to 2026-12-14, and none made a release: see
-"On GitHub" too. The first set was published by hand on 2026-12-02, as the
-release
+with the forty-one charts of that day: see "On GitHub". Thirteen runs on the
+schedule have started since, from 2026-12-06 to 2026-12-14, and none made a
+release: see "On GitHub" too. The first set was published by hand on
+2026-12-02, as the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then.
 
@@ -1031,10 +1030,10 @@ disk that a runner guarantees, and the publishing job takes one tile file at
 a time, the largest 506 MB. Whether GitHub takes the artifacts of fifty-four
 charts, 15.31 GB, was not tried.
 
-The owner has not reviewed the group, and nothing of it is pushed. The cycle
-on GitHub still has forty-one charts. A push puts the thirteen into the
-cycle, and the next run on the schedule after it tiles and compares all
-fifty-four and publishes a whole new set.
+The owner accepted the group on 2026-12-15. When this was written it was not
+pushed, and the cycle on GitHub had forty-one charts. A push puts the
+thirteen into the cycle, and the next run on the schedule after it tiles and
+compares all fifty-four and publishes a whole new set.
 
 ## On GitHub
 

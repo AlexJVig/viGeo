@@ -990,16 +990,16 @@ The eleven charts:
   east side a yellow city area with a black outline reaches out, and the cut
   follows it, 15 and 16 pixels nearer the edge than on the rows beside it.
   The rest of the east side was measured again on 2026-12-15, as told for
-  the fifth group, and the new measuring waits for the owner's review. Two
-  cut-outs: 127 corners on the north of the frame line and the east, where
-  there had been 272, and 82 on the south.
+  the fifth group, and the owner accepted it that day. Two cut-outs: 127
+  corners on the north of the frame line and the east, where there had been
+  272, and 82 on the south.
 - **El Paso sectional.** Limits on 109°W and 28°N. Mexico, in the south and
   west, is printed in gray and is kept. On the north the tint stops short of
   the edge on 858 of 14,620 columns, up to 10 pixels deep. On the east it
   does so on 10,870 of 11,068 rows, up to 21 pixels deep. The east side was
-  measured again on 2026-12-15, as told for the fifth group, and the new
-  measuring waits for the owner's review. Before it the tint stopped short
-  on 10,811 rows. One cut-out of 201 corners, where there had been 211.
+  measured again on 2026-12-15, as told for the fifth group, and the owner
+  accepted it that day. Before it the tint stopped short on 10,811 rows. One
+  cut-out of 201 corners, where there had been 211.
 
 The places for the boundary check are taken by the same scripts. The eleven
 sheets have 170 of them, 85 that must be gone and 85 that must be there, in
@@ -1027,13 +1027,13 @@ less than 0.09 of a pixel.
 The fifth group is the thirteen Alaska sectionals: Cape Lisburne, Nome,
 Fairbanks, Dawson, Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan,
 Kodiak, Cold Bay and Dutch Harbor, each measured on its file of edition 99
-with the same scripts and the additions told below. The group waits for the
-owner's review. Ten are built like the first group: a west and a south limit
-on the border lines, and cut-outs for the blank paper on the other two sides
-and for what else the sheet has. Bethel, Seward and Cold Bay end at a frame
-line along the south, as Twin Cities, Billings, Great Falls, Seattle, Las
-Vegas and Denver do. Seward and Cold Bay are printed on sheets about half as
-high as the rest.
+with the same scripts and the additions told below. The owner accepted the
+group on 2026-12-15. Ten are built like the first group: a west and a south
+limit on the border lines, and cut-outs for the blank paper on the other two
+sides and for what else the sheet has. Bethel, Seward and Cold Bay end at a
+frame line along the south, as Twin Cities, Billings, Great Falls, Seattle,
+Las Vegas and Denver do. Seward and Cold Bay are printed on sheets about
+half as high as the rest.
 
 Thirteen sheets have a west border line and ten have a south one, which
 makes 23 lines. All are looked for at 80 points, and on them 43 to 76 points
@@ -1315,8 +1315,8 @@ The thirteen charts:
 **Phoenix and El Paso, measured again.** The boundaries of Phoenix and El
 Paso were accepted on 2026-12-05, with the fourth group. On 2026-12-15 their
 east sides were measured again, with the tint's own edge, in two stretches
-on Phoenix and one on El Paso, as told above. The new entries wait for the
-owner's review, as the group does. Their other sides did not change. On both
+on Phoenix and one on El Paso, as told above. The owner accepted the new
+entries that day, with the group. Their other sides did not change. On both
 east sides pale gray shading is printed on past the land's tint, and rules 1
 to 4 took it for chart.
 
