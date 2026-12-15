@@ -156,12 +156,12 @@ Added
 - The east sides of the Phoenix and El Paso sectionals, measured again on
   2026-12-15 with the tint's own edge, where pale gray shading is printed on
   past the land's tint. Phoenix has two stretches, rows 661 to 1045 and 1086
-  to 12042: they cut away 78,835 non-paper pixels that the rules before
-  kept, and keep 79 that those rules cut away. El Paso has one, rows 5600 to
-  6600: 8,971 cut away and none kept. Between Phoenix's stretches, rows 1046
-  to 1085, the cut still follows a yellow city area. Phoenix's cut-out for
-  the north and east has 127 corners, where it had 272, and El Paso's has
-  201, where it had 211. Four of Phoenix's places, along the east edge, are
+  to 12042: they cut away 78,690 non-paper pixels that the boundary before
+  kept, and keep 79 that it cut away. El Paso has one, rows 5600 to 6600:
+  8,971 cut away and none kept. Between Phoenix's stretches, rows 1046 to
+  1085, the cut still follows a yellow city area. Phoenix's cut-out for the
+  north and east has 127 corners, where it had 272, and El Paso's has 201,
+  where it had 211. Four of Phoenix's places, along the east edge, are
   others than before. The owner accepted both boundaries on 2026-12-05. The
   new east sides wait for his review.
 - `docs/cropping.md` says what the fifth group added to the measuring: the

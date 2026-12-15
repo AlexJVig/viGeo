@@ -1328,15 +1328,15 @@ run from depth 20.1 at row 661 to 22.7 at row 1045 and from 22.0 at row 1086
 to 21.9 at row 12042. The blank paper is now 16 to 23 pixels deep, 20 at the
 median. Of the 11,342 rows, 10,428 lie deeper than before, by 1 to 13 pixels
 and 8 at the median, 835 are as they were and 79 lie one pixel less deep. So
-78,835 non-paper pixels are cut away that rules 1 to 4 kept, and 79 are kept
-that they cut away. On rows 1046 to 1085, between the stretches, a yellow
-city area with a black outline reaches out to depth 7. Rules 1 to 4 hold
-there, as the fourth group had it, and the cut follows the area, with steps
-of 16 pixels at row 1046 and 15 at row 1086. After row 12042 a gray ground
-begins, with its own edge at depth 11 to 12, and rules 1 to 4 hold there,
-with a step of 9.9 pixels at row 12042. The cut-out on the north of the
-frame line and the east has 127 corners, where it had 272, and the one on
-the south, 82, is as it was.
+78,690 non-paper pixels are cut away that the boundary accepted before kept,
+and 79 are kept that it cut away. On rows 1046 to 1085, between the
+stretches, a yellow city area with a black outline reaches out to depth 7.
+Rules 1 to 4 hold there, as the fourth group had it, and the cut follows the
+area, with steps of 16 pixels at row 1046 and 15 at row 1086. After row
+12042 a gray ground begins, with its own edge at depth 11 to 12, and rules 1
+to 4 hold there, with a step of 9.9 pixels at row 12042. The cut-out on the
+north of the frame line and the east has 127 corners, where it had 272, and
+the one on the south, 82, is as it was.
 
 On El Paso the stretch is rows 5600 to 6600 of the east side, 1,001 rows,
 where pale cream and yellow land lies under a pale gray strip. The blank
