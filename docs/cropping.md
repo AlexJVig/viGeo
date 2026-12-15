@@ -207,13 +207,13 @@ The other five charts of the sample set have a boundary as well.
 ### The sectionals beyond the sample set
 
 The other sectionals get their boundaries in groups, the first of five
-sheets, the second of nine, the third of ten and the fourth of eleven. The
-first group is Charlotte, Cincinnati, Detroit, Atlanta and Jacksonville,
-each measured on its file of edition 99. All five are built like
-Washington: a west and a south limit on the border lines, and cut-outs for
-what else the sheet has on the other two sides. They were measured by
-scripts that read every pixel along a side. The scripts are not in the
-repo.
+sheets, the second of nine, the third of ten, the fourth of eleven and the
+fifth of thirteen. The first group is Charlotte, Cincinnati, Detroit,
+Atlanta and Jacksonville, each measured on its file of edition 99. All five
+are built like Washington: a west and a south limit on the border lines, and
+cut-outs for what else the sheet has on the other two sides. They were
+measured by scripts that read every pixel along a side. The scripts are not
+in the repo.
 
 **Paper, lines and tint.** A pixel is paper when none of its three color
 values is under 247: white, and the faint fringes around print. It is dark
@@ -841,8 +841,10 @@ it; on the north side of Twin Cities, columns 11788 to 12215, gray ground;
 on the east side of Los Angeles, rows 2433 to 2506, cream ground; rows 3878
 to 4021, a yellow city area that holds one of the named stretches; rows 6421
 to 6802, ground; and on the east side of Phoenix, rows 1046 to 1085, a
-yellow city area. The fourteenth, on the east side of Los Angeles, rows 7352
-to 7353, lies inside the stretch on rows 7345 to 7395, told above.
+yellow city area, which lies between the two stretches of that side that
+were measured again on 2026-12-15, as told for the fifth group. The
+fourteenth, on the east side of Los Angeles, rows 7352 to 7353, lies inside
+the stretch on rows 7345 to 7395, told above.
 
 Naming a stretch changes the cut-out beyond it. The cut-out is drawn again
 from the measurement, and its corners are set anew along the whole side, so
@@ -986,14 +988,18 @@ The eleven charts:
   south side on all 15,917 columns, 47 to 52 pixels deep. One stretch of the
   south side is cut straight, as told above. On rows 1046 to 1085 of the
   east side a yellow city area with a black outline reaches out, and the cut
-  follows it, 13 to 15 pixels nearer the edge than on the rows beside it.
-  Two cut-outs: 272 corners on the north of the frame line and the east, and
-  82 on the south.
+  follows it, 15 and 16 pixels nearer the edge than on the rows beside it.
+  The rest of the east side was measured again on 2026-12-15, as told for
+  the fifth group, and the new measuring waits for the owner's review. Two
+  cut-outs: 127 corners on the north of the frame line and the east, where
+  there had been 272, and 82 on the south.
 - **El Paso sectional.** Limits on 109°W and 28°N. Mexico, in the south and
   west, is printed in gray and is kept. On the north the tint stops short of
   the edge on 858 of 14,620 columns, up to 10 pixels deep. On the east it
-  does so on 10,811 of 11,068 rows, up to 21 pixels deep. One cut-out of 211
-  corners.
+  does so on 10,870 of 11,068 rows, up to 21 pixels deep. The east side was
+  measured again on 2026-12-15, as told for the fifth group, and the new
+  measuring waits for the owner's review. Before it the tint stopped short
+  on 10,811 rows. One cut-out of 201 corners, where there had been 211.
 
 The places for the boundary check are taken by the same scripts. The eleven
 sheets have 170 of them, 85 that must be gone and 85 that must be there, in
@@ -1015,6 +1021,389 @@ stretch, with distances of 4.5 and 5.5 pixels.
 
 The sides along a cut stray from a line that is straight on the sheet by
 less than 0.09 of a pixel.
+
+### The fifth group
+
+The fifth group is the thirteen Alaska sectionals: Cape Lisburne, Nome,
+Fairbanks, Dawson, Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan,
+Kodiak, Cold Bay and Dutch Harbor, each measured on its file of edition 99
+with the same scripts and the additions told below. The group waits for the
+owner's review. Ten are built like the first group: a west and a south limit
+on the border lines, and cut-outs for the blank paper on the other two sides
+and for what else the sheet has. Bethel, Seward and Cold Bay end at a frame
+line along the south, as Twin Cities, Billings, Great Falls, Seattle, Las
+Vegas and Denver do. Seward and Cold Bay are printed on sheets about half as
+high as the rest.
+
+Thirteen sheets have a west border line and ten have a south one, which
+makes 23 lines. All are looked for at 80 points, and on them 43 to 76 points
+count. On Bethel, Seward and Cold Bay the west line is measured from where
+the frame line meets it, up, as on Twin Cities and Billings. The line's
+middle lies within 0.80 of a pixel of the value at the median on all 23. The
+farthest is Bethel's west line, where the fourth group's farthest was 0.72.
+At single points it lies up to 2.95 pixels off, on Nome's south line, and
+the rule looks no farther than three.
+
+Four west limits lie on a half degree and not on a round value: Cape
+Lisburne's and Nome's on 171°30'W, Anchorage's on 151°30'W and Seward's on
+152°30'W. The middles of the four lines lie 0.16, 0.03, 0.29 and 0.19 of a
+pixel from the limit at the median. No west or south limit of the first four
+groups lies on a half degree.
+
+The group had cases the first four did not, and the rules grew by this much:
+
+- **White ground, and print past the land's tint.** On eight sheets shading
+  is printed on past the land's tint along parts of the north or the east
+  side, and on six of them, Anchorage, Seward, Juneau, Ketchikan, Kodiak and
+  Cold Bay, ground is printed in white, with shading and contour lines on
+  it. Rules 1 to 4 take that white ground for blank paper, and cut into the
+  chart, and they take the shading and the lines for chart, and keep them.
+  The rule that holds is the one accepted for the fourth group: the land's
+  tint is the edge, in whatever color the land is printed, and what lies
+  past it goes with the paper. What is new is how the tint's own edge is
+  found where rules 1 to 4 miss it. On each line of pixels, read inward from
+  the sheet's edge, a sharp edge is a light pixel, with all three values 228
+  or more, that has eight pixels of the land's tint right inside it. Tint
+  here is a pixel that is not light, not dark and not water, which is a
+  pixel whose blue is 18 or more above its red. Where gray shading is dark
+  right up to the land, a sharp edge is a gray pixel instead, one whose
+  largest value is at most 8 above its smallest, with eight pixels of
+  colored land right inside it. Only edges within a band of depths named by
+  hand count. A stretch of 125 lines or more is named by hand, by its first
+  and last column or row and by that band, and is cut into windows of about
+  250 lines. In each window the depth at which most lines have a sharp edge
+  within a pixel is found, and when 15 lines or more have, the window gives
+  a point, the mean line and the mean depth of those edges. A window without
+  such a pile is bridged. The edge is the straight line from point to point.
+  Before the first point and after the last it runs on from the two nearest
+  points when their slope is at most 0.006 of a pixel to a line, and level
+  when it is more. The cut runs three pixels inside the edge, with the depth
+  rounded to a whole pixel.
+
+- **How many, and how deep.** 18 stretches on 8 of the 13 sheets are
+  measured so: three each on Fairbanks and Nome, four on Seward, two each on
+  Anchorage, Ketchikan and Kodiak, and one each on Juneau and Cold Bay. They
+  are 125 to 7,331 lines long, and their lines lie 1 to 86 pixels from the
+  file's edge. Three more are on the east sides of Phoenix, two, and El
+  Paso, one, told below. Against rules 1 to 4 alone, the 18 stretches keep
+  113,890 non-paper pixels that those rules cut away, and cut away 208,429
+  that they kept.
+
+- **White ground that reaches the sheet's edge.** Where white ground with
+  print on it lies at the sheet's edge and no line of the tint runs through
+  it, there is no line to follow, and the cut takes nothing away. Four
+  places are named by hand so. On the north side of Seward, columns 2414 to
+  3040, print lies within 2 pixels of the edge on 142 of 627 columns. On the
+  north side of Juneau, columns 1948 to 5133, it does so on 1,950 of 3,186.
+  On the north side of Ketchikan, columns 15651 to 16015, it does so on 187
+  of 365. On the east side of Anchorage, rows 7001 to 7045, print on white
+  ground reaches the last column on every row, and the cut would have gone
+  in by 26 to 27 pixels. Together the four keep 51,524 non-paper pixels that
+  rules 1 to 4 cut away.
+
+- **A line carried on from the lines beside it.** In two places a band lies
+  at the land's edge, and the tint's sharp edge is not found there. On the
+  east side of Nome, rows 822 to 1021, a blue band lies over the land. The
+  line is fitted straight on the depths that rules 1 to 4 gave for the 302
+  rows before it, rows 520 to 821, and carried on over the 200 rows, from
+  depth 22.6 to 24.1. On the north side of Anchorage, columns 12020 to
+  12041, a gray band lies over blank paper at the edge, with paper above and
+  below it, and rules 1 to 4 take it for tint. The line is fitted on the 120
+  columns before it, columns 11900 to 12019, and carried on over the 22
+  columns, at depth 32.3 to 32.6. Both places are named by hand, by their
+  first and last line and by the lines the fit is made on.
+
+- **A patch of land printed farther out than its neighbors.** A patch of the
+  chart's own ground may reach out to the sheet's edge, or nearly, where the
+  land beside it does not. It is chart, no stretch is named across it, and
+  the cut follows it as measured, with a step at each side. Four places are
+  left so. On the north side of Fairbanks, columns 4418 to 4473, a patch of
+  green ground is printed to the first row, 17 pixels farther out than the
+  land beside it, and the cut steps from depth 17 to 0 and back. On the
+  north side of Anchorage, columns 12042 to 12116, a patch of cream ground
+  lies 20 to 21 pixels from the edge, against 32 on its west side. On the
+  east side of Nome, rows 1023 to 1054, green ground reaches to 2 pixels
+  from the file's edge, and on rows 1334 to 1425 to the edge itself. The
+  rule is the fourth group's, which keeps the land's tint in whatever color
+  the land is printed.
+
+- **Three frame lines along the south, one with a step.** Bethel, Seward and
+  Cold Bay are measured as told for the third group: a west limit and no
+  south limit, the body runs down the line's middle, and a second cut-out
+  takes away all that lies south of the line. Bethel's line lies on rows
+  12074 and 12075, with its middle on row 12075.0 and no slant, and of its
+  15,581 columns 15,522 have the line's middle within three quarters of a
+  pixel of the fitted line. Cold Bay's runs from row 6096.7 at column 1634
+  to row 6089.2 at column 16566, a slant of 7.44 pixels, and of its 14,936
+  columns 14,517 are within three quarters of a pixel of the fit. Seward's
+  has a step in it. West of the step the lower part lies on rows 6193 and
+  6194, with its middle on row 6194.0, from the west border line to column
+  3111, and 1,531 of its 1,535 columns are within three quarters of a pixel
+  of the fit. The step is a black line on columns 3153 and 3154, from row
+  6111 to row 6187. East of the step the upper part runs from row 6105.6 at
+  column 3198 to row 6090.7 at column 17869, a slant of 14.95 pixels, and of
+  its 14,688 columns 14,341 are within three quarters of a pixel of the fit.
+  The cut runs east along the lower part's middle, up the middle of the
+  step's line, column 3154.0, to the upper part at row 6105.7, and on east
+  along the upper part's fit. On each of the three the chart is printed past
+  its last ticked parallel, down to the line, and all of it is kept, with
+  the tint key, the caution boxes, the tables of frequencies and the notes
+  that are printed on the strips. Bethel's line lies 1,087 pixels below the
+  parallel on 60°N near its west end, 794 to 810 at the middle and 1,169
+  near its east end. Cold Bay's lies 373 below the parallel on 54°N near its
+  west end, 160 to 171 at the middle and 430 near its east end. Seward's
+  lower part lies 1,015 below the one on 59°30'N at its west end and 895 at
+  the step, and its upper part 801 at the step, 584 to 619 at the middle and
+  974 near its east end. The west border line meets the frame line on
+  59°35'N on Bethel, on 59°07'N on Seward and on 53°51'N on Cold Bay.
+
+- **Panels found by their frame.** Four panels are found by their frame:
+  Lavrentiya/Providenyia on Nome, Seward Glacier Area and Juneau High
+  Density Traffic Area on Juneau, and the panel in the south-east corner of
+  Kodiak. The black line is read as any dark run of 2 to 20 pixels, with
+  nothing asked of what lies beside it. On each side the outermost straight
+  line, with a slant of up to one pixel in a hundred, that has such a run on
+  21 or more of the 41 lines of pixels is taken, and fitted again to the
+  runs nearest to it. A side on the sheet's edge is not looked for. The
+  cut-out runs six pixels outside the line. The line is 12 pixels thick on
+  Nome's panel, 4 to 6 on Seward Glacier Area, 4 to 5 on the Traffic Area
+  and 3 to 4 on Kodiak's, and 27 to 41 of the 41 lines have a run on each
+  side. Three sides of Nome's panel slant by 1.1 to 1.5 pixels, the left
+  side of the Traffic Area by 4.5 pixels over 4,292 rows, and the east side
+  of Kodiak's panel by 17.8 pixels over 2,378 rows. Kodiak's panel runs to
+  the sheet's bottom edge, and its cut-out runs 66 pixels past it.
+
+- **Places cut straight, as in the third and fourth groups.** 27 places on 9
+  sheets are named by hand where a band, a hatch, a line, a symbol or
+  shading lies over the tint's edge and the cut would step out around it by
+  10 to 42 pixels. The cut runs straight across, from the depth before the
+  place to the depth after it. Each is told with its chart below.
+
+The numbers in these rules, such as the 228, the 250 lines and the 125
+lines, are of the same kind of choice as those above. The owner did not
+choose them.
+
+The thirteen charts:
+
+- **Cape Lisburne sectional.** Limits on 171°30'W and 68°N. A strip along
+  the north, in the east, is printed in gray and is kept. The tint stops
+  short of the edge along the whole of both sides, up to 9 pixels deep on
+  the north and 21 on the east. Three places on the east are cut straight,
+  on rows 2167 to 2205, 7206 to 7258 and 9007 to 9066: maroon dots and a
+  bar, and two blue bands. The cut had stepped out by 11 to 14 pixels. On
+  rows 9450 to 9505 a blue band with a black ruler line lies over the edge,
+  and the edge lies at depth 11 to 16 against 17 on both sides. That step of
+  6 pixels is under the 10 at which a place is cut straight, and it stays.
+  One cut-out of 178 corners.
+- **Nome sectional.** Limits on 171°30'W and 64°N. The north side is printed
+  to the first row but for 19 of its 14,540 columns, and is left as it is.
+  On the east the tint stops short of the edge up to 24 pixels deep. Three
+  stretches are measured by the tint's own edge, on rows 0 to 430, 1428 to
+  2320 and 10300 to 10600, with the line at depth 23 to 24, 21 to 22 and 17.
+  Rows 822 to 1021 have a carried line, and rows 1023 to 1054 and 1334 to
+  1425 have patches of ground. Three places are cut straight, on rows 456 to
+  486, 1095 to 1139 and 2859 to 2949, where the cut had stepped out by 10 to
+  22 pixels. The panel in the north-west is found by its frame. Two
+  cut-outs: 139 corners on the east, and 36 round the panel.
+- **Fairbanks sectional.** Limits on 158°W and 64°N. On the north the tint
+  stops short of the edge up to 30 pixels deep, and on about one column in
+  fifty it is printed to the first row. On the east it stops short up to 34
+  pixels deep. Three stretches are measured by the tint's own edge: on the
+  north columns 16190 to 16450, with the line at depth 15, and on the east
+  rows 533 to 657 and 725 to 864, at 31 and 23. Four places are cut
+  straight, on the north on columns 4197 to 4265 and 8927 to 8996, and on
+  the east on rows 1252 to 1323 and 1376 to 1463, where the cut had stepped
+  out by 16 to 24 pixels. A patch of green ground on columns 4418 to 4473 of
+  the north is kept. One cut-out of 547 corners, the most of any chart.
+- **Dawson sectional.** Limits on 145°W and 64°N. The north side has blank
+  paper before the tint on 103 of its 13,976 columns only, and is left as it
+  is. On the east the tint stops short of the edge up to 26 pixels deep, but
+  by 39 to 41 on rows 30 to 74. No place is named by hand. One cut-out of
+  194 corners, on the east side only.
+- **Bethel sectional.** A west limit on 173°W, and no south limit: the body
+  ends at a frame line, as told above. On the north the tint stops short of
+  the edge up to 47 pixels deep. On the east the chart is printed to the
+  last column on about five rows in eight, and on the others the tint stops
+  short by 13 pixels at most. Two places on the north are cut straight, on
+  columns 4314 to 4417 and 9862 to 9929, where a slanting band lies over the
+  edge, a blue one with a black line across it and a mauve one with a dark
+  maroon line along it. The cut had stepped out by 10 to 25 pixels. Two
+  cut-outs: 206 corners on the north and east, and 70 south of the frame
+  line.
+- **McGrath sectional.** Limits on 162°W and 60°N. The chart is printed to
+  the first row on about six columns in seven and to the last column on
+  about nine rows in ten. On the others the tint stops short of the edge by
+  1 to 4 pixels on the north and 1 to 3 on the east. No place is named by
+  hand. One cut-out of 168 corners.
+- **Anchorage sectional.** Limits on 151°30'W and 60°N. On the north the
+  tint stops short of the edge up to 78 pixels deep. On the east it does so
+  up to 51 pixels deep, and on about one row in twenty it is printed to the
+  last column. Two stretches are measured by the tint's own edge, on columns
+  8672 to 9800 of the north and rows 7677 to 10907 of the east, with the
+  line at depth 23 to 28 on both. The carried line on columns 12020 to
+  12041, the patch of cream ground on columns 12042 to 12116 and the white
+  ground on rows 7001 to 7045 of the east are told above. Three places on
+  the north are cut straight, on columns 3373 to 3447, 7373 to 7419 and
+  11382 to 11425, where the cut had stepped out by 11 to 14 pixels. One
+  cut-out of 463 corners.
+- **Seward sectional.** A west limit on 152°30'W, and no south limit: the
+  body ends at a frame line that has a step in it, as told above. On the
+  north the chart is printed to the first row on about one column in ten,
+  and on the others the tint stops short of the edge up to 17 pixels deep.
+  On the east it stops short by 16 to 27 on most rows. Four stretches are
+  measured by the tint's own edge: on the north columns 7610 to 9952 and
+  16885 to 17140, with the line at depth 5 to 9 and 11, and on the east rows
+  0 to 4600 and 4601 to 5500, at 25 to 27 and 17 to 20. On columns 2414 to
+  3040 of the north, white ground lies at the first row, and nothing is cut.
+  Two cut-outs: 252 corners on the north and east, and 77 south of the frame
+  line.
+- **Juneau sectional.** Limits on 141°W and 56°N. On the north the chart is
+  printed to the first row on about one column in four, and on the others
+  the tint stops short of the edge up to 54 pixels deep. On the east it
+  stops short up to 86 pixels deep, and the depth grows from north to south.
+  One stretch, rows 8300 to 10981 of the east, is measured by the tint's own
+  edge, with the line at depth 62 to 86. Relief shading lies above it, and
+  the stretch cuts away 65,572 non-paper pixels that rules 1 to 4 kept. On
+  columns 1948 to 5133 of the north, white ground lies at the first row, and
+  nothing is cut. Nine places are cut straight: eight on the north, 40 to 83
+  columns wide and between columns 10243 and 16239, and one on the east, on
+  rows 6642 to 6885. The cut had stepped out by 19 to 42 pixels around gray
+  bands, a black line, relief shading that fades out over white, and, on the
+  east, shading and the top of a lake. The Juneau inset and two panels,
+  Seward Glacier Area and Juneau High Density Traffic Area, are cut out.
+  Four cut-outs: 248 corners on the north and east, 32 round the Juneau
+  inset, 30 round Seward Glacier Area and 64 round the Traffic Area.
+- **Ketchikan sectional.** Limits on 139°W and 52°N. On the north the chart
+  is printed to the first row on about four columns in five, and on the
+  others the tint stops short of the edge up to 20 pixels deep. On the east
+  it stops short up to 28 pixels deep. Two stretches are measured by the
+  tint's own edge: on the north columns 13365 to 15635, with the line at
+  depth 10 to 20, and on the east rows 250 to 7580, at 14 to 28, the longest
+  of the 18. On columns 15636 to 15650 of the north the edge of the gray
+  ground slants down to the file's edge, and the cut runs straight across,
+  from depth 10 to 0. On columns 15651 to 16015, white ground lies at the
+  first row, and nothing is cut. Two cut-outs: 202 corners on the north and
+  east, and 42 round the Ketchikan inset.
+- **Kodiak sectional.** Limits on 162°W and 56°N. On the north the tint
+  stops short of the edge up to 7 pixels deep, and on about one column in a
+  hundred it is printed to the first row. On the east it stops short up to
+  24 pixels deep. Two stretches are measured by the tint's own edge: on the
+  north columns 12805 to 13641, with the line at depth 4 to 5, and on the
+  east rows 1000 to 1840, at 15 to 16. On rows 9020 to 9098 of the east a
+  blue band with a dark blue line along its east side lies over the edge,
+  and the cut, which had stepped out by 11 pixels at most, runs straight
+  across. The panel in the south-east corner is found by its frame. Two
+  cut-outs: 159 corners on the north and east, and 45 round the panel.
+- **Cold Bay sectional.** A west limit on 164°W, and no south limit: the
+  body ends at a frame line that slants, as told above. On the north the
+  chart is printed to the first row on about one column in five, and on the
+  others the tint stops short of the edge up to 5 pixels deep. On the east
+  it is printed to the last column on about one row in eighty, and on the
+  others the tint stops short up to 10 pixels deep. One stretch, columns
+  8650 to 9035 of the north, is measured by the tint's own edge, with the
+  line at depth 1 to 2. Two cut-outs: 159 corners on the north and east, and
+  70 south of the frame line.
+- **Dutch Harbor sectional.** Limits on 173°W and 52°N. On the north the
+  tint stops short of the edge up to 10 pixels deep, and on about one column
+  in two hundred it is printed to the first row. On the east it stops short
+  up to 28 pixels deep. On rows 9155 to 9240 of the east a slanting blue
+  band with a dark blue line along its east side lies over the edge, and the
+  cut, which had stepped out by 20 pixels at most, runs straight across.
+  Three cut-outs: 165 corners on the north and east, 42 round the Pribilof
+  Islands inset and 46 round the Dutch Harbor inset.
+
+**Phoenix and El Paso, measured again.** The boundaries of Phoenix and El
+Paso were accepted on 2026-12-05, with the fourth group. On 2026-12-15 their
+east sides were measured again, with the tint's own edge, in two stretches
+on Phoenix and one on El Paso, as told above. The new entries wait for the
+owner's review, as the group does. Their other sides did not change. On both
+east sides pale gray shading is printed on past the land's tint, and rules 1
+to 4 took it for chart.
+
+On Phoenix the two stretches are rows 661 to 1045 and 1086 to 12042 of the
+east side, 385 and 10,957 rows, with tan and yellow land under the shading.
+There the blank paper was 7 to 23 pixels deep, 12 at the median. The lines
+are made from 2 and 44 points, whose depths lie between 15.9 and 23.1, and
+run from depth 20.1 at row 661 to 22.7 at row 1045 and from 22.0 at row 1086
+to 21.9 at row 12042. The blank paper is now 16 to 23 pixels deep, 20 at the
+median. Of the 11,342 rows, 10,428 lie deeper than before, by 1 to 13 pixels
+and 8 at the median, 835 are as they were and 79 lie one pixel less deep. So
+78,835 non-paper pixels are cut away that rules 1 to 4 kept, and 79 are kept
+that they cut away. On rows 1046 to 1085, between the stretches, a yellow
+city area with a black outline reaches out to depth 7. Rules 1 to 4 hold
+there, as the fourth group had it, and the cut follows the area, with steps
+of 16 pixels at row 1046 and 15 at row 1086. After row 12042 a gray ground
+begins, with its own edge at depth 11 to 12, and rules 1 to 4 hold there,
+with a step of 9.9 pixels at row 12042. The cut-out on the north of the
+frame line and the east has 127 corners, where it had 272, and the one on
+the south, 82, is as it was.
+
+On El Paso the stretch is rows 5600 to 6600 of the east side, 1,001 rows,
+where pale cream and yellow land lies under a pale gray strip. The blank
+paper was 0 to 12 pixels deep there, 4 at the median. The line, made from 4
+points, runs from depth 13.9 at row 5600 to 12.1 at row 6600, and the blank
+paper is now 12 to 15 pixels deep, 14 at the median. 973 of the 1,001 rows
+lie deeper than before, by 1 to 13 pixels and 9 at the median. So 8,971
+non-paper pixels of the file are cut away that rules 1 to 4 kept, and none
+are kept that they cut away. The cut-out on the north and east has 201
+corners, where it had 211.
+
+The fourth group's section is changed where it said otherwise of the two
+east sides. Jacksonville, of the first group, was measured again in the same
+run, and its entry is the same. Of the 41 entries that were in the list
+before this group, only those of Phoenix and El Paso changed.
+
+**What is left as measured.** Twelve ends of stretches have a step of 3 to
+22 pixels between the line and the edge that rules 1 to 4 give beside it,
+and the cut steps there: five on Fairbanks, two on Anchorage, three on
+Ketchikan, one on Seward, at 4600, and one on Nome, at 1428. On the east
+side of Ketchikan, in five runs of 20 to 53 rows, the nearest sharp edge
+lies 3 pixels or more less deep than the line. It is the edge of a lighter
+gray shading, up to 14 pixels above the line, and the line stays on the
+darker gray tint's edge. On the east side of Nome, rows 1184 to 1308, yellow
+patches of land reach out, and the edge follows them at depth 6 to 10,
+against 15 to 22 beside them. On the north side of Anchorage, columns 8898
+to 9270, white ground with marsh signs and a red hatch that reaches the
+file's edge lie in the stretch, and the line runs across them. On Seward's
+north side, left of column 2414, the edge from rules 1 to 4 stands at depth
+15 to 16, and the cut steps by 16 pixels at column 2414, where a tan patch
+reaches the sheet's edge. On the north side of Dawson, columns 16507 to
+16550 have 7 to 9 pixels of blank paper. The side has it on 103 of its
+13,976 columns, fewer than one in fifty, and is left as it is. On the north
+side of Seward, columns 2780 to 3040 of the white ground told above have a
+strip of white paper above the cream land on 164 of 261 columns, mostly 4 to
+6 pixels deep and up to 11, which the cut leaves.
+
+A search over the thirteen sheets lists 46 runs of 24 lines or more where
+the first eight pixels in a row of colored land lie 5 pixels or more deeper
+than the edge. The 24 of them with 60 lines or more, or 10 pixels or more,
+were looked at in pictures, enlarged. Five lie inside a stretch or a carried
+line, and the line runs across them: three on Anchorage, one on Seward and
+one on Nome. The other 41 stay as measured.
+
+The places for the boundary check are taken by the same scripts. The
+thirteen sheets have 302 of them, 171 that must be gone and 131 that must be
+there, in `crates/cli/tests/reference/places.txt`. Each inset and each panel
+has nine places that must be gone, its middle, its frame's four sides and
+the four corners between them, and four that must be there, on the chart
+just outside each side. Kodiak's panel runs to the sheet's bottom edge, so
+it has six and three. On the three sheets with a frame line along the south,
+the places by the south lie on the two sides of the line: one just south of
+it, which must be gone, and one just north of it, which must be there.
+Seward has places at the step too: two that must be gone, south of the lower
+part and east of the step's vertical line, and three that must be there,
+north of the lower part, just west of the step's vertical line and in the
+patch between the lower line and the upper line's extension. Of the places
+of the earlier sheets, only Phoenix's four on the east edge lie elsewhere
+than before, two that must be gone and two that must be there: the pair at
+35.675°N is now at 35.592°N, and the pair at 33.018°N at 31.283°N.
+
+The sides along a cut stray from a line that is straight on the sheet by
+0.021 to 0.228 of a pixel on the 24 cut-outs of the thirteen sheets:
+Dawson's and Nome's east cut-outs by 0.021 and 0.024, Cape Lisburne's by
+0.228, and the other 21 by 0.099 to 0.157. The first four groups gave less
+than 0.09. The cut-outs of Phoenix stray by 0.064 and 0.060, and El Paso's
+by 0.050.
 
 ### The cut-outs and the measured cut
 
@@ -1103,6 +1492,14 @@ He accepted the change on 2026-12-05, with the fourth group. The places
 measured on the sheets did not change, and all 550 of them lie on their side
 of the new cut-outs. [chart-cycle.md](chart-cycle.md) tells how the
 comparison with GDAL went for the 22 charts.
+
+**The fifth group.** On 2026-12-15 the same check was run on the thirteen
+sheets of the fifth group and on Phoenix and El Paso, whose east sides were
+measured again that day. It tests 7,813 corners, on 28 sides of 15 sheets,
+24 of the sides on the thirteen. The largest distance of a corner from its
+cut-out is 1.500 pixels on the sheet, rounded, on the north side of Dutch
+Harbor, and 1.498 as the program applies it. No corner is over a pixel and a
+half. The last 21 lines of El Paso's east side are left out, as before.
 
 ### Long sides in pieces
 
