@@ -36,7 +36,7 @@ anew, and that the boundary is to be looked at again. A file that does may
 still have an inset in another place. The crate does not read a file: the
 caller gives it the file's size and corners.
 
-Forty-one charts are listed so far: thirty-nine sectionals, the
+Fifty-four charts are listed so far: fifty-two sectionals, the
 Baltimore-Washington terminal area chart, and the IFR enroute low chart
 L-34. The sectionals are Washington, New York, Charlotte, Cincinnati,
 Detroit, Atlanta, Jacksonville, Halifax, Montreal, Lake Huron, Green Bay,
@@ -44,7 +44,9 @@ Chicago, St. Louis, Memphis, New Orleans, Miami, Omaha, Kansas City,
 Wichita, Dallas-Ft Worth, Houston, San Antonio, Brownsville, Cheyenne, Twin
 Cities, Billings, Great Falls, Seattle, Klamath Falls, San Francisco, Los
 Angeles, Las Vegas, Salt Lake City, Denver, Albuquerque, Phoenix, El Paso,
-Point Barrow and Hawaiian Islands.
+Cape Lisburne, Nome, Fairbanks, Dawson, Bethel, McGrath, Anchorage, Seward,
+Juneau, Ketchikan, Kodiak, Cold Bay, Dutch Harbor, Point Barrow and Hawaiian
+Islands.
 
 No dependencies.
 

@@ -6,19 +6,24 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-It covers the charts viGeo has a crop boundary for, forty-one so far, all of
-them on GitHub since 2026-12-05. Its workflow has had a schedule since
+It covers the charts viGeo has a crop boundary for, fifty-four so far.
+Forty-one of them have been on GitHub since 2026-12-05. The other thirteen,
+the Alaska sectionals of the fifth group, are in the list on this Mac. They
+wait for the owner's review, and nothing of them is pushed, so the cycle on
+GitHub still has forty-one charts. Its workflow has had a schedule since
 2026-12-02: one run a day, and four a day by the owner's decision of
 2026-12-04. The schedule of one a day started two runs, both on 2026-12-04,
-and neither published: they found nothing new. The first run on the
-schedule of four a day started at 13:19 UTC on 2026-12-05 and published the
-second set, as the release
+and neither published: they found nothing new. The first run on the schedule
+of four a day started at 13:19 UTC on 2026-12-05 and published the second
+set, as the release
 [`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
 with thirty charts. The second started at 22:42 UTC the same day and
 published the third set, as the release
 [`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
-with all forty-one: see "On GitHub". The first set was published by hand on
-2026-12-02, as the release
+with all forty-one: see "On GitHub". Thirteen runs on the schedule have
+started since, from 2026-12-06 to 2026-12-14, and none made a release: see
+"On GitHub" too. The first set was published by hand on 2026-12-02, as the
+release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then.
 
@@ -51,7 +56,7 @@ all of them. The charts go to `testdata/current/` and everything else to
 
 `vigeo charts` lists the charts of the cycle. A chart is in it when its
 entry in `crates/faa-charts/charts.txt` has a `served` line, which says
-where the FAA serves it. All forty-one charts with a boundary have one:
+where the FAA serves it. All fifty-four charts with a boundary have one:
 
 | Name in the cycle | Chart | Its file in the FAA's zip |
 |---|---|---|
@@ -96,6 +101,19 @@ where the FAA serves it. All forty-one charts with a boundary have one:
 | `albuquerque` | Albuquerque sectional | `Albuquerque SEC.tif` |
 | `phoenix` | Phoenix sectional | `Phoenix SEC.tif` |
 | `el-paso` | El Paso sectional | `El Paso SEC.tif` |
+| `cape-lisburne` | Cape Lisburne sectional | `Cape Lisburne SEC.tif` |
+| `nome` | Nome sectional | `Nome SEC.tif` |
+| `fairbanks` | Fairbanks sectional | `Fairbanks SEC.tif` |
+| `dawson` | Dawson sectional | `Dawson SEC.tif` |
+| `bethel` | Bethel sectional | `Bethel SEC.tif` |
+| `mcgrath` | McGrath sectional | `McGrath SEC.tif` |
+| `anchorage` | Anchorage sectional | `Anchorage SEC.tif` |
+| `seward` | Seward sectional | `Seward SEC.tif` |
+| `juneau` | Juneau sectional | `Juneau SEC.tif` |
+| `ketchikan` | Ketchikan sectional | `Ketchikan SEC.tif` |
+| `kodiak` | Kodiak sectional | `Kodiak SEC.tif` |
+| `cold-bay` | Cold Bay sectional | `Cold Bay SEC.tif` |
+| `dutch-harbor` | Dutch Harbor sectional | `Dutch Harbor SEC.tif` |
 
 A chart's name in the cycle is the name of the FAA's zip file, in small
 letters and with dashes. A chart without a boundary would be tiled whole,
@@ -103,9 +121,11 @@ legend and all, so it stays out until it has one. The FAA has 53 sectionals.
 The first six charts, which are the sample set, have four of them. The other
 49 are the second block of this milestone, and come in groups: the five from
 Charlotte to Jacksonville are the first group, the nine after them the
-second, the ten after them the third, the eleven after them the fourth, and
-14 are still to come. [cropping.md](cropping.md) says how their boundaries
-are measured.
+second, the ten after them the third, the eleven after them the fourth, the
+thirteen Alaska sectionals after them the fifth, and one is still to come:
+the Western Aleutian Islands sectional waits, as it crosses the 180°
+meridian, which this milestone does not cover. [cropping.md](cropping.md)
+says how their boundaries are measured.
 
 A chart that is new in the list is new to the cycle as well. The next run
 on the schedule after it reaches GitHub tiles every chart and publishes a
@@ -313,11 +333,12 @@ made.
 A release takes up to 1000 files of up to 2 GiB each, with no limit on the
 whole. The first six charts' files are 1.2 GB together, the thirty of the
 second set are 8.13 GB, and the forty-one of the third are 12.25 GB. The
-largest is 506 MB. GitHub's file server answers requests for a part
-of a file, which is how a PMTiles file is read. But it does not send the
-header a web page on another site needs to read from it. So the files are
-for download, and for apps. A map page in a browser needs another host,
-which is M14's question.
+largest is 506 MB. The fifty-four that the Mac made on 2026-12-15, which are
+not published, are 15.31 GB, and the largest is the same. GitHub's file
+server answers requests for a part of a file, which is how a PMTiles file is
+read. But it does not send the header a web page on another site needs to
+read from it. So the files are for download, and for apps. A map page in a
+browser needs another host, which is M14's question.
 
 There is no merged file yet: each chart has its own. Which chart lies on
 top where two overlap needs a rule first, and that is for later.
@@ -400,12 +421,12 @@ workflow as it stands on the main branch. Nobody's computer has to be on.
   "On GitHub". That is why four runs a day were put to the owner. A run that
   finds nothing new takes about half a minute: 30 and 26 seconds were seen.
   The first run on the new schedule started at 13:19 UTC on 2026-12-05,
-  which is 3 hours 2 minutes after the 10:17 UTC hour, and none started
-  near 04:17 UTC that day. The second started at 22:42 UTC that day, 25
-  minutes after the 22:17 UTC hour, and none started for the 16:17 UTC
-  hour: see "On GitHub". GitHub's record does not say which hour a run
-  belongs to. So whether GitHub keeps these hours better than it kept the
-  one is not known.
+  which is 3 hours 2 minutes after the 10:17 UTC hour, and none started near
+  04:17 UTC that day. The second started at 22:42 UTC that day, 25 minutes
+  after the 22:17 UTC hour, and none started for the 16:17 UTC hour: see "On
+  GitHub". Thirteen more runs started from 2026-12-06 to 2026-12-14, nine
+  days, which is about one and a half a day, where four are asked for.
+  GitHub's record does not say which hour a run belongs to.
 - **One run goes at a time.** The workflow's `concurrency` group lets one
   run go at once, so two runs cannot publish the same set.
 - **A new chart is published like a new edition.** A chart that gets a
@@ -937,6 +958,84 @@ What it showed, in short:
 The detail is in [comparison.md](comparison.md), under "GDAL's two builds,
 and viGeo on two platforms".
 
+### With thirteen more of the other sectionals
+
+The Cape Lisburne, Nome, Fairbanks, Dawson, Bethel, McGrath, Anchorage,
+Seward, Juneau, Ketchikan, Kodiak, Cold Bay and Dutch Harbor sectionals, the
+Alaska sectionals of the fifth group, got their boundaries. The scripts ran
+on this Mac for them on 2026-12-15, in edition 99, and for Phoenix and El
+Paso again, since their east sides were measured again that day: see
+[cropping.md](cropping.md). The lookup service was asked on 2026-12-15, for
+all fifty-four charts. The fifteen chart files were on the disk already,
+with their checksums written down, and were not fetched again.
+
+| Chart | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
+|---|---|---|---|---|---|---|
+| Cape Lisburne sectional | 8,796 | 255 MB | 1.2e-10 | 0 | 174 MB | 136 s |
+| Nome sectional | 6,582 | 276 MB | 9.8e-11 | 0 | 209 MB | 131 s |
+| Fairbanks sectional | 6,549 | 355 MB | 1.3e-10 | 0 | 213 MB | 130 s |
+| Dawson sectional | 6,541 | 265 MB | 1.0e-10 | 0 | 190 MB | 113 s |
+| Bethel sectional | 5,450 | 194 MB | 9.6e-11 | 0 | 188 MB | 104 s |
+| McGrath sectional | 4,804 | 231 MB | 4.4e-10 | 0 | 216 MB | 94 s |
+| Anchorage sectional | 4,785 | 265 MB | 4.4e-10 | 0 | 199 MB | 89 s |
+| Seward sectional | 2,664 | 145 MB | 5.1e-10 | 0 | 198 MB | 52 s |
+| Juneau sectional | 13,300 | 395 MB | 9.1e-11 | 0 | 141 MB | 340 s |
+| Ketchikan sectional | 11,557 | 174 MB | 1.7e-10 | 0 | 155 MB | 170 s |
+| Kodiak sectional | 15,123 | 336 MB | 1.0e-10 | 0 | 139 MB | 223 s |
+| Cold Bay sectional | 7,135 | 88 MB | 1.8e-10 | 0 | 133 MB | 88 s |
+| Dutch Harbor sectional | 11,054 | 74 MB | 1.7e-10 | 0 | 127 MB | 197 s |
+| Phoenix sectional, east side measured again | 6,799 | 396 MB | 1.1e-10 | 0 | 191 MB | 129 s |
+| El Paso sectional, east side measured again | 5,792 | 235 MB | 1.5e-10 | 0 | 196 MB | 96 s |
+
+Each passed every check, the places measured on its sheet among them. The
+test program reports 43 passed for each. No pixel differs at the highest
+zoom, and no chart had a tie. The farthest position of any is 5.1e-10 of a
+chart pixel, where a millionth is allowed. The fifteen files are 3.68 GB
+together. A run took 52 to 340 seconds, and viGeo's tiling 5 to 24 seconds
+of that. Memory was 127 to 216 MB, under the budget of 256 MB, and the most
+was McGrath's. The numbers are of one run each, on 2026-12-15, on commit
+cc87717 with the changes of this group not committed. Zoom 11 is the highest
+for Cape Lisburne, Nome, Fairbanks, Dawson, Bethel, McGrath, Anchorage and
+Seward, and zoom 12 for the other five, and for Phoenix and El Paso.
+Phoenix's row is of a second run, made after its east side was measured as
+two stretches. Kodiak's is of a second run too, made while the size of its
+working folder was read every second: the folder held 678,216 KB at most, as
+`du -sk` counts.
+
+Kodiak has 15,123 tiles, the most of any chart so far. The most of the
+forty-one charts before this group was Billings's, 10,334, and Juneau,
+Ketchikan, Kodiak and Dutch Harbor all have more. The fewest of the fifteen
+is Seward's, 2,664.
+
+After that run the manifest script found the set complete: fifty-four
+charts, 15,306,233,702 bytes of tiles together, which is 15.31 GB, in
+408,045 tiles. The thirteen new files are 3,052,067,084 bytes together,
+which is 3.05 GB. The largest of the fifty-four files is still Great
+Falls's, 506,262,009 bytes, and the smallest is Hawaiian Islands',
+58,540,032 bytes. The forty-one of the third set on GitHub are 12.25 GB.
+
+The Washington sample, with `scripts/compare.sh`, passed with the fifty-four
+charts in the list: 43 tests passed, the snapshot is unchanged at 6,866
+tiles and 243,696,947 bytes, memory was 193.7 MB, and it has no tie.
+
+**What a run on GitHub will meet.** The longest chart job of the set of
+forty-one took 361 seconds, Great Falls's, and the publishing job 827
+seconds, in run 47578352917. A chart job and the publishing job may each
+take 45 minutes. The publishing job's filling of the draft took about 20
+seconds a chart, so fifty-four charts would take about 18 minutes at the
+same rate, which is a count from one run and not a measurement. How long the
+thirteen take on GitHub's machines is not known: the longest on the Mac was
+Juneau's, and Kodiak writes the most tiles. GitHub ran twenty chart jobs at
+once in that run. A set of fifty-four, 15.31 GB, is more than the 14 GB of
+disk that a runner guarantees, and the publishing job takes one tile file at
+a time, the largest 506 MB. Whether GitHub takes the artifacts of fifty-four
+charts, 15.31 GB, was not tried.
+
+The owner has not reviewed the group, and nothing of it is pushed. The cycle
+on GitHub still has forty-one charts. A push puts the thirteen into the
+cycle, and the next run on the schedule after it tiles and compares all
+fifty-four and publishes a whole new set.
+
 ## On GitHub
 
 The runs by hand below had the first six charts, and so had the two runs on
@@ -1237,25 +1336,50 @@ on GDAL's side or in the comparing. It was looked into on the Mac on the
 same day: see "The comparison with GDAL's other build" under "Tried here".
 Every chart passes on both.
 
+**The runs on the schedule since 2026-12-06.** Thirteen runs started on the
+schedule from 2026-12-06 to 2026-12-14, all on commit cc87717, and all of
+them passed. The list was read with `gh run list --workflow cycle.yml
+--event schedule` on 2026-12-15. They started at these hours, in UTC: 13:29
+and 22:46 on 2026-12-06, 15:19 on 2026-12-07, 05:01 and 21:56 on 2026-12-08,
+06:45 on 2026-12-09, 00:54 and 19:41 on 2026-12-10, 11:34 on 2026-12-11,
+08:13 on 2026-12-12, 02:00 and 19:04 on 2026-12-13, and 09:59 on 2026-12-14.
+That is about one and a half a day, where the schedule asks for four, and no
+day has more than two. GitHub's record does not say which hour a run belongs
+to.
+
+For the first eight of the thirteen, the jobs were looked at: the first job,
+which asks the FAA for the editions, passed, and the tiling jobs and the
+publishing job were skipped, as they are when nothing is new. For the last
+five, only that they passed and that no release was made was looked at. The
+newest release is still `charts-2026-10-29-3`, published at 23:05 UTC on
+2026-12-05 by run 47578352917, which started at 22:42 UTC. No release came
+after it.
+
 ## Not checked yet
 
-- **The schedule of four runs a day.** It reached GitHub on 2026-12-04. Two
-  runs have started on it, on 2026-12-05: at 13:19 UTC, 3 hours 2 minutes
-  after the 10:17 UTC hour, and at 22:42 UTC, 25 minutes after the 22:17 UTC
-  hour. None started near 04:17 UTC, and none for 16:17 UTC. GitHub's record
-  does not say which hour a run belongs to. Whether GitHub keeps its hours
-  better than it kept the one is not known, and two runs are not enough to
-  say.
+- **The schedule of four runs a day.** It reached GitHub on 2026-12-04.
+  Fifteen runs have started on it: two on 2026-12-05, and thirteen from
+  2026-12-06 to 2026-12-14. Those thirteen are about one and a half a day,
+  where four are asked for, and no day has more than two. GitHub's record
+  does not say which hour a run belongs to. Why fewer runs start than the
+  schedule asks for is not known.
 - **A run on the schedule that finds nothing new, with forty-one charts
-  published.** Two runs that found something new have happened, the first
-  with twenty-four new charts and the second with eleven, and both
-  published. The next run on the schedule is to find nothing new and stop
-  after its first job, as the two runs of 2026-12-04 did. That has not been
-  seen with the set of forty-one published.
+  published.** Seen on the first eight of the thirteen runs since
+  2026-12-06: their first job passed, and the tiling jobs and the publishing
+  job were skipped. The last five were looked at only for passing and for
+  making no release. The workflow's other path, a run that finds a new
+  edition, is below.
 - **A run on the schedule that finds a new edition.** So far only new charts
   have made a run publish. A new edition of a chart has not.
 - **Publishing with one chart failing** and the others passing. See the
   fourth run above.
+- **A run on GitHub with fifty-four charts.** The longest chart job of the
+  forty-one took 361 seconds and the publishing job 827 seconds, each with
+  45 minutes allowed. How long the thirteen new charts take on GitHub's
+  machines is not known, and Kodiak writes the most tiles. The set is 15.31
+  GB, more than the 14 GB of disk that a runner guarantees, and the
+  publishing job takes one tile file at a time, the largest 506 MB. Whether
+  GitHub takes the artifacts of fifty-four charts, 15.31 GB, was not tried.
 - **The step that removes a draft** that could not be finished. Two sets
   within one cycle have been made, and got their numbers after the date.
   Nothing failed in either run, so the step was skipped both times, and it
@@ -1267,11 +1391,11 @@ Every chart passes on both.
   much disk the runner had is not known, because no step prints it, and
   `gh`'s disk use while it unpacks an artifact was not measured. The disk
   was enough for forty-one charts, 12.25 GB.
-- **Ties.** The rule has run on the Mac and on GitHub, for forty-one charts
-  each. Both found one tie, Kansas City's, the same pixel, and no other. How
-  often a chart has one is not known. Not looked at: the arithmetic inside
-  GDAL. Not tried: whether GDAL's reference can be given the projection's
-  parameters to all their digits.
+- **Ties.** The rule has run on the Mac for fifty-four charts, and on GitHub
+  for forty-one. Both found one tie, Kansas City's, the same pixel, and no
+  other. How often a chart has one is not known. Not looked at: the
+  arithmetic inside GDAL. Not tried: whether GDAL's reference can be given
+  the projection's parameters to all their digits.
 - **The comparison's numbers on the two machines.** Washington's
   `positions` line on GitHub is not accounted for: GDAL's x86-64 build on a
   real x86-64 processor may print another last digit than it does emulated,

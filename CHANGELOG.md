@@ -8,7 +8,7 @@ been released yet.
 ### M12 Chart cycle automation, second block
 
 The second block: the other 49 sectionals, in groups. It is not finished.
-The comparison has been made ready for them, and four groups have their
+The comparison has been made ready for them, and five groups have their
 boundaries. The first, of five, is Charlotte, Cincinnati, Detroit, Atlanta
 and Jacksonville, and the owner accepted it on 2026-12-03. The second, of
 nine, is Halifax, Montreal, Lake Huron, Green Bay, Chicago, St. Louis,
@@ -36,7 +36,16 @@ they were pushed that day, at 19:32 UTC, when he said so. CI passed on that
 push. GitHub has forty-one charts now. A run of the cycle on the schedule
 at 22:42 UTC tiled and compared all forty-one, with the publishing job that
 takes one chart at a time, and published them as the release
-`charts-2026-10-29-3`. 14 sectionals are still to come.
+`charts-2026-10-29-3`. The fifth, of thirteen, is Cape Lisburne, Nome,
+Fairbanks, Dawson, Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan,
+Kodiak, Cold Bay and Dutch Harbor, the Alaska sectionals, measured on the
+files of edition 99. With it come new east sides for the Phoenix and El Paso
+sectionals, which the owner accepted on 2026-12-05 with the fourth group:
+they were measured again on 2026-12-15, because pale gray shading that lies
+past the land's tint was kept as chart. All fifteen charts pass every check
+on the Mac. The group waits for the owner's review. Nothing of it is pushed,
+and GitHub still has forty-one charts. One sectional is still to come: the
+Western Aleutian Islands sectional waits.
 
 Added
 
@@ -127,6 +136,44 @@ Added
   sheet, a frame line along the south on four more sheets, and three kinds
   of stretch that are named by hand. It tells the searches for steps out of
   the tint, and the check of the cut-outs against the measured cut.
+- A boundary for each of the Cape Lisburne, Nome, Fairbanks, Dawson, Bethel,
+  McGrath, Anchorage, Seward, Juneau, Ketchikan, Kodiak, Cold Bay and Dutch
+  Harbor sectionals, measured on the files of edition 99. Cape Lisburne,
+  Nome, Fairbanks, Dawson, McGrath, Anchorage, Juneau, Ketchikan, Kodiak and
+  Dutch Harbor have a west and a south limit on their border lines. Bethel,
+  Seward and Cold Bay have a west limit and no south limit: their bodies end
+  at a frame line along the south, which has a step on Seward, and a second
+  cut-out takes away all that lies south of it. Each has a cut-out for the
+  blank paper along the north and east edges (Dawson's on the east only) and
+  for what else its sheet has: a panel on Nome, an inset and two panels on
+  Juneau, an inset on Ketchikan, a panel on Kodiak and two insets on Dutch
+  Harbor. Four west limits lie on a half degree: Cape Lisburne's, Nome's,
+  Anchorage's and Seward's. Each has a `served` and a `sheet` line as well,
+  so `vigeo charts` lists fifty-four charts now, and the cycle takes
+  fifty-four.
+- 302 places measured on the thirteen sheets of the fifth group: 171 that
+  must be gone and 131 that must be there.
+- The east sides of the Phoenix and El Paso sectionals, measured again on
+  2026-12-15 with the tint's own edge, where pale gray shading is printed on
+  past the land's tint. Phoenix has two stretches, rows 661 to 1045 and 1086
+  to 12042: they cut away 78,835 non-paper pixels that the rules before
+  kept, and keep 79 that those rules cut away. El Paso has one, rows 5600 to
+  6600: 8,971 cut away and none kept. Between Phoenix's stretches, rows 1046
+  to 1085, the cut still follows a yellow city area. Phoenix's cut-out for
+  the north and east has 127 corners, where it had 272, and El Paso's has
+  201, where it had 211. Four of Phoenix's places, along the east edge, are
+  others than before. The owner accepted both boundaries on 2026-12-05. The
+  new east sides wait for his review.
+- `docs/cropping.md` says what the fifth group added to the measuring: the
+  tint's own sharp edge where shading and white ground are printed past the
+  land, white ground at the sheet's edge, a line carried on from the lines
+  beside it, patches of land that reach out, three frame lines along the
+  south and one with a step, panels found by their frame, and the places cut
+  straight. It tells what is left as measured, and the same check of the
+  cut-outs against the measured cut on the thirteen sheets and on Phoenix
+  and El Paso: 7,813 corners on 28 sides of 15 sheets, the largest distance
+  1.500 pixels on the sheet and 1.498 as the program applies it, and no
+  corner over a pixel and a half.
 - `scripts/cycle-publish.sh <tag>`, which fills a draft release with a set's
   tile files, one chart at a time. For each chart of `editions.json` it
   takes the chart's artifact, `tiles-<chart>`, from the run with `gh run
@@ -383,6 +430,37 @@ Verified
 - The Washington sample passes again on the same commit, and its snapshot is
   unchanged: 43 passed, 6,866 tiles and 243,696,947 bytes, 197.4 MB of
   memory, no tie.
+- Each of the fifteen charts of the fifth group's run passes the comparison
+  in the edition in effect, which is edition 99: positions within 5.1e-10 of
+  a chart pixel, the same tiles as GDAL's, no differing pixel at full
+  detail, no tie, every place gone or there as measured, and 127 to 216 MB
+  of memory. The fifteen are the thirteen charts of the group and Phoenix
+  and El Paso again, Phoenix with its east side measured as two stretches.
+  That run was on 2026-12-15, on commit cc87717 with the changes of the
+  group not committed. The numbers for each are in `docs/chart-cycle.md`.
+- The manifest script found the set of fifty-four complete after that run:
+  15,306,233,702 bytes of tiles, which is 15.31 GB, in 408,045 tiles. The
+  largest file is still Great Falls's, 506,262,009 bytes. Kodiak has 15,123
+  tiles, the most of any chart. Its working folder, read every second while
+  it ran, held 678,216 KB at most.
+- The Washington sample passes with the fifty-four charts in the list, and
+  its snapshot is unchanged: 43 passed, 6,866 tiles and 243,696,947 bytes,
+  193.7 MB of memory, no tie.
+- The cycle ran thirteen times on the schedule on GitHub from 2026-12-06 to
+  2026-12-14, all on commit cc87717, and all thirteen runs passed. They
+  started at 13:29 and 22:46 UTC on 2026-12-06, 15:19 on 2026-12-07, 05:01
+  and 21:56 on 2026-12-08, 06:45 on 2026-12-09, 00:54 and 19:41 on
+  2026-12-10, 11:34 on 2026-12-11, 08:13 on 2026-12-12, 02:00 and 19:04 on
+  2026-12-13, and 09:59 on 2026-12-14. For the first eight the jobs were
+  looked at: the first job passed, and the tiling jobs and the publishing
+  job were skipped, as they are when nothing is new. For the last five only
+  that they passed, and that no release was made, was looked at. The newest
+  release is still `charts-2026-10-29-3`, from 2026-12-05. The thirteen are
+  about one and a half a day, where four are asked for.
+- On the tree of commit 5174388, with the docs of the fifth group added, at
+  05:57 UTC on 2026-12-15, `cargo fmt` was clean, `cargo clippy` was clean
+  with `-D warnings`, and `cargo test` passed 230 tests, with 0 failed and
+  28 ignored.
 - On the tree of commit 892df8b, at about 09:40 UTC on 2026-12-05, `cargo
   fmt` was clean, `cargo clippy` was clean with `-D warnings`, and `cargo
   test` passed 229 tests, with 0 failed and 28 ignored. The docs have
@@ -530,11 +608,12 @@ Verified
 
 Not checked
 
-- A run on the schedule that finds nothing new, with the set of forty-one
-  published, and a run that finds a new edition. Two runs that found
+- A run on the schedule that finds a new edition. Two runs that found
   something new have happened, with twenty-four and with eleven new charts.
-  So far only new charts have made a run publish. The next run on the
-  schedule is to stop after its first job.
+  So far only new charts have made a run publish. A run that finds nothing
+  new, with the set of forty-one published, was seen on the first eight of
+  the thirteen runs since 2026-12-06, and not looked at in its jobs for the
+  last five.
 - A run that publishes with one chart failing and the others passing. And
   the step that removes a draft that could not be finished, which was
   skipped in both runs that published, as nothing failed, and has never run.
@@ -545,22 +624,29 @@ Not checked
   ran on the Mac, with a stand-in for `gh`. How much disk the runner had is
   not known, because no step prints it, and `gh`'s disk use while it
   unpacks an artifact was not measured. The disk was enough for 12.25 GB.
-- Ties. The rule has run on the Mac and on GitHub, for forty-one charts
-  each. Both found one tie, Kansas City's, the same pixel, and no other. How
-  often a chart has one is not known. Not looked at: the arithmetic inside
-  GDAL. Not tried: whether GDAL's reference can be given the projection's
-  parameters to all their digits.
+- Ties. The rule has run on the Mac for fifty-four charts, and on GitHub for
+  forty-one. Both found one tie, Kansas City's, the same pixel, and no
+  other. How often a chart has one is not known. Not looked at: the
+  arithmetic inside GDAL. Not tried: whether GDAL's reference can be given
+  the projection's parameters to all their digits.
 - The comparison's numbers on the two machines. Washington's `positions`
   line on GitHub is not accounted for: GDAL's x86-64 build on a real x86-64
   processor may print another last digit than it does emulated, or viGeo's
   positions may have other bits on x86-64 Linux. A run on GitHub's own
   machines would tell the two apart. Not looked at: the other 39 charts
   with GDAL's x86-64 build, and a real x86-64 machine other than GitHub's.
-- The schedule of four runs a day. Two runs have started on it, on
-  2026-12-05: at 13:19 UTC, 3 hours 2 minutes after the 10:17 UTC hour, and
-  at 22:42 UTC, 25 minutes after the 22:17 UTC hour. None started near
-  04:17 UTC, and none for 16:17 UTC. Whether GitHub keeps these hours better
-  than it kept the one is not known, and two runs are not enough to say.
+- The schedule of four runs a day. Fifteen runs have started on it: two on
+  2026-12-05, and thirteen from 2026-12-06 to 2026-12-14, which is about one
+  and a half a day, with no day above two. GitHub's record does not say
+  which hour a run belongs to. Why fewer runs start than the schedule asks
+  for is not known.
+- A run on GitHub with fifty-four charts. The longest chart job of the
+  forty-one took 361 seconds and the publishing job 827 seconds, each with
+  45 minutes allowed. How long the thirteen new charts take on GitHub's
+  machines is not known, and Kodiak writes the most tiles. The set is 15.31
+  GB, more than the 14 GB of disk that a runner guarantees, and the
+  publishing job takes one tile file at a time, the largest 506 MB. Whether
+  GitHub takes the artifacts of fifty-four charts, 15.31 GB, was not tried.
 
 ### M12 Chart cycle automation, first block
 

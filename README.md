@@ -45,17 +45,20 @@ has pictures.
 An FAA chart file shows the whole printed sheet: the chart, a legend,
 tables and notes around it, and sometimes an inset map printed over it. A
 chart that viGeo knows by its file's name is cropped to its main body, and
-the tiles are transparent everywhere else. So far it knows forty-one charts:
-thirty-nine sectionals, the Baltimore-Washington terminal area chart and the
-IFR enroute low chart L-34. The sectionals are Washington, New York,
+the tiles are transparent everywhere else. So far it knows fifty-four
+charts: fifty-two sectionals, the Baltimore-Washington terminal area chart
+and the IFR enroute low chart L-34. The sectionals are Washington, New York,
 Charlotte, Cincinnati, Detroit, Atlanta, Jacksonville, Halifax, Montreal,
 Lake Huron, Green Bay, Chicago, St. Louis, Memphis, New Orleans, Miami,
 Omaha, Kansas City, Wichita, Dallas-Ft Worth, Houston, San Antonio,
 Brownsville, Cheyenne, Twin Cities, Billings, Great Falls, Seattle, Klamath
 Falls, San Francisco, Los Angeles, Las Vegas, Salt Lake City, Denver,
-Albuquerque, Phoenix, El Paso, Point Barrow and Hawaiian Islands. Any other
-file is tiled whole. [docs/cropping.md](docs/cropping.md) has pictures, and
-says what is left out.
+Albuquerque, Phoenix, El Paso, Cape Lisburne, Nome, Fairbanks, Dawson,
+Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan, Kodiak, Cold Bay,
+Dutch Harbor, Point Barrow and Hawaiian Islands. The thirteen from Cape
+Lisburne to Dutch Harbor wait for the owner's review and are not pushed yet.
+Any other file is tiled whole. [docs/cropping.md](docs/cropping.md) has
+pictures, and says what is left out.
 
 Several charts of one scale can be tiled into one set of tiles:
 
@@ -261,18 +264,19 @@ comparison's result.
 `.github/workflows/cycle.yml` runs the same on GitHub and publishes a set
 as a release. The fifth script, `scripts/cycle-publish.sh`, puts the tile
 files into the release one at a time, and is for the workflow only. The
-workflow covers the charts that have a crop boundary, forty-one so far. It
-runs four times a day, and publishes when the FAA has a new edition in
-effect or a chart is new in the list. The first set, published by hand, is
-the release
+workflow covers the charts that have a crop boundary: fifty-four in the
+list, of which forty-one are on GitHub. The other thirteen, the Alaska
+sectionals of the fifth group, wait for the owner's review. It runs four
+times a day, and publishes when the FAA has a new edition in effect or a
+chart is new in the list. The first set, published by hand, is the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then. The first run on the schedule that
 published, on 2026-12-05, made the release
 [`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
 with thirty charts. A second run that day made the release
 [`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
-with all forty-one.
-[docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
+with all forty-one. [docs/chart-cycle.md](docs/chart-cycle.md) has the whole
+of it.
 
 ## Comparing with GDAL
 
