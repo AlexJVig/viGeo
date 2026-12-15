@@ -972,8 +972,8 @@ gone -116.50255 33.58370 the legend
 gone -116.00137 33.59996 the margin west of the border line
 gone -112.93083 35.87277 the tables above the chart
 gone -112.39150 35.74838 the margin north of the frame line
-gone -108.74011 35.67490 the blank paper along the east edge
-gone -108.86587 33.01840 the blank paper along the east edge, farther along
+gone -108.74666 35.59177 the blank paper along the east edge
+gone -108.93978 31.28335 the blank paper along the east edge, farther along
 gone -115.07183 31.28647 the blank paper along the south edge
 gone -108.97483 31.25778 the blank paper along the south edge, farther along
 # Three chart pixels inside the west border line and inside the frame line's
@@ -981,8 +981,8 @@ gone -108.97483 31.25778 the blank paper along the south edge, farther along
 # middle of the body.
 kept -115.99863 33.60004 the chart east of the west border line
 kept -112.39151 35.74609 the chart south of the frame line
-kept -108.74900 35.67518 the chart inside the east edge
-kept -108.87696 33.01876 the chart inside the east edge, farther along
+kept -108.75811 35.59214 the chart inside the east edge
+kept -108.94820 31.28362 the chart inside the east edge, farther along
 kept -115.07226 31.30076 the chart inside the south edge
 kept -108.97424 31.27167 the chart inside the south edge, farther along
 kept -112.41738 33.52474 the middle of the chart's body
