@@ -108,7 +108,12 @@ width="${size% *}"
 height="${size#* }"
 
 # The grid covers the chart's outline, which GDAL takes to the web map grid
-# here, and is laid on whole multiples of the step.
+# here, and is laid on whole multiples of the step. For a chart that crosses
+# the 180 degree meridian the outline lies at both edges of the web map, and
+# the box is taken as scripts/gdal-tiles.sh takes it: a box wider than half
+# the web map is taken again with every x west of 0 moved up by one width of
+# the web map, and kept if it is narrower. The grid then runs past the east
+# edge, and GDAL takes the positions there as it takes those at the west edge.
 grid="$(awk -v w="${width}" -v h="${height}" 'BEGIN {
     for (i = 0; i <= 64; i++) {
       print i * w / 64, 0; print i * w / 64, h
@@ -119,10 +124,17 @@ grid="$(awk -v w="${width}" -v h="${height}" 'BEGIN {
   awk -v s="${step}" '
     function floor(v) { return v < int(v) ? int(v) - 1 : int(v) }
     function ceil(v) { return v > int(v) ? int(v) + 1 : int(v) }
-    NR == 1 { minx = maxx = $1; miny = maxy = $2 }
+    BEGIN { half = 6378137 * atan2(0, -1) }
+    NR == 1 { minx = maxx = $1; miny = maxy = $2
+              movedx = $1 < 0 ? $1 + 2 * half : $1; movedmin = movedmax = movedx }
     { if ($1 < minx) minx = $1; if ($1 > maxx) maxx = $1
-      if ($2 < miny) miny = $2; if ($2 > maxy) maxy = $2 }
-    END { if (s == "auto") { s = ceil((maxx - minx) / 40 / 5000) * 5000; if (s < 5000) s = 5000 }
+      if ($2 < miny) miny = $2; if ($2 > maxy) maxy = $2
+      movedx = $1 < 0 ? $1 + 2 * half : $1
+      if (movedx < movedmin) movedmin = movedx; if (movedx > movedmax) movedmax = movedx }
+    END { if (maxx - minx > half && movedmax - movedmin < maxx - minx) {
+            minx = movedmin; maxx = movedmax
+          }
+          if (s == "auto") { s = ceil((maxx - minx) / 40 / 5000) * 5000; if (s < 5000) s = 5000 }
           printf "%d %d %d %d %d\n", floor(minx / s) * s, ceil(maxy / s) * s, s,
             ceil(maxx / s) - floor(minx / s) + 1, ceil(maxy / s) - floor(miny / s) + 1 }')"
 

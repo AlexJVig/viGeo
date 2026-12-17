@@ -17,7 +17,9 @@
 #   kept when its center lies inside every polygon of the boundary,
 # - several charts merged with nothing mixed: each is reprojected and cropped
 #   by itself, and where they overlap a chart named later lies over one
-#   named earlier.
+#   named earlier,
+# - a chart that crosses the 180 degree meridian, with its box taken past the
+#   web map's east edge and its tiles made in two parts: see below.
 #
 # "gdal raster tile" always interpolates positions within an eighth of a
 # pixel and takes no coordinate operation, so the work is done in steps.
@@ -26,6 +28,17 @@
 # raster on the same grid. With several charts, "gdal raster mosaic" lays
 # their rasters over one another, on that grid still. "gdal raster tile"
 # then only cuts the raster, and builds the lower zooms from those tiles.
+#
+# A chart that crosses the 180 degree meridian has points at both edges of
+# the web map. Its box is then taken again with every x west of 0 moved up
+# by the web map's width, as viGeo does, and kept if it is the narrower: it
+# runs on past the east edge. GDAL reprojects and crops that box in one
+# piece, the boundary given with the web map taken twice as wide. But
+# "gdal raster tile" loses without a word all of a raster that lies past the
+# east edge. So the cropped raster is cut at the edge, the part east of it
+# is given its true place, and the two parts are tiled one after the other
+# into the same folder. No tile is written by both, as the edge is a tile
+# line at every zoom. A chart that crosses is not merged with others.
 #
 # The boundary is one or more polygons on the web map (EPSG:3857) in
 # well-known text, as "vigeo info" prints them for a chart it knows. A "+"
@@ -103,6 +116,8 @@ set -eu
 # Steps 1 and 2 are done for each chart by itself.
 boxes=""
 references=""
+# The box of a chart that runs past the web map's east edge, and its size.
+crossing=""
 number=1
 while [ "${number}" -le "${CHARTS}" ]; do
   eval "CHART=\"\${CHART_${number}}\""
@@ -123,12 +138,23 @@ while [ "${number}" -le "${CHARTS}" ]; do
     }' |
     gdaltransform -output_xy -t_srs EPSG:3857 -ct "${operation}" "${CHART}" |
     awk -v zoom="${ZOOM}" '
-      NR == 1 { minx = maxx = $1; miny = maxy = $2 }
+      # Half the equator, as GDAL has it: 6378137 times pi.
+      BEGIN { half = 6378137 * atan2(0, -1) }
+      NR == 1 { minx = maxx = $1; miny = maxy = $2
+                movedx = $1 < 0 ? $1 + 2 * half : $1; movedmin = movedmax = movedx }
       { if ($1 < minx) minx = $1; if ($1 > maxx) maxx = $1
-        if ($2 < miny) miny = $2; if ($2 > maxy) maxy = $2 }
+        if ($2 < miny) miny = $2; if ($2 > maxy) maxy = $2
+        movedx = $1 < 0 ? $1 + 2 * half : $1
+        if (movedx < movedmin) movedmin = movedx; if (movedx > movedmax) movedmax = movedx }
       END {
-        # Half the equator, as GDAL has it: 6378137 times pi.
-        half = 6378137 * atan2(0, -1)
+        # A box wider than half the web map is taken again with every x west
+        # of 0 moved up by one width of the web map, and kept if it is
+        # narrower. So a chart that crosses the 180 degree meridian gets a box
+        # that runs past the east edge, and any other chart the box it always
+        # had.
+        if (maxx - minx > half && movedmax - movedmin < maxx - minx) {
+          minx = movedmin; maxx = movedmax
+        }
         tile = 2 * half / 2 ^ zoom
         x0 = int((minx + half) / tile); x1 = int((maxx + half) / tile)
         y0 = int((half - maxy) / tile); y1 = int((half - miny) / tile)
@@ -141,6 +167,16 @@ while [ "${number}" -le "${CHARTS}" ]; do
     exit 1
   fi
   echo "GDAL's raster on the grid: ${box#* } pixels at zoom ${ZOOM}" >&2
+  # A box that runs past the web map's east edge: its east side lies beyond
+  # half the equator. A box that ends at the edge, on a tile line, does not.
+  if echo "${box% *}" | awk -F, 'BEGIN { half = 6378137 * atan2(0, -1) } { exit !($3 > half) }'; then
+    if [ "${CHARTS}" -ne 1 ]; then
+      echo "error: a chart that crosses the 180 degree meridian is not merged with others" >&2
+      exit 1
+    fi
+    crossing="${box}"
+    echo "The chart crosses the 180 degree meridian: its raster is cut there and tiled in two parts" >&2
+  fi
 
   # Step 1: one exact reprojection, to full color with transparency. A palette
   # is expanded first. A chart in full color gets its transparency from the
@@ -208,10 +244,68 @@ else
 fi
 
 # Step 4: cut it into tiles, and average them down to the lowest zoom.
-gdal raster tile /tmp/reference.tif /out --resampling nearest \
-  --overview-resampling average \
-  --min-zoom "${MIN_ZOOM}" --max-zoom "${ZOOM}" --tile-size 256 \
-  --skip-blank --webviewer none >&2
+if [ -z "${crossing}" ]; then
+  gdal raster tile /tmp/reference.tif /out --resampling nearest \
+    --overview-resampling average \
+    --min-zoom "${MIN_ZOOM}" --max-zoom "${ZOOM}" --tile-size 256 \
+    --skip-blank --webviewer none >&2
+else
+  # The raster is cut at the web map's east edge, which is a tile line at
+  # every zoom. The part west of it keeps its place. The part east of it is
+  # given its true place, one web map's width to the west. The numbers: the
+  # columns of each part, then the east part's upper left and lower right.
+  cut="$(awk -v box="${crossing% *}" -v size="${crossing#* }" -v zoom="${ZOOM}" 'BEGIN {
+      split(box, b, ","); split(size, n, ",")
+      half = 6378137 * atan2(0, -1)
+      tile = 2 * half / 2 ^ zoom
+      west = (2 ^ zoom - int((b[1] + half) / tile + 0.5)) * 256
+      printf "%d %d %d %.17g %.17g %.17g %.17g\n", west, n[1] - west, n[2],
+        -half, b[4], b[3] - 2 * half, b[2]
+    }')"
+  set -- ${cut}
+  gdal_translate -q -srcwin 0 0 "$1" "$3" \
+    -co COMPRESS=LZW -co TILED=YES /tmp/reference.tif /tmp/west.tif >&2
+  gdal_translate -q -srcwin "$1" 0 "$2" "$3" -a_ullr "$4" "$5" "$6" "$7" \
+    -co COMPRESS=LZW -co TILED=YES /tmp/reference.tif /tmp/east.tif >&2
+  echo "GDAL's raster is cut at the 180 degree meridian: $1 and $2 pixels wide" >&2
+  rm /tmp/reference.tif
+
+  tile_part() {
+    gdal raster tile "$1" /out --resampling nearest \
+      --overview-resampling average \
+      --min-zoom "${MIN_ZOOM}" --max-zoom "${ZOOM}" --tile-size 256 \
+      --skip-blank --webviewer none >&2
+  }
+  # Every tile in the folder, one to a line: its checksum and its name, in
+  # the order of the names.
+  tiles_made() {
+    find /out -type f -name '*.png' -exec md5sum {} + | sort -k 2
+  }
+  # Whether every tile on the list that is read lies on one side of the 180
+  # degree meridian: "east" of it, in the small columns of its zoom, or
+  # "west" of it, in the large ones.
+  on_the_side() {
+    awk -v side="$1" '{
+        n = split($2, p, "/"); zoom = p[n - 2]; column = p[n - 1]
+        if (side == "east" ? column >= 2 ^ (zoom - 1) : column < 2 ^ (zoom - 1)) wrong++
+      }
+      END { exit wrong > 0 }'
+  }
+  tile_part /tmp/west.tif
+  tiles_made > /tmp/west.md5
+  tile_part /tmp/east.tif
+  tiles_made > /tmp/both.md5
+  # The part west of the edge wrote only tiles at the large columns, and the
+  # part east of it only tiles at the small ones. The first part's tiles are
+  # as they were after the second: so no tile was written by both.
+  if ! on_the_side west < /tmp/west.md5 ||
+    ! grep -vxFf /tmp/west.md5 /tmp/both.md5 | on_the_side east ||
+    [ -n "$(grep -vxFf /tmp/both.md5 /tmp/west.md5)" ]; then
+    echo "error: a tile was written by both parts of the raster" >&2
+    exit 1
+  fi
+  echo "No tile is written by both parts: $(wc -l < /tmp/west.md5) tiles west of the meridian, $(($(wc -l < /tmp/both.md5) - $(wc -l < /tmp/west.md5))) east of it" >&2
+fi
 
 echo "$(find /out -name '*.png' | wc -l) tiles"
 INSIDE
