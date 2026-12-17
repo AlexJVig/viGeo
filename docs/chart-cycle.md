@@ -19,8 +19,8 @@ UTC on 2026-12-05 and published the second set, as the release
 with thirty charts. The second started at 22:42 UTC the same day and
 published the third set, as the release
 [`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
-with the forty-one charts of that day: see "On GitHub". Fourteen runs on the
-schedule have started since, from 2026-12-06 to 2026-12-15, and none made a
+with the forty-one charts of that day: see "On GitHub". Sixteen runs on the
+schedule have started since, from 2026-12-06 to 2026-12-16, and none made a
 release. The fourth set was published by a run started by hand at 20:50
 UTC on 2026-12-15, as the release
 [`charts-2026-10-29-4`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-4),
@@ -1499,19 +1499,40 @@ held against each other.
   all 39, by up to 17.6 MB (Houston: 191.6 MB in the third set, 174.0 MB in
   the fourth).
 
+**Runs on the schedule with fifty-four charts published.** Two runs started
+on the schedule after the fourth set was published, both on commit 9665c1b.
+Both passed, and both found nothing new, which publishes nothing. They were
+read with `gh run view` and `gh run list --workflow cycle.yml` on
+2026-12-16.
+
+Run 49720700996 started at 04:44:48 UTC on 2026-12-16, 7.4 hours after the
+set of fifty-four was published. Its first job, which asks the FAA for the
+editions, ran from 04:44:52 to 04:45:27 UTC. It printed "The set published
+last is charts-2026-10-29-4." and `new=false`. The tiling jobs and the
+publishing job were skipped. The run took 39 seconds.
+
+Run 49890352964 started at 19:55:13 UTC on 2026-12-16. Its first job ran
+from 19:55:16 to 19:55:52 UTC and printed the same two lines. The other jobs
+were skipped.
+
+Neither made a release. The newest release stayed `charts-2026-10-29-4`.
+The run before them on the schedule was run 49490014106, at 07:40 UTC on
+2026-12-15. The run by hand that published the fourth set, run 49644210199,
+came between that one and these two. The waits from one run on the schedule
+to the next were 21.1 hours (07:40 UTC on 2026-12-15 to 04:44 UTC on
+2026-12-16) and 15.2 hours (04:44 to 19:55 UTC on 2026-12-16).
+
 ## Not checked yet
 
 - **The schedule of four runs a day.** It reached GitHub on 2026-12-04.
-  Sixteen runs have started on it: two on 2026-12-05, thirteen from
-  2026-12-06 to 2026-12-14, and one on 2026-12-15. From 16:17 UTC on
-  2026-12-05 to 20:50 UTC on 2026-12-15, 41 runs were planned and 15
-  started, and the waits from one run to the next were 8.8 to 21.7 hours. No
-  day has more than two runs. GitHub's record does not say which hour a run
-  belongs to. Why fewer runs start than the schedule asks for is not known.
-- **A run on the schedule that finds nothing new, with fifty-four charts
-  published.** The set of fifty-four was published at 21:23 UTC on
-  2026-12-15, and no run on the schedule had started by 21:30 UTC. With the
-  forty-one of the third set published, fourteen runs found nothing new.
+  Eighteen runs have started on it: two on 2026-12-05, thirteen from
+  2026-12-06 to 2026-12-14, one on 2026-12-15 and two on 2026-12-16. From
+  16:17 UTC on 2026-12-05 to 20:50 UTC on 2026-12-15, 41 runs were planned
+  and 15 started, and the waits from one run to the next were 8.8 to 21.7
+  hours. The two runs of 2026-12-16 followed waits of 21.1 and 15.2 hours.
+  No day has more than two runs. GitHub's record does not say which hour a
+  run belongs to. Why fewer runs start than the schedule asks for is not
+  known.
 - **A run that the schedule starts and that publishes fifty-four charts.**
   The set of fifty-four was published by a run started by hand. A run on
   the schedule has published sets of thirty and of forty-one charts, for

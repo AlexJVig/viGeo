@@ -667,13 +667,17 @@ Verified
   change have the same `pixels`, `positions`, `structure` and `boundary`
   lines in the third set and in the fourth. Their `memory` line differs for
   all 39, by up to 17.6 MB.
+- Two runs on the schedule started after the run of fifty-four charts, both
+  on commit 9665c1b, and both found nothing new with the fifty-four
+  published: run 49720700996 at 04:44:48 UTC on 2026-12-16, 7.4 hours after
+  the set was published, and run 49890352964 at 19:55:13 UTC the same day.
+  In each, the first job said "The set published last is
+  charts-2026-10-29-4." and ended with `new=false`, and the tiling jobs and
+  the publishing job were skipped, so nothing was published. The waits from
+  one run on the schedule to the next were 21.1 and 15.2 hours.
 
 Not checked
 
-- A run on the schedule that finds nothing new, with fifty-four charts
-  published. The set of fifty-four was published at 21:23 UTC on
-  2026-12-15, and no run on the schedule had started by 21:30 UTC. With the
-  forty-one of the third set published, fourteen runs found nothing new.
 - A run that the schedule starts and that publishes fifty-four charts. The
   set of fifty-four was published by a run started by hand. A run on the
   schedule has published sets of thirty and of forty-one charts, for charts
@@ -705,11 +709,12 @@ Not checked
   positions may have other bits on x86-64 Linux. A run on GitHub's own
   machines would tell the two apart. Not looked at: the other 52 charts
   with GDAL's x86-64 build, and a real x86-64 machine other than GitHub's.
-- The schedule of four runs a day. Sixteen runs have started on it: two on
-  2026-12-05, thirteen from 2026-12-06 to 2026-12-14, and one on
-  2026-12-15. 41 were planned from 16:17 UTC on 2026-12-05 to 20:50 UTC on
-  2026-12-15, and 15 started. No day has more than two. GitHub's record does
-  not say which hour a run belongs to. Why fewer runs start than the
+- The schedule of four runs a day. Eighteen runs have started on it: two on
+  2026-12-05, thirteen from 2026-12-06 to 2026-12-14, one on 2026-12-15 and
+  two on 2026-12-16. 41 were planned from 16:17 UTC on 2026-12-05 to 20:50
+  UTC on 2026-12-15, and 15 started. The two runs of 2026-12-16 followed
+  waits of 21.1 and 15.2 hours. No day has more than two. GitHub's record
+  does not say which hour a run belongs to. Why fewer runs start than the
   schedule asks for is not known.
 
 ### M12 Chart cycle automation, first block
