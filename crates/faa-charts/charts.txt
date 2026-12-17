@@ -1751,3 +1751,81 @@ cutout -170.93764 56.10000, -170.73480 56.10365, -170.53194 56.10697, -170.32904
 # line, as measured on edition 99, with each side in pieces of 300 pixels at
 # most.
 cutout -167.44235 56.12614, -167.24584 56.12439, -167.04934 56.12235, -166.85286 56.12001, -166.65641 56.11738, -166.45998 56.11444, -166.26359 56.11121, -166.06722 56.10769, -165.87089 56.10387, -165.67461 56.09975, -165.47836 56.09533, -165.28215 56.09062, -165.08600 56.08562, -165.09531 55.97456, -165.10457 55.86349, -165.11377 55.75239, -165.12293 55.64129, -165.13204 55.53016, -165.14111 55.41902, -165.15012 55.30786, -165.15908 55.19668, -165.16800 55.08550, -165.17687 54.97429, -165.18569 54.86307, -165.37614 54.86794, -165.56662 54.87252, -165.75715 54.87681, -165.94771 54.88082, -166.13831 54.88454, -166.32895 54.88796, -166.51961 54.89110, -166.71030 54.89395, -166.90101 54.89652, -167.09175 54.89879, -167.28251 54.90078, -167.47328 54.90247, -167.47054 55.01379, -167.46779 55.12510, -167.46502 55.23639, -167.46224 55.34766, -167.45945 55.45892, -167.45664 55.57017, -167.45381 55.68139, -167.45097 55.79261, -167.44811 55.90380, -167.44524 56.01498
+
+chart Western Aleutian Islands West SEC
+served vfr/sectional/chart?geoname=Western_Aleutian_Islands Western_Aleutian_Islands western-aleutian-islands-west
+# The file of edition 99, dated 10/29/2026.
+# The FAA's zip file holds two charts, this one and the East chart. They are
+# tiled and published one by one, and the third word of the served line is
+# the short name of each. The East chart lies across the 180 degree meridian
+# and begins at 178 E, and this one reaches 178 39 E at the north, so the
+# two overlap there.
+sheet 16544 6225, 168.167793 53.141452, 178.653059 53.149235, 178.388140 50.784185, 168.441861 50.776799
+# The body's printed border line on the south lies on this round value, as
+# on the Washington sectional. Measured at 61 places along it, a line's
+# middle lies 0.2 of a pixel from its value at the median, and nowhere more
+# than 2.8. Nothing is printed between the line and what lies below it but
+# labels, notes and scale bars.
+south 51
+# On the north the body ends at a black frame line, with the sheet's labels
+# and notes above it. The line is straight on the sheet, on rows 143 and 144
+# of the file from column 1555 to column 16529, and does not follow a
+# parallel. The body runs down its middle, as on the terminal area chart.
+# The last 13 columns have tint to the file's edge and no line, and the cut
+# runs level across them. On the east the chart has no border line and is
+# printed to the last column. Blank paper 1 or 2 pixels deep lies before the
+# tint on 124 of 5,508 lines, more than one line in fifty, so that side is
+# measured: on those lines, which lie between rows 3069 and 3277, the cut
+# lies three pixels inside the tint's edge. This cut-out takes away all that
+# lies north of the frame line's middle, and the blank paper along the east
+# side: first along the frame line from west to east, then down the east
+# side as far as row 3277, as measured on edition 99. Both are in pieces of
+# 300 pixels at most, and the cut-out comes back 60 pixels past the sheet.
+cutout 169.06386 53.12277, 169.25138 53.12952, 169.43895 53.13598, 169.62657 53.14214, 169.81425 53.14801, 170.00198 53.15360, 170.18975 53.15889, 170.37757 53.16388, 170.56543 53.16859, 170.75333 53.17301, 170.94127 53.17713, 171.12924 53.18096, 171.31724 53.18450, 171.50527 53.18774, 171.69333 53.19070, 171.88141 53.19336, 172.06951 53.19573, 172.25764 53.19781, 172.44578 53.19959, 172.63393 53.20109, 172.82209 53.20229, 173.01027 53.20319, 173.19845 53.20381, 173.38664 53.20413, 173.57482 53.20416, 173.76301 53.20390, 173.95119 53.20334, 174.13936 53.20250, 174.32753 53.20136, 174.51569 53.19992, 174.70383 53.19820, 174.89196 53.19618, 175.08007 53.19387, 175.26815 53.19127, 175.45622 53.18837, 175.64425 53.18519, 175.83226 53.18171, 176.02024 53.17794, 176.20818 53.17387, 176.39609 53.16952, 176.58396 53.16487, 176.77178 53.15993, 176.95957 53.15470, 177.14730 53.14918, 177.33499 53.14337, 177.52263 53.13726, 177.71021 53.13087, 177.89774 53.12418, 178.08521 53.11720, 178.27262 53.10993, 178.45996 53.10237, 178.64724 53.09452, 178.64715 53.09376, 178.63410 52.98275, 178.62112 52.87174, 178.60820 52.76071, 178.59535 52.64968, 178.58256 52.53865, 178.56984 52.42760, 178.55718 52.31656, 178.54458 52.20551, 178.53205 52.09445, 178.51958 51.98339, 178.51650 51.98352, 178.51491 51.97481, 178.51193 51.94822, 178.51562 51.94806, 178.51201 51.91576, 178.50894 51.91589, 178.50811 51.91402, 178.50762 51.90411, 178.54694 51.90243, 178.59492 52.32516, 178.64382 52.74782, 178.69367 53.17039, 177.81997 53.20479, 176.94502 53.23287, 176.06907 53.25462, 175.19237 53.27003, 174.31517 53.27911, 173.43774 53.28183, 172.56033 53.27821, 171.68320 53.26823, 170.80659 53.25192, 169.93076 53.22927, 169.05597 53.20029
+# On the west the body ends at a black frame line, which runs straight down
+# the file on columns 1555 and 1556 from row 143 to row 5736. It is no
+# meridian: it lies near 169 09 E at the north and near 169 21 E at the
+# south. The legend, the FAA's seal, a small index map and a navy panel lie
+# west of it. The body runs down the line's middle, on column 1556.0, as it
+# does at a frame line along the north. There is no west limit. This cut-out
+# takes away all that lies west of the frame line's middle, along the line
+# from north to south, as measured on edition 99, in pieces of 300 pixels at
+# most, and comes back 60 pixels past the sheet.
+cutout 169.14901 53.20368, 169.15992 53.09407, 169.17078 52.98446, 169.18158 52.87484, 169.19233 52.76522, 169.20303 52.65559, 169.21367 52.54595, 169.22427 52.43631, 169.23481 52.32667, 169.24529 52.21702, 169.25573 52.10737, 169.26612 51.99771, 169.27645 51.88805, 169.28673 51.77839, 169.29697 51.66873, 169.30715 51.55906, 169.31729 51.44940, 169.32738 51.33973, 169.33742 51.23006, 169.34741 51.12040, 169.35735 51.01073, 169.36724 50.90106, 169.37709 50.79140, 168.89256 50.77293, 168.40843 50.75241, 168.35454 51.23453, 168.29950 51.71664, 168.24328 52.19870, 168.18582 52.68068, 168.12710 53.16255, 168.63781 53.18419
+
+chart Western Aleutian Islands East SEC
+served vfr/sectional/chart?geoname=Western_Aleutian_Islands Western_Aleutian_Islands western-aleutian-islands-east
+# The file of edition 99, dated 10/29/2026.
+# The FAA's zip file holds two charts, this one and the West chart. They are
+# tiled and published one by one, and the third word of the served line is
+# the short name of each. This chart lies across the 180 degree meridian.
+# The list gives its longitudes as they are on the sheet, east of 180
+# negative: the sheet's corners and the cut-out's corners at 179.97181 and
+# then -179.84020 are written so.
+sheet 16541 6357, 177.159202 53.169466, -172.350442 53.177772, -172.620682 50.762430, 177.439412 50.754556
+# The body's printed border line on the west lies on 178 E, a round value,
+# as on the Washington sectional. Measured at 65 places along it, a line's
+# middle lies 0.6 of a pixel from its value at the median, and nowhere more
+# than 1.7. The legend, notes, the tint key, the title and the scales lie
+# west of it.
+west 178
+# The same on the south, on 51 N. Measured at 62 places along it, a line's
+# middle lies 0.2 of a pixel from its value at the median, and nowhere more
+# than 1.0. Nothing is printed between the line and what lies below it but
+# labels, notes and scale bars.
+south 51
+# On the north the body ends at a black frame line, with the sheet's labels
+# and notes above it. The line is straight on the sheet, on rows 207 to 209
+# of the file from column 1316 to column 16519, and does not follow a
+# parallel. It crosses the 180 degree meridian at column 4478, with no
+# break. The body runs down its middle, on row 208.5, as on the terminal
+# area chart. The last 21 columns have blank paper on the line's rows and
+# tint under them, and the cut runs level across them. On the east the chart
+# has no border line and is printed to the last column, with blank paper on
+# 28 of 5,519 lines, fewer than one line in fifty, so that side is left as
+# it is. This cut-out takes away all that lies north of the frame line's
+# middle, along the line from west to east, as measured on edition 99, in
+# pieces of 300 pixels at most, and comes back 60 pixels past the sheet. Its
+# corners east of the meridian are written with east longitudes negative, as
+# the sheet's corners are.
+cutout 177.90675 53.12066, 178.09423 53.12765, 178.28176 53.13435, 178.46935 53.14076, 178.65700 53.14687, 178.84469 53.15270, 179.03244 53.15823, 179.22023 53.16348, 179.40807 53.16843, 179.59594 53.17309, 179.78386 53.17745, 179.97181 53.18153, -179.84020 53.18531, -179.65219 53.18880, -179.46414 53.19200, -179.27607 53.19491, -179.08797 53.19752, -178.89986 53.19985, -178.71172 53.20188, -178.52357 53.20361, -178.33540 53.20506, -178.14723 53.20621, -177.95904 53.20707, -177.77085 53.20764, -177.58265 53.20791, -177.39446 53.20790, -177.20626 53.20758, -177.01807 53.20698, -176.82988 53.20609, -176.64171 53.20490, -176.45354 53.20342, -176.26539 53.20165, -176.07726 53.19958, -175.88915 53.19722, -175.70105 53.19457, -175.51298 53.19163, -175.32494 53.18840, -175.13693 53.18487, -174.94895 53.18105, -174.76100 53.17694, -174.57309 53.17254, -174.38522 53.16784, -174.19739 53.16285, -174.00960 53.15758, -173.82186 53.15201, -173.63417 53.14615, -173.44653 53.13999, -173.25895 53.13355, -173.07142 53.12681, -172.88395 53.11979, -172.69654 53.11247, -172.50920 53.10487, -172.32192 53.09697, -172.30980 53.19893, -173.19774 53.23379, -174.08697 53.26212, -174.97722 53.28393, -175.86822 53.29919, -176.75972 53.30790, -177.65144 53.31007, -178.54312 53.30568, -179.43448 53.29474, 179.67474 53.27725, 178.78481 53.25323, 177.89599 53.22268

@@ -1439,3 +1439,43 @@ kept -166.32908 54.88530 the chart south of the Dutch Harbor inset
 kept -167.46273 55.51458 the chart west of the Dutch Harbor inset
 kept -165.13190 55.47447 the chart east of the Dutch Harbor inset
 kept -168.16875 54.12905 the middle of the chart's body
+
+chart Western Aleutian Islands West SEC
+# Measured on edition 99. The points on the margin south of the border line
+# and on the two sides of a frame line are three chart pixels outside the
+# line, or its middle. The other points are on the legend and the tables
+# around the chart.
+gone 168.78707 51.97949 the legend
+gone 173.41450 50.94469 the tables below the chart
+gone 169.25804 52.06342 the legend column west of the frame line
+gone 173.99999 50.99886 the margin south of the border line
+gone 173.41001 53.23156 the tables above the chart
+gone 174.02525 53.20419 the margin north of the frame line
+# Three chart pixels inside the border line and on the other side of each
+# frame line's middle, the chart's third column from the east edge, where it
+# is printed to the edge, and the middle of the body.
+kept 169.26174 52.06355 the chart east of the west frame line
+kept 174.00001 51.00114 the chart north of the south border line
+kept 174.02522 53.20190 the chart south of the frame line
+kept 178.58038 52.53874 the chart's third column from the east edge, where it is printed to the edge
+kept 173.89346 52.10210 the middle of the chart's body
+
+chart Western Aleutian Islands East SEC
+# Measured on edition 99. The points on the margins west and south of the
+# border lines and north of the frame line are three chart pixels outside
+# the lines, or the frame line's middle. The other points are on the legend
+# and the tables around the chart.
+gone 177.65739 51.97734 the legend
+gone -177.59119 50.93329 the tables below the chart
+gone 177.99815 52.09993 the margin west of the border line
+gone -177.20001 50.99886 the margin south of the border line
+gone -177.59603 53.24759 the tables above the chart
+gone -177.18482 53.20867 the margin north of the frame line
+# Three chart pixels inside each border line and on the other side of the
+# frame line's middle, the chart's third column from the east edge, where it
+# is printed to the edge, and the middle of the body.
+kept 178.00185 52.10007 the chart east of the west border line
+kept -177.19999 51.00114 the chart north of the south border line
+kept -177.18484 53.20639 the chart south of the frame line
+kept -172.48184 52.04977 the chart's third column from the east edge, where it is printed to the edge
+kept -177.23735 52.10399 the middle of the chart's body

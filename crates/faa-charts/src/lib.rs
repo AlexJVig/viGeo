@@ -480,7 +480,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 54);
+        assert_eq!(charts().len(), 56);
     }
 
     #[test]
@@ -709,7 +709,9 @@ mod tests {
                 "ketchikan",
                 "kodiak",
                 "cold-bay",
-                "dutch-harbor"
+                "dutch-harbor",
+                "western-aleutian-islands-west",
+                "western-aleutian-islands-east"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();

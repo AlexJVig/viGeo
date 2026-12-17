@@ -37,7 +37,9 @@
 //!    pixel. GDAL's answers are in `reference/washington-ed99.positions.txt`,
 //!    made by `scripts/gdal-positions.sh`.
 //! 2. Structure. viGeo's PMTiles file and GDAL's folder must hold the same
-//!    set of tiles, at every zoom.
+//!    set of tiles, at every zoom. For a chart that crosses the 180 degree
+//!    meridian the file's header must also give the whole width of the map
+//!    and a center that lies on the chart's sheet.
 //! 3. Pixels. At the highest zoom each tile's decoded pixels must be the
 //!    same as GDAL's, but for a few ties. A tie is a pixel whose center
 //!    falls on the line between two chart pixels, within the position
@@ -62,7 +64,10 @@
 //!    places measured on the sheet itself must be gone or still there: the
 //!    legend, the margins, the blank paper along two edges and the inset's
 //!    frame on one side, the chart right beside them on the other. They
-//!    are in `reference/places.txt`, for every chart.
+//!    are in `reference/places.txt`, for every chart. A chart that crosses
+//!    the 180 degree meridian has its boundary placed past the east edge of
+//!    the grid, and its tiles east of the meridian moved along by one width
+//!    of the grid. Whether a chart crosses is read from its `sheet` line.
 //!
 //! viGeo's tiles are read out of the PMTiles file that `vigeo tile` writes,
 //! through the `pmtiles` crate, which shares no code with viGeo's writer.
@@ -113,7 +118,7 @@ use std::sync::LazyLock;
 
 use pmtiles::PmTilesReader;
 use vigeo_core::{ColorInterp, GeoTransform, Projection, RasterSource, Window};
-use vigeo_faa_charts::Sheet;
+use vigeo_faa_charts::{Boundary, Sheet};
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_proj::{WebMercator, projection_for};
 use vigeo_tiles::{TileCoord, TileGrid};
@@ -421,6 +426,10 @@ struct VigeoFile {
     tiles: BTreeSet<Address>,
     /// The lowest and the highest zoom, from the file's header.
     zooms: (u8, u8),
+    /// The box and the center the header gives, in degrees: west, south,
+    /// east and north, then the center's longitude and latitude.
+    bounds: [f64; 4],
+    center: [f64; 2],
     /// One tile's bytes.
     read: Box<dyn Fn(Address) -> Vec<u8>>,
 }
@@ -488,6 +497,8 @@ fn pmtiles_file(path: &Path) -> VigeoFile {
     VigeoFile {
         tiles,
         zooms,
+        bounds: [west, south, east, north],
+        center: [header.center_longitude, header.center_latitude],
         read: Box::new(move |(z, x, y)| {
             let address = pmtiles::TileCoord::new(z, x, y).unwrap();
             let tile = reader.get_tile(address).unwrap();
@@ -1433,6 +1444,72 @@ fn the_same_tiles_as_gdal() {
     );
 }
 
+/// Whether the sample chart lies across the 180 degree meridian, by its
+/// `sheet` line in the chart list. Merged charts do not: the tiler refuses to
+/// merge a chart that crosses.
+fn sample_crosses_the_meridian() -> bool {
+    if !sample().parts.is_empty() {
+        return false;
+    }
+    let name = Path::new(sample().file).file_stem().unwrap();
+    vigeo_faa_charts::chart_named(name.to_str().unwrap())
+        .and_then(|chart| chart.sheet)
+        .is_some_and(|sheet| crosses_the_meridian(&sheet))
+}
+
+#[test]
+#[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
+fn the_header_of_a_chart_across_the_meridian_has_the_whole_width_and_its_middle() {
+    if !sample_crosses_the_meridian() {
+        println!("bounds: passed over, the chart does not cross the 180 degree meridian");
+        return;
+    }
+    let vigeo = vigeo_file();
+    let [west, south, east, north] = vigeo.bounds;
+    println!(
+        "bounds: the header gives {west} to {east} east and {south} to {north} north, \
+         with its center at {} east and {} north",
+        vigeo.center[0], vigeo.center[1]
+    );
+    // The header has room for a box in order only, so a box that crosses the
+    // meridian gets the whole width of the map.
+    assert_eq!((west, east), (-180.0, 180.0));
+    // The center is the middle of the chart that is covered, which lies on the
+    // sheet: between the sheet's most western and most eastern longitude,
+    // with the longitudes east of the meridian taken as more than 180.
+    let name = Path::new(sample().file).file_stem().unwrap();
+    let chart = vigeo_faa_charts::chart_named(name.to_str().unwrap()).unwrap();
+    let sheet = chart.sheet.unwrap();
+    let across = |longitude: f64| {
+        if longitude < 0.0 {
+            longitude + 360.0
+        } else {
+            longitude
+        }
+    };
+    let longitudes = sheet.corners.map(|corner| across(corner[0]));
+    let latitudes = sheet.corners.map(|corner| corner[1]);
+    let range = |values: [f64; 4]| {
+        (
+            values.into_iter().fold(f64::INFINITY, f64::min),
+            values.into_iter().fold(f64::NEG_INFINITY, f64::max),
+        )
+    };
+    let (first, last) = range(longitudes);
+    let centered = across(vigeo.center[0]);
+    assert!(
+        (first..=last).contains(&centered),
+        "the center, {centered} east, is not on the sheet, from {first} to {last} east"
+    );
+    let (south_most, north_most) = range(latitudes);
+    assert!(
+        (south_most..=north_most).contains(&vigeo.center[1]),
+        "the center, {} north, is not on the sheet, from {south_most} to {north_most} north",
+        vigeo.center[1]
+    );
+    assert!(south < north);
+}
+
 #[test]
 #[ignore = "needs both tile sets: run scripts/compare.sh"]
 fn the_same_pixels_as_gdal() {
@@ -1800,12 +1877,29 @@ fn pixel_position(longitude: f64, latitude: f64, z: u8) -> [f64; 2] {
     ]
 }
 
+/// Whether a chart's sheet lies across the 180 degree meridian: the
+/// longitudes of its west corners are greater than those of its east corners,
+/// as 177 east and 172 west are. The chart list gives such a chart's
+/// longitudes as they are on the sheet, those east of the meridian negative.
+/// This is read from the `sheet` line alone, apart from the code that tiles.
+fn crosses_the_meridian(sheet: &Sheet) -> bool {
+    let [upper_left, upper_right, lower_right, lower_left] = sheet.corners;
+    upper_left[0] > upper_right[0] && lower_left[0] > lower_right[0]
+}
+
 /// The sample chart's crop boundary on a zoom's grid of pixels. It is
 /// placed there by this file's own formulas, apart from the code that
 /// crops.
+///
+/// A chart that crosses the 180 degree meridian has its boundary placed past
+/// the grid's east edge: a longitude west of 0 is taken as more than 180, so
+/// the boundary is one piece. The tiles east of the meridian, at the small
+/// columns of the grid, are then moved by one width of the grid: see
+/// [`PixelBoundary::along`].
 #[derive(Clone)]
 struct PixelBoundary {
-    /// The limits. A side without one lies at the edge of the grid.
+    /// The limits. A side without one lies at the edge of the grid, which for
+    /// a chart that crosses the meridian is a second width of the grid away.
     west: f64,
     south: f64,
     east: f64,
@@ -1816,6 +1910,10 @@ struct PixelBoundary {
     /// cut-out. Their sides run straight between the corners.
     body: Option<Vec<[f64; 2]>>,
     cutouts: Vec<Vec<[f64; 2]>>,
+    /// The width of the grid in pixels, and whether the chart crosses the
+    /// 180 degree meridian.
+    world: f64,
+    across: bool,
 }
 
 /// Whether a position lies inside a polygon: a line from it toward greater
@@ -1839,12 +1937,27 @@ impl PixelBoundary {
         let name = Path::new(sample().file).file_stem().unwrap();
         let chart = vigeo_faa_charts::chart_named(name.to_str().unwrap())
             .expect("the sample chart has a boundary");
-        let boundary = chart.boundary;
+        let across = chart.sheet.as_ref().is_some_and(crosses_the_meridian);
+        PixelBoundary::of(&chart.boundary, across, z)
+    }
+
+    /// A boundary on the grid of one zoom. `across` says that the chart it
+    /// belongs to crosses the 180 degree meridian.
+    fn of(boundary: &Boundary, across: bool, z: u8) -> PixelBoundary {
         let side = f64::from(1u32 << z) * TILE as f64;
+        // On the grid of a chart across the meridian, east of it comes after
+        // the grid's east edge.
+        let place = |longitude: f64| {
+            if across && longitude < 0.0 {
+                longitude + 360.0
+            } else {
+                longitude
+            }
+        };
         let on_the_grid = |corners: &Vec<[f64; 2]>| -> Vec<[f64; 2]> {
             corners
                 .iter()
-                .map(|[longitude, latitude]| pixel_position(*longitude, *latitude, z))
+                .map(|[longitude, latitude]| pixel_position(place(*longitude), *latitude, z))
                 .collect()
         };
         PixelBoundary {
@@ -1857,17 +1970,34 @@ impl PixelBoundary {
             body: boundary.body.as_ref().map(on_the_grid),
             west: boundary
                 .west
-                .map_or(0.0, |west| pixel_position(west, 0.0, z)[0]),
+                .map_or(0.0, |west| pixel_position(place(west), 0.0, z)[0]),
             south: boundary
                 .south
                 .map_or(side, |south| pixel_position(0.0, south, z)[1]),
             east: boundary
                 .east
-                .map_or(side, |east| pixel_position(east, 0.0, z)[0]),
+                .map_or(if across { 2.0 * side } else { side }, |east| {
+                    pixel_position(place(east), 0.0, z)[0]
+                }),
             north: boundary
                 .north
                 .map_or(0.0, |north| pixel_position(0.0, north, z)[1]),
             cutouts: boundary.cutouts.iter().map(on_the_grid).collect(),
+            world: side,
+            across,
+        }
+    }
+
+    /// Where a position on the tiles' own grid lies on the boundary's. A
+    /// chart across the 180 degree meridian has its tiles east of the
+    /// meridian at the grid's small columns, and its boundary past the
+    /// grid's east edge, so those are moved by one width of the grid. Every
+    /// other position stays where it is.
+    fn along(&self, x: f64) -> f64 {
+        if self.across && x < self.world / 2.0 {
+            x + self.world
+        } else {
+            x
         }
     }
 
@@ -1891,7 +2021,7 @@ impl PixelBoundary {
     /// of.
     fn holds_tile(&self, column: u32, row: u32) -> Option<bool> {
         let (x0, y0) = (
-            f64::from(column) * TILE as f64,
+            self.along(f64::from(column) * TILE as f64),
             f64::from(row) * TILE as f64,
         );
         let (x1, y1) = (x0 + TILE as f64, y0 + TILE as f64);
@@ -1994,7 +2124,7 @@ static BOUNDARY: LazyLock<BoundaryCount> = LazyLock::new(|| {
                 continue;
             }
             // The pixel's center on the zoom's grid.
-            let x = column as f64 * TILE as f64 + (index % TILE) as f64 + 0.5;
+            let x = listed.along(column as f64 * TILE as f64 + (index % TILE) as f64 + 0.5);
             let y = row as f64 * TILE as f64 + (index / TILE) as f64 + 0.5;
             count.chart += 1;
             count.outside += u64::from(!whole.unwrap_or_else(|| listed.holds(x, y)));
@@ -2273,6 +2403,285 @@ fn the_legend_the_margins_and_the_inset_are_gone() {
     );
 }
 
+/// These need no chart and no tiles, and run with the plain tests: the
+/// boundary of a chart across the 180 degree meridian, placed on the grid by
+/// this file's own formulas.
+mod across_the_meridian {
+    use super::*;
+
+    /// The Western Aleutian Islands sectional's east sheet, the one chart of
+    /// the list that crosses the meridian.
+    const EAST: &str = "Western Aleutian Islands East SEC";
+
+    /// The zoom the tests place the boundary on: full detail for a sectional.
+    const Z: u8 = 12;
+
+    fn sheet(corners: [[f64; 2]; 4]) -> Sheet {
+        Sheet {
+            width: 16000,
+            height: 6000,
+            corners,
+        }
+    }
+
+    #[test]
+    fn a_sheet_with_its_west_corners_east_of_its_east_corners_crosses() {
+        // From 177 east across the meridian to 172 west.
+        let across = sheet([[177.2, 53.2], [-172.3, 53.2], [-172.6, 50.8], [177.4, 50.8]]);
+        assert!(crosses_the_meridian(&across));
+        // A sheet that ends on the meridian itself, and one that starts there.
+        let ends = sheet([[170.0, 53.2], [179.9, 53.2], [179.9, 50.8], [170.0, 50.8]]);
+        let starts = sheet([
+            [-179.9, 53.2],
+            [-170.0, 53.2],
+            [-170.0, 50.8],
+            [-179.9, 50.8],
+        ]);
+        assert!(!crosses_the_meridian(&ends));
+        assert!(!crosses_the_meridian(&starts));
+        // The Washington sectional's sheet, and a sheet that lies turned.
+        let washington = sheet([[-79.9, 40.2], [-71.6, 40.2], [-71.9, 35.5], [-79.7, 35.5]]);
+        let turned = sheet([
+            [-155.0, 22.0],
+            [-154.0, 23.0],
+            [-155.0, 24.0],
+            [-156.0, 23.0],
+        ]);
+        assert!(!crosses_the_meridian(&washington));
+        assert!(!crosses_the_meridian(&turned));
+    }
+
+    #[test]
+    fn only_the_east_sheet_of_the_chart_list_crosses_the_meridian() {
+        let mut crossing = Vec::new();
+        let mut with_sheets = 0;
+        for chart in vigeo_faa_charts::charts() {
+            if let Some(sheet) = &chart.sheet {
+                with_sheets += 1;
+                if crosses_the_meridian(sheet) {
+                    crossing.push(chart.name);
+                }
+            }
+        }
+        assert!(with_sheets >= 56, "{with_sheets} charts have sheets");
+        assert_eq!(crossing, [EAST]);
+    }
+
+    #[test]
+    fn a_chart_across_the_meridian_has_its_boundary_past_the_grids_east_edge() {
+        let chart = vigeo_faa_charts::chart_named(EAST).unwrap();
+        assert!(crosses_the_meridian(&chart.sheet.unwrap()));
+        let side = f64::from(1u32 << Z) * TILE as f64;
+        let boundary = PixelBoundary::of(&chart.boundary, true, Z);
+        // The west limit, 178 east, lies on the grid; the side with no east
+        // limit runs to the edge of the grid taken twice.
+        assert_eq!(boundary.west, pixel_position(178.0, 0.0, Z)[0]);
+        assert!(boundary.west < side);
+        assert_eq!(boundary.east, 2.0 * side);
+        assert_eq!(boundary.south, pixel_position(0.0, 51.0, Z)[1]);
+        // The cut-out's corners east of the meridian are past the edge, and
+        // the cut-out is one piece: its corners go from near 178 east to less
+        // than 10 degrees east of 180, with no jump back across the grid.
+        let corners = &boundary.cutouts[0];
+        let (first, last) = corners
+            .iter()
+            .fold((f64::INFINITY, 0.0f64), |(first, last), c| {
+                (first.min(c[0]), last.max(c[0]))
+            });
+        assert!(first > pixel_position(177.0, 0.0, Z)[0]);
+        assert!(last > side && last < pixel_position(190.0, 0.0, Z)[0]);
+        assert!(
+            corners.iter().any(|corner| corner[0] > side),
+            "no corner of the cut-out is east of the meridian"
+        );
+        // The tiles east of the meridian are at the grid's small columns, and
+        // are moved by one width of the grid. The others stay.
+        assert_eq!(boundary.along(10.0), side + 10.0);
+        assert_eq!(boundary.along(side / 2.0 - 1.0), side / 2.0 - 1.0 + side);
+        assert_eq!(boundary.along(side / 2.0), side / 2.0);
+        assert_eq!(boundary.along(side - 5.0), side - 5.0);
+    }
+
+    #[test]
+    fn a_chart_that_does_not_cross_has_its_boundary_where_it_was() {
+        // Every chart of the list, not placed as one that crosses, has each
+        // limit and each corner where the grid's own formula puts it, a side
+        // with no east limit at the grid's east edge, and a tile where it is.
+        let side = f64::from(1u32 << Z) * TILE as f64;
+        for chart in vigeo_faa_charts::charts() {
+            let boundary = PixelBoundary::of(&chart.boundary, false, Z);
+            let name = &chart.name;
+            assert_eq!(boundary.along(10.0), 10.0, "{name}");
+            assert_eq!(boundary.along(side - 10.0), side - 10.0, "{name}");
+            let limits = &chart.boundary;
+            assert_eq!(
+                boundary.west,
+                limits
+                    .west
+                    .map_or(0.0, |west| pixel_position(west, 0.0, Z)[0]),
+                "{name}"
+            );
+            assert_eq!(
+                boundary.east,
+                limits
+                    .east
+                    .map_or(side, |east| pixel_position(east, 0.0, Z)[0]),
+                "{name}"
+            );
+            assert_eq!(boundary.cutouts.len(), limits.cutouts.len(), "{name}");
+            for (placed, corners) in boundary.cutouts.iter().zip(&limits.cutouts) {
+                for (corner, [longitude, latitude]) in placed.iter().zip(corners) {
+                    assert_eq!(*corner, pixel_position(*longitude, *latitude, Z), "{name}");
+                }
+            }
+        }
+    }
+
+    /// The places measured on a chart's sheet, held against its boundary as
+    /// this file places it, with `across` saying whether the chart crosses
+    /// the meridian: each that must be gone lies outside, and each that must
+    /// be there lies inside. A place has its true longitude, and a pixel of
+    /// the tiles east of the meridian is moved along. The places that are not
+    /// where the boundary says, each with what it is.
+    fn places_off_the_boundary(name: &str, across: bool) -> Vec<String> {
+        let chart = vigeo_faa_charts::chart_named(name).unwrap();
+        let boundary = PixelBoundary::of(&chart.boundary, across, Z);
+        let (gone, kept) = places_of(name);
+        assert!(!gone.is_empty() && !kept.is_empty());
+        let holds = |longitude: f64, latitude: f64| {
+            let [x, y] = pixel_position(longitude, latitude, Z);
+            boundary.holds(boundary.along(x), y)
+        };
+        let mut off = Vec::new();
+        for (what, longitude, latitude) in gone {
+            if holds(longitude, latitude) {
+                off.push(format!("{what} is inside"));
+            }
+        }
+        for (what, longitude, latitude) in kept {
+            if !holds(longitude, latitude) {
+                off.push(format!("{what} is outside"));
+            }
+        }
+        off
+    }
+
+    #[test]
+    fn the_places_of_the_east_sheet_lie_where_its_boundary_says() {
+        let chart = vigeo_faa_charts::chart_named(EAST).unwrap();
+        assert!(crosses_the_meridian(&chart.sheet.unwrap()));
+        assert_eq!(places_off_the_boundary(EAST, true), Vec::<String>::new());
+        // The check can fail: with the boundary placed as for a chart that
+        // does not cross, places east of the meridian are not where it says.
+        assert!(!places_off_the_boundary(EAST, false).is_empty());
+    }
+
+    /// A file of tiles made in the test: one tile of each color at zoom 3,
+    /// whose map is 8 tiles wide.
+    fn file_with(tiles: &[(Address, [u8; 4])]) -> VigeoFile {
+        let colors: BTreeMap<Address, [u8; 4]> = tiles.iter().copied().collect();
+        VigeoFile {
+            tiles: colors.keys().copied().collect(),
+            zooms: (3, 3),
+            bounds: [-180.0, 0.0, 180.0, 1.0],
+            center: [0.0, 0.0],
+            read: Box::new(move |address| {
+                let color = colors[&address];
+                let pixels: Vec<u8> = (0..TILE * TILE).flat_map(|_| color).collect();
+                vigeo_format_png::encode_rgba8(TILE as u32, TILE as u32, &pixels).unwrap()
+            }),
+        }
+    }
+
+    /// A picture, read back from its PNG bytes.
+    struct Picture {
+        width: usize,
+        height: usize,
+        pixels: Vec<u8>,
+    }
+
+    impl Picture {
+        fn of(png: &[u8]) -> Picture {
+            let mut reader = png::Decoder::new(std::io::Cursor::new(png))
+                .read_info()
+                .unwrap();
+            let mut pixels = vec![0u8; reader.output_buffer_size().unwrap()];
+            let info = reader.next_frame(&mut pixels).unwrap();
+            Picture {
+                width: info.width as usize,
+                height: info.height as usize,
+                pixels,
+            }
+        }
+
+        /// The pixel at a column and a row.
+        fn at(&self, column: usize, row: usize) -> [u8; 4] {
+            let at = (row * self.width + column) * 4;
+            [
+                self.pixels[at],
+                self.pixels[at + 1],
+                self.pixels[at + 2],
+                self.pixels[at + 3],
+            ]
+        }
+    }
+
+    #[test]
+    fn a_picture_of_a_chart_across_the_meridian_is_in_one_piece() {
+        let (red, blue) = ([255, 0, 0, 255], [0, 0, 255, 255]);
+        // Two tiles of zoom 3 on one row: the last column, west of the
+        // meridian, and the first, east of it.
+        let file = file_with(&[((3, 7, 2), red), ((3, 0, 2), blue)]);
+        let picture = Picture::of(&picture_of_the_whole(&file, 3, true));
+        // Two tiles wide and one high, with 8 pixels of nothing all round.
+        assert_eq!((picture.width, picture.height), (2 * TILE + 16, TILE + 16));
+        assert_eq!(picture.at(8, 8), red);
+        assert_eq!(picture.at(8 + TILE - 1, 8 + TILE - 1), red);
+        assert_eq!(picture.at(8 + TILE, 8), blue);
+        assert_eq!(picture.at(8 + 2 * TILE - 1, 8 + TILE - 1), blue);
+        assert_eq!(picture.at(0, 0)[3], 0);
+        // Taken as the map's own grid, the same tiles lie the whole width of
+        // the map apart, as they do for a chart that does not cross.
+        let picture = Picture::of(&picture_of_the_whole(&file, 3, false));
+        assert_eq!(picture.width, 8 * TILE + 16);
+        assert_eq!(picture.at(8, 8), blue);
+        assert_eq!(picture.at(8 + 7 * TILE, 8), red);
+        // Tiles that all lie west of the meridian are shown in the order of
+        // the map, whether or not the chart is taken as one that crosses.
+        let file = file_with(&[((3, 5, 2), red), ((3, 6, 2), blue)]);
+        for across in [false, true] {
+            let picture = Picture::of(&picture_of_the_whole(&file, 3, across));
+            assert_eq!(picture.width, 2 * TILE + 16);
+            assert_eq!(picture.at(8, 8), red);
+            assert_eq!(picture.at(8 + TILE, 8), blue);
+        }
+    }
+
+    #[test]
+    fn the_columns_of_a_chart_across_the_meridian_come_one_after_the_other() {
+        // At zoom 3: columns 4 to 7 are west of the meridian, 0 to 3 east.
+        assert_eq!(
+            [6, 7, 0, 1].map(|column| column_along(column, 3, true)),
+            [6, 7, 8, 9]
+        );
+        assert_eq!(
+            [6, 7, 0, 1].map(|column| column_along(column, 3, false)),
+            [6, 7, 0, 1]
+        );
+        // The first zoom has one column on each side of the meridian.
+        assert_eq!(column_along(0, 1, true), 2);
+        assert_eq!(column_along(1, 1, true), 1);
+    }
+
+    #[test]
+    fn the_places_of_the_west_sheet_lie_where_its_boundary_says() {
+        let name = "Western Aleutian Islands West SEC";
+        let chart = vigeo_faa_charts::chart_named(name).unwrap();
+        assert!(!crosses_the_meridian(&chart.sheet.unwrap()));
+        assert_eq!(places_off_the_boundary(name, false), Vec::<String>::new());
+    }
+}
+
 // Memory
 
 /// The most memory the tiler may hold while it tiles a sectional, by its
@@ -2332,11 +2741,31 @@ const PICTURE: usize = 2 * TILE;
 /// A rectangle of the map at one zoom, cut out of viGeo's tiles as they
 /// are: red, green, blue and alpha. `left` and `top` are its corner on the
 /// zoom's grid of pixels. Where the file has no tile, it is transparent.
-fn pixels_at(
+fn pixels_at(vigeo: &VigeoFile, z: u8, corner: (usize, usize), size: (usize, usize)) -> Vec<u8> {
+    pixels_at_across(vigeo, z, corner, size, false)
+}
+
+/// Where a tile column lies on the grid of a chart that crosses the 180
+/// degree meridian when that grid is taken twice side by side: the columns
+/// east of the meridian, the small ones, come after the last column of the
+/// map. Any other chart's columns stay where they are.
+fn column_along(column: u32, z: u8, across: bool) -> u32 {
+    if across && column < (1u32 << z) / 2 {
+        column + (1u32 << z)
+    } else {
+        column
+    }
+}
+
+/// The same for a rectangle on that grid taken twice, when `across` is set:
+/// a column beyond the map's last one is the column that many places along
+/// from the first.
+fn pixels_at_across(
     vigeo: &VigeoFile,
     z: u8,
     (left, top): (usize, usize),
     (width, height): (usize, usize),
+    across: bool,
 ) -> Vec<u8> {
     let mut tiles: BTreeMap<(u32, u32), Option<Vec<u8>>> = BTreeMap::new();
     let mut pixels = vec![0u8; width * height * 4];
@@ -2345,7 +2774,8 @@ fn pixels_at(
             let (at_x, at_y) = (left + pixel, top + line);
             let tile = ((at_x / TILE) as u32, (at_y / TILE) as u32);
             let decoded = tiles.entry(tile).or_insert_with(|| {
-                let address = (z, tile.0, tile.1);
+                let column = if across { tile.0 % (1u32 << z) } else { tile.0 };
+                let address = (z, column, tile.1);
                 vigeo.tiles.contains(&address).then(|| {
                     decode(
                         &(vigeo.read)(address),
@@ -2380,11 +2810,15 @@ fn picture(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
 }
 
 /// The whole chart at one zoom as the tiles show it, with a few pixels of
-/// nothing around it, written as one PNG file.
-fn picture_of_the_whole(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
+/// nothing around it, written as one PNG file. A chart that crosses the 180
+/// degree meridian, with `across` set, is shown in one piece: the tiles east
+/// of the meridian come after the west ones.
+fn picture_of_the_whole(vigeo: &VigeoFile, z: u8, across: bool) -> Vec<u8> {
     const AROUND: usize = 8;
     let at_zoom: Vec<&Address> = vigeo.tiles.iter().filter(|tile| tile.0 == z).collect();
-    let columns = at_zoom.iter().map(|tile| tile.1 as usize);
+    let columns = at_zoom
+        .iter()
+        .map(|tile| column_along(tile.1, z, across) as usize);
     let rows = at_zoom.iter().map(|tile| tile.2 as usize);
     let corner = (
         columns.clone().min().unwrap() * TILE,
@@ -2394,7 +2828,7 @@ fn picture_of_the_whole(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
         (columns.max().unwrap() + 1) * TILE - corner.0,
         (rows.max().unwrap() + 1) * TILE - corner.1,
     );
-    let block = pixels_at(vigeo, z, corner, size);
+    let block = pixels_at_across(vigeo, z, corner, size, across);
 
     // The box around the pixels that show chart.
     let shown = |pixel: usize, line: usize| block[(line * size.0 + pixel) * 4 + 3] != 0;
@@ -2484,10 +2918,12 @@ fn the_pictures_of_the_crop_show_the_tiles() {
     // is no more than four tiles wide and three high, so that the picture
     // stays small. For the Washington sectional, one corner at full detail
     // as well.
+    let across = sample_crosses_the_meridian();
     let fits = |z: u8| {
         let tiles = vigeo.tiles.iter().filter(|tile| tile.0 == z);
-        let (columns, rows): (BTreeSet<u32>, BTreeSet<u32>) =
-            tiles.map(|tile| (tile.1, tile.2)).unzip();
+        let (columns, rows): (BTreeSet<u32>, BTreeSet<u32>) = tiles
+            .map(|tile| (column_along(tile.1, z, across), tile.2))
+            .unzip();
         let span = |set: &BTreeSet<u32>| set.last().unwrap() - set.first().unwrap() + 1;
         span(&columns) <= 4 && span(&rows) <= 3
     };
@@ -2504,7 +2940,7 @@ fn the_pictures_of_the_crop_show_the_tiles() {
     };
     check_picture(
         &repo().join(whole),
-        &picture_of_the_whole(&vigeo, z),
+        &picture_of_the_whole(&vigeo, z, across),
         "the whole of the tiles",
     );
     if sample().name == "washington" {
