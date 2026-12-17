@@ -1465,7 +1465,7 @@ chart Western Aleutian Islands East SEC
 # border lines and north of the frame line are three chart pixels outside
 # the lines, or the frame line's middle. The other points are on the notes
 # and tables around the chart.
-gone 177.65739 51.97734 a table west of the border line
+gone 177.65739 51.97734 the column of notes west of the border line
 gone -177.59119 50.93329 the tables below the chart
 gone 177.99815 52.09993 the margin west of the border line
 gone -177.20001 50.99886 the margin south of the border line

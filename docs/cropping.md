@@ -1542,12 +1542,12 @@ sheets have 22 of them, 12 that must be gone and 10 that must be there, in
 gone. West's are the legend, the legend column west of its west frame line,
 the tables below the chart and above it, and the margins south of the
 border line and north of the frame line. East has no legend: the legend is
-on the West sheet. East's are a table west of its border line, the tables
-below the chart and above it, and the margins west of the border line,
-south of it and north of the frame line. The places next to a line are
-three chart pixels from it. Each sheet has five that must be there: the
-chart just inside each line, the chart's third column from the east edge,
-and the middle of the body.
+on the West sheet. East's are the column of notes west of its border line,
+the tables below the chart and above it, and the margins west of the
+border line, south of it and north of the frame line. The places next to a
+line are three chart pixels from it. Each sheet has five that must be
+there: the chart just inside each line, the chart's third column from the
+east edge, and the middle of the body.
 
 The sides along a cut stray from a straight line on the sheet by 0.103 and
 0.011 of a pixel on West's two cut-outs and by 0.106 on East's. The first
