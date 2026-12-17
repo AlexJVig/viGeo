@@ -3,8 +3,9 @@
 #
 # The chart is one of the sample set, named as scripts/fetch-sample.sh
 # names it: washington, point-barrow, hawaiian-islands,
-# baltimore-washington-tac, enr-l34 or new-york. Without a name it is the
-# Washington sectional.
+# baltimore-washington-tac, enr-l34, new-york or western-aleutian-islands-east,
+# the one chart that crosses the 180 degree meridian. Without a name it is
+# the Washington sectional.
 #
 # It has viGeo write its PMTiles file and GDAL cut its reference tiles into
 # the git-ignored out/compare/<chart>/, then runs the comparison tests: position,
@@ -46,6 +47,7 @@ file_of() {
     baltimore-washington-tac) echo "Baltimore-Washington_TAC/Baltimore-Washington TAC.tif" ;;
     enr-l34) echo "ENR_L34/ENR_L34.tif" ;;
     new-york) echo "New_York/New York SEC.tif" ;;
+    western-aleutian-islands-east) echo "Western_Aleutian_Islands/Western Aleutian Islands East SEC.tif" ;;
     *) return 1 ;;
   esac
 }
@@ -74,7 +76,8 @@ for part in "${parts[@]}"; do
     if ! file="$(file_of "${part}")"; then
       echo "usage: scripts/compare.sh [<chart>]" >&2
       echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac, enr-l34," >&2
-      echo "  new-york, or washington+new-york for the two merged" >&2
+      echo "  new-york, western-aleutian-islands-east, or washington+new-york for the two" >&2
+      echo "  merged" >&2
       echo "  With VIGEO_EDITION, any chart that \"vigeo charts\" lists." >&2
       exit 2
     fi

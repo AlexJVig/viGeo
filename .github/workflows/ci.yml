@@ -44,6 +44,7 @@ jobs:
           - baltimore-washington-tac
           - enr-l34
           - new-york
+          - western-aleutian-islands-east
           - washington+new-york
     steps:
       - uses: actions/checkout@v7

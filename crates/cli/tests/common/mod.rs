@@ -27,7 +27,7 @@ pub struct Sample {
 
 /// The sample charts that are tiled and compared, and after them the
 /// charts that are tiled into one set of tiles.
-pub const SAMPLES: [Sample; 7] = [
+pub const SAMPLES: [Sample; 8] = [
     Sample {
         name: "washington",
         folder: "Washington",
@@ -80,6 +80,15 @@ pub const SAMPLES: [Sample; 7] = [
         edition: 99,
         positions: include_str!("../reference/new-york-ed99.positions.txt"),
         snapshot: "tests/reference/new-york-ed99.tiles.txt",
+        parts: &[],
+    },
+    Sample {
+        name: "western-aleutian-islands-east",
+        folder: "Western_Aleutian_Islands",
+        file: "Western Aleutian Islands East SEC.tif",
+        edition: 99,
+        positions: include_str!("../reference/western-aleutian-islands-east-ed99.positions.txt"),
+        snapshot: "tests/reference/western-aleutian-islands-east-ed99.tiles.txt",
         parts: &[],
     },
     Sample {

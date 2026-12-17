@@ -43,6 +43,7 @@ case "${1:-}" in
   mariana-islands-inset) set -- Hawaiian_Islands "Mariana Islands Inset SEC.tif" 99 10000 "the Mariana Islands inset of the Hawaiian Islands sectional" "$1" ;;
   enr-l34) set -- ENR_L34 "ENR_L34.tif" 6 25000 "the IFR enroute low altitude chart L-34" "$1" ;;
   new-york) set -- New_York "New York SEC.tif" 99 25000 "the New York sectional" "$1" ;;
+  western-aleutian-islands-east) set -- Western_Aleutian_Islands "Western Aleutian Islands East SEC.tif" 99 30000 "the Western Aleutian Islands East sectional" "$1" ;;
   *)
     # A chart outside the sample set, in another edition: its file is the
     # one the chart list names.
@@ -54,7 +55,8 @@ case "${1:-}" in
     if [[ -z "${listed}" ]]; then
       echo "usage: scripts/gdal-positions.sh <chart>" >&2
       echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac," >&2
-      echo "  enr-l34, new-york, samoan-islands-inset or mariana-islands-inset" >&2
+      echo "  enr-l34, new-york, western-aleutian-islands-east, samoan-islands-inset" >&2
+      echo "  or mariana-islands-inset" >&2
       echo "  With VIGEO_EDITION, any chart that \"vigeo charts\" lists." >&2
       exit 2
     fi
