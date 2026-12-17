@@ -9,6 +9,12 @@
 //! sheet's edge does. The region does not mind: a position is inside when
 //! it is within the limits, within the body if the boundary has one, and in
 //! no cut-out. A body is placed like a cut-out, corner by corner.
+//!
+//! A raster that crosses the 180 degree meridian runs past the web map's
+//! east edge, and its boundary does too. For it the web map is taken twice
+//! side by side, with x from -H to 3H, where H is half the equator. Each
+//! longitude is placed on the copy that lies nearest the middle of the
+//! raster, so a boundary that crosses the meridian is one piece.
 
 use vigeo_core::{Bounds, Projection};
 use vigeo_faa_charts::Boundary;
@@ -18,14 +24,38 @@ use vigeo_warp::Region;
 
 /// The region of the web map that a boundary keeps. A side with no limit
 /// runs to the edge of the web map.
-pub fn region_on_the_web_map(boundary: &Boundary, grid: &TileGrid) -> Result<Region, String> {
+///
+/// `around` is for a raster that crosses the 180 degree meridian, whose box
+/// runs past the web map's east edge: the x of the middle of that box. Every
+/// limit and corner is then placed on the copy of the web map that lies
+/// nearest it, and a side with no limit runs to -H in the west and to 3H in
+/// the east. For any other raster it is `None`, and the region lies on the
+/// web map itself.
+pub fn region_on_the_web_map(
+    boundary: &Boundary,
+    grid: &TileGrid,
+    around: Option<f64>,
+) -> Result<Region, String> {
     let web_mercator = WebMercator::new();
+    let world = grid.tile_bounds(TileCoord::new(0, 0, 0).map_err(|e| e.to_string())?);
+    let width = world.max_x - world.min_x;
+    // The copy of an x on the web map that lies nearest the raster's middle.
+    let nearest = |x: f64| match around {
+        None => x,
+        Some(middle) => [x, x + width, x - width]
+            .into_iter()
+            .min_by(|a, b| (a - middle).abs().total_cmp(&(b - middle).abs()))
+            .unwrap_or(x),
+    };
+    let east_edge = match around {
+        None => world.max_x,
+        Some(_) => world.max_x + width,
+    };
     let place = |longitude: f64, latitude: f64| {
         let mut point = [[longitude, latitude]];
         web_mercator.forward(&mut point);
-        point[0]
+        [nearest(point[0][0]), point[0][1]]
     };
-    let world = grid.tile_bounds(TileCoord::new(0, 0, 0).map_err(|e| e.to_string())?);
     let limits = Bounds::new(
         boundary
             .west
@@ -33,28 +63,21 @@ pub fn region_on_the_web_map(boundary: &Boundary, grid: &TileGrid) -> Result<Reg
         boundary
             .south
             .map_or(world.min_y, |south| place(0.0, south)[1]),
-        boundary
-            .east
-            .map_or(world.max_x, |east| place(east, 0.0)[0]),
+        boundary.east.map_or(east_edge, |east| place(east, 0.0)[0]),
         boundary
             .north
             .map_or(world.max_y, |north| place(0.0, north)[1]),
     );
-    let holes: Vec<Vec<[f64; 2]>> = boundary
-        .cutouts
-        .iter()
-        .map(|corners| {
-            let mut corners = corners.clone();
-            web_mercator.forward(&mut corners);
-            corners
-        })
-        .collect();
-
-    let body = boundary.body.as_ref().map(|corners| {
+    let placed = |corners: &Vec<[f64; 2]>| {
         let mut corners = corners.clone();
         web_mercator.forward(&mut corners);
+        for corner in &mut corners {
+            corner[0] = nearest(corner[0]);
+        }
         corners
-    });
+    };
+    let holes: Vec<Vec<[f64; 2]>> = boundary.cutouts.iter().map(placed).collect();
+    let body = boundary.body.as_ref().map(placed);
     let numbers = [limits.min_x, limits.min_y, limits.max_x, limits.max_y]
         .into_iter()
         .chain(holes.iter().chain(&body).flatten().flatten().copied());
@@ -63,7 +86,7 @@ pub fn region_on_the_web_map(boundary: &Boundary, grid: &TileGrid) -> Result<Reg
     }
     let on_the_map = |corner: &[f64; 2]| {
         corner[0] > world.min_x
-            && corner[0] < world.max_x
+            && corner[0] < east_edge
             && corner[1] > world.min_y
             && corner[1] < world.max_y
     };
@@ -77,6 +100,21 @@ pub fn region_on_the_web_map(boundary: &Boundary, grid: &TileGrid) -> Result<Reg
         body,
         holes,
     })
+}
+
+/// A region moved along x by `dx`: its limits, its body and its cut-outs.
+pub fn moved(region: &Region, dx: f64) -> Region {
+    let along = |corners: &Vec<[f64; 2]>| corners.iter().map(|[x, y]| [x + dx, *y]).collect();
+    Region {
+        limits: Bounds::new(
+            region.limits.min_x + dx,
+            region.limits.min_y,
+            region.limits.max_x + dx,
+            region.limits.max_y,
+        ),
+        body: region.body.as_ref().map(along),
+        holes: region.holes.iter().map(along).collect(),
+    }
 }
 
 /// The part of a box that lies within a region's limits and, if the region
@@ -109,7 +147,9 @@ pub fn within_limits(bounds: Bounds, region: &Region) -> Option<Bounds> {
 /// A region as polygons in well-known text. A position is in the region
 /// when it is inside every one of them: the first is the box of the limits,
 /// the next is the body if there is one, and each of the others is the
-/// whole web map with one hole in it.
+/// whole web map with one hole in it. For a region that reaches past the web
+/// map's east edge the web map is taken twice side by side: see
+/// [`region_on_the_web_map`].
 ///
 /// One polygon with every hole in it would say the same only while each
 /// hole lies inside the box, and a program that is handed a polygon may
@@ -138,6 +178,20 @@ pub fn well_known_texts(region: &Region, grid: &TileGrid) -> Result<Vec<String>,
         ]
     };
     let world = grid.tile_bounds(TileCoord::new(0, 0, 0).map_err(|e| e.to_string())?);
+    // A region that reaches past the web map's east edge lies on the web map
+    // taken twice side by side. A cut-out is then that whole map less a
+    // hole. If its ring stopped at the first edge, GDAL would keep only the
+    // hole's inside where the hole reaches past it, and say nothing.
+    let world = if region.limits.max_x > world.max_x {
+        Bounds::new(
+            world.min_x,
+            world.min_y,
+            world.max_x + (world.max_x - world.min_x),
+            world.max_y,
+        )
+    } else {
+        world
+    };
     let mut polygons = vec![format!("POLYGON ({})", ring(&corners_of(&region.limits)))];
     if let Some(body) = &region.body {
         polygons.push(format!("POLYGON ({})", ring(body)));
@@ -159,7 +213,7 @@ mod tests {
     use vigeo_tiles::TileGrid;
     use vigeo_warp::Region;
 
-    use super::{region_on_the_web_map, well_known_texts, within_limits};
+    use super::{moved, region_on_the_web_map, well_known_texts, within_limits};
 
     /// Half the equator on the web map, as GDAL has it.
     const EDGE: f64 = 20037508.342789244;
@@ -181,7 +235,7 @@ mod tests {
             cutouts: vec![vec![[-73.0573, 37.7786], [-72.0, 37.7], [-72.5, 37.0]]],
             ..Boundary::default()
         };
-        let region = region_on_the_web_map(&boundary, &TileGrid::default()).unwrap();
+        let region = region_on_the_web_map(&boundary, &TileGrid::default(), None).unwrap();
         assert!(close(region.limits.min_x, -8794239.772668611));
         assert!(close(region.limits.min_y, 4300621.372044271));
         assert!(close(region.holes[0][0][0], -8132701.434731425));
@@ -194,7 +248,8 @@ mod tests {
 
     #[test]
     fn no_limits_keep_the_whole_web_map() {
-        let region = region_on_the_web_map(&Boundary::default(), &TileGrid::default()).unwrap();
+        let region =
+            region_on_the_web_map(&Boundary::default(), &TileGrid::default(), None).unwrap();
         assert_eq!(region.limits, Bounds::new(-EDGE, -EDGE, EDGE, EDGE));
         assert!(region.holes.is_empty());
     }
@@ -205,7 +260,7 @@ mod tests {
             north: Some(95.0),
             ..Boundary::default()
         };
-        assert!(region_on_the_web_map(&boundary, &TileGrid::default()).is_err());
+        assert!(region_on_the_web_map(&boundary, &TileGrid::default(), None).is_err());
     }
 
     #[test]
@@ -266,7 +321,7 @@ mod tests {
             ..Boundary::default()
         };
         let grid = TileGrid::default();
-        let region = region_on_the_web_map(&boundary, &grid).unwrap();
+        let region = region_on_the_web_map(&boundary, &grid, None).unwrap();
         let body = region.body.as_ref().unwrap();
         assert!(close(body[0][0], -8794239.772668611));
         assert!(close(body[0][1], 4300621.372044271));
@@ -304,7 +359,7 @@ mod tests {
             cutouts: vec![vec![[-73.0, 89.0], [-72.0, 80.0], [-74.0, 80.0]]],
             ..Boundary::default()
         };
-        assert!(region_on_the_web_map(&boundary, &TileGrid::default()).is_err());
+        assert!(region_on_the_web_map(&boundary, &TileGrid::default(), None).is_err());
     }
 
     #[test]
@@ -324,5 +379,123 @@ mod tests {
             .unwrap();
         assert_eq!(first.parse::<f64>().unwrap(), x);
         assert!(text.contains(&format!("{}", 0.1_f64 + 0.2)));
+    }
+
+    /// A boundary that crosses the 180 degree meridian, as the Western
+    /// Aleutian Islands' east sheet does: a west limit at 178 east, a south
+    /// limit, no east limit, and a cut-out that straddles the meridian.
+    fn crossing() -> Boundary {
+        Boundary {
+            west: Some(178.0),
+            south: Some(51.0),
+            cutouts: vec![vec![
+                [179.0, 52.0],
+                [-179.0, 52.0],
+                [-179.0, 53.0],
+                [179.0, 53.0],
+            ]],
+            ..Boundary::default()
+        }
+    }
+
+    #[test]
+    fn a_boundary_across_the_meridian_is_placed_around_the_middle_of_its_raster() {
+        // The sheet's box runs from about 177 east to 172 west, and its
+        // middle lies 5.5 degrees past the web map's east edge.
+        let middle = EDGE * (180.0 + 5.5) / 180.0;
+        let region =
+            region_on_the_web_map(&crossing(), &TileGrid::default(), Some(middle)).unwrap();
+        // East of 180 the x of a longitude is moved by a whole web map.
+        let at = |degrees: f64| EDGE * degrees / 180.0;
+        assert!(close(region.limits.min_x, at(178.0)));
+        assert!(close(region.limits.max_x, 3.0 * EDGE));
+        let hole = &region.holes[0];
+        assert!(close(hole[0][0], at(179.0)));
+        assert!(close(hole[1][0], at(181.0)));
+        assert!(close(hole[2][0], at(181.0)));
+        assert!(close(hole[3][0], at(179.0)));
+        // The latitudes are placed as they are for any chart.
+        let flat = region_on_the_web_map(&crossing(), &TileGrid::default(), None).unwrap();
+        assert_eq!(region.limits.min_y, flat.limits.min_y);
+        assert_eq!(region.limits.max_y, flat.limits.max_y);
+        assert_eq!(hole[1][1], flat.holes[0][1][1]);
+        // On the web map itself the same boundary would have its cut-out's
+        // west side far from its east side.
+        assert!(close(flat.holes[0][1][0], at(-179.0)));
+        assert_eq!(flat.limits.max_x, EDGE);
+
+        // A limit east of the meridian goes past the edge too, and a side
+        // with no limit in the west runs to the first edge.
+        let boundary = Boundary {
+            east: Some(-172.0),
+            ..Boundary::default()
+        };
+        let region = region_on_the_web_map(&boundary, &TileGrid::default(), Some(middle)).unwrap();
+        assert!(close(region.limits.max_x, at(188.0)));
+        assert_eq!(region.limits.min_x, -EDGE);
+
+        // The corners must still lie on the web map, which is taken twice.
+        let off = Boundary {
+            cutouts: vec![vec![[179.0, 89.0], [-179.0, 80.0], [-179.0, 81.0]]],
+            ..Boundary::default()
+        };
+        assert!(region_on_the_web_map(&off, &TileGrid::default(), Some(middle)).is_err());
+    }
+
+    #[test]
+    fn the_texts_of_a_region_past_the_edge_have_the_web_map_twice_as_wide() {
+        let region = Region {
+            body: None,
+            limits: Bounds::new(19_800_000.0, 6_500_000.0, 3.0 * EDGE, 7_000_000.0),
+            holes: vec![vec![
+                [20_100_000.0, 6_600_000.0],
+                [20_300_000.0, 6_600_000.0],
+                [20_300_000.0, 6_700_000.0],
+            ]],
+        };
+        let world = format!(
+            "({0} {0}, {1} {0}, {1} {2}, {0} {2}, {0} {0})",
+            -EDGE,
+            3.0 * EDGE,
+            EDGE
+        );
+        assert_eq!(
+            well_known_texts(&region, &TileGrid::default()).unwrap()[1],
+            format!(
+                "POLYGON ({world}, (20100000 6600000, 20300000 6600000, 20300000 6700000, 20100000 6600000))"
+            )
+        );
+    }
+
+    #[test]
+    fn a_region_is_moved_along_x() {
+        let region = Region {
+            body: Some(vec![[1.0, 2.0], [3.0, 2.0], [3.0, 4.0]]),
+            limits: Bounds::new(-1.5, 2.0, 30.0, 40.25),
+            holes: vec![vec![[5.0, 6.0], [70.0, 6.5], [70.0, 8.0]], vec![[0.5, 1.0]]],
+        };
+        assert_eq!(
+            moved(&region, -2.0 * EDGE),
+            Region {
+                body: Some(vec![
+                    [1.0 - 2.0 * EDGE, 2.0],
+                    [3.0 - 2.0 * EDGE, 2.0],
+                    [3.0 - 2.0 * EDGE, 4.0]
+                ]),
+                limits: Bounds::new(-1.5 - 2.0 * EDGE, 2.0, 30.0 - 2.0 * EDGE, 40.25),
+                holes: vec![
+                    vec![
+                        [5.0 - 2.0 * EDGE, 6.0],
+                        [70.0 - 2.0 * EDGE, 6.5],
+                        [70.0 - 2.0 * EDGE, 8.0]
+                    ],
+                    vec![[0.5 - 2.0 * EDGE, 1.0]]
+                ],
+            }
+        );
+        // Moved there and back, the region is where it was, to a rounding.
+        let back = moved(&moved(&region, -2.0 * EDGE), 2.0 * EDGE);
+        assert!(close(back.limits.min_x, region.limits.min_x));
+        assert!(close(back.holes[0][1][0], 70.0));
     }
 }

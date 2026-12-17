@@ -41,6 +41,12 @@ pub struct TestTiff {
     pub color_map: Vec<u16>,
     /// Write the Washington sectional's georeferencing tags.
     pub georeferenced: bool,
+    /// The values of the GeoDoubleParams tag, which the GeoTIFF keys of a
+    /// georeferenced file point at. They are Washington's unless set: the
+    /// origin's latitude and longitude, the two standard parallels, the false
+    /// easting and northing, then the inverse flattening and the semi-major
+    /// axis.
+    pub geo_doubles: [f64; 8],
     /// Replace the value of a GeoTIFF key that is stored as a SHORT.
     pub geo_key_overrides: Vec<(u16, u16)>,
     /// Leave these GeoTIFF keys out of the directory.
@@ -95,6 +101,7 @@ impl TestTiff {
             pixels: pattern(width, height),
             color_map,
             georeferenced: false,
+            geo_doubles: WASHINGTON_GEO_DOUBLES,
             geo_key_overrides: Vec::new(),
             geo_keys_removed: Vec::new(),
             stray: Stray::Nothing,
@@ -229,7 +236,7 @@ impl TestTiff {
                 }
             }
             tags.push((34735, SHORT, keys.len() as u32, shorts(&keys)));
-            tags.push((34736, DOUBLE, 8, doubles(&WASHINGTON_GEO_DOUBLES)));
+            tags.push((34736, DOUBLE, 8, doubles(&self.geo_doubles)));
             tags.push((34737, ASCII, ascii.len() as u32, ascii));
         }
         for (tag, value) in &self.short_tags {

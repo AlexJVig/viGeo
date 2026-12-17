@@ -12,7 +12,9 @@
 //! For a chart that `vigeo-faa-charts` knows by its file's name, the report
 //! ends with the chart's crop boundary: its limits and cut-outs as they are
 //! listed, and the whole boundary as polygons on the web map, which is what
-//! `vigeo tile` crops to.
+//! `vigeo tile` crops to. For a chart that crosses the 180 degree meridian
+//! the polygons run past the web map's east edge, as they do for `vigeo
+//! tile`.
 
 use std::error::Error;
 use std::io::{self, BufWriter, Read, Seek, Write};
@@ -26,14 +28,28 @@ use vigeo_tiles::TileGrid;
 
 use crate::corner::corner_line;
 use crate::crop::{region_on_the_web_map, well_known_texts};
-use crate::tile::name_of;
+use crate::tile::{name_of, outline_on_the_web_map};
 
 pub fn run(path: &Path) -> Result<(), Box<dyn Error>> {
     let reader = GeoTiffReader::open(path)?;
     let chart = match vigeo_faa_charts::chart_named(&name_of(path)) {
         Some(chart) => {
             let grid = TileGrid::default();
-            let region = region_on_the_web_map(&chart.boundary, &grid)?;
+            // The boundary is placed as `vigeo tile` places it. For a raster
+            // that crosses the 180 degree meridian that depends on where the
+            // raster lies.
+            let projection = reader.crs().and_then(|crs| projection_for(crs).ok());
+            let around = match (reader.geo_transform(), projection) {
+                (Some(geo_transform), Some(projection)) => outline_on_the_web_map(
+                    reader.size(),
+                    &geo_transform,
+                    projection.as_ref(),
+                    &grid,
+                )
+                .and_then(|(_, around)| around),
+                _ => None,
+            };
+            let region = region_on_the_web_map(&chart.boundary, &grid, around)?;
             Some((chart, well_known_texts(&region, &grid)?))
         }
         None => None,

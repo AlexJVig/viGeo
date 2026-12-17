@@ -9,6 +9,9 @@
 //!
 //! Two of the tests merge two charts. The second chart has the same pixel
 //! size and lies partly over the first.
+//!
+//! One chart lies across the 180 degree meridian, with the projection of the
+//! Western Aleutian Islands' east sheet.
 
 #[path = "../../format-geotiff/tests/common/mod.rs"]
 mod tiff;
@@ -54,6 +57,42 @@ fn chart_at(folder: &Path, name: &str, (east, south): (f64, f64), scale: f64) ->
     matrix[3] = WASHINGTON_TIEPOINT[3] + east * width;
     matrix[5] = -height * scale;
     matrix[7] = WASHINGTON_TIEPOINT[4] - south * height;
+    matrix[10] = 1.0;
+    matrix[15] = 1.0;
+    tiff.matrix = Some(matrix);
+    let path = folder.join(name);
+    fs::write(&path, tiff.build()).unwrap();
+    path
+}
+
+/// The georeferencing values of the Western Aleutian Islands' east sheet, as
+/// `vigeo info` gives them: a Lambert Conformal Conic projection on 177.5
+/// degrees west, in the same order as Washington's.
+const ALEUTIAN_GEO_DOUBLES: [f64; 8] = [
+    52.1666666666667,
+    -177.5,
+    54.6666666666667,
+    49.3333333333333,
+    0.0,
+    0.0,
+    298.257222101004,
+    6378137.0,
+];
+
+/// Writes a chart of 900 by 380 pixels, of Washington's pixel size, that lies
+/// across the 180 degree meridian near 52 degrees north. On this projection
+/// the meridian lies about 170 km west of the central meridian, and the
+/// chart reaches from 187 km to 149 km west of it.
+fn chart_across_the_meridian(folder: &Path, name: &str) -> PathBuf {
+    let mut tiff = TestTiff::new(900, 380);
+    tiff.georeferenced = true;
+    tiff.geo_doubles = ALEUTIAN_GEO_DOUBLES;
+    let (width, height) = (WASHINGTON_PIXEL_SCALE[0], WASHINGTON_PIXEL_SCALE[1]);
+    let mut matrix = [0.0; 16];
+    matrix[0] = width;
+    matrix[3] = -187_000.0;
+    matrix[5] = -height;
+    matrix[7] = 8_000.0;
     matrix[10] = 1.0;
     matrix[15] = 1.0;
     tiff.matrix = Some(matrix);
@@ -468,4 +507,171 @@ fn the_texts_that_are_given_go_into_the_files_metadata() {
         String::from_utf8_lossy(&run.stderr)
     );
     assert!(!tiles.exists());
+}
+
+/// The zoom, column and row of every tile in a folder of tiles.
+fn tiles_in(folder: &Path) -> Vec<(u8, u32, u32)> {
+    let number = |text: Option<&std::ffi::OsStr>| -> u32 {
+        text.unwrap().to_str().unwrap().parse().unwrap()
+    };
+    files_in(folder)
+        .into_keys()
+        .map(|file| {
+            let mut parts = file.components().map(|part| part.as_os_str());
+            let zoom = number(parts.next()) as u8;
+            let column = number(parts.next());
+            let row = number(Some(file.file_stem().unwrap()));
+            (zoom, column, row)
+        })
+        .collect()
+}
+
+#[test]
+fn a_chart_across_the_180_meridian_has_tiles_on_both_edges_of_the_web_map() {
+    let folder = folder("meridian");
+    let chart = chart_across_the_meridian(&folder, "across.tif");
+
+    let one = folder.join("one");
+    let summary = tile(&chart, &one, &["--threads", "1"]);
+    // The lowest zoom is the one at which the whole chart is about as wide
+    // as a tile, and it is not the whole world, as it would be if the chart
+    // were taken to run from the west edge of the web map to the east edge.
+    assert!(summary.starts_with("zooms 9 to 12, "), "{summary}");
+    let tiles = tiles_in(&one);
+    assert_eq!(tiles.len() as f64, number_before(&summary, " written"));
+
+    // At the top zoom the tiles are in the last columns and the first ones,
+    // and there are none between them: the chart is neither wider than half
+    // the world nor is it cut off at the edge.
+    let top: Vec<(u32, u32)> = tiles
+        .iter()
+        .filter(|(zoom, _, _)| *zoom == 12)
+        .map(|(_, column, row)| (*column, *row))
+        .collect();
+    let west: Vec<u32> = top
+        .iter()
+        .map(|tile| tile.0)
+        .filter(|c| *c > 2048)
+        .collect();
+    let east: Vec<u32> = top
+        .iter()
+        .map(|tile| tile.0)
+        .filter(|c| *c < 2048)
+        .collect();
+    assert!(west.iter().all(|column| *column >= 4090), "{west:?}");
+    assert!(east.iter().all(|column| *column <= 5), "{east:?}");
+    assert!(west.contains(&4095), "{west:?}");
+    assert!(east.contains(&0), "{east:?}");
+    let rows: Vec<u32> = top.iter().map(|tile| tile.1).collect();
+    assert!(
+        rows.iter().all(|row| (1345..=1355).contains(row)),
+        "{rows:?}"
+    );
+
+    // The lowest zoom has a tile on each side of the meridian, and each of
+    // the zooms between them has tiles on both sides.
+    for zoom in 9..=12u8 {
+        let columns: Vec<u32> = tiles
+            .iter()
+            .filter(|(z, _, _)| *z == zoom)
+            .map(|(_, column, _)| *column)
+            .collect();
+        assert!(
+            columns.contains(&((1 << zoom) - 1)),
+            "zoom {zoom}: {columns:?}"
+        );
+        assert!(columns.contains(&0), "zoom {zoom}: {columns:?}");
+    }
+
+    // The tiles beside the meridian are of the chart: one of the middle
+    // rows has no transparent pixel in the last column and the first.
+    let middle = rows[rows.len() / 2];
+    for column in [4095, 0] {
+        let png = &files_in(&one)[&PathBuf::from(format!("12/{column}/{middle}.png"))];
+        let pixels = decode(png);
+        let opaque = pixels
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .filter(|p| p[3] == 255)
+            .count();
+        assert!(opaque > 256 * 256 * 3 / 4, "column {column}: {opaque}");
+    }
+}
+
+#[test]
+fn a_chart_across_the_180_meridian_is_the_same_whatever_the_number_of_threads() {
+    let folder = folder("meridian-threads");
+    let chart = chart_across_the_meridian(&folder, "across.tif");
+
+    let (one, sixteen) = (folder.join("one"), folder.join("sixteen"));
+    tile(&chart, &one, &["--threads", "1"]);
+    tile(&chart, &sixteen, &["--threads", "16"]);
+    assert!(files_in(&one) == files_in(&sixteen));
+
+    let (one, sixteen) = (folder.join("one.pmtiles"), folder.join("sixteen.pmtiles"));
+    tile(&chart, &one, &["--threads", "1"]);
+    tile(&chart, &sixteen, &["--threads", "16"]);
+    assert!(fs::read(&one).unwrap() == fs::read(&sixteen).unwrap());
+}
+
+#[test]
+fn the_header_of_a_chart_across_the_180_meridian_has_the_whole_width_and_its_middle() {
+    let folder = folder("meridian-header");
+    let chart = chart_across_the_meridian(&folder, "across.tif");
+    let output = folder.join("across.pmtiles");
+    tile(&chart, &output, &[]);
+
+    let reader = pmtiles::PmTilesReader::new_with_path(&output).unwrap();
+    let header = reader.get_header();
+    assert_eq!((header.min_zoom, header.max_zoom), (9, 12));
+    // A header holds a box that is in order, so the longitudes reach all
+    // the way round. The latitudes are the chart's: about 52 degrees north.
+    assert_eq!(
+        (header.min_longitude, header.max_longitude),
+        (-180.0, 180.0)
+    );
+    assert!(
+        header.min_latitude > 51.8 && header.max_latitude < 52.5,
+        "{} to {}",
+        header.min_latitude,
+        header.max_latitude
+    );
+    // The middle is the chart's own, which lies by the meridian. Half the
+    // sum of the longitudes would put it on the Greenwich meridian.
+    assert!(
+        header.center_longitude.abs() > 179.5,
+        "{}",
+        header.center_longitude
+    );
+    assert!(
+        header.center_latitude > header.min_latitude
+            && header.center_latitude < header.max_latitude
+    );
+    assert_eq!(header.center_zoom, 9);
+}
+
+#[test]
+fn a_chart_across_the_180_meridian_is_not_merged_with_others() {
+    let folder = folder("meridian-merge");
+    let across = chart_across_the_meridian(&folder, "across.tif");
+    let other = chart(&folder, "other.tif", 900, 380);
+    for (first, second) in [(&across, &other), (&other, &across)] {
+        let output = folder.join("out.pmtiles");
+        let run = vigeo(&[
+            "tile",
+            first.to_str().unwrap(),
+            second.to_str().unwrap(),
+            output.to_str().unwrap(),
+        ]);
+        assert_eq!(run.status.code(), Some(1));
+        let said = String::from_utf8_lossy(&run.stderr);
+        assert!(
+            said.contains(
+                "across crosses the 180° meridian and cannot be merged with other rasters"
+            ),
+            "{said}"
+        );
+        assert!(!output.exists());
+    }
 }

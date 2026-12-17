@@ -11,6 +11,12 @@
 //! inside the chart's boundary, and is transparent otherwise. Any other
 //! raster is tiled whole.
 //!
+//! A raster that crosses the 180 degree meridian has a box on the web map
+//! that runs past its east edge, and is made in two layers: the part west of
+//! the meridian as it is, and the part east of it moved back onto the map.
+//! The projection math wraps longitudes, so each part is tiled like any
+//! raster. Such a raster is not merged with others.
+//!
 //! Several rasters of one full-detail zoom are merged into one set of
 //! tiles. Each is reprojected and cropped by itself. Where they overlap, a
 //! pixel of the top zoom comes from one of them, the one named last that has
@@ -37,17 +43,17 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::Instant;
 
-use vigeo_core::{Bounds, Projection, RasterSource, TileSink};
+use vigeo_core::{Bounds, GeoTransform, Projection, RasterSource, TileSink};
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_format_pmtiles::{Description, PmTilesWriter, TileType};
 use vigeo_proj::{WebMercator, projection_for};
 use vigeo_tiles::{
     TileCoord, TileGrid, finest_pixel_size, fitting_zoom, full_detail_zoom, tile_id,
 };
-use vigeo_warp::outline_bounds;
+use vigeo_warp::{Region, outline_bounds_wrapping};
 
 use crate::block::{BLOCK_ZOOMS, Layer, Worker, blocks};
-use crate::crop::{region_on_the_web_map, within_limits};
+use crate::crop::{moved, region_on_the_web_map, within_limits};
 use crate::folder::TileFolder;
 use crate::memory;
 use crate::ordered::in_order;
@@ -70,8 +76,71 @@ struct Found {
     zoom: u8,
     /// Its tiles of that zoom.
     tiles: Vec<TileCoord>,
-    /// What it is cropped to, and the box that holds what is left of it.
-    layer: Layer,
+    /// The box that holds what is left of it. It runs past the web map's
+    /// east edge for a raster that crosses the 180 degree meridian.
+    bounds: Bounds,
+    /// What it is cropped to, and the box on the web map that holds what is
+    /// left of it: one layer, or two for a raster that crosses the 180
+    /// degree meridian.
+    layers: Vec<Layer>,
+    /// Whether the raster crosses the 180 degree meridian.
+    crosses: bool,
+}
+
+/// The web map's whole box.
+fn world_of(grid: &TileGrid) -> Bounds {
+    grid.tile_bounds(TileCoord::new(0, 0, 0).expect("the first tile exists"))
+}
+
+/// The box a raster covers on the web map. For a raster that crosses the 180
+/// degree meridian it runs past the east edge, and the second thing given is
+/// the x of its middle, to place a boundary around. `None` when the raster's
+/// outline cannot be placed.
+pub fn outline_on_the_web_map(
+    size: (u32, u32),
+    geo_transform: &GeoTransform,
+    projection: &dyn Projection,
+    grid: &TileGrid,
+) -> Option<(Bounds, Option<f64>)> {
+    let world = world_of(grid);
+    let width = world.max_x - world.min_x;
+    let outline =
+        outline_bounds_wrapping(size, geo_transform, projection, &WebMercator::new(), width)?;
+    let past = outline.max_x > world.max_x;
+    Some((outline, past.then(|| (outline.min_x + outline.max_x) / 2.0)))
+}
+
+/// The layers of a raster whose box, after the crop, is `bounds` on the web
+/// map `world`. A raster that crosses the 180 degree meridian has a box that
+/// runs past the map's east edge. It is cut there into the part before the
+/// edge as it is, and the part after it, moved back by a width of the map.
+/// A part that has nothing in it is left out.
+fn layers_of(region: Option<Region>, bounds: Bounds, world: Bounds) -> Vec<Layer> {
+    if bounds.max_x <= world.max_x {
+        return vec![Layer { region, bounds }];
+    }
+    let width = world.max_x - world.min_x;
+    let before = Bounds::new(bounds.min_x, bounds.min_y, world.max_x, bounds.max_y);
+    let after = Bounds::new(
+        (bounds.min_x - width).max(world.min_x),
+        bounds.min_y,
+        bounds.max_x - width,
+        bounds.max_y,
+    );
+    let mut layers = Vec::with_capacity(2);
+    if before.min_x < before.max_x {
+        layers.push(Layer {
+            region: region.clone(),
+            bounds: before,
+        });
+    }
+    if after.min_x < after.max_x {
+        layers.push(Layer {
+            region: region.map(|region| moved(&region, -width)),
+            bounds: after,
+        });
+    }
+    layers
 }
 
 /// Opens a raster and places it on the grid.
@@ -93,20 +162,16 @@ fn look_at(file: &Path, grid: &TileGrid) -> Result<Found, Box<dyn Error>> {
     )
     .ok_or("the raster's pixels cannot be measured on the web map grid")?;
     let zoom = full_detail_zoom(grid, pixel_size)?;
-    let outline = outline_bounds(
-        size,
-        &geo_transform,
-        source_projection.as_ref(),
-        &web_mercator,
-    )
-    .ok_or("the raster's outline cannot be placed on the web map grid")?;
+    let (outline, around) =
+        outline_on_the_web_map(size, &geo_transform, source_projection.as_ref(), grid)
+            .ok_or("the raster's outline cannot be placed on the web map grid")?;
 
     // A chart that is known by its file's name is cropped to its boundary.
     let name = name_of(file);
     let region = match vigeo_faa_charts::chart_named(&name) {
         Some(chart) => {
             eprintln!("cropped to the boundary of the chart {}", chart.name);
-            Some(region_on_the_web_map(&chart.boundary, grid)?)
+            Some(region_on_the_web_map(&chart.boundary, grid, around)?)
         }
         None => {
             eprintln!("no boundary is known for a file named {name}: the whole raster is tiled");
@@ -118,18 +183,28 @@ fn look_at(file: &Path, grid: &TileGrid) -> Result<Found, Box<dyn Error>> {
             .ok_or("the chart's boundary leaves nothing of the raster")?,
         None => outline,
     };
-    let tiles = grid
-        .tile_range(bounds, zoom)?
-        .ok_or("the raster lies outside the web map grid")?
-        .tiles()
-        .collect();
+
+    let world = world_of(grid);
+    let crosses = bounds.max_x > world.max_x;
+    let layers = layers_of(region, bounds, world);
+    let mut tiles = Vec::new();
+    for layer in &layers {
+        if let Some(range) = grid.tile_range(layer.bounds, zoom)? {
+            tiles.extend(range.tiles());
+        }
+    }
+    if tiles.is_empty() {
+        return Err("the raster lies outside the web map grid".into());
+    }
     Ok(Found {
         name,
         size,
         pixel_size,
         zoom,
         tiles,
-        layer: Layer { region, bounds },
+        bounds,
+        layers,
+        crosses,
     })
 }
 
@@ -189,6 +264,15 @@ pub fn run(
         return Err("no raster was named".into());
     };
 
+    // A raster across the 180 degree meridian has a box of its own kind.
+    if several && let Some(crossing) = found.iter().find(|raster| raster.crosses) {
+        return Err(format!(
+            "{} crosses the 180° meridian and cannot be merged with other rasters",
+            crossing.name
+        )
+        .into());
+    }
+
     // The top zoom is one zoom for all: rasters of two scales are refused.
     let zoom = first.zoom;
     if let Some(other) = found.iter().find(|raster| raster.zoom != zoom) {
@@ -207,7 +291,7 @@ pub fn run(
     tiles.dedup();
     let bounds = found
         .iter()
-        .map(|raster| raster.layer.bounds)
+        .map(|raster| raster.bounds)
         .reduce(|a, b| {
             Bounds::new(
                 a.min_x.min(b.min_x),
@@ -216,7 +300,7 @@ pub fn run(
                 a.max_y.max(b.max_y),
             )
         })
-        .unwrap_or(first.layer.bounds);
+        .unwrap_or(first.bounds);
     let min_zoom = fitting_zoom(&grid, bounds, zoom)?;
 
     // One thread for every core the system gives this program, unless a
@@ -252,12 +336,19 @@ pub fn run(
         .map(|raster| raster.name.as_str())
         .collect::<Vec<_>>()
         .join(", ");
-    let layers: Vec<Layer> = found.into_iter().map(|raster| raster.layer).collect();
+    // Each layer has a source of its own, so a file that is cut in two at
+    // the 180 degree meridian is opened twice.
+    let layer_files: Vec<&Path> = files
+        .iter()
+        .zip(&found)
+        .flat_map(|(file, raster)| vec![*file; raster.layers.len()])
+        .collect();
+    let layers: Vec<Layer> = found.into_iter().flat_map(|raster| raster.layers).collect();
 
     // Every thread reads each file through a reader of its own.
     let open = || {
-        let mut sources = Vec::with_capacity(files.len());
-        for file in files {
+        let mut sources = Vec::with_capacity(layer_files.len());
+        for file in &layer_files {
             let source = || {
                 let reader = GeoTiffReader::open(file).map_err(|e| e.to_string())?;
                 let crs = reader.crs().ok_or("the file has no coordinate system")?;
@@ -395,4 +486,98 @@ where
         )?;
     }
     Ok((pyramid.finish()?, empty))
+}
+
+#[cfg(test)]
+mod tests {
+    use vigeo_core::Bounds;
+    use vigeo_faa_charts::Boundary;
+    use vigeo_tiles::TileGrid;
+    use vigeo_warp::Region;
+
+    use super::{layers_of, world_of};
+    use crate::crop::{region_on_the_web_map, within_limits};
+
+    #[test]
+    fn a_raster_that_stays_on_the_web_map_is_one_layer() {
+        let world = world_of(&TileGrid::default());
+        let bounds = Bounds::new(-8_794_239.0, 4_300_621.0, -8_132_701.0, 4_548_196.0);
+        let layers = layers_of(None, bounds, world);
+        assert_eq!(layers.len(), 1);
+        assert_eq!((layers[0].bounds, layers[0].region.clone()), (bounds, None));
+        // Even one that reaches the east edge and no farther.
+        let bounds = Bounds::new(19_000_000.0, 0.0, world.max_x, 1000.0);
+        assert_eq!(layers_of(None, bounds, world)[0].bounds, bounds);
+    }
+
+    #[test]
+    fn a_raster_across_the_meridian_is_two_layers_each_on_the_web_map() {
+        let grid = TileGrid::default();
+        let world = world_of(&grid);
+        let width = world.max_x - world.min_x;
+        // The box of the Western Aleutian Islands' east sheet, which runs
+        // past the east edge, and a boundary with a cut-out across the
+        // meridian.
+        let outline = Bounds::new(19_721_272.0, 6_577_991.0, 20_889_053.0, 7_036_322.0);
+        let boundary = Boundary {
+            west: Some(178.0),
+            south: Some(51.0),
+            cutouts: vec![vec![
+                [179.0, 52.0],
+                [-179.0, 52.0],
+                [-179.0, 53.0],
+                [179.0, 53.0],
+            ]],
+            ..Boundary::default()
+        };
+        let around = Some((outline.min_x + outline.max_x) / 2.0);
+        let region = region_on_the_web_map(&boundary, &grid, around).unwrap();
+        let bounds = within_limits(outline, &region).unwrap();
+        assert_eq!(bounds.max_x, outline.max_x);
+        assert!(bounds.min_x > outline.min_x);
+
+        let layers = layers_of(Some(region.clone()), bounds, world);
+        assert_eq!(layers.len(), 2);
+        // The part before the meridian lies as it is, up to the edge.
+        assert_eq!(
+            layers[0].bounds,
+            Bounds::new(bounds.min_x, bounds.min_y, world.max_x, bounds.max_y)
+        );
+        assert_eq!(layers[0].region.as_ref(), Some(&region));
+        // The part after it starts at the west edge and ends where the box
+        // does, a width of the web map back. Its region went back too.
+        assert_eq!(layers[1].bounds.min_x, world.min_x);
+        assert_eq!(layers[1].bounds.max_x, bounds.max_x - width);
+        let back: &Region = layers[1].region.as_ref().unwrap();
+        assert_eq!(back.limits.max_x, region.limits.max_x - width);
+        assert_eq!(back.holes[0][1][0], region.holes[0][1][0] - width);
+        // The cut-out's two corners east of the meridian now lie on the web
+        // map, where the chart's pixels of that side are.
+        assert!(back.holes[0][1][0] < -19_000_000.0);
+        assert!(back.holes[0][1][0] > world.min_x);
+    }
+
+    #[test]
+    fn a_part_with_nothing_in_it_is_left_out() {
+        let world = world_of(&TileGrid::default());
+        let width = world.max_x - world.min_x;
+        // Only just past the edge: the part before it is all there is.
+        let bounds = Bounds::new(19_000_000.0, 0.0, world.max_x, 1000.0);
+        assert_eq!(layers_of(None, bounds, world).len(), 1);
+        // Wholly past the edge, as a limit on the far side of the meridian
+        // leaves it: the part after the meridian only, which starts where
+        // the box does and not at the west edge.
+        let bounds = Bounds::new(world.max_x + 5000.0, 0.0, world.max_x + 9000.0, 1000.0);
+        let layers = layers_of(None, bounds, world);
+        assert_eq!(layers.len(), 1);
+        assert_eq!(
+            layers[0].bounds,
+            Bounds::new(
+                world.max_x + 5000.0 - width,
+                0.0,
+                world.max_x + 9000.0 - width,
+                1000.0
+            )
+        );
+    }
 }
