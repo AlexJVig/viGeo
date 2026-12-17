@@ -1764,7 +1764,7 @@ sheet 16544 6225, 168.167793 53.141452, 178.653059 53.149235, 178.388140 50.7841
 # The body's printed border line on the south lies on this round value, as
 # on the Washington sectional. Measured at 61 places along it, a line's
 # middle lies 0.2 of a pixel from its value at the median, and nowhere more
-# than 2.8. Nothing is printed between the line and what lies below it but
+# than 2.7. Nothing is printed between the line and what lies below it but
 # labels, notes and scale bars.
 south 51
 # On the north the body ends at a black frame line, with the sheet's labels
@@ -1806,8 +1806,7 @@ sheet 16541 6357, 177.159202 53.169466, -172.350442 53.177772, -172.620682 50.76
 # The body's printed border line on the west lies on 178 E, a round value,
 # as on the Washington sectional. Measured at 65 places along it, a line's
 # middle lies 0.6 of a pixel from its value at the median, and nowhere more
-# than 1.7. The legend, notes, the tint key, the title and the scales lie
-# west of it.
+# than 1.7. Notes, the tint key, the title and the scales lie west of it.
 west 178
 # The same on the south, on 51 N. Measured at 62 places along it, a line's
 # middle lies 0.2 of a pixel from its value at the median, and nowhere more
@@ -1822,7 +1821,7 @@ south 51
 # area chart. The last 21 columns have blank paper on the line's rows and
 # tint under them, and the cut runs level across them. On the east the chart
 # has no border line and is printed to the last column, with blank paper on
-# 28 of 5,519 lines, fewer than one line in fifty, so that side is left as
+# 27 of 5,519 lines, fewer than one line in fifty, so that side is left as
 # it is. This cut-out takes away all that lies north of the frame line's
 # middle, along the line from west to east, as measured on edition 99, in
 # pieces of 300 pixels at most, and comes back 60 pixels past the sheet. Its

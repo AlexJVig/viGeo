@@ -1463,9 +1463,9 @@ kept 173.89346 52.10210 the middle of the chart's body
 chart Western Aleutian Islands East SEC
 # Measured on edition 99. The points on the margins west and south of the
 # border lines and north of the frame line are three chart pixels outside
-# the lines, or the frame line's middle. The other points are on the legend
-# and the tables around the chart.
-gone 177.65739 51.97734 the legend
+# the lines, or the frame line's middle. The other points are on the notes
+# and tables around the chart.
+gone 177.65739 51.97734 a table west of the border line
 gone -177.59119 50.93329 the tables below the chart
 gone 177.99815 52.09993 the margin west of the border line
 gone -177.20001 50.99886 the margin south of the border line
