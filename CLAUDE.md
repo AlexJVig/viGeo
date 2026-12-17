@@ -203,7 +203,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   new set the morning after. So ask before each such push. Insets and
   blank paper are cut out, legends and margins are left out, and gray
   parts are kept, without asking each time. A sheet that fits none of
-  this goes to the owner. The Western Aleutian Islands sectional waits.
+  this goes to the owner. The Western Aleutian Islands sectional was taken
+  last, by itself (see below).
 - The first group, accepted by the owner on 2026-12-03: Charlotte,
   Cincinnati, Detroit, Atlanta and Jacksonville. With it he accepted how a
   sheet is measured, which is in `docs/cropping.md`. The limits are the
@@ -295,6 +296,27 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   fourth group, were measured again by the same rule, and he accepted the
   change with the fifth group on 2026-12-15. Phoenix's yellow city area on
   the east side stays.
+- The Western Aleutian Islands, the last sectional, planned with the owner
+  and accepted by him on 2026-12-16. The FAA's zip holds two charts, West
+  and East. Each is a chart of the list, with its own boundary and its own
+  tile file: `western-aleutian-islands-west` and `-east`, the third word
+  of the `served` line. East lies across the 180° meridian. The chart list
+  gives its longitudes as they are, those east of 180 negative, and the
+  program places them on the chart's side. Its tiles lie at both edges of
+  the web map and are made in two parts. Its file's box and its manifest
+  entry give -180 to 180, with the center at the chart's middle. A chart
+  that crosses is not merged with another. GDAL's reference for it is one
+  reprojection, cropped on the web map taken twice as wide, then cut at
+  the map's edge and tiled in two parts. West's west side ends at a frame
+  line that runs straight down the file, with the legend west of it: the
+  cut runs down the line's middle, with no west limit. Where a north frame
+  line stops short of the sheet's edge, the cut runs level to the edge.
+  The two sheets overlap from 178°E to West's edge, and each keeps all it
+  has. East is the seventh chart of the sample set, with a CI job of its
+  own. The work lands after the set of edition 100 (2026-12-24) is
+  published. The push of the code, the upload of the FAA's zip as release
+  file `sample-chart-western-aleutian-islands-99`, and the push of the two
+  charts are each asked for apart.
 - The publishing job, changed by the owner's decision of 2026-12-05: it
   takes the tile files one at a time. It makes the draft first. Then, for
   each chart, it takes the chart's tile file from the run, holds it against

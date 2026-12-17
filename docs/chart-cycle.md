@@ -11,8 +11,8 @@ Fifty-four of them are in the cycle on GitHub: forty-one since 2026-12-05,
 and thirteen, the Alaska sectionals of the fifth group, since 2026-12-15,
 when the owner accepted them and they were pushed. The other two, the
 Western Aleutian Islands West and East charts, are in the list on this Mac.
-They wait for the owner's review, and nothing of them is pushed, so the
-cycle on GitHub still has fifty-four charts. Its workflow has had a
+The owner accepted them on 2026-12-16. Nothing of them is pushed yet, so
+the cycle on GitHub still has fifty-four charts. Its workflow has had a
 schedule since 2026-12-02: one run a day, and four a day by the owner's
 decision of 2026-12-04. The schedule of one a day started two runs, both on
 2026-12-04, and neither published: they found nothing new. The first run

@@ -1418,10 +1418,10 @@ as the owner decided on 2026-12-16. Each was measured on its file of
 edition 99 with the same scripts and the additions told below. West's file
 is 16,544 by 6,225 pixels, on a Lambert Conformal Conic projection
 centered on 173°30'E. East's is 16,541 by 6,357 pixels, centered on
-177°30'W, and lies across the 180° meridian. The two boundaries wait for
-the owner's review, and nothing of them is pushed. East is also the
-seventh chart of the sample set, as the owner decided with the plan:
-[sample-set.md](sample-set.md).
+177°30'W, and lies across the 180° meridian. The owner accepted the
+two boundaries on 2026-12-16, and nothing of them is pushed yet. East is
+also the seventh chart of the sample set, as the owner decided with the
+plan: [sample-set.md](sample-set.md).
 
 Both sheets have a south limit on 51°N, on their border line, and end at a
 black frame line along the north, which is taken as on Atlanta and the

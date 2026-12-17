@@ -55,10 +55,10 @@ which is two charts, West and East, in one zip file. East lies across the
 180° meridian, and the program did not take such a chart before. Both were
 measured on the files of edition 99 on 2026-12-16, and the code that lets
 the program tile, compare and describe East is in six commits on this Mac.
-The two boundaries wait for the owner's review. Nothing of this is pushed,
-so GitHub still has fifty-four charts. East also joined the sample set, by
-the owner's decision of 2026-12-16, with every check of its own, and the
-scripts of the cycle ran for both charts on this Mac, in a set of
+The owner accepted the two boundaries on 2026-12-16. Nothing of this is
+pushed, so GitHub still has fifty-four charts. East also joined the sample
+set, by the owner's decision of 2026-12-16, with every check of its own,
+and the scripts of the cycle ran for both charts on this Mac, in a set of
 fifty-six.
 
 Added

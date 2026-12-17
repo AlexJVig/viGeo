@@ -58,8 +58,9 @@ Albuquerque, Phoenix, El Paso, Cape Lisburne, Nome, Fairbanks, Dawson,
 Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan, Kodiak, Cold Bay,
 Dutch Harbor, Western Aleutian Islands, Point Barrow and Hawaiian Islands.
 The Western Aleutian Islands sectional is two charts in one file from the
-FAA, West and East, and East lies across the 180° meridian. The two wait for
-the owner's review and are not pushed yet. Any other file is tiled whole.
+FAA, West and East, and East lies across the 180° meridian. The owner
+accepted the two on 2026-12-16, and they are not pushed yet. Any other file
+is tiled whole.
 [docs/cropping.md](docs/cropping.md) has pictures, and says what is left
 out.
 
@@ -275,8 +276,8 @@ into the release one at a time, and is for the workflow only. The workflow
 covers the charts that have a crop boundary: fifty-six in the list, of
 which fifty-four are on GitHub. Those have been there since 2026-12-15,
 when the thirteen Alaska sectionals of the fifth group came in. The other
-two, the Western Aleutian Islands West and East charts, wait for the
-owner's review. It is set to run four times a day, and GitHub has started
+two, the Western Aleutian Islands West and East charts, were accepted by
+the owner on 2026-12-16 and are not pushed yet. It is set to run four times a day, and GitHub has started
 one or two a day since 2026-12-06. It publishes when the FAA has a new
 edition in effect or a chart is new in the list. The first set, published
 by hand, is the release
