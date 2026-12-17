@@ -5,7 +5,9 @@ use std::convert::Infallible;
 use vigeo_core::{
     Bounds, ColorInterp, ColorTable, Crs, DataType, GeoTransform, Projection, RasterSource, Window,
 };
-use vigeo_warp::{Error, ExpandPalette, Target, outline_bounds, warp_near};
+use vigeo_warp::{
+    Error, ExpandPalette, Target, outline_bounds, outline_bounds_wrapping, warp_near,
+};
 
 /// A raster in memory. It remembers which windows were read.
 struct Memory {
@@ -403,4 +405,73 @@ fn the_outline_box_sees_sides_that_bend() {
     // missed that: they give 785 as the lowest y.
     let bounds = outline_bounds((5, 4), &gt, &Same, &Bent).unwrap();
     assert_eq!(bounds, Bounds::new(100.0, 160.0, 150.0, 825.0));
+}
+
+/// A projection whose x starts over every 100: it runs from -50 up to, but
+/// not including, 50, as the web map's x does.
+struct Wraps;
+
+impl Projection for Wraps {
+    fn forward(&self, points: &mut [[f64; 2]]) {
+        for p in points {
+            *p = [(p[0] + 50.0).rem_euclid(100.0) - 50.0, p[1]];
+        }
+    }
+
+    fn inverse(&self, _points: &mut [[f64; 2]]) {
+        unreachable!("the target projection is only used forward");
+    }
+}
+
+#[test]
+fn a_raster_across_the_line_where_x_starts_over_gets_a_box_past_it() {
+    // It covers x 30 to 70 and y 168 to 200. After the wrap its x runs
+    // from -50 to 49, which is the plain box: nearly a whole period wide.
+    let gt = north_up(30.0, 200.0, 8.0);
+    let plain = outline_bounds((5, 4), &gt, &Same, &Wraps).unwrap();
+    assert_eq!((plain.min_x, plain.max_x), (-50.0, 48.0));
+
+    // Moved by a period, the points below zero lie past the line, and the
+    // box is the raster's own.
+    let bounds = outline_bounds_wrapping((5, 4), &gt, &Same, &Wraps, 100.0).unwrap();
+    assert!((bounds.min_x - 30.0).abs() < 1e-9, "{bounds:?}");
+    assert!((bounds.max_x - 70.0).abs() < 1e-9, "{bounds:?}");
+    assert_eq!((bounds.min_y, bounds.max_y), (plain.min_y, plain.max_y));
+}
+
+#[test]
+fn a_box_that_is_not_wider_than_half_a_period_is_the_plain_box() {
+    // One raster has x on both sides of zero, the other only below it. Each
+    // is 40 wide, and neither is moved: the box has the very same numbers
+    // as the plain one.
+    for gt in [north_up(-20.0, 200.0, 8.0), north_up(-45.0, 200.0, 8.0)] {
+        let plain = outline_bounds((5, 4), &gt, &Same, &Wraps).unwrap();
+        let bounds = outline_bounds_wrapping((5, 4), &gt, &Same, &Wraps, 100.0).unwrap();
+        assert_eq!(bounds, plain);
+    }
+    // With a projection that does not wrap, too.
+    let gt = north_up(100.0, 200.0, 10.0);
+    assert_eq!(
+        outline_bounds_wrapping((5, 4), &gt, &Same, &Same, 100.0),
+        outline_bounds((5, 4), &gt, &Same, &Same)
+    );
+}
+
+#[test]
+fn a_wide_box_is_moved_only_when_that_makes_it_narrower() {
+    // This raster is wider than half a period and lies on one side of the
+    // line, on both sides of zero. Moving its points below zero by a period
+    // makes the box wider, so the plain box stays.
+    let gt = north_up(-45.0, 200.0, 17.0);
+    let plain = outline_bounds((5, 4), &gt, &Same, &Wraps).unwrap();
+    assert!(plain.max_x - plain.min_x > 50.0);
+    assert_eq!(
+        outline_bounds_wrapping((5, 4), &gt, &Same, &Wraps, 100.0),
+        Some(plain)
+    );
+    // No point can be projected.
+    assert_eq!(
+        outline_bounds_wrapping((5, 4), &gt, &Same, &Nowhere, 100.0),
+        None
+    );
 }

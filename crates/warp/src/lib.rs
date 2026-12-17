@@ -10,6 +10,9 @@
 //! - [`Opaque`] gives a source of red, green and blue an alpha, so that it
 //!   goes the same way as an expanded palette.
 //! - [`outline_bounds`] finds the box a raster covers in another projection.
+//!   [`outline_bounds_wrapping`] does the same for a projection whose x
+//!   repeats, as the web map's does: a raster that crosses the line where x
+//!   starts over gets a box that runs on past it.
 //! - [`average_half_rgba8`] halves a raster by averaging, for the zoom levels
 //!   below full detail.
 //! - [`clear_outside`] clears the pixels of a target window that lie outside
@@ -39,6 +42,6 @@ pub use expand::ExpandPalette;
 pub use held::{Held, source_window};
 pub use near::{Target, source_positions, warp_near};
 pub use opaque::Opaque;
-pub use outline::outline_bounds;
+pub use outline::{outline_bounds, outline_bounds_wrapping};
 pub use over::lay_over_rgba8;
 pub use region::{Region, clear_outside};
