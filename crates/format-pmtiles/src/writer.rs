@@ -47,6 +47,13 @@ pub struct Description {
     /// The box the tiles cover, in degrees: `min_x` is the western longitude
     /// and `max_x` the eastern, `min_y` the southern latitude and `max_y`
     /// the northern. A viewer opens on the middle of it.
+    ///
+    /// A box that crosses the 180 degree meridian has `min_x` greater than
+    /// `max_x`, as GeoJSON writes it (RFC 7946, section 5.2): it runs from
+    /// the western longitude east across the meridian to the eastern one.
+    /// The header has room for a box in order only, so for such a box it
+    /// holds the whole width, from -180 to 180, and the middle of the box
+    /// that crosses.
     pub bounds: Bounds,
     /// Entries for the file's metadata, each a key and a text, written in
     /// this order. The specification names the keys `name`, `description`,
@@ -80,11 +87,13 @@ impl<W: Write + Seek> PmTilesWriter<W> {
     /// Starts a file at the beginning of `out`.
     pub fn new(mut out: W, description: Description) -> Result<Self, Error> {
         let b = description.bounds;
-        let in_order = b.min_x <= b.max_x && b.min_y <= b.max_y;
+        let longitude = |degrees: f64| (-180.0..=180.0).contains(&degrees);
+        let latitude = |degrees: f64| (-90.0..=90.0).contains(&degrees);
         let on_the_globe =
-            b.min_x >= -180.0 && b.max_x <= 180.0 && b.min_y >= -90.0 && b.max_y <= 90.0;
-        // A bound that is not a number fails both comparisons.
-        if !(in_order && on_the_globe) {
+            longitude(b.min_x) && longitude(b.max_x) && latitude(b.min_y) && latitude(b.max_y);
+        // A bound that is not a number fails both comparisons. The west may
+        // lie east of the east: see the bounds' documentation.
+        if !(on_the_globe && b.min_y <= b.max_y) {
             return Err(Error::InvalidBounds);
         }
         out.seek(SeekFrom::Start(0))?;
@@ -141,6 +150,7 @@ impl<W: Write + Seek> PmTilesWriter<W> {
         self.out.write_all(&metadata)?;
 
         let b = self.description.bounds;
+        let (west, east, middle) = longitudes(b);
         let tiles = self.entries.len() as u64;
         let header = Header {
             root_offset: HEADER_LENGTH as u64,
@@ -161,10 +171,10 @@ impl<W: Write + Seek> PmTilesWriter<W> {
             tile_type: self.description.tile_type.code(),
             min_zoom,
             max_zoom,
-            min_position: (e7(b.min_x), e7(b.min_y)),
-            max_position: (e7(b.max_x), e7(b.max_y)),
+            min_position: (e7(west), e7(b.min_y)),
+            max_position: (e7(east), e7(b.max_y)),
             center_zoom: min_zoom,
-            center_position: (e7((b.min_x + b.max_x) / 2.0), e7((b.min_y + b.max_y) / 2.0)),
+            center_position: (e7(middle), e7((b.min_y + b.max_y) / 2.0)),
         };
         self.out.seek(SeekFrom::Start(0))?;
         self.out.write_all(&header.to_bytes())?;
@@ -185,6 +195,26 @@ impl<W: Write + Seek> TileSink for PmTilesWriter<W> {
     fn finish(self) -> Result<(), Error> {
         PmTilesWriter::finish(self).map(|_| ())
     }
+}
+
+/// The longitudes the header holds for a box: its west, its east and its
+/// middle. A box that crosses the 180 degree meridian has its west greater
+/// than its east. The header gets the whole width for it, and the longitude
+/// in the middle of the part that is covered.
+fn longitudes(b: Bounds) -> (f64, f64, f64) {
+    if b.min_x <= b.max_x {
+        return (b.min_x, b.max_x, (b.min_x + b.max_x) / 2.0);
+    }
+    let middle = (b.min_x + b.max_x + 360.0) / 2.0;
+    (
+        -180.0,
+        180.0,
+        if middle > 180.0 {
+            middle - 360.0
+        } else {
+            middle
+        },
+    )
 }
 
 /// Degrees as the header stores them: times ten million, as a whole number.
@@ -241,6 +271,31 @@ mod tests {
         assert_eq!(
             metadata_json(&entries),
             r#"{"name":"Washington SEC","description":"a \"chart\"\u000a50\\50 é"}"#
+        );
+    }
+
+    #[test]
+    fn a_box_that_crosses_the_meridian_gets_the_whole_width_and_its_own_middle() {
+        // In order: as it was, the middle of west and east.
+        assert_eq!(
+            longitudes(Bounds::new(-79.5, 36.0, -72.0, 40.25)),
+            (-79.5, -72.0, -75.75)
+        );
+        // From 177 east to 172 west, a box 11 degrees wide. Its middle is
+        // 5.5 degrees from either end, at 177.5 degrees west.
+        assert_eq!(
+            longitudes(Bounds::new(177.0, 51.0, -172.0, 54.0)),
+            (-180.0, 180.0, -177.5)
+        );
+        // The middle may lie east of the meridian, too.
+        assert_eq!(
+            longitudes(Bounds::new(170.0, 51.0, -175.0, 54.0)),
+            (-180.0, 180.0, 177.5)
+        );
+        // And on the meridian itself, where 180 and -180 are one place.
+        assert_eq!(
+            longitudes(Bounds::new(175.0, 51.0, -175.0, 54.0)),
+            (-180.0, 180.0, 180.0)
         );
     }
 

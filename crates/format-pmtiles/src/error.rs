@@ -18,8 +18,8 @@ pub enum Error {
     TileTooLarge { z: u8, x: u32, y: u32 },
     /// No tile was added. A PMTiles file needs at least one.
     NoTiles,
-    /// The bounds are not longitudes and latitudes, or are the wrong way
-    /// round.
+    /// The bounds are not longitudes and latitudes, or the south is north of
+    /// the north.
     InvalidBounds,
 }
 
@@ -38,7 +38,7 @@ impl fmt::Display for Error {
             Error::NoTiles => write!(f, "a PMTiles file needs at least one tile"),
             Error::InvalidBounds => write!(
                 f,
-                "the bounds are not longitudes and latitudes in west, south, east, north order"
+                "the bounds are not longitudes and latitudes, or the south is north of the north"
             ),
         }
     }

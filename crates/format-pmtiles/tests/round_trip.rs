@@ -197,11 +197,15 @@ fn a_file_needs_a_tile_and_bounds_that_make_sense() {
     assert!(matches!(empty.finish(), Err(Error::NoTiles)));
 
     for bounds in [
-        Bounds::new(-72.0, 36.0, -79.5, 40.25),
         Bounds::new(-79.5, 40.25, -72.0, 36.0),
         Bounds::new(-190.0, 36.0, -72.0, 40.25),
         Bounds::new(-79.5, 36.0, -72.0, 91.0),
         Bounds::new(f64::NAN, 36.0, -72.0, 40.25),
+        // A box that crosses the 180 degree meridian must stay on the globe.
+        Bounds::new(177.0, 51.0, -181.0, 54.0),
+        Bounds::new(181.0, 51.0, -172.0, 54.0),
+        Bounds::new(177.0, 54.0, -172.0, 51.0),
+        Bounds::new(177.0, 51.0, f64::NAN, 54.0),
     ] {
         let description = Description {
             bounds,
@@ -212,4 +216,67 @@ fn a_file_needs_a_tile_and_bounds_that_make_sense() {
             Err(Error::InvalidBounds)
         ));
     }
+}
+
+/// The header's longitudes and latitudes as the independent reader gives
+/// them, and as stored: whole numbers of ten millionths of a degree.
+fn header_box(name: &str, file: &[u8]) -> ([f64; 4], [i32; 5]) {
+    let reader = PmTilesReader::new_with_path(saved(name, file)).unwrap();
+    let header = reader.get_header();
+    let stored = |at: usize| i32::from_le_bytes(file[at..at + 4].try_into().unwrap());
+    (
+        [
+            header.min_longitude,
+            header.min_latitude,
+            header.max_longitude,
+            header.max_latitude,
+        ],
+        // The minimum and maximum positions and the center's longitude.
+        [
+            stored(0x66),
+            stored(0x6a),
+            stored(0x6e),
+            stored(0x72),
+            stored(0x77),
+        ],
+    )
+}
+
+#[test]
+fn a_box_that_crosses_the_meridian_is_written_with_the_whole_width() {
+    // The Western Aleutian Islands run from 177 east to 172 west.
+    let crossing = Description {
+        bounds: Bounds::new(177.5, 51.0, -172.25, 54.5),
+        ..description()
+    };
+    let mut writer = PmTilesWriter::new(Cursor::new(Vec::new()), crossing).unwrap();
+    writer
+        .add_tile(TileCoord::new(0, 0, 0).unwrap(), b"only")
+        .unwrap();
+    let file = writer.finish().unwrap().into_inner();
+    let (read, stored) = header_box("crossing.pmtiles", &file);
+    assert_eq!(read, [-180.0, 51.0, 180.0, 54.5]);
+    // The middle is (177.5 + (360 - 172.25)) / 2 = 182.625 east, which is
+    // 177.375 west. The latitudes are as they are for any box.
+    assert_eq!(
+        stored[..4],
+        [-1_800_000_000, 510_000_000, 1_800_000_000, 545_000_000]
+    );
+    assert_eq!(stored[4], -1_773_750_000);
+}
+
+#[test]
+fn a_box_in_order_is_written_as_it_always_was() {
+    let mut writer = PmTilesWriter::new(Cursor::new(Vec::new()), description()).unwrap();
+    writer
+        .add_tile(TileCoord::new(0, 0, 0).unwrap(), b"only")
+        .unwrap();
+    let file = writer.finish().unwrap().into_inner();
+    let (read, stored) = header_box("in-order.pmtiles", &file);
+    assert_eq!(read, [-79.5, 36.0, -72.0, 40.25]);
+    assert_eq!(
+        stored[..4],
+        [-795_000_000, 360_000_000, -720_000_000, 402_500_000]
+    );
+    assert_eq!(stored[4], -757_500_000);
 }
