@@ -4,12 +4,12 @@ viGeo's tiles are checked against GDAL's on every change. This page says how
 both sides are set up, what the runs showed, and where the thresholds come
 from. The checks are in `crates/cli/tests/against_gdal.rs`.
 
-The comparison covers the six charts of the sample set, each cropped to its
+The comparison covers the seven charts of the sample set, each cropped to its
 main body: every zoom from the chart's full detail down, nearest neighbor
 resampling at full detail and averaging below it, and PNG tiles packed into
 one PMTiles file. This page describes it on the Washington sectional,
 edition 99, whose full detail is zoom 12 and whose lowest zoom is 5.
-[sample-set.md](sample-set.md) has the results for the other five. Two of
+[sample-set.md](sample-set.md) has the results for the other six. Two of
 the charts are also compared merged into one set of tiles:
 [neighbors.md](neighbors.md) has that.
 
@@ -23,12 +23,14 @@ scripts/compare.sh washington
 `compare.sh` builds viGeo, has it write `out/compare/washington/vigeo.pmtiles`,
 has GDAL make its reference tiles in `out/compare/washington/gdal`, and runs
 the checks. With another chart's name it does the same for that chart:
-`point-barrow`, `hawaiian-islands`, `baltimore-washington-tac`, `enr-l34`
-or `new-york`. With `washington+new-york` it merges those two. It needs
-cargo and a running Docker, and takes one to two and a half minutes a chart
-on a recent Mac. viGeo works on 16 threads in it, whatever the machine has: check 9
-says why. CI runs the same script in a "GDAL comparison" job for each chart,
-and one for the two merged.
+`point-barrow`, `hawaiian-islands`, `baltimore-washington-tac`, `enr-l34`,
+`new-york` or `western-aleutian-islands-east`. With `washington+new-york`
+it merges those two. It needs cargo and a running Docker, and takes one to
+two and a half minutes a chart on a recent Mac. The two Western Aleutian
+Islands charts took 4 to 6 minutes, and no cause was looked for: see "A
+chart that crosses the 180° meridian". viGeo works on 16 threads in it,
+whatever the machine has: check 9 says why. CI runs the same script in a
+"GDAL comparison" job for each chart, and one for the two merged.
 
 GDAL is version 3.13.3 with PROJ 9.8.1, from the container image
 `ghcr.io/osgeo/gdal:alpine-small-3.13.3`. On 2026-11-28 that tag's digest
@@ -201,6 +203,10 @@ Both sides must hold the same set of tiles, over the same zooms.
   rest are blank, most of them outside the boundary. Neither has a blank
   tile below zoom 12.
 - Threshold: no tile on one side only.
+
+A chart that crosses the 180° meridian has its tiles at both edges of the
+web map, and GDAL's two parts of it are tiled one after the other. "A chart
+that crosses the 180° meridian" below tells how.
 
 ### 3. Pixels
 
@@ -435,6 +441,11 @@ none there fails the plain tests. The Washington sectional's are these.
   blank paper, a point in the ocean just outside each side of the inset's
   frame, and Washington National Airport.
 
+For a chart that crosses the 180° meridian the test places the boundary
+past the grid's east edge, and moves the tile pixels east of the meridian
+along with it. "A chart that crosses the 180° meridian" below has the
+detail.
+
 The lower zooms are not held against the boundary by their pixel centers. A
 pixel there is the mean of the zoom 12 pixels under it, and where it
 straddles the boundary it shows the ones that were kept. The comparison
@@ -517,6 +528,203 @@ laid over one another the other way, and requires that to fail.
   of its own pixels aside or down: each must fail, and does. Moved aside,
   a corner lies 5.0e-4 of a degree off, fifty times the threshold. Moved
   down, 3.8e-4.
+
+## A chart that crosses the 180° meridian
+
+One chart of the list crosses the 180° meridian: the East chart of the
+Western Aleutian Islands sectional, which lies from 178°E to 172°21'W.
+[cropping.md](cropping.md) tells how its boundary is measured. On the web
+map the meridian is the map's edge, so the chart's outline has points at
+both edges: of its 45,800 outline points, 30,689 lie east of the west edge,
+up to 851.5 km from it, and 15,111 lie west of the east edge, up to
+316.2 km from it. viGeo and the scripts that make GDAL's side had to learn
+what that means. Every other chart gets the same commands and numbers as
+before. The last part of this section tells how that was shown.
+
+**The box.** The box of the outline is taken by one rule, in viGeo and in
+`scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`. The plain box is
+taken first. If it is wider than half the web map, every x west of 0 is
+moved east by the width of the web map, and the box is taken again. The
+narrower of the two is kept. East's plain box is nearly as wide as the web
+map. The moved box runs from 19,721,272 to 20,889,053 m, which is 1,167,781
+m wide, and so it runs past the web map's east edge, at 20,037,508 m. At
+zoom 12 it covers 121 tile columns, 33 before the edge and 88 after it, and
+48 tile rows. A box that ends at the edge, on a tile line, does not cross.
+
+**One reprojection.** GDAL reprojects the box in one piece, with
+`gdal raster reproject`, as for any chart. It takes a box that runs past
+the east edge without a message. For East the raster is 30,976 by 12,288
+pixels, which is 121 by 48 tiles. One reprojection over the box gives the
+same pixels as two, one on each side of the edge. This was tried on a strip
+of two tile columns on each side of the edge, at three places along the
+chart, and on the whole chart, 380 million pixels: 0 pixels differ.
+
+**The crop.** The polygons are the ones `vigeo info` prints. For a chart
+that crosses the meridian it places the boundary as `vigeo tile` does:
+each longitude of the chart list on the copy of the web map that lies
+nearest the middle of the chart's box, with the web map taken twice side by
+side, from -20,037,508 to 60,112,525 m. A cut-out is that double map with
+the cut-out as a hole, and a side with no east limit runs to the double
+map's edge. The outer ring has to be so wide. Where it ends at the first
+edge and a hole reaches past it, `gdalwarp -cutline` keeps the inside of
+the hole on the part past the edge, and nothing else, and says nothing.
+Tried on a raster of 1,024 by 512 pixels with one hole across the edge, the
+half past the edge kept 138,062 pixels, those inside the hole, where it
+should have kept the other 124,082. That is what an even-odd fill of the
+two rings gives, but it was not looked up in GDAL's code. With the ring
+from -20,037,508 to 60,112,525 m both halves are the same pixels as when
+each part is cropped on its own. The polygon of the limits is a plain one,
+and crops the same pixels either way.
+
+**The cut at the edge.** `gdal raster tile` loses all of a raster that
+lies past the east edge, and says nothing. Given East's reprojected raster
+whole, before any crop, it wrote the 1,946 tiles of the part west of the
+edge, and none of the 5,314 tiles of the part east of it. So the cropped
+raster is cut at the edge with `gdal_translate -srcwin`, into two parts of
+8,448 and 22,528 pixels. The east part is given its true place, one width
+of the web map to the west, with `-a_ullr`, and the two parts are tiled
+one after the other into the same folder, with the same options as for any
+chart. That is right because the meridian is a tile edge at every zoom from
+1 up, so no tile of any zoom holds both parts, and each lower zoom is made
+from tiles of one part. At zoom 5 the chart is two tiles, 5/31/10 and
+5/0/10, and viGeo's file has the same two. `gdal raster tile` does not refuse a folder
+that has tiles in it. It keeps those that are there when the new tiles have
+other names, and it writes over one of the same name without a word. So the
+script checks that no tile is in both parts. After the first part it lists
+every tile with its checksum, and after the second it lists them again. The
+first part's tiles must all be west of the meridian, in the large columns
+of their zoom, and be as they were. Every new tile must be east of it, in
+the small columns. If not, the script stops with an error. For East it
+found 1,295 tiles west of the meridian and 4,830 east of it, and viGeo
+writes the same 6,125.
+
+**Positions.** The grid of reference positions is taken by the same box
+rule, so for East it runs past the east edge: 697 positions, 41 columns by
+17 rows, 30 km apart. GDAL takes a position past the edge back to the chart
+as it takes one on the map. `gdaltransform -i` gives the same chart pixel
+for an x and for the same x moved by a whole width of the web map, either
+way, within 1.7e-10 of a pixel. viGeo is asked at the same x. The farthest
+it lies from GDAL's is 1.664e-10 of a chart pixel, at 20,820,000 m, which
+is 782 km past the edge.
+
+**The header.** The header of a PMTiles file has room for a box that is in
+order only. viGeo's writer takes bounds with the west greater than the east
+as a box that crosses the meridian, as GeoJSON writes it (RFC 7946,
+section 5.2). The header then gets the whole width, -180 to 180, with the
+box's latitudes, and its center is the middle of the box that is covered.
+The check for such a chart asks that the header gives -180 and 180, and
+that the center lies between the sheet's most western and most eastern
+corner, with the longitudes east of the meridian taken as more than 180,
+and between its most southern and most northern corner. East's header gives
+-180 to 180 east and 51 to 53.28732 north, with its center at 177.175221
+west and 52.14366 north. How a map viewer shows a box of -180 to 180 was
+not tried. The test reads the header's box to find the file's tiles, as
+told under "How viGeo's side is read". With -180 to 180 it asks for every
+column of the rows between the box's latitudes, and the number of tiles it
+finds must still equal the file's own count.
+
+**The boundary check.** Whether a chart crosses is read from its `sheet`
+line in the chart list, apart from the code that tiles: the longitudes of
+its west corners are greater than those of its east corners, as 177°E and
+172°W are. For such a chart check 7 places the boundary on the grid by its
+own formulas as before, with a longitude west of 0 taken as more than 180,
+so that the boundary is in one piece, and with a side that has no east
+limit at twice the grid's width. A tile pixel east of the meridian, in the
+small columns of the grid, is moved along by one width of the grid before
+it is held against the boundary. A place has its true longitude, and is
+moved the same way. The picture of the whole chart that check 6 makes shows
+such a chart in one piece, with the tiles east of the meridian after those
+west of it. Tests that need no chart hold that East is the only chart of
+the list that crosses, that its boundary lies past the grid's east edge,
+that the pictures and the columns come in the order told, and that the
+places of both sheets lie where their boundaries say. They also hold that
+East's places do not lie there when the boundary is placed as for a chart
+that does not cross.
+
+**The two charts' results.** Both charts were compared on 2026-12-16, on the
+files of edition 99, as a chart outside the sample set is: with
+`VIGEO_EDITION=current scripts/compare.sh` and the chart's short name, from
+`testdata/current/`. Each run passed 50 tests, with the thresholds as they
+are. The test program was run again on the same tiles later that day, with
+two more tests, and passed 52 for each chart, with the same numbers. The
+snapshot and the pictures were passed over, as they are for any
+chart that has no saved reference, and so were the merging checks. The
+bounds check was passed over for West, which does not cross. East then
+joined the sample set: see "East as a sample" below.
+
+| | West | East |
+|---|---|---|
+| Positions, the farthest from GDAL's | 1.684e-10 of a chart pixel | 1.664e-10 |
+| Tiles, on both sides, zooms 5 to 12 | 5,978 | 6,125 |
+| Pixels at zoom 12 that differ | 0 of 290,324,480 | 0 of 297,140,224 |
+| Pixels in all that differ, and by how much at most | 252,729 of 391,774,208, in 288 tiles, by 3 | 187,263 of 401,408,000, in 270 tiles, by 2 |
+| Pixels on one side only, and ties | 0 and 0 | 0 and 0 |
+| Chart pixels outside the boundary | 0 of 278,315,862 | 0 of 286,207,787 |
+| Places | 6 gone, 5 there | 6 gone, 5 there |
+| Sheet: the farthest corner from where it was measured | 4.4e-7 of a degree | 4.7e-7 |
+| viGeo's time to tile, on 16 threads | 37.5 s | 40.2 s |
+| viGeo's memory, at most | 119.5 MB | 135.8 MB |
+| The whole run of `compare.sh` | 4 min 20 s | 5 min 28 s |
+
+The checks that must fail do. With viGeo's tiles one pixel east, 3.3
+percent of the pixels at zoom 12 differ from GDAL's on West and 3.5 on
+East. One pixel south it is 3.2 and 3.5. With the boundary moved by one
+pixel, 26,368 chart pixels lie outside on West when the south limit is
+moved, and 757 when the cut-outs are. On East 10,066 lie outside for the
+west limit, 27,393 for the south limit and 531 for the cut-outs. The check
+of the sheet fails on a file one pixel wider, one pixel higher, or moved
+one pixel aside or down.
+
+The averaging check, number 4, finds no difference but the means that end
+in exactly one half, as for every chart. The whole runs took longer than
+the one to two and a half minutes given under "Running it". No cause was
+looked for.
+
+**East as a sample.** The owner decided with the plan, on 2026-12-16, that
+East joins the sample set. It is the only chart that crosses the meridian,
+so CI is to run it. It has what the other samples have: GDAL's report, the
+reference positions and a snapshot, in
+`crates/cli/tests/reference/western-aleutian-islands-east-ed99.*`, a
+picture in `docs/sample-set/western-aleutian-islands-east.png`, and a job
+of its own in `.github/workflows/ci.yml`. West is not in the sample set and
+is compared as before. `scripts/fetch-sample.sh` fetches the FAA's zip file
+for it, which is the one download of this work: 14,748,699 bytes, with the
+SHA-256 `85a1e27dda4982aac37d5072c180f5503252616058854069f0d962d5b87c85b1`,
+the same as was recorded on 2026-12-02. The unpacked files are those in
+`testdata/current/`, byte for byte. A copy of the zip file on GitHub,
+`sample-chart-western-aleutian-islands-99`, does not exist yet, and its
+upload waits for the owner.
+
+`scripts/gdal-positions.sh` has East in its list of charts now, and gives
+the saved reference positions byte for byte: 697 positions, 41 columns by
+17 rows, 30 km apart. `scripts/compare.sh western-aleutian-islands-east`,
+with the pinned edition and the saved references, passed every check, 52
+tests, in 4 minutes 2 seconds. At zoom 12 0 of 297,140,224 pixels differ,
+and the farthest position is 1.664e-10 of a chart pixel. viGeo held 134.7
+MB on 16 threads, and its tiles are the snapshot: 6,125 tiles and a file of
+42,492,916 bytes. The picture of the whole tiles is 183,846 bytes. The
+other six samples and the pair, washington+new-york, were run again with
+the same code and passed 52 tests each, and their snapshots are as they
+were.
+
+**Every other chart gets the same.** This was shown for the scripts and for
+the checks. The box step of `gdal-tiles.sh` and the grid step of
+`gdal-positions.sh`, as they were before and as they are, were run on the
+same outline points, made once by `gdaltransform` in the pinned container,
+for nine charts: the Washington, Point Barrow, Hawaiian Islands, New York,
+Dutch Harbor, Cold Bay and Western Aleutian Islands West sectionals, the
+Baltimore-Washington terminal area chart, and L-34. The boxes at zooms 5, 12
+and 13 and the grids of positions are the same, character for character.
+East's are not, as they should not be: its box at zoom 12 was the width of
+the web map, 1,048,576 by 12,288 pixels, and is 30,976 by 12,288 now. The
+Washington sectional and L-34 were also compared as a whole, once with the
+scripts and the test file as they were, 43 tests, and once with the new
+ones, 50 tests. Every line that the two runs print is the same, but for the
+names of the new tests and the times. The other six samples and the pair
+were run again too, with the new scripts and East in the list, and pass
+with their snapshots unchanged. For viGeo's side, the same bytes were
+shown for all 54 charts that were in the cycle:
+[chart-cycle.md](chart-cycle.md) tells it.
 
 ## GDAL's two builds, and viGeo on two platforms
 
@@ -764,6 +972,15 @@ datum handling.
   warper's cutline keeps those whose centers are inside, and the newer
   `gdal raster clip` keeps all that the polygon touches. "The crop" above
   has the detail.
+- `gdal raster tile` writes no tile at all of a raster that lies past the
+  web map's east edge: it exits with 0 and says nothing. Given the whole
+  raster of a chart that crosses the 180° meridian, it wrote the 1,946
+  tiles of the part west of the edge and none of the 5,314 east of it.
+- `gdalwarp -cutline` keeps the wrong pixels, with no message, where a hole
+  reaches past an outer ring that ends at the web map's east edge: past the
+  edge it keeps the inside of the hole and nothing else. An outer ring that
+  reaches to three times the edge gives the right pixels. "A chart that
+  crosses the 180° meridian" above has the detail.
 
 ## Not compared yet
 
@@ -773,5 +990,8 @@ datum handling.
   wrote the same tiles as the Mac for three charts, the Washington
   sectional among them. viGeo's positions are not the same bits on every
   platform. This stays to be compared in M13.
+- The two Western Aleutian Islands charts on GitHub's CI, and with GDAL's
+  x86-64 build. They were compared on the Mac, with the Arm build, and
+  nothing of them is pushed.
 - Washington's `positions` line on CI's Linux machine, which is not
   accounted for. See "GDAL's two builds, and viGeo on two platforms".

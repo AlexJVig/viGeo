@@ -6,22 +6,25 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-It covers the charts viGeo has a crop boundary for, fifty-four so far.
-Forty-one of them have been in the cycle since 2026-12-05. The other
-thirteen, the Alaska sectionals of the fifth group, were accepted by the
-owner on 2026-12-15 and pushed the same day, and have been in the cycle
-since. Its workflow has had a schedule since 2026-12-02: one run a day, and
-four a day by the owner's decision of 2026-12-04. The schedule of one a day
-started two runs, both on 2026-12-04, and neither published: they found
-nothing new. The first run on the schedule of four a day started at 13:19
-UTC on 2026-12-05 and published the second set, as the release
+It covers the charts viGeo has a crop boundary for, fifty-six so far.
+Fifty-four of them are in the cycle on GitHub: forty-one since 2026-12-05,
+and thirteen, the Alaska sectionals of the fifth group, since 2026-12-15,
+when the owner accepted them and they were pushed. The other two, the
+Western Aleutian Islands West and East charts, are in the list on this Mac.
+They wait for the owner's review, and nothing of them is pushed, so the
+cycle on GitHub still has fifty-four charts. Its workflow has had a
+schedule since 2026-12-02: one run a day, and four a day by the owner's
+decision of 2026-12-04. The schedule of one a day started two runs, both on
+2026-12-04, and neither published: they found nothing new. The first run
+on the schedule of four a day started at 13:19 UTC on 2026-12-05 and
+published the second set, as the release
 [`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
 with thirty charts. The second started at 22:42 UTC the same day and
 published the third set, as the release
 [`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
-with the forty-one charts of that day: see "On GitHub". Sixteen runs on the
-schedule have started since, from 2026-12-06 to 2026-12-16, and none made a
-release. The fourth set was published by a run started by hand at 20:50
+with the forty-one charts of that day: see "On GitHub". Seventeen runs on
+the schedule have started since, from 2026-12-06 to 2026-12-17, and none
+made a release. The fourth set was published by a run started by hand at 20:50
 UTC on 2026-12-15, as the release
 [`charts-2026-10-29-4`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-4),
 with all fifty-four charts. "On GitHub" tells of both. The first set was
@@ -58,7 +61,7 @@ all of them. The charts go to `testdata/current/` and everything else to
 
 `vigeo charts` lists the charts of the cycle. A chart is in it when its
 entry in `crates/faa-charts/charts.txt` has a `served` line, which says
-where the FAA serves it. All fifty-four charts with a boundary have one:
+where the FAA serves it. All fifty-six charts with a boundary have one:
 
 | Name in the cycle | Chart | Its file in the FAA's zip |
 |---|---|---|
@@ -116,18 +119,37 @@ where the FAA serves it. All fifty-four charts with a boundary have one:
 | `kodiak` | Kodiak sectional | `Kodiak SEC.tif` |
 | `cold-bay` | Cold Bay sectional | `Cold Bay SEC.tif` |
 | `dutch-harbor` | Dutch Harbor sectional | `Dutch Harbor SEC.tif` |
+| `western-aleutian-islands-west` | Western Aleutian Islands West sectional | `Western Aleutian Islands West SEC.tif` |
+| `western-aleutian-islands-east` | Western Aleutian Islands East sectional | `Western Aleutian Islands East SEC.tif` |
 
 A chart's name in the cycle is the name of the FAA's zip file, in small
-letters and with dashes. A chart without a boundary would be tiled whole,
-legend and all, so it stays out until it has one. The FAA has 53 sectionals.
-The first six charts, which are the sample set, have four of them. The other
-49 are the second block of this milestone, and come in groups: the five from
-Charlotte to Jacksonville are the first group, the nine after them the
-second, the ten after them the third, the eleven after them the fourth, the
-thirteen Alaska sectionals after them the fifth, and one is still to come:
-the Western Aleutian Islands sectional waits, as it crosses the 180°
-meridian, which this milestone does not cover. [cropping.md](cropping.md)
-says how their boundaries are measured.
+letters and with dashes, unless the `served` line has a third word: then
+that word is the name. A zip file may hold more than one chart. The Western
+Aleutian Islands zip file holds two, West and East, and the third word of
+their `served` lines names each. No two charts have the same name. A chart
+without a boundary would be tiled whole, legend and all, so it stays out
+until it has one. The FAA has 53 sectionals. The first six charts, which
+were the sample set then, have four of them. The other 49 are the second
+block of this milestone, and come in groups: the five from Charlotte to
+Jacksonville are the first group, the nine after them the second, the ten
+after them the third, the eleven after them the fourth, the thirteen Alaska
+sectionals after them the fifth, and the Western Aleutian Islands sectional,
+which is two charts, is the last. One of the two, East, has joined the
+sample set since, which now has seven charts:
+[sample-set.md](sample-set.md). [cropping.md](cropping.md) says how their
+boundaries are measured.
+
+The two Western Aleutian Islands charts are fetched, tiled, compared and
+published one by one, as any two charts are. `cycle-chart.sh` fetches the
+zip file for each chart by itself, so this zip file is fetched once for
+each of the two. East lies across the 180° meridian, and its tile file has
+tiles at the first columns of each zoom and at the last. The header of a
+PMTiles file has room for a box in order only, so for such a chart the
+header, and the `bounds` of the chart's entry in the manifest, which are
+read from the header, give -180 and 180 as the longitudes. The header's
+center is the middle of the box that is covered. A chart that crosses the
+meridian is not merged with others. [comparison.md](comparison.md) tells
+how the comparison with GDAL takes it.
 
 A chart that is new in the list is new to the cycle as well. The next run
 on the schedule after it reaches GitHub tiles every chart and publishes a
@@ -437,8 +459,9 @@ workflow as it stands on the main branch. Nobody's computer has to be on.
   started. The waits from one run to the next, from 13:19 UTC on 2026-12-05
   on, were 8.8 to 21.7 hours, 15.6 on average. That is longer than the six
   hours that the four hours lie apart, and a new edition can wait about a
-  day before a run finds it. GitHub's record does not say which hour a run
-  belongs to.
+  day before a run finds it. Three more runs started on 2026-12-16 and
+  2026-12-17, after waits of 21.1, 15.2 and 6.5 hours: see "On GitHub".
+  GitHub's record does not say which hour a run belongs to.
 - **One run goes at a time.** The workflow's `concurrency` group lets one
   run go at once, so two runs cannot publish the same set.
 - **A new chart is published like a new edition.** A chart that gets a
@@ -532,7 +555,7 @@ grown. Nothing in the cycle looks at what is drawn.
 ## Tried here
 
 On 2026-12-02 the four scripts ran on this Mac for the six charts, in the
-editions in effect, which are the sample set's:
+editions in effect, which were the sample set's then:
 
 | Chart | Edition | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
 |---|---|---|---|---|---|---|---|
@@ -1053,6 +1076,81 @@ day, at 16:45 UTC, when the owner said so. A run started by hand after that
 tiled and compared all fifty-four and published a whole new set: see "On
 GitHub".
 
+### The fifty-four charts, byte for byte, with the new code
+
+The code that lets viGeo tile a chart across the 180° meridian touches the
+steps that tile every chart: the box of the outline, how the raster is cut
+into layers for tiling, how the boundary is placed, and the header of the
+PMTiles file. So on 2026-12-16 the charts of the cycle were tiled again,
+to see that none of their bytes changed. The tiler was built twice, from
+commit 9665c1b, which has none of the new code, and from commit 69f435b,
+which has it and not yet the two new charts. Each build tiled all fifty-four
+charts one after another, with `--threads 16` and with the description and
+attribution texts that the chart's `edition.json` gives, as `compare.sh` has
+it do for a chart of the cycle. The SHA-256 of each file was held against
+the one in the chart's entry from the run of 2026-12-15, in
+`out/current/tiles/`, which is the set that was published as the fourth
+set.
+
+| Build | Files the same as the published ones | Time |
+|---|---|---|
+| Commit 9665c1b | 54 of 54 | 1,355 s |
+| Commit 69f435b | 54 of 54 | 1,539 s |
+
+The lists of SHA-256 of the two runs are the same but for the line with the
+time. The two builds also gave the same `vigeo charts`, 54 lines, and the
+same `vigeo info` for each of the 54 charts, with the polygons of its
+boundary. The times are of one run each. The difference between them was
+not looked into, and the proof does not depend on it. A chart that is
+published does not change with the new code. The comparison with GDAL was
+not run again for the fifty-four. It was run for the Washington sectional
+and for L-34, with the scripts and the test file as they were and as they
+are: see "A chart that crosses the 180° meridian" in
+[comparison.md](comparison.md), which also tells how the scripts that make
+GDAL's side were shown to give the same numbers for the other charts.
+
+### The two Western Aleutian Islands charts, in a set of fifty-six
+
+On 2026-12-16 the four scripts ran on this Mac for the two charts of the
+Western Aleutian Islands sectional, in edition 99, with the fifty-four that
+were there. Nothing was fetched. The stamp of each chart, which
+`cycle-chart.sh` writes after a fetch, was written from the recorded
+checksums of the zip file, which were written down on 2026-12-02, and of the
+chart file, so the script found both charts as fetched and downloaded
+nothing. The record of the fourth set's local run, its `editions.json`, its
+54 entries and its manifest, was copied before the run, to hold the new
+ones against it.
+
+`cycle-look.sh` listed fifty-six charts. It named edition 99, dated
+10/29/2026, for the two new ones, at the address of their one zip file.
+`cycle-chart.sh` then passed both:
+
+| Chart | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
+|---|---|---|---|---|---|---|
+| Western Aleutian Islands West sectional | 5,978 | 37 MB | 1.7e-10 | 0 | 122 MB | 106 s |
+| Western Aleutian Islands East sectional | 6,125 | 42 MB | 1.7e-10 | 0 | 134 MB | 92 s |
+
+Each passed every check, the places measured on its sheet among them. The
+test program reports 52 passed for each. No pixel differs at the highest
+zoom, and neither chart has a tie. The two files are 37,206,435 and
+42,493,174 bytes, which is 79,699,609 together. viGeo's tiling took 8.1 and
+6.4 seconds of each step. The numbers are of one run each. East's file is
+258 bytes longer than the one in its snapshot, 42,492,916 bytes, and holds
+the same directories and the same tiles: the metadata of the cycle's file
+has the description and attribution texts of `edition.json`.
+
+The manifest script then found the set complete: "The set of cycle
+2026-10-29 is complete: 56 charts." The 54 entries of the charts that were
+in the fourth set are the entries of the fourth set, byte for byte. The
+fifty-six files are 15,385,933,311 bytes of tiles together, which is 15.39
+GB, in 420,148 tiles, 80 MB more than the fifty-four. The largest is still
+Great Falls's, and the smallest is now West's. East's entry gives its
+`bounds` as -180, 51, 180 and 53.28732, the header's box for a chart that
+crosses the meridian, as "The charts" tells, and West's gives 168.1677929,
+51, 178.6530588 and 53.2590046. A set of fifty-six is more than the 14 GB
+of disk that a runner guarantees, as the fifty-four were, and the
+publishing job takes one tile file at a time. That was not tried on GitHub.
+
 ## On GitHub
 
 The runs by hand below had the first six charts, and so had the two runs on
@@ -1499,11 +1597,11 @@ held against each other.
   all 39, by up to 17.6 MB (Houston: 191.6 MB in the third set, 174.0 MB in
   the fourth).
 
-**Runs on the schedule with fifty-four charts published.** Two runs started
-on the schedule after the fourth set was published, both on commit 9665c1b.
-Both passed, and both found nothing new, which publishes nothing. They were
-read with `gh run view` and `gh run list --workflow cycle.yml` on
-2026-12-16.
+**Runs on the schedule with fifty-four charts published.** Three runs
+started on the schedule after the fourth set was published, all on commit
+9665c1b. All passed, and all found nothing new, which publishes nothing.
+They were read with `gh run view` and `gh run list --workflow cycle.yml` on
+2026-12-16 and 2026-12-17.
 
 Run 49720700996 started at 04:44:48 UTC on 2026-12-16, 7.4 hours after the
 set of fifty-four was published. Its first job, which asks the FAA for the
@@ -1515,24 +1613,48 @@ Run 49890352964 started at 19:55:13 UTC on 2026-12-16. Its first job ran
 from 19:55:16 to 19:55:52 UTC and printed the same two lines. The other jobs
 were skipped.
 
-Neither made a release. The newest release stayed `charts-2026-10-29-4`.
-The run before them on the schedule was run 49490014106, at 07:40 UTC on
-2026-12-15. The run by hand that published the fourth set, run 49644210199,
-came between that one and these two. The waits from one run on the schedule
-to the next were 21.1 hours (07:40 UTC on 2026-12-15 to 04:44 UTC on
-2026-12-16) and 15.2 hours (04:44 to 19:55 UTC on 2026-12-16).
+Run 49959013625 started at 02:24:30 UTC on 2026-12-17. Its first job ran
+from 02:24:33 to 02:25:10 UTC and printed the same two lines, and the other
+jobs were skipped. The run took 41 seconds. It lies between the planned
+hours of 22:17 and 04:17 UTC, and GitHub's record does not say which of the
+two it belongs to.
+
+None made a release. The newest release stayed `charts-2026-10-29-4`, as
+`gh release list` showed on 2026-12-17. The run before them on the schedule
+was run 49490014106, at 07:40 UTC on 2026-12-15. The run by hand that
+published the fourth set, run 49644210199, came between that one and these
+three. The waits from one run on the schedule to the next were 21.1 hours
+(07:40 UTC on 2026-12-15 to 04:44 UTC on 2026-12-16), 15.2 hours (04:44 to
+19:55 UTC on 2026-12-16) and 6.5 hours (19:55 UTC on 2026-12-16 to 02:24 UTC
+on 2026-12-17). The last is a shorter wait than any recorded before it: the
+shortest was 8.8 hours.
 
 ## Not checked yet
 
 - **The schedule of four runs a day.** It reached GitHub on 2026-12-04.
-  Eighteen runs have started on it: two on 2026-12-05, thirteen from
-  2026-12-06 to 2026-12-14, one on 2026-12-15 and two on 2026-12-16. From
-  16:17 UTC on 2026-12-05 to 20:50 UTC on 2026-12-15, 41 runs were planned
-  and 15 started, and the waits from one run to the next were 8.8 to 21.7
-  hours. The two runs of 2026-12-16 followed waits of 21.1 and 15.2 hours.
-  No day has more than two runs. GitHub's record does not say which hour a
-  run belongs to. Why fewer runs start than the schedule asks for is not
-  known.
+  Nineteen runs have started on it: two on 2026-12-05, thirteen from
+  2026-12-06 to 2026-12-14, one on 2026-12-15, two on 2026-12-16 and one on
+  2026-12-17. From 16:17 UTC on 2026-12-05 to 20:50 UTC on 2026-12-15, 41
+  runs were planned and 15 started, and the waits from one run to the next
+  were 8.8 to 21.7 hours. The two runs of 2026-12-16 followed waits of 21.1
+  and 15.2 hours, and the run of 2026-12-17 one of 6.5 hours, which is
+  shorter than any wait before it. No day has more than two runs. GitHub's
+  record does not say which hour a run belongs to. Why fewer runs start than
+  the schedule asks for is not known.
+- **The two Western Aleutian Islands charts on GitHub.** Nothing of them is
+  pushed. A run there would fetch their zip file twice, tile and compare
+  each chart, and publish a set of fifty-six. The scripts have run for them
+  on this Mac: see "Tried here". How long East's chart job takes on
+  GitHub's machines is not known. GDAL's raster for East is 30,976 by
+  12,288 pixels. How a map viewer shows a tile file whose box is -180 to
+  180 was not tried either.
+- **East in the sample set, on GitHub.** East's comparison job is in
+  `.github/workflows/ci.yml`, and it has not run on GitHub. The copy of the
+  Western Aleutian Islands zip file there, as the release file
+  `sample-chart-western-aleutian-islands-99`, does not exist yet: its upload
+  waits for the owner. Until then the second address that
+  `scripts/fetch-sample.sh` tries for East finds nothing, and East depends
+  on the FAA's file.
 - **A run that the schedule starts and that publishes fifty-four charts.**
   The set of fifty-four was published by a run started by hand. A run on
   the schedule has published sets of thirty and of forty-one charts, for
@@ -1587,5 +1709,3 @@ to the next were 21.1 hours (07:40 UTC on 2026-12-15 to 04:44 UTC on
 - A host that a web page can read the tiles from, and the map page (M14).
 - Terminal area charts, helicopter charts and IFR charts beyond the two
   that have a boundary.
-- A chart that crosses the 180° meridian, which the Western Aleutian
-  Islands sectional does.

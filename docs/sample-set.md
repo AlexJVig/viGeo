@@ -1,8 +1,9 @@
 # The sample set
 
-viGeo is checked on six FAA charts. Five were picked for extremes, and the
-sixth because it is the Washington chart's neighbor. All six are tiled,
-cropped and compared with GDAL on every change.
+viGeo is checked on seven FAA charts. Five were picked for extremes, the
+sixth because it is the Washington chart's neighbor, and the seventh
+because it is the one chart that crosses the 180° meridian. All seven are
+tiled, cropped and compared with GDAL on every change.
 
 | Chart | Picked for | File |
 |---|---|---|
@@ -12,12 +13,17 @@ cropped and compared with GDAL on every change.
 | Baltimore-Washington terminal area chart | twice the scale, 1:250,000 | `Baltimore-Washington TAC.tif` |
 | IFR enroute low chart L-34 | another kind of file | `ENR_L34.tif` |
 | New York sectional | Washington's neighbor to the north | `New York SEC.tif` |
+| Western Aleutian Islands East sectional | the one chart across the 180° meridian | `Western Aleutian Islands East SEC.tif` |
 
 All are of the edition dated 10/29/2026. `scripts/fetch-sample.sh` fetches
-them from the FAA, each pinned by its checksum. The FAA's zip for each is
-also kept, unaltered, as a
+them from the FAA, each pinned by its checksum. The FAA's zip for each but
+the last is also kept, unaltered, as a
 [release file](https://github.com/AlexJVig/viGeo/releases) on this repo,
-and the script falls back to that copy.
+and the script falls back to that copy. The seventh has no such copy yet:
+the FAA's file, 14,748,699 bytes, is to be kept as the release file
+`sample-chart-western-aleutian-islands-99`, and that upload waits for the
+owner. Its zip holds a second chart, the West half of the sheet, which is
+unpacked beside East and is not in the sample set.
 
 ## Results
 
@@ -25,19 +31,19 @@ and the script falls back to that copy.
 [comparison.md](comparison.md) for one chart. These are the results, each
 chart cropped to its body:
 
-| | Washington | Point Barrow | Hawaiian Islands | Terminal area | IFR low L-34 | New York |
-|---|---|---|---|---|---|---|
-| Full-detail zoom | 12 | 11 | 12 | 13 | 12 | 12 |
-| Zooms | 5 to 12 | 4 to 11 | 5 to 12 | 7 to 13 | 5 to 12 | 5 to 12 |
-| Tiles | 6,866 | 9,650 | 2,863 | 3,886 | 4,661 | 8,531 |
-| PMTiles file | 244 MB | 326 MB | 59 MB | 147 MB | 59 MB | 393 MB |
-| Farthest position from GDAL's, in chart pixels | 2.6e-10 | 1.9e-10 | 1.5e-10 | 3.1e-10 | 1.0e-10 | 2.5e-10 |
-| Pixels at full detail | 330,235,904 | 468,647,936 | 135,921,664 | 186,384,384 | 222,560,256 | 412,942,336 |
-| of which differ from GDAL's | 0 | 0 | 0 | 0 | 0 | 0 |
-| Pixels below that differ | 0.7 % | 0.8 % | 0.5 % | 1.0 % | 0.8 % | 0.7 % |
-| by at most | 2 | 3 | 2 | 2 | 2 | 2 |
-| Chart pixels outside the boundary | 0 | 0 | 0 | 0 | 0 | 0 |
-| Memory on 16 threads | 197 MB | 174 MB | 167 MB | 158 MB | 161 MB | 175 MB |
+| | Washington | Point Barrow | Hawaiian Islands | Terminal area | IFR low L-34 | New York | Western Aleutian Islands East |
+|---|---|---|---|---|---|---|---|
+| Full-detail zoom | 12 | 11 | 12 | 13 | 12 | 12 | 12 |
+| Zooms | 5 to 12 | 4 to 11 | 5 to 12 | 7 to 13 | 5 to 12 | 5 to 12 | 5 to 12 |
+| Tiles | 6,866 | 9,650 | 2,863 | 3,886 | 4,661 | 8,531 | 6,125 |
+| PMTiles file | 244 MB | 326 MB | 59 MB | 147 MB | 59 MB | 393 MB | 42 MB |
+| Farthest position from GDAL's, in chart pixels | 2.6e-10 | 1.9e-10 | 1.5e-10 | 3.1e-10 | 1.0e-10 | 2.5e-10 | 1.7e-10 |
+| Pixels at full detail | 330,235,904 | 468,647,936 | 135,921,664 | 186,384,384 | 222,560,256 | 412,942,336 | 297,140,224 |
+| of which differ from GDAL's | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Pixels below that differ | 0.7 % | 0.8 % | 0.5 % | 1.0 % | 0.8 % | 0.7 % | 0.2 % |
+| by at most | 2 | 3 | 2 | 2 | 2 | 2 | 2 |
+| Chart pixels outside the boundary | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Memory on 16 threads | 197 MB | 174 MB | 167 MB | 158 MB | 161 MB | 175 MB | 135 MB |
 
 Both sides hold the same tiles for every chart. The thresholds are the ones
 set for the Washington chart, unchanged. The largest difference below full
@@ -90,6 +96,25 @@ runs to the edge of the sheet. The file's last column is blank paper, one
 pixel wide, and is cut away. The sheet has no inset. It is in the sample
 set so that two charts that meet can be merged:
 [neighbors.md](neighbors.md) has that.
+
+![The Western Aleutian Islands East sectional, cropped](sample-set/western-aleutian-islands-east.png)
+
+**The Western Aleutian Islands East sectional lies across the 180°
+meridian.** The sheet's zip file holds two charts, West and East, and East
+is the one that runs from 178°E, through the meridian, to 172°21'W. The
+picture shows it in one piece, with the tiles east of the meridian placed
+after those west of it. Its west border line is on 178°E and its south one
+on 51°N. On the north it ends at a black frame line, which is no parallel,
+and on the east it runs to the edge of the sheet. The sheet has no inset.
+On the web map the meridian is the map's edge, so the tiles lie at both
+edges: at zoom 5 the chart is two tiles, one in the first column and one in
+the last, and the file's header gives the box -180 to 180. It is in the
+sample set because it is the only chart that crosses, so that CI runs it.
+It showed two things about GDAL, which [comparison.md](comparison.md) tells:
+`gdal raster tile` writes no tile of a raster that lies past the east edge
+and says nothing, and `gdalwarp -cutline` keeps the wrong pixels where a
+hole in the boundary reaches past an outer ring that ends at the edge. Its
+West chart, which overlaps it, is not in the sample set.
 
 [cropping.md](cropping.md) says how each boundary is written down.
 
@@ -170,4 +195,7 @@ report are the same for this chart, as for the other four.
 
 ## Not covered yet
 
-- A chart that crosses the 180° meridian. One Alaska sectional does.
+- Two charts merged when one of them crosses the 180° meridian. `vigeo
+  tile` refuses it, and says so.
+- How a map viewer shows a tile file whose box is -180 to 180, as East's
+  is.

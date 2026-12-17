@@ -46,9 +46,9 @@ has pictures.
 An FAA chart file shows the whole printed sheet: the chart, a legend, tables
 and notes around it, and sometimes an inset map printed over it. A chart
 that viGeo knows by its file's name is cropped to its main body, and the
-tiles are transparent everywhere else. So far it knows fifty-four charts:
-fifty-two sectionals, the Baltimore-Washington terminal area chart and the
-IFR enroute low chart L-34. The sectionals are Washington, New York,
+tiles are transparent everywhere else. So far it knows fifty-six charts:
+fifty-four sectional charts, the Baltimore-Washington terminal area chart
+and the IFR enroute low chart L-34. The sectionals are Washington, New York,
 Charlotte, Cincinnati, Detroit, Atlanta, Jacksonville, Halifax, Montreal,
 Lake Huron, Green Bay, Chicago, St. Louis, Memphis, New Orleans, Miami,
 Omaha, Kansas City, Wichita, Dallas-Ft Worth, Houston, San Antonio,
@@ -56,9 +56,12 @@ Brownsville, Cheyenne, Twin Cities, Billings, Great Falls, Seattle, Klamath
 Falls, San Francisco, Los Angeles, Las Vegas, Salt Lake City, Denver,
 Albuquerque, Phoenix, El Paso, Cape Lisburne, Nome, Fairbanks, Dawson,
 Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan, Kodiak, Cold Bay,
-Dutch Harbor, Point Barrow and Hawaiian Islands. Any other file is tiled
-whole. [docs/cropping.md](docs/cropping.md) has pictures, and says what is
-left out.
+Dutch Harbor, Western Aleutian Islands, Point Barrow and Hawaiian Islands.
+The Western Aleutian Islands sectional is two charts in one file from the
+FAA, West and East, and East lies across the 180° meridian. The two wait for
+the owner's review and are not pushed yet. Any other file is tiled whole.
+[docs/cropping.md](docs/cropping.md) has pictures, and says what is left
+out.
 
 Several charts of one scale can be tiled into one set of tiles:
 
@@ -200,10 +203,13 @@ from the FAA (about 58 MB), checks the chart file against its SHA-256 and
 unpacks it into `testdata/Washington`. It needs bash, curl and unzip, and no
 account or key. Git ignores `testdata/`: chart files are never committed.
 
-With no name the script fetches the whole sample set, 290 MB in all: the
-Washington, New York, Point Barrow and Hawaiian Islands sectionals, the
-Baltimore-Washington terminal area chart, and the IFR enroute low chart
-L-34. All six are tiled, cropped and compared with GDAL on every change.
+With no name the script fetches the whole sample set, 305 MB in all: the
+Washington, New York, Point Barrow, Hawaiian Islands and Western Aleutian
+Islands East sectionals, the Baltimore-Washington terminal area chart, and
+the IFR enroute low chart L-34. The East chart is the one that crosses the
+180° meridian. Its zip file holds the West chart as well, which is
+unpacked beside it and is not in the sample set. All seven are tiled,
+cropped and compared with GDAL on every change.
 [docs/sample-set.md](docs/sample-set.md) has a picture of each chart and
 the results.
 
@@ -212,10 +218,12 @@ belong to that one edition, so the script fetches exactly that one. The FAA
 replaces the chart every 56 days. On 2026-11-28 it still served the edition
 before the current one but not the one before that, so it may stop serving
 edition 99 when edition 101 comes out, about 02/18/2027. The FAA's file for
-every chart of the sample set is therefore also kept, unaltered, as a
+every chart of the sample set but the Western Aleutian Islands one is
+therefore also kept, unaltered, as a
 [release file](https://github.com/AlexJVig/viGeo/releases) on this repo,
-and the script falls back to that copy. The FAA has said that its digital
-products are in the public domain.
+and the script falls back to that copy. The copy of the Western Aleutian
+Islands file is not there yet: it waits for the owner. The FAA has said
+that its digital products are in the public domain.
 
 ## Speed and memory
 
@@ -264,12 +272,14 @@ comparison's result.
 `.github/workflows/cycle.yml` runs the same on GitHub and publishes a set as
 a release. The fifth script, `scripts/cycle-publish.sh`, puts the tile files
 into the release one at a time, and is for the workflow only. The workflow
-covers the charts that have a crop boundary: fifty-four since 2026-12-15,
-when the thirteen Alaska sectionals of the fifth group came into the list.
-It is set to run four times a day, and GitHub has started one or two a day
-since 2026-12-06. It publishes when the FAA has a new edition in effect or a
-chart is new in the list. The first set, published by hand, is
-the release
+covers the charts that have a crop boundary: fifty-six in the list, of
+which fifty-four are on GitHub. Those have been there since 2026-12-15,
+when the thirteen Alaska sectionals of the fifth group came in. The other
+two, the Western Aleutian Islands West and East charts, wait for the
+owner's review. It is set to run four times a day, and GitHub has started
+one or two a day since 2026-12-06. It publishes when the FAA has a new
+edition in effect or a chart is new in the list. The first set, published
+by hand, is the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then. The first run on the schedule that
 published, on 2026-12-05, made the release
@@ -279,7 +289,7 @@ with thirty charts. A second run that day made the release
 with the forty-one charts of that day. A run started by hand on 2026-12-15
 made the release
 [`charts-2026-10-29-4`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-4),
-with the fifty-four charts there are now.
+with all fifty-four charts there were then.
 [docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
 
 ## Comparing with GDAL
@@ -292,7 +302,7 @@ This has viGeo write its PMTiles file and GDAL cut its reference tiles for
 a sample chart, and compares them: positions, the set of tiles, every
 pixel, the crop boundary, the size and place of the chart's file, viGeo's
 own earlier output, and the memory it held. It also moves viGeo's side by
-one pixel and requires the comparison to fail. CI runs it for the six
+one pixel and requires the comparison to fail. CI runs it for the seven
 charts of the sample set and for two of them merged, on every change, each
 in a job of its own.
 [docs/comparison.md](docs/comparison.md) describes the setup, the results

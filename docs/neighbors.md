@@ -148,4 +148,7 @@ Mac with eight cores the merged run takes about 25 seconds.
   measuring it were tried and none gave a clear number, because the sheets
   differ in so many pixels.
 - A name that is cut at the seam is not completed from the other chart.
-- A chart that crosses the 180° meridian.
+- A chart that crosses the 180° meridian, merged with another chart. A
+  chart that crosses is covered since 2026-12-16 for a chart by itself:
+  [comparison.md](comparison.md) tells how. It is not merged. `vigeo tile`
+  refuses to merge it with another chart, and says so.

@@ -50,8 +50,16 @@ schedule came after the push, and the last had started at 07:40 UTC. A run
 of the cycle was started by hand at 20:50 UTC, when the owner said so. It
 tiled and compared all fifty-four, with the publishing job that takes one
 chart at a time, and published them as the release `charts-2026-10-29-4`.
-One sectional is still to come: the Western Aleutian Islands sectional
-waits.
+The sixth is the last sectional: the Western Aleutian Islands sectional,
+which is two charts, West and East, in one zip file. East lies across the
+180° meridian, and the program did not take such a chart before. Both were
+measured on the files of edition 99 on 2026-12-16, and the code that lets
+the program tile, compare and describe East is in six commits on this Mac.
+The two boundaries wait for the owner's review. Nothing of this is pushed,
+so GitHub still has fifty-four charts. East also joined the sample set, by
+the owner's decision of 2026-12-16, with every check of its own, and the
+scripts of the cycle ran for both charts on this Mac, in a set of
+fifty-six.
 
 Added
 
@@ -196,6 +204,96 @@ Added
   gone in a set that was taken one at a time. A tile file that belongs to no
   chart still fails. With no argument the script does what it did, and
   writes the same bytes.
+- `outline_bounds_wrapping` in `vigeo-warp`: the box that a raster covers on
+  a target whose x starts over after a period, as the web map's does at the
+  180° meridian. A raster whose plain box is wider than half the period is
+  taken again with every x below zero moved up by one period, and gets that
+  box if it is the narrower. So a raster that crosses the meridian gets a
+  box that runs on past the web map's east edge, and every other raster the
+  plain box, to the last digit.
+- The tiler takes a raster that runs past the web map's east edge. It cuts
+  the raster at the edge into two layers: the part west of it as it is, and
+  the part east of it moved back by one width of the web map. Each is tiled
+  as before. The blocks, the lower zooms and the order of the tiles in the
+  PMTiles file are as before. The lowest zoom and the file's box come from
+  the box past the edge. East has tiles at zooms 12 down to 5, and two at
+  zoom 5, 5/31/10 and 5/0/10. `vigeo tile` refuses to merge such a chart
+  with another: "crosses the 180° meridian and cannot be merged with other
+  rasters".
+- The boundary of a chart across the meridian is placed on the web map taken
+  twice side by side, from -20,037,508 to 60,112,525 m: each longitude on
+  the copy that lies nearest the middle of the chart's box. A side with no
+  east limit runs to the edge of the second copy, and a cut-out has an outer
+  ring that wide. `vigeo info` prints the polygons placed so, and `vigeo
+  tile` uses them the same way.
+- A PMTiles box across the meridian. In `vigeo-format-pmtiles` a box with
+  its west greater than its east, as GeoJSON writes it, is a box that
+  crosses. The header has room for a box in order only, so it gets the
+  whole width, -180 to 180, and the longitude in the middle of the box that
+  crosses as its center. A box in order is written as before.
+- A third word on a `served` line, the chart's short name, for a zip file
+  that holds more than one chart. `Served::short_name` takes it if it is
+  there, and makes the name from the zip file's as before if it is not, so
+  the fifty-four names stay. `parse` refuses two charts with the same short
+  name, and a short name of more than lower case letters, digits and
+  dashes.
+- A boundary for each of the two charts of the Western Aleutian Islands
+  sectional, measured on 2026-12-16 on the files of edition 99, with a
+  `served` line (the third word is `western-aleutian-islands-west` and
+  `western-aleutian-islands-east`) and a `sheet` line. West has a south
+  limit on 51°N and no west limit, and two cut-outs: one for the legend
+  column, west of a frame line that runs straight down the file, and one for
+  the north, along a frame line, and the blank paper on the east. East has
+  limits on 178°E and 51°N and one cut-out for the north, along a frame
+  line, whose corners east of the meridian are written with west
+  longitudes. The chart list has fifty-six charts now, and these two are
+  the last two. Their places, 12 gone and 10 there, are in
+  `crates/cli/tests/reference/places.txt`. `docs/cropping.md` tells how the
+  two sheets are measured.
+- `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh` take the box by
+  the same rule. For a chart that crosses the meridian GDAL's reference is
+  made with one reprojection over the box past the edge, the crop on the
+  doubled web map, a cut of the cropped raster at the edge, and the two
+  parts tiled one after the other into the same folder. The script checks
+  that no tile is written by both. A chart that crosses is refused for
+  merging there too. `docs/comparison.md` tells it, with two things found:
+  `gdal raster tile` writes no tile of a raster past the east edge and says
+  nothing, and `gdalwarp -cutline` keeps the wrong pixels, with no message,
+  where a hole reaches past an outer ring that ends at the edge.
+- The comparison's checks know the meridian. Whether a chart crosses is read
+  from its `sheet` line. The boundary check places its boundary past the
+  grid's east edge and moves the tile pixels east of the meridian along with
+  it, and the places and the picture of the whole chart go across it. A
+  new check asks that the header of such a chart gives -180 to 180 and a
+  center on the sheet. Seven plain tests, which need no chart, hold the
+  rest. A run of `compare.sh` reports 50 tests passed where it reported 43.
+  Every other chart is checked as before.
+- `docs/cropping.md` says how the Western Aleutian Islands sheets are
+  measured: a frame line on a west side, the 180° meridian, frame lines
+  that stop short of the edge, West's east side, and the overlap of the
+  two sheets. It tells the same check of the cut-outs against the
+  measured cut: the largest distance is 0.999 of a pixel on the sheet and
+  0.992 as the program applies it, and no corner is over a pixel and a
+  half.
+- The Western Aleutian Islands East sectional is the seventh chart of the
+  sample set, as the owner decided with the plan on 2026-12-16. It is the
+  only chart that crosses the 180° meridian, so CI is to run it.
+  `scripts/fetch-sample.sh` has a line for it: the folder, the file, the
+  edition, the file's SHA-256, the FAA's address and the address of a copy
+  on GitHub, `sample-chart-western-aleutian-islands-99`, which does not
+  exist yet. The zip file holds West as well, and the script unpacks it
+  beside East. `scripts/compare.sh`, `scripts/gdal-positions.sh` and the
+  list in `crates/cli/tests/common/mod.rs` have East, `.github/workflows/ci.yml`
+  has a comparison job for it, and `crates/cli/tests/reference/` has its
+  three files for edition 99: GDAL's report, the reference positions and the
+  snapshot. `docs/sample-set/western-aleutian-islands-east.png` is its
+  picture. `docs/sample-set.md`, `docs/comparison.md` and the README say
+  that the sample set has seven charts. The one download of this work was
+  the FAA's zip file, 14,748,699 bytes, with the SHA-256
+  `85a1e27dda4982aac37d5072c180f5503252616058854069f0d962d5b87c85b1`, the
+  same as was recorded on 2026-12-02. The unpacked files are those in
+  `testdata/current/`, byte for byte. The copy of the zip file on GitHub
+  waits for the owner's go, and is not uploaded.
 
 Changed
 
@@ -271,6 +369,10 @@ Changed
   take the run's artifacts. It is still the only job that may write. It was
   pushed on 2026-12-05, with the fourth group, and ran that day for forty-one
   charts, and on 2026-12-15 for fifty-four: see "Verified".
+- The chart cycle takes a chart's name from the third word of its `served`
+  line if there is one. The two new charts are fetched, tiled, compared and
+  published one by one, as any two charts are, and the zip file that holds
+  both is fetched once for each. `docs/chart-cycle.md` says so.
 
 Verified
 
@@ -667,14 +769,80 @@ Verified
   change have the same `pixels`, `positions`, `structure` and `boundary`
   lines in the third set and in the fourth. Their `memory` line differs for
   all 39, by up to 17.6 MB.
-- Two runs on the schedule started after the run of fifty-four charts, both
-  on commit 9665c1b, and both found nothing new with the fifty-four
+- Three runs on the schedule started after the run of fifty-four charts, all
+  on commit 9665c1b, and all found nothing new with the fifty-four
   published: run 49720700996 at 04:44:48 UTC on 2026-12-16, 7.4 hours after
-  the set was published, and run 49890352964 at 19:55:13 UTC the same day.
-  In each, the first job said "The set published last is
-  charts-2026-10-29-4." and ended with `new=false`, and the tiling jobs and
-  the publishing job were skipped, so nothing was published. The waits from
-  one run on the schedule to the next were 21.1 and 15.2 hours.
+  the set was published, run 49890352964 at 19:55:13 UTC the same day, and
+  run 49959013625 at 02:24:30 UTC on 2026-12-17. In each, the first job said
+  "The set published last is charts-2026-10-29-4." and ended with
+  `new=false`, and the tiling jobs and the publishing job were skipped, so
+  nothing was published. The newest release is still `charts-2026-10-29-4`,
+  as `gh release list` showed on 2026-12-17. The waits from one run on the
+  schedule to the next were 21.1, 15.2 and 6.5 hours. The last is shorter
+  than any wait recorded before it, the shortest of which was 8.8 hours.
+- The code for the 180° meridian leaves the fifty-four charts of the cycle
+  as they were, on the Mac on 2026-12-16. The tiler was built from commit
+  9665c1b, which has none of it, and from commit 69f435b, which has it and
+  not yet the two new charts. Each tiled all fifty-four charts, with
+  `--threads 16` and the texts of each chart's `edition.json`, and the
+  SHA-256 of each file was held against the one in the entry of the run of
+  2026-12-15. All 54 are the same with both builds: 1,355 seconds with the
+  first and 1,539 with the second. The difference in time was not looked
+  into. The two builds gave the same `vigeo charts` and the same `vigeo
+  info` for every chart. `docs/chart-cycle.md` tells it.
+- The box step of `scripts/gdal-tiles.sh` and the grid step of
+  `scripts/gdal-positions.sh`, as they were and as they are, give the same
+  boxes at zooms 5, 12 and 13 and the same grids of positions, character
+  for character, on the same outline points for nine charts: the
+  Washington, Point Barrow, Hawaiian Islands, New York, Dutch Harbor, Cold
+  Bay and Western Aleutian Islands West sectionals, the terminal area chart
+  and L-34. East's differ, as they should: 30,976 by 12,288 pixels at zoom
+  12 where the old rule gave 1,048,576 by 12,288. The Washington sectional
+  and L-34 were compared as a whole with the scripts and the test file as
+  they were, 43 tests, and with the new ones, 50. Every line that the two
+  runs print is the same but for the names of the new tests and the times.
+- The Western Aleutian Islands West and East charts pass every check, on the
+  Mac on 2026-12-16, in edition 99, with the thresholds as they are:
+  50 tests each in a run of `compare.sh`, and 52 each when the test program
+  was run again on the same tiles. West: positions within 1.684e-10 of a
+  chart pixel; 5,978 tiles on both sides; 252,729 of 391,774,208 pixels
+  differ, all below zoom 12, by 3 at most; no pixel at zoom 12 differs;
+  0 of 278,315,862 chart pixels outside the boundary; 119.5 MB of memory.
+  East: positions within 1.664e-10, at 20820000 6660000, which is past the
+  web map's east edge; 6,125 tiles on both sides, GDAL's made in two parts
+  with no tile in both; 187,263 of 401,408,000 pixels differ, all below
+  zoom 12, by 2 at most; no pixel at zoom 12 differs; 0 of 286,207,787
+  chart pixels outside; 135.8 MB; the header gives -180 to 180 east, 51 to
+  53.28732 north and a center at 177.175221 west. Neither has a tie, or a
+  pixel with chart on one side only. The checks that must fail do, for
+  each chart. `docs/comparison.md` tells it.
+- East passes every check as a sample, on the Mac on 2026-12-16, with
+  `scripts/compare.sh western-aleutian-islands-east`, the pinned edition and
+  the saved references: 52 tests passed, in 4 minutes 2 seconds. Positions
+  are within 1.664e-10 of a chart pixel; 6,125 tiles on both sides; 0 of
+  297,140,224 pixels at zoom 12 differ; 187,263 of 401,408,000 in all
+  differ, by 2 at most, and none has chart on one side only or is a tie; 0
+  of 286,207,787 chart pixels lie outside the boundary; 134.7 MB of memory
+  on 16 threads; the snapshot is 6,125 tiles and a file of 42,492,916
+  bytes. The checks that must fail do. `scripts/gdal-positions.sh`, with the
+  line for East that it has now, gives the saved positions file byte for
+  byte. The six other samples and `washington+new-york` were run again with
+  the same code, and each passed 52 tests with its snapshot unchanged.
+  `docs/comparison.md` tells it.
+- The two Western Aleutian Islands charts went through the scripts of the
+  cycle on the Mac on 2026-12-16, in a set of fifty-six, and nothing was
+  downloaded: the stamp of each chart was written from the recorded
+  checksums. `cycle-look.sh` listed 56 charts, `cycle-chart.sh` passed both
+  (West 37,206,435 bytes and 5,978 tiles, in 106 seconds; East 42,493,174
+  bytes and 6,125 tiles, in 92 seconds, with 134.1 MB of memory), and
+  `cycle-manifest.sh` said that the set of cycle 2026-10-29 is complete, 56
+  charts. The 54 entries of the fourth set are the same, byte for byte.
+  East's entry gives its `bounds` as -180, 51, 180 and 53.28732. East's
+  file has the same directories and tiles as the one in its snapshot, and
+  258 bytes more of metadata. `docs/chart-cycle.md` tells it.
+- The measuring scripts that were extended for the two sheets give the same
+  entries as before for three accepted sheets, San Francisco, Cold Bay and
+  Dutch Harbor: 12 files, byte for byte.
 
 Not checked
 
@@ -709,13 +877,34 @@ Not checked
   positions may have other bits on x86-64 Linux. A run on GitHub's own
   machines would tell the two apart. Not looked at: the other 52 charts
   with GDAL's x86-64 build, and a real x86-64 machine other than GitHub's.
-- The schedule of four runs a day. Eighteen runs have started on it: two on
-  2026-12-05, thirteen from 2026-12-06 to 2026-12-14, one on 2026-12-15 and
-  two on 2026-12-16. 41 were planned from 16:17 UTC on 2026-12-05 to 20:50
-  UTC on 2026-12-15, and 15 started. The two runs of 2026-12-16 followed
-  waits of 21.1 and 15.2 hours. No day has more than two. GitHub's record
-  does not say which hour a run belongs to. Why fewer runs start than the
-  schedule asks for is not known.
+- The schedule of four runs a day. Nineteen runs have started on it: two on
+  2026-12-05, thirteen from 2026-12-06 to 2026-12-14, one on 2026-12-15, two
+  on 2026-12-16 and one on 2026-12-17. 41 were planned from 16:17 UTC on
+  2026-12-05 to 20:50 UTC on 2026-12-15, and 15 started. The two runs of
+  2026-12-16 followed waits of 21.1 and 15.2 hours, and the run of
+  2026-12-17 one of 6.5 hours, which is shorter than any wait before it. No
+  day has more than two. GitHub's record does not say which hour a run
+  belongs to. Why fewer runs start than the schedule asks for is not known.
+- The two Western Aleutian Islands charts on GitHub. Nothing of them is
+  pushed, so a run of the cycle there has not tiled, compared or published
+  them, though the scripts have run for them on the Mac. How long East's
+  chart job takes on GitHub's machines is not known. Both were compared
+  with GDAL's Arm build only.
+- East in CI. Its comparison job is in `.github/workflows/ci.yml` and has
+  not run on GitHub, as nothing is pushed.
+- The copy of the Western Aleutian Islands zip file on GitHub, as the
+  release file `sample-chart-western-aleutian-islands-99`. It does not
+  exist, and its upload waits for the owner. Until then the second address
+  that `scripts/fetch-sample.sh` tries for East finds nothing.
+- How a map viewer shows a tile file whose box is -180 to 180, as East's is.
+- The comparison with GDAL, with the new scripts, for 52 of the first
+  fifty-four charts. The boxes and the grids were held against the old ones
+  for nine of them, and the Washington sectional and L-34 were compared as
+  a whole. The other charts were shown for viGeo's side only, by the bytes
+  of their tile files. The measuring scripts were held against the
+  accepted entries for three sheets, not for the other 51.
+- Why the second tiling of the fifty-four took 1,539 seconds and the first
+  1,355.
 
 ### M12 Chart cycle automation, first block
 

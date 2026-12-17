@@ -170,8 +170,10 @@ the warper directly.
 
 ## Other charts
 
-The other five charts of the sample set have a boundary as well.
-[sample-set.md](sample-set.md) has a picture of each.
+The other six charts of the sample set have a boundary as well.
+[sample-set.md](sample-set.md) has a picture of each. The last, the Western
+Aleutian Islands East sectional, is told with its West chart in "The
+Western Aleutian Islands" further down.
 
 - **Point Barrow sectional.** Built like Washington: a west limit on 157°W
   and a south limit on 68°N, both measured on the border lines, and one
@@ -208,7 +210,9 @@ The other five charts of the sample set have a boundary as well.
 
 The other sectionals get their boundaries in groups, the first of five
 sheets, the second of nine, the third of ten, the fourth of eleven and the
-fifth of thirteen. The first group is Charlotte, Cincinnati, Detroit,
+fifth of thirteen. The last is the Western Aleutian Islands sectional,
+which is two charts, and one of them, East, is in the sample set as well.
+The first group is Charlotte, Cincinnati, Detroit,
 Atlanta and Jacksonville, each measured on its file of edition 99. All five
 are built like Washington: a west and a south limit on the border lines, and
 cut-outs for what else the sheet has on the other two sides. They were
@@ -1405,6 +1409,150 @@ Dawson's and Nome's east cut-outs by 0.021 and 0.024, Cape Lisburne's by
 than 0.09. The cut-outs of Phoenix stray by 0.064 and 0.060, and El Paso's
 by 0.050.
 
+### The Western Aleutian Islands
+
+The Western Aleutian Islands sectional is the last sectional. Its zip file
+holds two charts, West and East, each a sheet of its own. They are two
+charts of the list, each with its own boundary and its own file of tiles,
+as the owner decided on 2026-12-16. Each was measured on its file of
+edition 99 with the same scripts and the additions told below. West's file
+is 16,544 by 6,225 pixels, on a Lambert Conformal Conic projection
+centered on 173°30'E. East's is 16,541 by 6,357 pixels, centered on
+177°30'W, and lies across the 180° meridian. The two boundaries wait for
+the owner's review, and nothing of them is pushed. East is also the
+seventh chart of the sample set, as the owner decided with the plan:
+[sample-set.md](sample-set.md).
+
+Both sheets have a south limit on 51°N, on their border line, and end at a
+black frame line along the north, which is taken as on Atlanta and the
+other sheets with one: the body runs down the line's middle, and a cut-out
+takes away all that lies north of it. East has a west limit on 178°E, on
+its border line. West has no west limit: its west side is a frame line
+too, which is new. Neither sheet has an inset or a map panel inside its
+body. Boxes of text that are printed in the sea stay, as on the earlier
+sheets. No stretch is named by hand on either sheet.
+
+Three border lines were looked for at 80 points: West's south line and
+East's south and west lines. On them 61, 62 and 65 points count, and the
+line's middle lies 0.21, 0.23 and 0.56 of a pixel from the value at the
+median. At single points it lies up to 2.70, 0.94 and 1.67 pixels off, and
+the rule looks no farther than three. The limits are the round values 51°N
+and 178°E.
+
+The sheets had two cases that the earlier groups did not have. The owner
+decided how each is taken on 2026-12-16:
+
+- **A frame line on a west side.** The rule for a frame line is worded
+  for any side, but the scripts looked for one along the north or the
+  south only. West's west side is a black line on columns 1555 and 1556 of
+  the file. It is dark on both
+  columns on all 5,594 rows from row 143 to row 5736, and it does not
+  slant: the fit is column 1556.00 at row 200 and at row 5699, and of the
+  5,500 rows between, 5,427 have the line's middle within three quarters
+  of a pixel of it. It is no meridian. It lies on 169°09'E at its north
+  end and on 169°21'E at its south end. At the top it joins the north
+  frame line, and at the bottom it ends at row 5736, where the border line
+  on 51°N begins. West of it lies the legend column, columns 0 to 1554,
+  with the legend, the FAA's seal, a small index map in a black box, a
+  navy panel and the codes. The body runs down the line's middle, as it
+  does along the north: column 1556.0. A cut-out takes away all that lies
+  west of it, and there is no west limit. The scripts got an option for
+  such a line, which looks for it in columns 1540 to 1569 and in rows 200
+  to 5699. The cut-out has 31 corners, 23 of them along the cut.
+- **A chart across the 180° meridian.** East's body runs from 178°E,
+  through the meridian, to 172°21'W. Its north frame line crosses the
+  meridian whole, at column 4478 of the file, with no break. The chart
+  list gives East's longitudes as they are on the sheet, those east of the
+  meridian as west longitudes, negative. The sheet's corners are written
+  so, and the north cut-out has two corners side by side, at 179.97181°E
+  and at 179.84020°W, one on each side of the meridian. The program places
+  each longitude of a boundary on the chart's side of the meridian: on the
+  copy of the web map that lies nearest the middle of the chart's box,
+  with the web map taken twice side by side. The west limit is 178, an
+  east longitude. The scripts keep such a sheet's longitudes as more than
+  180 while they work, and write the true ones. The places are true
+  longitudes too. [comparison.md](comparison.md) tells how the comparison
+  with GDAL takes such a chart.
+
+Three more things fell under rules that were already accepted:
+
+- **Frame lines that stop short of the edge.** West's north frame line
+  ends on column 16529, 13 columns before the file's last column. East's
+  ends on column 16519, 21 columns before the last. Beyond the end of the
+  line there is chart to the edge, and no line. On West the tint there
+  begins on row 143, a row above the line's middle, and on columns 16541
+  and 16542 a stripe of tint-colored pixels two pixels wide reaches up
+  from row 133. What the stripe is was not made out. On East the line's
+  three rows, 207 to 209, are paper there, and the tint begins on row 210.
+  The cut follows the fitted line on past its last point, as on Miami, so
+  it runs level at the line's middle to the edge: on row 144.0 on West and
+  on row 208.5 on East. On West that takes away 32 tint pixels, the one
+  row above row 144 and the stripe, and keeps no paper. On East it takes
+  away 1 pixel that is not paper and keeps 40 pixels of paper.
+- **West's east side, measured.** The chart is printed to the last
+  column, with no line. Blank paper 1 or 2 pixels deep lies before the
+  tint on 124 of 5,508 lines, which is 2.25 percent. One line in fifty is
+  110 lines. So the side is measured by rules 1 to 4. The depth is 1 on
+  rows 3069 to 3091, 3247 to 3251 and 3276 to 3277, and 2 on rows 3092 to
+  3161 and 3252 to 3275. The cut runs three pixels inside the tint's edge,
+  which is 4 or 5 pixels from the file's edge on those lines, and takes
+  away 306 tint pixels: the green land of an island that is printed to the
+  edge between rows 3063 and 3277. A count of the lines that begin with
+  paper at the edge, before rule 4 smooths the depths, gives 160 lines,
+  which is 2.90 percent, and is over the limit too. East's east side has
+  blank paper on 27 of 5,519 lines, which is 0.49 percent, up to 9 pixels
+  deep. Rule 4 leaves no depth on it, and it is left as it is.
+- **The two sheets overlap.** East's border line on 178°E lies inside
+  West's file, which reaches 178°39'E on the north frame line and
+  178°25'E on 51°N. So the two charts show the same ground over a strip
+  that is 1,020 pixels wide on West's file at the north and 680 at 51°N,
+  and 1,021 and 680 on East's. Neither has a line there: West is cut by the
+  file's edge and East by its border line. The two north frame lines do not
+  lie on the same latitude in the strip, and at its north-east end East's
+  lies about 3 minutes of latitude farther north, which is about 130
+  pixels. Each chart keeps all it has, and nothing is cut from either for
+  the other. They are two files of tiles, and a map decides which lies on
+  top. `vigeo tile` refuses to merge East, which crosses the meridian,
+  with another chart.
+
+The numbers in these rules that are new, such as the columns and rows in
+which the west frame line is looked for, are of the same kind of choice as
+those above. The owner did not choose them.
+
+The two charts:
+
+- **Western Aleutian Islands West sectional.** A south limit on 51°N and
+  no west limit. Two cut-outs: one of 86 corners, 71 of them along the
+  cut, takes away what lies north of the frame line and the blank paper
+  on the east side, and one of 31 corners takes away the legend column.
+- **Western Aleutian Islands East sectional.** Limits on 178°E and 51°N.
+  One cut-out of 65 corners, 53 of them along the cut, takes away what
+  lies north of the frame line. Its corners east of the meridian are
+  written with west longitudes.
+
+The three searches that the fourth group's section tells, for stretches
+where the cut takes away print or ground, or steps out or in by 10 pixels
+or more, list nothing on either sheet. Along the north frame lines the
+depth is 0, and on West's east side it is 1 or 2, so no line has 8 pixels
+that are not paper cut away.
+
+The places for the boundary check are taken by the same scripts. The two
+sheets have 22 of them, 12 that must be gone and 10 that must be there, in
+`crates/cli/tests/reference/places.txt`. Each sheet has six that must be
+gone. West's are the legend, the legend column west of its west frame line,
+the tables below the chart and above it, and the margins south of the
+border line and north of the frame line. East has no legend: the legend is
+on the West sheet. East's are a table west of its border line, the tables
+below the chart and above it, and the margins west of the border line,
+south of it and north of the frame line. The places next to a line are
+three chart pixels from it. Each sheet has five that must be there: the
+chart just inside each line, the chart's third column from the east edge,
+and the middle of the body.
+
+The sides along a cut stray from a straight line on the sheet by 0.103 and
+0.011 of a pixel on West's two cut-outs and by 0.106 on East's. The first
+four groups gave less than 0.09, and the fifth 0.021 to 0.228.
+
 ### The cut-outs and the measured cut
 
 The rules for a side without a border line say that the cut-out is a line of
@@ -1500,6 +1648,21 @@ measured again that day. It tests 7,813 corners, on 28 sides of 15 sheets,
 cut-out is 1.500 pixels on the sheet, rounded, on the north side of Dutch
 Harbor, and 1.498 as the program applies it. No corner is over a pixel and a
 half. The last 21 lines of El Paso's east side are left out, as before.
+
+**The Western Aleutian Islands.** On 2026-12-16 the same check was run on
+the two sheets. West's east side has 14 corners of the measured cut. The
+largest distance of one from its cut-out is 0.999 of a pixel on the sheet,
+at column 16540 and row 3092, and 0.992 as the program applies it. The
+measured cut of a frame line is a straight line, which has no corners. So
+it was tested at a point every 2 pixels: 7,568 points on West's north
+frame line, 3,113 on its west frame line and 7,687 on East's north frame
+line. The largest distance is 0.0000 on the sheet for all three, and as the
+program applies the cut-outs it is 0.103, 0.011 and 0.106 of a pixel. No
+distance is over a pixel and a half. East's cut-out crosses the meridian,
+and the check places its 65 corners on the chart's side of it, as the
+program does. 50 of them lie past the web map's east edge, the farthest
+856 km past it. Without that placing the check gives 147.5 pixels for
+East's north frame line.
 
 ### Long sides in pieces
 

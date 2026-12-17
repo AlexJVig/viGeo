@@ -14,6 +14,10 @@ Raster reprojection and resampling in pure Rust. Part of [viGeo](https://github.
   every pixel opaque, so that a raster in full color goes through the same
   steps as an expanded palette.
 - `outline_bounds` finds the box a raster covers in another projection.
+  `outline_bounds_wrapping` finds it for a target whose x starts over after
+  a period, as the web map's does at the 180° meridian. A raster that
+  crosses the line gets a box that runs on past the edge, in place of one
+  as wide as the whole map, and every other raster gets the plain box.
 - `average_half_rgba8` halves a raster of red, green, blue and alpha pixels
   by averaging, for zoom levels below full detail. Transparent pixels do
   not darken their neighbors, and the arithmetic is in whole numbers.
