@@ -50,6 +50,7 @@ mod tests {
             served: Some(Served {
                 lookup: "vfr/tac/chart?geoname=Some-Where".to_string(),
                 zip: "Some-Where_TAC".to_string(),
+                short: None,
             }),
             sheet: None,
             boundary: Boundary::default(),

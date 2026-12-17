@@ -9,10 +9,15 @@
 # lines after it belong to that chart:
 #
 #   served
-#       Where the FAA serves the chart, as two words. The first is the
-#       part of the address of the FAA's lookup service that names the
-#       chart. The second is the name of the zip file the chart comes
-#       in, without the ending. A chart has one such line at most.
+#       Where the FAA serves the chart, as two words and, if need be, a
+#       third. The first is the part of the address of the FAA's lookup
+#       service that names the chart. The second is the name of the zip
+#       file the chart comes in, without the ending. The third is the
+#       chart's short name, which names its files: lower case letters,
+#       digits and dashes. Without it the short name is made from the zip
+#       file's name. A zip file may hold more than one chart, and then
+#       each needs a third word of its own. No two charts may have the
+#       same short name. A chart has one such line at most.
 #   sheet
 #       The file the boundary was measured on: its width and its height in
 #       pixels, and then where its four corners lie, the upper left, the

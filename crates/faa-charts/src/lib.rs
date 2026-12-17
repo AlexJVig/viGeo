@@ -49,6 +49,10 @@ pub struct Served {
     /// The name of the zip file the chart comes in, without the ending. For
     /// example `Washington`.
     pub zip: String,
+    /// The chart's short name, if the list gives one: lower case letters,
+    /// digits and dashes. A zip file may hold more than one chart, and then
+    /// each needs a name of its own. For example `western-aleutian-islands-east`.
+    pub short: Option<String>,
 }
 
 impl Served {
@@ -65,10 +69,13 @@ impl Served {
     }
 
     /// A short name for the chart, fit for a file name or a command line:
-    /// the zip file's name in lower case, with dashes for underscores. For
-    /// example `baltimore-washington-tac`.
+    /// the name the list gives, or else the zip file's name in lower case,
+    /// with dashes for underscores. For example `baltimore-washington-tac`.
     pub fn short_name(&self) -> String {
-        self.zip.to_ascii_lowercase().replace('_', "-")
+        match &self.short {
+            Some(short) => short.clone(),
+            None => self.zip.to_ascii_lowercase().replace('_', "-"),
+        }
     }
 }
 
@@ -232,8 +239,22 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
         };
         if word == "served" {
             let served = served(rest).map_err(fail)?;
+            let short = served.short_name();
             if chart.served.replace(served).is_some() {
                 return Err(fail("where it is served is given twice".to_string()));
+            }
+            // Files are named by the short name, so each chart has its own.
+            let earlier = &charts[..charts.len() - 1];
+            if let Some(other) = earlier.iter().find(|other| {
+                other
+                    .served
+                    .as_ref()
+                    .is_some_and(|served| served.short_name() == short)
+            }) {
+                return Err(fail(format!(
+                    "the short name \"{short}\" is the short name of the chart {} too",
+                    other.name
+                )));
             }
             continue;
         }
@@ -295,11 +316,17 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
     Ok(charts)
 }
 
-/// Where a chart is served: the lookup and the zip file's name.
+/// Where a chart is served: the lookup, the zip file's name and, if there is
+/// one, the chart's short name.
 fn served(text: &str) -> Result<Served, String> {
     let mut words = text.split_whitespace();
-    let (Some(lookup), Some(zip), None) = (words.next(), words.next(), words.next()) else {
-        return Err("\"served\" needs a lookup and a zip file's name".to_string());
+    let (Some(lookup), Some(zip), short, None) =
+        (words.next(), words.next(), words.next(), words.next())
+    else {
+        return Err(
+            "\"served\" needs a lookup and a zip file's name, and may have a short name"
+                .to_string(),
+        );
     };
     // The lookup is completed with more of a query, and the zip file's
     // name becomes part of file names.
@@ -312,9 +339,19 @@ fn served(text: &str) -> Result<Served, String> {
             "the zip file's name \"{zip}\" has more than letters, digits, dashes and underscores"
         ));
     }
+    // The short name is a file name too, and is not made from the zip's.
+    let lower = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
+    if let Some(short) = short
+        && !short.chars().all(lower)
+    {
+        return Err(format!(
+            "the short name \"{short}\" has more than lower case letters, digits and dashes"
+        ));
+    }
     Ok(Served {
         lookup: lookup.to_string(),
         zip: zip.to_string(),
+        short: short.map(str::to_string),
     })
 }
 
@@ -762,6 +799,37 @@ mod tests {
     }
 
     #[test]
+    fn a_short_name_is_the_one_given_or_else_the_zips() {
+        // Two charts in one zip file have a short name each. One of them
+        // may leave it out, and then has the zip's name.
+        let text = "\
+chart West SEC
+served kind/chart?geoname=Two Two_Zip two-west
+chart East SEC
+served kind/chart?geoname=Two Two_Zip two-east
+chart Other
+served kind/chart?geoname=Other Other_Zip
+";
+        let charts = parse(text).unwrap();
+        let short = |chart: &Chart| chart.served.as_ref().unwrap().short_name();
+        assert_eq!(short(&charts[0]), "two-west");
+        assert_eq!(short(&charts[1]), "two-east");
+        assert_eq!(short(&charts[2]), "other-zip");
+        assert_eq!(
+            charts[0].served.as_ref().unwrap().short.as_deref(),
+            Some("two-west")
+        );
+        assert_eq!(charts[2].served.as_ref().unwrap().short, None);
+        // The zip file is the same for both, and is still the zip's name.
+        assert_eq!(charts[1].served.as_ref().unwrap().zip, "Two_Zip");
+
+        // Without short names, two charts of one zip file have one name.
+        let error = parse("chart A\nserved a?b Z\nchart B\nserved a?b Z").unwrap_err();
+        assert_eq!(error.line, 4);
+        assert!(error.message.contains("\"z\""), "{}", error.message);
+    }
+
+    #[test]
     fn every_built_in_chart_has_a_boundary_that_crops() {
         let charts = charts();
         assert!(!charts.is_empty());
@@ -803,6 +871,7 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
                     served: Some(Served {
                         lookup: "kind/chart?geoname=One".to_string(),
                         zip: "One_1".to_string(),
+                        short: None,
                     }),
                     sheet: Some(Sheet {
                         width: 300,
@@ -869,9 +938,39 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
             ("chart A\n\n# note\nsouthwest 3", 4, "not a word"),
             ("served a?b c", 1, "before any chart"),
             ("chart A\nserved a?b", 2, "needs a lookup and a zip"),
-            ("chart A\nserved a?b c d", 2, "needs a lookup and a zip"),
+            ("chart A\nserved a?b c d e", 2, "needs a lookup and a zip"),
             ("chart A\nserved ab c", 2, "no question mark"),
             ("chart A\nserved a?b c/d", 2, "more than letters"),
+            (
+                "chart A\nserved a?b c Dd",
+                2,
+                "more than lower case letters",
+            ),
+            (
+                "chart A\nserved a?b c d_e",
+                2,
+                "more than lower case letters",
+            ),
+            (
+                "chart A\nserved a?b c d/e",
+                2,
+                "more than lower case letters",
+            ),
+            (
+                "chart A\nserved a?b One_1\nchart B\nserved a?b one-1",
+                4,
+                "short name of the chart A too",
+            ),
+            (
+                "chart A\nserved a?b One_1 two-2\nchart B\nserved a?b Two_2",
+                4,
+                "short name of the chart A too",
+            ),
+            (
+                "chart A\nserved a?b One_1 x\nchart B\nserved a?b One_1 y\nchart C\nserved a?b Z x",
+                6,
+                "\"x\" is the short name of the chart A too",
+            ),
             ("chart A\nserved a?b c\nserved a?b c", 3, "given twice"),
             ("sheet 3 2, 1 2, 3 4, 5 6, 7 8", 1, "before any chart"),
             ("chart A\nsheet 3 2", 2, "needs a width and a height"),
