@@ -25,6 +25,16 @@ release
 [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
+The milestone now under way is M13, other platforms. The program builds for
+a web browser and runs there, and a bare page runs it ("In the browser"
+below). Four CI jobs are written to build it for the browser, for 64-bit Arm
+Linux, for Android and for iOS. They have not run on GitHub yet, so those
+builds are not checked, and M13 is not finished. The math functions of the
+projections are now the `proj` crate's own, so that a position is the same
+bits on every platform. [docs/platforms.md](docs/platforms.md) says what was
+built, what was compared and what is not checked yet. The next milestone is
+M14, release 0.1.
+
 What works today:
 
 ```sh
@@ -79,8 +89,11 @@ Washington and New York sectionals.
 The sample sectional gives 6866 tiles over zooms 5 to 12, 5039 of them at
 zoom 12, in a file of 244 MB. On a Mac with eight cores that takes 14
 seconds and about 100 MB of memory, and on one thread 53 seconds and 20 MB.
-The file is the same bytes whatever the number of threads. The lower zooms
-take half of the file, because averaged tiles compress poorly as PNG.
+The projection math of M13 made that faster: on 2026-12-18 the smallest of
+three runs took 7.2 seconds on eight cores and 36.0 seconds on one thread,
+with the same memory within the noise. The file is the same bytes whatever
+the number of threads. The lower zooms take half of the file, because
+averaged tiles compress poorly as PNG.
 
 Those tiles are compared with GDAL's on every change. They are read back
 out of the PMTiles file by an independent reader. With GDAL set to the same
@@ -102,7 +115,10 @@ The `proj` crate has the two projections the tiler needs, forward and
 inverse: Lambert Conformal Conic and Web Mercator. They are ported from
 PROJ 9.8.1 and agree with it to a few billionths of a metre on 3014 test
 positions. There is no datum handling: NAD83 and WGS 84 count as the same
-position.
+position. The math functions under them, `sin`, `pow` and the rest, are the
+crate's own code, copied from the `libm` crate (0.2.16). A test holds the
+bits of a fixed grid of positions. It gives the same numbers on a Mac, on
+Linux on Arm and in wasm, and it has not run on x86-64 yet.
 
 The `tiles` crate has the web map grid: tile addresses, the block of tiles
 that covers a box (by the same rule GDAL uses), the zoom that keeps a
@@ -154,6 +170,10 @@ cargo test --workspace --locked
 ```
 
 CI runs the last three on every push to `main` and on every pull request.
+The workflow has four more jobs, written to build the program for a web
+browser, for 64-bit Arm Linux, for Android and for iOS.
+[docs/platforms.md](docs/platforms.md) tells what each does. They have not
+run on GitHub yet.
 
 Some tests need the real sample chart, which is not in the repo. They are
 skipped by default. CI runs them in a second job, "GDAL comparison". To run
@@ -192,6 +212,36 @@ is opened fresh. If its address holds a map position from an earlier visit,
 or a file is dropped on a page that already shows one, the map stays where
 it was and can come up empty: its "fit to bounds" button then brings the
 chart up.
+
+## In the browser
+
+`browser/index.html` is a bare page that runs viGeo's tiler in a web browser.
+You pick a chart, the page shows the program's own lines as they come, and it
+offers the PMTiles file for saving, with its size and its SHA-256. The
+program is the same one as on the desktop, built for Rust's target
+`wasm32-wasip1`, with a small JavaScript host in this repo for its files and
+its clock. The chart is read from your computer a piece at a time and is not
+sent anywhere. **The tiles are not for navigation.**
+
+```sh
+rustup target add wasm32-wasip1
+scripts/browser.sh
+python3 -m http.server 8741 --bind 127.0.0.1 --directory browser
+```
+
+Then open <http://localhost:8741/>. The page must be on https or on
+localhost. Another web server for the folder should do as well, and only
+this one was tried.
+
+The program runs on one thread there. A sectional needs about 490 MB of the
+browser's private storage for the page while it runs, and 244 MB after:
+this is worked out from the file sizes and was not measured. The Washington
+sectional came out with the same SHA-256 as on the desktop in Chrome 159,
+Safari 27.3 and Firefox 140 on a Mac, in 53.0 to 69.6 seconds. The
+Baltimore-Washington terminal area chart did the same in Safari in Xcode's
+iOS simulator. No phone and no Raspberry Pi was timed.
+[docs/platforms.md](docs/platforms.md) has the table, the limits, and what is
+not checked.
 
 ## Sample charts
 
@@ -244,10 +294,10 @@ folder of tiles, on a Mac with eight cores:
 | GDAL 3.13.3 | 13.9 s | 49.6 s | 151 MB | 460 MB |
 
 Each number is the fastest of three runs, on a machine that other programs
-were using, so take them as rough. GDAL interpolates most positions, and
-viGeo projects every one. [docs/speed.md](docs/speed.md) has the whole
-table, how the work is shared out between the threads, and where the time
-goes.
+were using, so take them as rough. They are of 2026-12-01, before the change
+to the projection math in M13. GDAL interpolates most positions, and viGeo
+projects every one. [docs/speed.md](docs/speed.md) has the whole table, how
+the work is shared out between the threads, and where the time goes.
 
 ## The chart cycle
 
@@ -336,4 +386,4 @@ Files ported from another project start with that project's original
 copyright and permission notice.
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists those projects with
 their full license texts. So far that is GDAL, its bundled copy of libgeotiff,
-and PROJ.
+PROJ and, for the math functions of the `proj` crate, the `libm` crate.

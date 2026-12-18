@@ -5,6 +5,241 @@ been released yet.
 
 ## Unreleased
 
+### M13 Other platforms
+
+The program builds for a web browser and runs there, and its projections now
+give the same bits on every platform that was tried. The code is in nine
+commits on the Mac, `1d48393` to `a143e69`, made on 2026-12-18. Nothing is
+pushed, and CI has not run on any of it. So the four new jobs, for the
+browser, for Arm Linux, for Android and for iOS, are not checked, and the
+milestone's "done when", that all targets build in CI and that outputs match
+on one chart, is not checked either. This entry has no closing line yet: it
+is added when CI has passed.
+
+The owner accepted the plan on 2026-12-17. It has two main parts.
+The first is that the program gives the same bytes on every platform. The
+standard library's math functions come from each system's own math library,
+and they give other last digits. So `crates/proj` has math functions of its
+own, copied from the `libm` crate, and its projections work out the math of a
+latitude once for a row of pixels. The second is the browser: the program as
+it is, built for `wasm32-wasip1`, with a small JavaScript host of our own for
+its files and its clock, and one bare page.
+[docs/platforms.md](docs/platforms.md) has the targets, what was compared, the
+times and the memory.
+
+Added
+
+- `crates/proj/src/math/`: twenty files copied from the `libm` crate, version
+  0.2.16, for the twelve functions that the projections call (`sin`, `cos`,
+  `tan`, `atan`, `atan2`, `asinh`, `atanh`, `sinh`, `exp`, `log`, `pow` and
+  `hypot`) and what those call. Each file has the origin header and the
+  notice of the file it comes from, and `THIRD-PARTY-NOTICES.md` has the
+  `libm` entry, in the same commit. `tests.rs` holds a table of the crate's
+  own results for each of 15 functions. There is no new dependency, in the
+  program or in the tests.
+- `crates/proj/tests/same_bits.rs`: fixed grids of positions are worked out
+  with the projections, and the bits of every result are boiled down to
+  three numbers that the test holds. The grids have 76 Lambert Conformal
+  Conic cones, 252,928 positions each way, and 114,069 positions for Web
+  Mercator alone. The test needs no chart and starts no thread.
+- `browser/host.js`, the host of the program for the wasm target. It answers
+  the 18 calls that the program asks for, and three more that Rust's test
+  programs ask for. No file is held in memory.
+- `browser/worker.js`, which runs the program for a page, in a worker. The
+  chart is the file that the user picked, read through a window of 1 MB. The
+  output and the scratch file are in the page's private storage. The worker
+  works out the output's SHA-256 itself.
+- `browser/run.mjs`, the same host with real files in Node, which is also the
+  runner that cargo uses for tests in wasm.
+- `browser/index.html`, a bare page: pick a chart, see the program's own
+  lines, save the PMTiles file. It shows the size, the SHA-256, the time and
+  the size that the program's memory grew to. It says why when the browser
+  cannot run it. It states that the tiles are not for navigation.
+- `browser/package.json` and `scripts/browser.sh`, which builds
+  `browser/vigeo.wasm` and, given arguments, runs it in Node. Git ignores
+  that file.
+- Four jobs in `.github/workflows/ci.yml`. `browser` builds the library
+  crates for `wasm32-unknown-unknown` and the program for `wasm32-wasip1`,
+  runs the tests of `vigeo-proj` in wasm, tiles the Washington sectional in
+  Node and holds the tiles against the snapshot. `pi` runs all the tests on
+  GitHub's Arm Linux machine, then tiles Washington and holds it against the
+  snapshot. `android` and `ios` build and link the whole program, and run
+  nothing. The Android job links with the NDK's clang for API level 21. That
+  level is Claude's choice, not the owner's. Rust's page for the target names
+  no lowest level.
+- `docs/platforms.md`.
+
+Changed
+
+- The projections keep the last value that they worked out, with the bits of
+  the number it came from: the Lambert Conformal Conic forward step keeps the
+  cone's radius for the last latitude, and the Web Mercator inverse step
+  keeps the latitude for the last `y`. A point with the same bits takes it.
+  This is no approximation. M9 had left the projection math alone, because a
+  shortcut would have cost the match with GDAL, and this is not one.
+- `crates/tiles` measures a pixel's size with a square root. It called
+  `hypot`, whose last digits differ from one system to the next.
+- `sqrt` and `abs` are not changed. They stay the standard library's, and
+  both are exact everywhere.
+- The copy reads its tables with bounds checks, where the crate has `unsafe`
+  code. It leaves out the statements that only raise floating-point flags,
+  and the part for angles of about 1.6 million radians and more, where `sin`,
+  `cos` and `tan` give not-a-number. The projections refuse such angles
+  before they call these functions.
+- `docs/comparison.md`, `docs/speed.md`, `docs/crates.md`,
+  `docs/chart-cycle.md` and the README got dated notes where a sentence of an
+  earlier milestone is no longer so. The README has a part on the browser.
+
+Decided, by the owner on 2026-12-17
+
+- The plan: "Yes, as recommended". The program as it is for the browser, with
+  a host of our own, and not a library with a second front end.
+- The same bytes on every platform, by the two changes together.
+- Our own copy of the parts of `libm` that viGeo needs, in place of the
+  crate as a dependency: "Yes, use the copy". He had first accepted the crate,
+  and then found it big for twelve functions: 146 files and 19,676 lines.
+- Two downloads to the Mac, from Rust's server: the standard library for
+  `wasm32-wasip1` and for `wasm32-unknown-unknown`, 24.4 MB and 23.0 MB as
+  Rust's server gave them on 2026-12-16.
+- The devices for the timings: an iPhone 13 Pro Max and the simulators of
+  Xcode 27.3. He named no Raspberry Pi and no Android phone.
+- Still open, and it needs a go of its own: a public page on https for the
+  iPhone.
+
+Verified, on the Mac unless it says otherwise
+
+- The copy gives the crate's bits, for 15 functions, on at least 20 million
+  inputs each, with no result of other bits. This was done once, in a scratch
+  crate outside the repo that used the crate's source. And the positions of
+  every top-zoom tile of the 54 charts of the planning measurement, worked
+  out with the copy, have the checksums that were saved from the crate: 54 of
+  54 charts.
+- The 56 charts of the published set, release `charts-2026-10-29-5`, were
+  tiled again with the new code and held against the published files by
+  SHA-256. 56 of 56 are the same on the Mac, in 623 s for the set, and 56 of
+  56 on Linux on Arm, with Rust's target `aarch64-unknown-linux-musl` in
+  GDAL's container with no network, in 1,315 s.
+- `same_bits.rs` gives the same three numbers on the Mac, in a debug build and
+  in a release build, on Linux on Arm, and in wasm, run by Bun 1.4.4 with the
+  host as cargo's runner. In wasm the tests of `crates/proj` all pass: 22 unit
+  tests, the 9 tests against PROJ and the 3 of `same_bits.rs`.
+- The test can fail. Each of the twelve functions was taken from the standard
+  library again, one at a time, in scratch, on the Mac, and each time at least
+  one of the three numbers changed. This was not tried on Linux.
+- The row-wise change moves no bit. The test gives the same numbers with it
+  and without it, and all 56 files keep their bytes.
+- The Washington sectional, with `vigeo tile`, 8 cores, three runs each on
+  2026-12-18, with browsers open: before M13's first commit the smallest was
+  59.7 s on one thread and 12.3 s on 8 threads. After step 1 of M13 it is
+  36.0 s and 7.2 s. The file is the same, 243,696,947 bytes, and the memory
+  the same within the noise. [docs/speed.md](docs/speed.md) has all the runs.
+- The program builds for `wasm32-wasip1` with no change to its code, as a
+  file of 949,506 bytes that asks its host for 18 calls. The eight library
+  crates build for `wasm32-unknown-unknown`.
+- The program in wasm writes the desktop's bytes, the same size and the same
+  SHA-256, on the Baltimore-Washington terminal area chart and on the
+  Washington sectional. For Washington: 53.6 s in Bun 1.4.4, 59.5 s in Chrome
+  159, 53.0 s in Safari 27.3 and 69.6 s in Firefox 140. In Safari in Xcode's
+  simulator (iPhone 18 Pro, iOS 27.3) the terminal area chart took 45.7 s and
+  Washington 54.9 s. The same Mac takes 36.0 s for Washington on one thread as
+  a normal program. The memory that the program grew to was 21,692,416 bytes
+  for Washington and 18,743,296 for the terminal area chart. The simulator
+  runs on the Mac's processor, so its times are not a phone's.
+- The page itself was driven in the Claude app's browser pane: a run of the
+  terminal area chart, a real pick of a small file that is not a chart, the
+  save link, the Remove button, the offer of a file that an earlier visit
+  left, the removal of what a broken-off run left, and the messages where the
+  page cannot work. In Safari in the simulator a real pick of the terminal
+  area chart through the Files picker gave the desktop's SHA-256 in 32.4 s,
+  while eight comparisons ran on the Mac, and the Remove button emptied the
+  storage. The file picker was not used in Chrome, Safari or Firefox on the
+  Mac: a scratch page that is not in the repo started the same worker there.
+- The read-ahead window of 1 MB: the terminal area chart took 34.1 s with it
+  and 40.9 s without it, in the app's browser pane, with the same bytes.
+- The commands of the CI jobs, tried on the Mac: the library crates' build
+  for `wasm32-unknown-unknown`; the `pi` job's commands, natively, with
+  Washington on 8 threads in 7.3 s and 104.8 MB at most by the program's
+  count, in the snapshot's bytes; and the `browser` job's commands, with Bun
+  in Node's place. The snapshot test passes on Washington's file. It fails, as
+  it must, on that file with one bit changed, and it names tile 11/575/778,
+  and on tiles of 512 pixels, where 5,039 tiles are gone and 1,828 changed.
+- `cargo fmt --all --check` and `cargo clippy --workspace --all-targets
+  --locked -- -D warnings` are clean, and `cargo test --workspace --locked`
+  passes: 277 tests, none failed, 29 ignored.
+- The eight comparisons with GDAL that CI runs pass on the Mac, with 52 tests
+  each: the seven charts of the sample set and the merged pair. With the new
+  math the terminal area chart's `positions` line on the Mac is 3.065e-10 at
+  -8608000 4600000, which was Linux's line before, and Washington's is as it
+  was, 2.601e-10 at -8180000 4320000.
+- The page was opened from the server of the README's command, in the app's
+  browser pane. A file that is not a chart went through the worker, the host
+  and the program there, and the program gave its own message.
+
+Found
+
+- The difference between macOS and Linux in viGeo's own positions is larger
+  than `docs/comparison.md` had. With the standard library's functions, of
+  17,981,600 sampled positions of the Washington sheet, 3,042,324 (16.919
+  percent) had other bits on Linux, and the largest difference was 1.346e-10
+  of a chart pixel. For the 54 charts then in the set, in every one of 408,972
+  top-zoom tiles at least one position had other bits. The earlier note had
+  6.9e-11, from 1,728 positions.
+- Ten of the 48.2 billion column and row values of the 54 charts lie within
+  1e-10 of a chart pixel from the value where the chart pixel changes. The
+  closest, on the Cincinnati sheet, is 5.46e-12. So that no tile differed
+  between the platforms was luck with this edition, not a property of the
+  program.
+- With the `libm` crate in a scratch copy, one position of the 54 charts
+  takes another chart pixel than with the standard library on the Mac:
+  Bethel, tile 11/80/569, column 81, row 210, from chart line 5691 to 5692.
+  Both chart pixels hold the same palette byte, so no tile changed. The
+  repo's copy gives the crate's positions, so the same holds for it.
+- The first form of the test of the bits did not notice the logarithm taken
+  from the standard library again, because a cone calls `log` only when it is
+  set up and the Mac's `ln` gave the copy's bits for every cone of the first
+  56. Twenty wide cones were added, and 8 of them give other bits then.
+- The program has one thread in wasm: `--threads` above 1 fails there with a
+  panic, "failed to spawn thread". The host offers no folder, so an output
+  that is a folder fails with os error 58.
+- A missing chart gives the program's own message in wasm, with the error
+  number 44 where the desktop's is 2. `vigeo charts` and `vigeo info` print
+  the same in wasm as on the desktop.
+- In the simulator's Safari the page's storage line said 1,074 MB used while
+  the page's storage was empty, and 1,611 MB after one more run whose file was
+  removed. It is the browser's own estimate, `navigator.storage.estimate()`,
+  which did not follow the removals. In the app's browser pane the line went
+  back to 0 MB after a removal.
+- GitHub's Arm machine is not a Raspberry Pi. It has the same kind of
+  processor and system, and its numbers will stand in for a Pi's.
+
+Not checked
+
+- Everything on GitHub's machines: the four new jobs, and the test of the bits
+  on the `check` job's x86-64 machine. CI has not run.
+- Node itself. The Mac has no Node, and Bun 1.4.4 ran `browser/run.mjs` in its
+  place.
+- The Arm machine: its label `ubuntu-24.04-arm`, whether `rustup` is on it,
+  and its time and memory.
+- The Android build and the iOS build: the NDK's linker for API level 21, and
+  Xcode's SDK. Neither was tried on the Mac, since Rust's standard library
+  for those two targets was not downloaded and the owner was not asked.
+- What the four jobs add to CI's time.
+- A phone, a Raspberry Pi and an Android phone: none was timed. The iPhone 13
+  Pro Max needs a public page on https. Whether an iPhone's Safari gives a
+  page about 490 MB of private storage, and lets it run for minutes, is not
+  known. That need is worked out from the sizes of the tile file and its
+  scratch file, and was not measured.
+- The browser's own process: its memory was not measured. Only the memory
+  that the program grew to was. Old versions of the browsers were not tried.
+  Only two charts were tiled in wasm.
+- The speed of the row-wise change on Linux. It was timed on the Mac only.
+
+Not in this milestone
+
+- An app for iOS or Android, bindings for Swift, Kotlin or JavaScript, a
+  library call that tiles a chart, threads in the browser, 32-bit systems,
+  Windows, and the tile size and the tile format.
+
 ### M12 Chart cycle automation, second block
 
 The second block: the other 49 sectionals, in groups. It is finished, and
