@@ -92,7 +92,11 @@ pub fn finest_pixel_size(
             target.forward(&mut points);
             let [here, across, down] = points;
             for step in [across, down] {
-                let length = (step[0] - here[0]).hypot(step[1] - here[1]);
+                // Not `hypot`, which gives other last digits on other systems.
+                // These are pixel sizes in metres, far from overflow, and the
+                // square root is exact everywhere.
+                let (dx, dy) = (step[0] - here[0], step[1] - here[1]);
+                let length = (dx * dx + dy * dy).sqrt();
                 if length.is_finite() && length > 0.0 {
                     finest = Some(finest.map_or(length, |best| best.min(length)));
                 }
