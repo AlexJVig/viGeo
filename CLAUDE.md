@@ -314,10 +314,11 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   line stops short of the sheet's edge, the cut runs level to the edge.
   The two sheets overlap from 178°E to West's edge, and each keeps all it
   has. East is the seventh chart of the sample set, with a CI job of its
-  own. The work lands after the set of edition 100 (2026-12-24) is
-  published. The push of the code, the upload of the FAA's zip as release
-  file `sample-chart-western-aleutian-islands-99`, and the push of the two
-  charts are each asked for apart.
+  own. The owner decided on 2026-12-17 that the work lands now, not after
+  the set of edition 100 (2026-12-24), and that the charts of edition 100
+  are handled when it comes out. The push of the code, the upload of the
+  FAA's zip as release file `sample-chart-western-aleutian-islands-99`,
+  and the push of the two charts are each asked for apart.
 - The publishing job, changed by the owner's decision of 2026-12-05: it
   takes the tile files one at a time. It makes the draft first. Then, for
   each chart, it takes the chart's tile file from the run, holds it against
