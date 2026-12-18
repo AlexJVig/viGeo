@@ -26,7 +26,8 @@
 // file. scripts/browser.sh builds it. The lines that the program prints go
 // to stdout and stderr, and Node exits with the program's own code.
 //
-// Needs Node 22 or later, and nothing else.
+// Needs Node, and nothing else. Node 24 ran it on GitHub. An older Node was
+// not tried.
 
 import { constants, closeSync, fstatSync, openSync, readFileSync, readSync, statSync, unlinkSync, writeSync } from "node:fs";
 

@@ -13,8 +13,8 @@
 # Usage: scripts/browser.sh
 #        scripts/browser.sh tile testdata/<chart>.tif out/<name>.pmtiles
 # Needs: bash, cargo with Rust's target wasm32-wasip1
-#        (rustup target add wasm32-wasip1), and with arguments, Node 22 or
-#        later.
+#        (rustup target add wasm32-wasip1), and with arguments, Node. Node 24
+#        ran it on GitHub. An older Node was not tried.
 
 set -euo pipefail
 

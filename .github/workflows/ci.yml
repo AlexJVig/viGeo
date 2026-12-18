@@ -102,8 +102,8 @@ jobs:
       - name: Build the program for the browser
         run: scripts/browser.sh
 
-      # browser/run.mjs needs Node 22 or later. The image's Node is used, and
-      # this line puts its version in the log.
+      # browser/run.mjs ran on Node 24 on GitHub. An older Node was not tried.
+      # The image's Node is used, and this line puts its version in the log.
       - name: Node's version
         run: node --version
 
