@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>viGeo in the browser</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  A bare page that runs viGeo's tiler in the browser: pick a chart, see the
+  program's own lines, save the PMTiles file.
+
+  The page, worker.js, host.js and vigeo.wasm are all in this folder.
+  scripts/browser.sh builds vigeo.wasm. Serve this folder with any static web
+  server, for example
+      python3 -m http.server --bind 127.0.0.1 --directory browser 8000
+  and open http://127.0.0.1:8000/
+
+  The page must be on https or on localhost, because the browser keeps the
+  tile file in storage that only such a page may use. It needs no library
+  and no other server. The chart is read from this computer, a piece at a
+  time, and is not sent anywhere.
+
+  The output is not certified for navigation.
+-->
+<style>
+  :root { color-scheme: light dark; }
+  [hidden] { display: none !important; }
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; }
+  main { max-width: 46em; margin: 0 auto; padding: 12px 16px 32px; }
+  h1 { font-size: 22px; margin: 12px 0; }
+  pre {
+    font: 12px/1.4 ui-monospace, monospace; border: 1px solid #8888;
+    border-radius: 4px; padding: 8px; margin: 8px 0; max-height: 22em;
+    overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  pre.failed .error { color: #c00; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; }
+  dt { font-weight: 600; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  code { font: 13px ui-monospace, monospace; }
+  #problem { padding: 8px 10px; border: 1px solid #c00; border-radius: 4px; }
+  #storage, #note { color: #666; }
+  button, a.button { font: inherit; cursor: pointer; margin-right: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>viGeo in the browser</h1>
+
+  <p>This is viGeo's tiler: the same program as on the desktop, running in
+  this browser. It takes a GeoTIFF chart of the FAA and makes one PMTiles file
+  of map tiles.</p>
+  <p>The chart is not sent anywhere. It stays on this computer. While the
+  program runs, and until you remove it, the tile file is kept in this
+  browser's storage for this page.</p>
+  <p><strong>The tiles are not for navigation.</strong></p>
+
+  <p id="storage"></p>
+  <p id="problem" role="alert" hidden></p>
+
+  <p>
+    <label>Chart, a .tif or .tiff file:
+      <input id="chart" type="file" accept=".tif,.tiff">
+    </label>
+  </p>
+  <p id="note" aria-live="polite"></p>
+
+  <pre id="lines" hidden></pre>
+
+  <section id="result" hidden>
+    <p id="outcome"></p>
+    <dl id="facts" hidden>
+      <dt>Size</dt><dd id="size"></dd>
+      <dt>SHA-256</dt><dd><code id="sha"></code></dd>
+      <dt>Time</dt><dd id="seconds"></dd>
+      <dt>Memory</dt><dd id="memory"></dd>
+    </dl>
+    <p id="actions" hidden>
+      <a id="save" class="button">Save the PMTiles file</a>
+      <button id="remove" type="button">Remove the file from this browser</button>
+    </p>
+  </section>
+</main>
+
+<script type="module">
+// The names that worker.js gives the tile file and its scratch file in the
+// browser's storage.
+const OUTPUT = "output.pmtiles";
+const SCRATCH = "output.pmtiles.scratch";
+
+const $ = (id) => document.getElementById(id);
+
+// A number of bytes as megabytes, with a thousands mark.
+const megabytes = (bytes, digits = 1) =>
+  (bytes / 1e6).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + " MB";
+
+// The object URL of the stored file, while there is one.
+let savedUrl = null;
+let running = false;
+
+// Checks what the page needs. Says in plain words what is missing, or gives
+// `null` when all is there.
+async function whatIsMissing() {
+  if (!window.isSecureContext) {
+    return "This page cannot work here. The browser keeps the tile file in storage that only a page on https, or on localhost, may use. Open the page from an https address, or from http://localhost or http://127.0.0.1.";
+  }
+  if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") {
+    return "This browser has no private storage for pages, so it cannot keep the tile file. Use a current Chrome, Safari or Firefox.";
+  }
+  // Only a worker can read and write that storage at once, as the program
+  // does, so a small worker of the page's own is asked.
+  const text = `postMessage(typeof FileReaderSync === "function" && typeof FileSystemFileHandle === "function" && typeof FileSystemFileHandle.prototype.createSyncAccessHandle === "function");`;
+  const url = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+  try {
+    const worker = new Worker(url, { type: "module" });
+    const answer = await new Promise((resolve, reject) => {
+      worker.onmessage = (event) => resolve(event.data);
+      worker.onerror = () => reject(new Error("the worker did not start"));
+    });
+    worker.terminate();
+    if (answer !== true) {
+      return "A worker of this browser cannot read and write its private storage directly, which the program needs. The browser is too old for this page. Use a current Chrome, Safari or Firefox.";
+    }
+  } catch {
+    return "This browser cannot start the worker that the program runs in. It is too old for this page. Use a current Chrome, Safari or Firefox.";
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  return null;
+}
+
+// How much storage the browser offers the page, where it can say.
+async function showStorage() {
+  let text = "This browser does not say how much storage it offers this page.";
+  try {
+    const { quota, usage } = await navigator.storage.estimate();
+    if (quota) {
+      text = `This browser offers this page about ${megabytes(quota, 0)} of storage, and ${megabytes(usage ?? 0, 0)} of it is used.`;
+    }
+  } catch {
+    // The text above stays.
+  }
+  $("storage").textContent = `${text} A sectional needs about 500 MB while the program runs.`;
+}
+
+// A size as the page shows it.
+const sizeText = (bytes) => `${bytes.toLocaleString("en-US")} bytes (${megabytes(bytes)})`;
+
+// Makes the stored file a link to save. The browser reads the file from
+// storage when it is saved, and the page does not.
+function offer(stored, downloadName) {
+  savedUrl = URL.createObjectURL(stored);
+  const save = $("save");
+  save.href = savedUrl;
+  save.download = downloadName;
+  $("actions").hidden = false;
+}
+
+// Forgets the last result: the link, its object URL and the lines.
+function clearResult() {
+  if (savedUrl !== null) {
+    URL.revokeObjectURL(savedUrl);
+    savedUrl = null;
+  }
+  $("save").removeAttribute("href");
+  $("result").hidden = true;
+  $("facts").hidden = true;
+  $("actions").hidden = true;
+}
+
+function addLine(text, isError) {
+  const lines = $("lines");
+  const span = document.createElement("span");
+  if (isError) {
+    span.className = "error";
+  }
+  span.textContent = `${text}\n`;
+  lines.append(span);
+  lines.scrollTop = lines.scrollHeight;
+}
+
+// What the page shows when the program is over.
+async function showResult(done, chartName) {
+  $("result").hidden = false;
+  if (done.code !== 0) {
+    // The program prints its progress on the error stream, so only now are
+    // those lines marked.
+    $("lines").classList.add("failed");
+    $("outcome").textContent = `The program stopped with exit code ${done.code}. It made no tile file.`;
+    return;
+  }
+  if (done.sha256 === null) {
+    $("outcome").textContent = "The program ended, and there is no tile file.";
+    return;
+  }
+  $("outcome").textContent = "Done.";
+  $("size").textContent = sizeText(done.size);
+  $("sha").textContent = done.sha256;
+  $("seconds").textContent = `${done.seconds.toFixed(1)} s`;
+  $("memory").textContent = `The program's memory grew to ${megabytes(done.memory)}.`;
+  $("facts").hidden = false;
+
+  const root = await navigator.storage.getDirectory();
+  const stored = await (await root.getFileHandle(OUTPUT)).getFile();
+  if (stored.size !== done.size) {
+    $("outcome").textContent = `The stored file has ${stored.size.toLocaleString("en-US")} bytes, and the program made ${done.size.toLocaleString("en-US")}. Do not use it.`;
+    return;
+  }
+  offer(stored, `${chartName.replace(/\.tiff?$/i, "")}.pmtiles`);
+}
+
+// A tile file may be left in storage by an earlier visit, when its tab was
+// closed. It is offered for saving and for removal, as a result is. It is
+// offered only if the run ended: the scratch file is gone at the end of a
+// run, so a scratch file that is still there means that the tab was closed in
+// the middle of one, and the tile file is not whole. Both are then removed
+// without a word. The worker of a tab that was just reloaded may hold them
+// for a moment longer, so this tries again, for 5 seconds at most.
+async function offerEarlierFile() {
+  const root = await navigator.storage.getDirectory();
+  const find = async (name) => {
+    try {
+      return await root.getFileHandle(name);
+    } catch (e) {
+      if (e.name === "NotFoundError") {
+        return null;
+      }
+      throw e;
+    }
+  };
+  if ((await find(SCRATCH)) !== null) {
+    // The tile file goes first and the scratch file last, so that while
+    // the scratch file is there, a tile file that is left is known not to be
+    // whole. A file that is not there is as good as removed.
+    const removed = async (name) => {
+      try {
+        await root.removeEntry(name);
+        return true;
+      } catch (e) {
+        return e.name === "NotFoundError";
+      }
+    };
+    for (let tries = 0; tries < 20; tries++) {
+      if ((await removed(OUTPUT)) && (await removed(SCRATCH))) {
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    return;
+  }
+  const stored = await (await find(OUTPUT))?.getFile();
+  if (stored === undefined || stored.size === 0) {
+    return;
+  }
+  $("result").hidden = false;
+  $("outcome").textContent = `A tile file of an earlier run is still in this browser's storage: ${sizeText(stored.size)}.`;
+  offer(stored, "tiles.pmtiles");
+}
+
+// One run: a new worker for the chart, until its last message.
+function start(file) {
+  running = true;
+  $("chart").disabled = true;
+  clearResult();
+  $("lines").replaceChildren();
+  $("lines").classList.remove("failed");
+  $("lines").hidden = false;
+  $("note").textContent = `Running on ${file.name}. A large chart can take several minutes.`;
+
+  const worker = new Worker("worker.js", { type: "module" });
+  const end = () => {
+    worker.terminate();
+    running = false;
+    $("chart").disabled = false;
+    $("chart").value = "";
+    $("note").textContent = "";
+    showStorage();
+  };
+  worker.onmessage = async (event) => {
+    const message = event.data;
+    if (message.type === "line") {
+      addLine(message.text, message.error);
+    } else if (message.type === "done") {
+      try {
+        await showResult(message, file.name);
+      } catch (e) {
+        $("result").hidden = false;
+        $("outcome").textContent = `The page could not get the tile file from storage: ${e.message}`;
+      }
+      end();
+    }
+  };
+  worker.onerror = (event) => {
+    addLine(`The worker stopped: ${event.message || "no reason given"}`, true);
+    $("lines").classList.add("failed");
+    end();
+  };
+  // The page gives the program no option.
+  worker.postMessage({ chart: file, name: file.name, options: [] });
+}
+
+$("chart").addEventListener("change", () => {
+  const file = $("chart").files[0];
+  if (file !== undefined && !running) {
+    start(file);
+  }
+});
+
+$("remove").addEventListener("click", async () => {
+  clearResult();
+  try {
+    const root = await navigator.storage.getDirectory();
+    await root.removeEntry(OUTPUT);
+    $("result").hidden = false;
+    $("outcome").textContent = "The tile file is removed from this browser's storage.";
+  } catch (e) {
+    $("result").hidden = false;
+    $("outcome").textContent = `The tile file could not be removed: ${e.message}`;
+  }
+  showStorage();
+});
+
+const missing = await whatIsMissing();
+if (missing === null) {
+  // No run may start while an earlier file is looked at.
+  $("chart").disabled = true;
+  try {
+    await offerEarlierFile();
+  } catch {
+    // Nothing is offered.
+  }
+  $("chart").disabled = false;
+  showStorage();
+} else {
+  $("problem").textContent = missing;
+  $("problem").hidden = false;
+  $("chart").disabled = true;
+}
+</script>
+</body>
+</html>
