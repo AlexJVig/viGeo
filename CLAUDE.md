@@ -112,7 +112,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   Rust's Linux target, which the owner allowed to be downloaded.
 - Speed work that was left out on purpose in M9: projection math, where a
   shortcut would cost the pixel-for-pixel match with GDAL, and PNG encoding,
-  which belongs with the tile format decision.
+  which belongs with the tile format decision. (Since 2026-12-17 the
+  projection math is to change in M13, with no shortcut: see below.)
 - The sample set (M10): the Washington, Point Barrow and Hawaiian Islands
   sectionals, the Baltimore-Washington terminal area chart, and the IFR
   enroute low chart L-34, which is the one that shows Washington. All are of
@@ -334,6 +335,32 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   the Arm build there and the scripts run as before. It was run emulated,
   to see why the comparison's numbers differ between the Mac and GitHub
   (`docs/comparison.md`). Ask again before any other download.
+- Other platforms (M13), planned with the owner and accepted by him on
+  2026-12-17. Nothing of it is built, and it starts when M12 is closed. The
+  Raspberry Pi is the 64-bit system, built and tested on GitHub's Arm Linux
+  machine. The browser gets the program as it is, built for
+  `wasm32-wasip1`, with a small JavaScript host of our own for its files
+  and its clock, and one bare page. CI runs that build in Node. The
+  library crates are also built for `wasm32-unknown-unknown`. Android and
+  iOS are built in CI and not run there. The chart that is compared is the
+  Washington sectional, against its snapshot, on the Pi's machine and from
+  the browser's build. Not in the milestone: an app, bindings for other
+  languages, threads in the browser, 32-bit systems and Windows.
+- The same bytes on every platform (M13), accepted by the owner on
+  2026-12-17 as two changes together. `crates/proj` takes its math
+  functions from the `libm` crate, 0.2.16, without its default feature. It
+  is that crate's one new dependency. And the projections work out the
+  math of a latitude once for a row of pixels, not once for each pixel.
+  That is no approximation, and it changes what M9 left alone. In a scratch
+  copy, with both changes, all fifty-four charts kept their published
+  bytes on the Mac, and the Washington sectional took a quarter less time
+  on one thread. A test is to hold the checksum of the bits of a fixed grid
+  of positions, so that every platform must give the same ones.
+- Two downloads to the Mac, allowed by the owner on 2026-12-17 for M13:
+  Rust's standard library for `wasm32-wasip1` and for
+  `wasm32-unknown-unknown`. Ask again before any other download. Still
+  open for M13: which devices the owner has for the timings, and a public
+  page on https for an iPhone, which needs a go of its own.
 
 ## Commands
 
