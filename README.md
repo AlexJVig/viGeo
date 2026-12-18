@@ -18,10 +18,10 @@ main body, and cut it into PNG map tiles on all the machine's cores, from
 full detail down through the zoomed-out levels, packed into one PMTiles
 file. It can merge neighboring charts into one set of tiles. A chart cycle
 that fetches, tiles, compares and publishes each new edition is built and
-has a schedule of four runs a day on GitHub. A run of the cycle, started by
-hand, made a set of tiles with all fifty-four charts, on 2026-12-15: the
+has a schedule of four runs a day on GitHub. A run of the cycle on the
+schedule made a set of tiles with all fifty-six charts, on 2026-12-18: the
 release
-[`charts-2026-10-29-4`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-4).
+[`charts-2026-10-29-5`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-5).
 [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
@@ -59,8 +59,8 @@ Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan, Kodiak, Cold Bay,
 Dutch Harbor, Western Aleutian Islands, Point Barrow and Hawaiian Islands.
 The Western Aleutian Islands sectional is two charts in one file from the
 FAA, West and East, and East lies across the 180° meridian. The owner
-accepted the two on 2026-12-16, and they are not pushed yet. Any other file
-is tiled whole.
+accepted the two on 2026-12-16, and they have been in the chart cycle on
+GitHub since 2026-12-18. Any other file is tiled whole.
 [docs/cropping.md](docs/cropping.md) has pictures, and says what is left
 out.
 
@@ -271,15 +271,13 @@ comparison's result.
 `.github/workflows/cycle.yml` runs the same on GitHub and publishes a set as
 a release. The fifth script, `scripts/cycle-publish.sh`, puts the tile files
 into the release one at a time, and is for the workflow only. The workflow
-covers the charts that have a crop boundary: fifty-six in the list, of
-which fifty-four are on GitHub. Those have been there since 2026-12-15,
-when the thirteen Alaska sectionals of the fifth group came in. The other
-two, the Western Aleutian Islands West and East charts, were accepted by
-the owner on 2026-12-16 and are not pushed yet. It is set to run four
-times a day, and GitHub has started one or two a day since 2026-12-06. It
-publishes when the FAA has a new edition in effect or a chart is new in
-the list. The first set, published
-by hand, is the release
+covers the charts that have a crop boundary: fifty-six in the list, all of
+them on GitHub. Fifty-four have been there since 2026-12-15, when the
+thirteen Alaska sectionals of the fifth group came in, and the Western
+Aleutian Islands West and East charts since 2026-12-18. It is set to run
+four times a day, and GitHub has started one to three a day since
+2026-12-06. It publishes when the FAA has a new edition in effect or a
+chart is new in the list. The first set, published by hand, is the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then. The first run on the schedule that
 published, on 2026-12-05, made the release
@@ -289,7 +287,10 @@ with thirty charts. A second run that day made the release
 with the forty-one charts of that day. A run started by hand on 2026-12-15
 made the release
 [`charts-2026-10-29-4`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-4),
-with all fifty-four charts there were then.
+with all fifty-four charts there were then. A run on the schedule on
+2026-12-18 made the release
+[`charts-2026-10-29-5`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-5),
+with all fifty-six.
 [docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
 
 ## Comparing with GDAL

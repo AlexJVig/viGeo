@@ -1419,7 +1419,7 @@ edition 99 with the same scripts and the additions told below. West's file
 is 16,544 by 6,225 pixels, on a Lambert Conformal Conic projection
 centered on 173°30'E. East's is 16,541 by 6,357 pixels, centered on
 177°30'W, and lies across the 180° meridian. The owner accepted the
-two boundaries on 2026-12-16, and nothing of them is pushed yet. East is
+two boundaries on 2026-12-16, and they were pushed on 2026-12-18. East is
 also the seventh chart of the sample set, as the owner decided with the
 plan: [sample-set.md](sample-set.md).
 

@@ -706,7 +706,9 @@ MB on 16 threads, and its tiles are the snapshot: 6,125 tiles and a file of
 42,492,916 bytes. The picture of the whole tiles is 183,846 bytes. The
 other six samples and the pair, washington+new-york, were run again with
 the same code and passed 52 tests each, and their snapshots are as they
-were.
+were. On GitHub the job for East passed on 2026-12-18, in CI run
+50220074884, with the numbers that "GDAL's two builds, and viGeo on two
+platforms" gives.
 
 **Every other chart gets the same.** This was shown for the scripts and for
 the checks. The box step of `gdal-tiles.sh` and the grid step of
@@ -875,12 +877,37 @@ taken (885 - 1e-10 against viGeo's 884.9999999998709). Both builds have
 184,152,152 there.
 
 GitHub (x86-64 Linux) and the Mac wrote the same bytes for all forty-one
-charts of the third set. With Linux on Arm that makes three platforms, and
-no tile differs between them for the charts tried. It is not a proof for
-every chart. viGeo's positions are not the same bits on every platform, so
-a pixel whose center lies closer to the line between two chart pixels than
-the platforms differ could come out with the other chart pixel. None was
-found.
+charts of the third set, and since then for all fifty-four of the fourth
+and all fifty-six of the fifth. With Linux on Arm that makes three
+platforms, and no tile differs between them for the charts tried. It is
+not a proof for every chart. viGeo's positions are not the same bits on
+every platform, so a pixel whose center lies closer to the line between two
+chart pixels than the platforms differ could come out with the other chart
+pixel. None was found.
+
+**The two Western Aleutian Islands charts, on GitHub.** The Mac compared
+both with the Arm build only, on 2026-12-16. On GitHub the comparison uses
+GDAL's x86-64 build, so they are now compared with that build too: in CI
+run 50220074884 of 2026-12-18, where East's job was the first run of East
+on GitHub, and in the cycle's run 50276909534 of the same day, which
+compared both. In CI East's positions were within 1.655e-10 of a chart
+pixel, 0 chart pixels lay outside the boundary, the header gave -180 to 180
+with its center at 177.175221 west, and the program held 134.9 MB. In the
+cycle's run the numbers on GitHub and on the Mac are these. The
+`positions` line is the farthest distance from GDAL's, in chart pixels. The
+`pixels` line is the count of pixels below full detail that differ from
+GDAL's.
+
+| | West, GitHub | West, Mac | East, GitHub | East, Mac |
+|---|---|---|---|---|
+| `positions` | 1.684e-10 | 1.684e-10 | 1.655e-10 | 1.664e-10 |
+| `pixels` | 252,726 | 252,729 | 187,247 | 187,263 |
+| Pixels at zoom 12 that differ | 0 | 0 | 0 | 0 |
+
+The `structure` and `boundary` lines are the same on both machines for both
+charts. The memory on GitHub was 120.5 MB (West) and 133.7 MB (East). It is
+the same kind of difference as for the other charts. The tile files are the
+same bytes on both machines.
 
 **What this shows.**
 
@@ -991,10 +1018,5 @@ datum handling.
   wrote the same tiles as the Mac for three charts, the Washington
   sectional among them. viGeo's positions are not the same bits on every
   platform. This stays to be compared in M13.
-- The two Western Aleutian Islands charts on GitHub's CI, and with GDAL's
-  x86-64 build. They were compared on the Mac, with the Arm build, and
-  the charts are not pushed yet. The code for them passed CI on 2026-12-18,
-  run 50218458042, with the six other charts of the sample set and the
-  pair.
 - Washington's `positions` line on CI's Linux machine, which is not
   accounted for. See "GDAL's two builds, and viGeo on two platforms".

@@ -6,15 +6,15 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-It covers the charts viGeo has a crop boundary for, fifty-six so far.
-Fifty-four of them are in the cycle on GitHub: forty-one since 2026-12-05,
-and thirteen, the Alaska sectionals of the fifth group, since 2026-12-15,
-when the owner accepted them and they were pushed. The other two, the
-Western Aleutian Islands West and East charts, are in the list on this Mac.
-The owner accepted them on 2026-12-16. Nothing of them is pushed yet, so
-the cycle on GitHub still has fifty-four charts. Its workflow has had a
-schedule since 2026-12-02: one run a day, and four a day by the owner's
-decision of 2026-12-04. The schedule of one a day started two runs, both on
+It covers the charts viGeo has a crop boundary for, fifty-six so far, and
+all fifty-six are in the cycle on GitHub: forty-one since 2026-12-05,
+thirteen more, the Alaska sectionals of the fifth group, since 2026-12-15,
+when the owner accepted them and they were pushed, and the two Western
+Aleutian Islands charts, West and East, since 2026-12-18. The owner
+accepted those two on 2026-12-16, and they were pushed on 2026-12-18, at
+03:49 UTC, when he said so. Its workflow has had a schedule since
+2026-12-02: one run a day, and four a day by the owner's decision of
+2026-12-04. The schedule of one a day started two runs, both on
 2026-12-04, and neither published: they found nothing new. The first run
 on the schedule of four a day started at 13:19 UTC on 2026-12-05 and
 published the second set, as the release
@@ -22,13 +22,16 @@ published the second set, as the release
 with thirty charts. The second started at 22:42 UTC the same day and
 published the third set, as the release
 [`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
-with the forty-one charts of that day: see "On GitHub". Seventeen runs on
-the schedule have started since, from 2026-12-06 to 2026-12-17, and none
-made a release. The fourth set was published by a run started by hand at 20:50
-UTC on 2026-12-15, as the release
+with the forty-one charts of that day: see "On GitHub". Twenty-one runs on
+the schedule have started since, from 2026-12-06 to 2026-12-18. Twenty of
+them made no release. The last started at 10:32 UTC on 2026-12-18 and
+published the fifth set, as the release
+[`charts-2026-10-29-5`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-5),
+with all fifty-six charts. The fourth set was published by a run started
+by hand at 20:50 UTC on 2026-12-15, as the release
 [`charts-2026-10-29-4`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-4),
-with all fifty-four charts. "On GitHub" tells of both. The first set was
-published by hand on 2026-12-02, as the release
+with all fifty-four charts. "On GitHub" tells of all of them. The first
+set was published by hand on 2026-12-02, as the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then.
 
@@ -357,10 +360,11 @@ made.
 
 A release takes up to 1000 files of up to 2 GiB each, with no limit on the
 whole. The first six charts' files are 1.2 GB together, the thirty of the
-second set are 8.13 GB, the forty-one of the third are 12.25 GB, and the
-fifty-four of the fourth, published on 2026-12-15, are 15.31 GB. The
-largest is 506 MB, in the third set and in the fourth. GitHub's file
-server answers requests for a part of a file, which is how a PMTiles file is
+second set are 8.13 GB, the forty-one of the third are 12.25 GB, the
+fifty-four of the fourth, published on 2026-12-15, are 15.31 GB, and the
+fifty-six of the fifth, published on 2026-12-18, are 15.39 GB. The largest
+is 506 MB, in the third, fourth and fifth sets. GitHub's file server
+answers requests for a part of a file, which is how a PMTiles file is
 read. But it does not send the header a web page on another site needs to
 read from it. So the files are for download, and for apps. A map page in a
 browser needs another host, which is M14's question.
@@ -402,7 +406,9 @@ job ran that day, for the set of forty-one: filling the draft took 13
 minutes 37 seconds, and the whole job 13 minutes 47 seconds. It ran again
 on 2026-12-15, for the set of fifty-four, which is 15.31 GB: filling the
 draft took 17 minutes 47 seconds, and the whole job 18 minutes 3 seconds.
-See "On GitHub".
+It ran a third time on 2026-12-18, on the schedule, for the set of
+fifty-six, which is 15.39 GB: filling the draft took 13 minutes 24 seconds,
+and the whole job 13 minutes 34 seconds. See "On GitHub".
 
 Only the publishing job may write to the repo, and only to make releases.
 It may also read the run's artifacts: it has `actions: read` beside
@@ -459,17 +465,19 @@ workflow as it stands on the main branch. Nobody's computer has to be on.
   started. The waits from one run to the next, from 13:19 UTC on 2026-12-05
   on, were 8.8 to 21.7 hours, 15.6 on average. That is longer than the six
   hours that the four hours lie apart, and a new edition can wait about a
-  day before a run finds it. Three more runs started on 2026-12-16 and
-  2026-12-17, after waits of 21.1, 15.2 and 6.5 hours: see "On GitHub".
-  GitHub's record does not say which hour a run belongs to.
+  day before a run finds it. Seven more runs started from 2026-12-16 to
+  2026-12-18, after waits of 21.1, 15.2, 6.5, 8.5, 9.6, 4.9 and 9.1 hours.
+  The 4.9 is the shortest wait recorded. See "On GitHub". GitHub's record
+  does not say which hour a run belongs to.
 - **One run goes at a time.** The workflow's `concurrency` group lets one
   run go at once, so two runs cannot publish the same set.
 - **A new chart is published like a new edition.** A chart that gets a
   `served` line in `charts.txt` is not in the published set. So the first
   scheduled run after it reaches the main branch tiles, compares and
   publishes a whole new set, with a number after the date. A run started
-  by hand may do so first, as it did on 2026-12-15. A chart is to reach the
-  main branch only when it is meant to be published.
+  by hand may do so first, as it did on 2026-12-15. A run on the schedule
+  did so for the two Western Aleutian Islands charts, on 2026-12-18. A
+  chart is to reach the main branch only when it is meant to be published.
 - **A run that fails sends the owner a mail**, up to four times a day
   until the cause is dealt with. A run that finds nothing new tells
   nobody. It shows on the Actions page only.
@@ -1149,7 +1157,8 @@ Great Falls's, and the smallest is now West's. East's entry gives its
 crosses the meridian, as "The charts" tells, and West's gives 168.1677929,
 51, 178.6530588 and 53.2590046. A set of fifty-six is more than the 14 GB
 of disk that a runner guarantees, as the fifty-four were, and the
-publishing job takes one tile file at a time. That was not tried on GitHub.
+publishing job takes one tile file at a time. That was not tried on GitHub
+then. It was tried there on 2026-12-18: see "On GitHub".
 
 ## On GitHub
 
@@ -1173,8 +1182,10 @@ terminal area chart, L-34, and the merged pair `washington+new-york`. So
 GitHub had forty-one charts then. The run of 22:42 UTC the same day was the
 first made on them. The runs of 2026-12-05 are told of after those of
 2026-12-02 and 2026-12-04. The thirteen charts of the fifth group followed
-on 2026-12-15, and a run started by hand published a fourth set: that is
-told of at the end of this section.
+on 2026-12-15, and a run started by hand published a fourth set. The two
+Western Aleutian Islands charts followed on 2026-12-18, and a run on the
+schedule published a fifth set. Both are told of at the end of this
+section.
 
 On 2026-12-02 the workflow ran seven times on GitHub, started by hand. The
 fifth run published a set. The first two runs were on commit a5fc909, the
@@ -1629,52 +1640,176 @@ three. The waits from one run on the schedule to the next were 21.1 hours
 on 2026-12-17). The last is a shorter wait than any recorded before it: the
 shortest was 8.8 hours.
 
+**Three more runs on the schedule found nothing new.** Three more runs
+started on the schedule, all on commit 2b1f2d5, which came before the code
+for the two Western Aleutian Islands charts. All passed, and all found
+nothing new, which publishes nothing. They were read with `gh run view` and
+`gh run list --workflow cycle.yml` on 2026-12-18.
+
+Run 50036768420 started at 10:57:22 UTC on 2026-12-17. Its first job, which
+asks the FAA for the editions, ran from 10:57:25 to 10:58:00 UTC. It
+printed "The set published last is charts-2026-10-29-4." and `new=false`.
+The tiling jobs and the publishing job were skipped. The run took 39
+seconds.
+
+Run 50151374263 started at 20:33:49 UTC on 2026-12-17. Its first job ran
+from 20:33:55 to 20:34:21 UTC and printed the same two lines. The other jobs
+were skipped. The run took 33 seconds.
+
+Run 50201504317 started at 01:29:13 UTC on 2026-12-18. Its first job ran
+from 01:29:15 to 01:29:54 UTC and printed the same two lines, and the other
+jobs were skipped. The run took 42 seconds. It lies between the planned
+hours of 22:17 and 04:17 UTC, and GitHub's record does not say which of the
+two it belongs to.
+
+None made a release. The waits from one run on the schedule to the next
+were 8.5 hours (02:24 to 10:57 UTC on 2026-12-17), 9.6 hours (10:57 to
+20:33 UTC) and 4.9 hours (20:33 UTC on 2026-12-17 to 01:29 UTC on
+2026-12-18). The last is a shorter wait than any recorded before it: the
+shortest was 6.5 hours. 2026-12-17 had three runs, at 02:24, 10:57 and
+20:33 UTC, the first day with more than two.
+
+**The push of the two Western Aleutian Islands charts.** The code that lets
+the program tile a chart across the 180° meridian had gone to GitHub
+earlier on 2026-12-18, and CI had passed on it: run 50218458042. The rest
+followed at 03:49 UTC, when the owner said so: eleven commits,
+b65ef28..dab6715, with the two charts and their boundaries, East's place in
+the sample set, and the docs. The FAA's zip file had been uploaded just
+before, at 03:48 UTC, as the release file
+`sample-chart-western-aleutian-islands-99`. CI passed on the push: run
+50220074884, on commit dab6715, which started at 03:49:44 UTC. All nine
+jobs passed, from 03:49:44 to 03:59:51 UTC, which is 10 minutes 7 seconds:
+fmt, clippy and the tests, and the GDAL comparison of the seven charts of
+the sample set and of the merged pair `washington+new-york`, with their
+snapshots unchanged. East's job was the first run of East on GitHub, and it
+fetched the chart from the FAA. Positions were within 1.655e-10 of a chart
+pixel, 0 chart pixels lay outside the boundary, the header gave -180 to 180
+with its center at 177.175221 west, and the program held 134.9 MB. So
+GitHub had fifty-six charts.
+
+**The run of fifty-six charts** was run 50276909534. It was started by the
+schedule on commit dab6715 at 10:32:29 UTC on 2026-12-18, 15 minutes after
+the 10:17 UTC hour, and took 29 minutes 28 seconds, to 11:01:57 UTC.
+GitHub's record does not say which hour a run belongs to. All 58 jobs
+passed: the first job, fifty-six chart jobs and the publishing job. It is
+the third run on the schedule that published a set, after the two of
+2026-12-05.
+
+The first job took 29 seconds. It said "cycle 2026-10-29, 56 charts" and
+"The set published last is charts-2026-10-29-4.", named the two Western
+Aleutian Islands charts as not published ("western-aleutian-islands-west:
+edition 99 of 10/29/2026 is not published", and the same for East), and
+ended with `new=true`.
+
+At most twenty of the fifty-six chart jobs ran at one moment. They ran from
+10:33:07 to 10:48:16 UTC. The shortest job was Hawaiian Islands', 1 minute
+58 seconds, then West's, 2 minutes 1 second, and Seward's, 2 minutes 8
+seconds. East's took 2 minutes 17 seconds. The longest was Juneau's, 7
+minutes 45 seconds, then Kodiak's, 6 minutes 19 seconds, Dutch Harbor's, 6
+minutes 4 seconds, and Great Falls', 6 minutes. A chart job may take 45
+minutes. All fifty-six charts passed every check. Memory, by the program's
+own count, was between 120.5 MB (West) and 219.9 MB (McGrath), under the
+budget of 256 MB, on 16 threads. One chart has a tie, Kansas City's, one
+pixel at the highest zoom. The other fifty-five have none.
+
+The publishing job took 13 minutes 34 seconds, from 10:48:22 to 11:01:56
+UTC, and may take 45. It named the release `charts-2026-10-29-5` and made
+the draft. Filling the draft one chart at a time took 13 minutes 24
+seconds for the fifty-six charts, about 14 seconds a chart, where the
+fifty-four took about 20. Why it went quicker is not known. The manifest
+script then said "The set of cycle 2026-10-29 is complete: 56 charts.", and
+the manifest went in last. Publishing took 2 seconds. The step that removes
+a draft was skipped, as nothing failed, and has still never run. The set
+is more than the 14 GB of disk that a runner guarantees, and the job got
+through, taking the tile files one at a time. No step prints the runner's
+disk, so how much room there was is still not known.
+
+The release is
+[`charts-2026-10-29-5`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-5),
+published at 11:01 UTC. Checked afterwards on the Mac, from what GitHub
+says about each file of a release, which is its length and its SHA-256, and
+from the manifests. The tile files were not fetched for it.
+
+- The release holds 57 files: fifty-six tile files and `manifest.json`,
+  which is 87,694 bytes. Each tile file has the length and the SHA-256 the
+  manifest gives for it. The fifty-six are 15,385,933,311 bytes together,
+  which is 15.39 GB, and hold 420,148 tiles. The largest is Great Falls',
+  506,262,009 bytes, and the smallest is West's, 37,206,435 bytes.
+- The manifest names viGeo's commit dab6715, and gives every chart's
+  comparison as passed. The release's tag stands on that commit. The release
+  is not a draft, and is not the one GitHub calls the latest, as the
+  workflow has it.
+- All fifty-six tile files are the same bytes as the files that the Mac made
+  on 2026-12-16 in its run of the cycle's scripts, by length and SHA-256.
+  The Mac's manifest names commit 0c664c0, with changes not committed. The
+  Mac is an Arm machine with macOS, and GitHub's machines are x86-64 with
+  Linux.
+- The fifty-four charts of the fourth set have the same tile files in the
+  fifth, byte for byte. In their manifest entries the only line that
+  differs from the fourth set's is `memory`, for all 54. The `positions`,
+  `structure`, `pixels` and `boundary` lines are the same, so the
+  comparison with GDAL gave the same numbers with the scripts of commit
+  dab6715 as with those of commit 6067c8a.
+- The five sets of the cycle are all there: `charts-2026-10-29` with six
+  charts, `charts-2026-10-29-2` with thirty, `charts-2026-10-29-3` with
+  forty-one, `charts-2026-10-29-4` with fifty-four and `charts-2026-10-29-5`
+  with fifty-six.
+
+**The comparison's numbers for the two new charts, on the two machines.**
+The two charts' lines in the manifest differ from those of the Mac's run of
+2026-12-16 as the other charts' do. GitHub's comparison uses GDAL's x86-64
+build, so the two charts are now compared with that build too. The Mac used
+the Arm build.
+
+- The `positions` line: West 1.684e-10 of a chart pixel on both machines.
+  East 1.655e-10 on GitHub and 1.664e-10 on the Mac.
+- The `pixels` line, the pixels below full detail that differ from GDAL's:
+  West 252,726 on GitHub and 252,729 on the Mac. East 187,247 on GitHub and
+  187,263 on the Mac. No pixel at zoom 12 differs on either machine, for
+  either chart.
+- The `structure` and `boundary` lines are the same on both machines for
+  both charts.
+- Memory on GitHub: West 120.5 MB, East 133.7 MB.
+
+[comparison.md](comparison.md) tells of the difference between the two
+machines, under "GDAL's two builds, and viGeo on two platforms".
+
 ## Not checked yet
 
 - **The schedule of four runs a day.** It reached GitHub on 2026-12-04.
-  Nineteen runs have started on it: two on 2026-12-05, thirteen from
-  2026-12-06 to 2026-12-14, one on 2026-12-15, two on 2026-12-16 and one on
-  2026-12-17. From 16:17 UTC on 2026-12-05 to 20:50 UTC on 2026-12-15, 41
-  runs were planned and 15 started, and the waits from one run to the next
-  were 8.8 to 21.7 hours. The two runs of 2026-12-16 followed waits of 21.1
-  and 15.2 hours, and the run of 2026-12-17 one of 6.5 hours, which is
-  shorter than any wait before it. No day has more than two runs. GitHub's
+  Twenty-three runs have started on it: two on 2026-12-05, thirteen from
+  2026-12-06 to 2026-12-14, one on 2026-12-15, two on 2026-12-16, three on
+  2026-12-17 and two on 2026-12-18. From 16:17 UTC on 2026-12-05 to 20:50
+  UTC on 2026-12-15, 41 runs were planned and 15 started, and the waits
+  from one run to the next were 8.8 to 21.7 hours. The waits after that,
+  with the run by hand left out, were 21.1, 15.2, 6.5, 8.5, 9.6, 4.9 and 9.1
+  hours. The 4.9 hours, from 20:33 UTC on 2026-12-17 to 01:29 UTC on
+  2026-12-18, are shorter than any wait before it: the shortest was 6.5.
+  2026-12-17 had three runs, the first day with more than two. GitHub's
   record does not say which hour a run belongs to. Why fewer runs start than
   the schedule asks for is not known.
-- **The two Western Aleutian Islands charts on GitHub.** Nothing of them is
-  pushed. A run there would fetch their zip file twice, tile and compare
-  each chart, and publish a set of fifty-six. The scripts have run for them
-  on this Mac: see "Tried here". How long East's chart job takes on
-  GitHub's machines is not known. GDAL's raster for East is 30,976 by
-  12,288 pixels. How a map viewer shows a tile file whose box is -180 to
-  180 was not tried either.
-- **East in the sample set, on GitHub.** East's comparison job is in
-  `.github/workflows/ci.yml`, and it has not run on GitHub. The copy of the
-  Western Aleutian Islands zip file there, the release file
-  `sample-chart-western-aleutian-islands-99`, was uploaded with the owner's
-  go on 2026-12-18 and has not been fetched by CI.
-- **A run that the schedule starts and that publishes fifty-four charts.**
-  The set of fifty-four was published by a run started by hand. A run on
-  the schedule has published sets of thirty and of forty-one charts, for
-  charts that were new, and has tiled no more than forty-one. It would
-  publish fifty-four for a new edition: see the next item.
+- **How a map viewer shows a tile file whose box is -180 to 180**, as East's
+  is. This was not tried.
 - **A run on the schedule that finds a new edition.** So far only new charts
-  have made a run publish. A new edition of a chart has not.
+  have made a run publish. Four runs that found something new have
+  happened: three on the schedule, with twenty-four, eleven and two new
+  charts, and one by hand, with thirteen. A new edition of a chart has not
+  made a run publish.
 - **Publishing with one chart failing** and the others passing. See the
   fourth run above.
-- **The step that removes a draft** that could not be finished. Three sets
+- **The step that removes a draft** that could not be finished. Four sets
   within one cycle have been made, and got their numbers after the date.
   Nothing failed in any of the runs, so the step was skipped each time, and
   it has never run. The draft is made first now, so a step that fails leaves
   a draft with some files in it, and this step is to remove it.
 - **A failing step of the publishing job that takes one chart at a time.**
-  Only the good path has run on GitHub, for forty-one and for fifty-four
-  charts. The failing paths ran on the Mac with the stand-in for `gh`: see
-  "Tried here". How much disk the runner had is not known, because no step
-  prints it, and `gh`'s disk use while it unpacks an artifact was not
-  measured. The disk was enough for fifty-four charts, 15.31 GB, taken one
-  at a time, where a runner guarantees 14 GB.
-- **Ties.** The rule has run on the Mac and on GitHub for fifty-four charts.
+  Only the good path has run on GitHub, for forty-one, fifty-four and
+  fifty-six charts. The failing paths ran on the Mac with the stand-in for
+  `gh`: see "Tried here". How much disk the runner had is not known,
+  because no step prints it, and `gh`'s disk use while it unpacks an
+  artifact was not measured. The disk was enough for fifty-six charts, 15.39
+  GB, taken one at a time, where a runner guarantees 14 GB.
+- **Ties.** The rule has run on the Mac and on GitHub for fifty-six charts.
   Both found one tie, Kansas City's, the same pixel, and no other. How often
   a chart has one is not known. Not looked at: the arithmetic inside GDAL.
   Not tried: whether GDAL's reference can be given the projection's

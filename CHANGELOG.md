@@ -7,19 +7,20 @@ been released yet.
 
 ### M12 Chart cycle automation, second block
 
-The second block: the other 49 sectionals, in groups. It is not finished.
-The comparison has been made ready for them, and five groups have their
-boundaries. The first, of five, is Charlotte, Cincinnati, Detroit, Atlanta
-and Jacksonville, and the owner accepted it on 2026-12-03. The second, of
-nine, is Halifax, Montreal, Lake Huron, Green Bay, Chicago, St. Louis,
-Memphis, New Orleans and Miami, and the owner accepted it on 2026-12-04. He
-said that day to push both groups, which put fourteen charts into the cycle
-on GitHub. The third, of ten, is Omaha, Kansas City, Wichita, Dallas-Ft
-Worth, Houston, San Antonio, Brownsville, Cheyenne, Twin Cities and
-Billings, and the owner accepted it on 2026-12-04. He decided two more
-things that day. The pixel check lets a pixel at full detail differ when the
-test proves that it is a tie, as Kansas City's one pixel is. And five places
-on Montreal and Lake Huron are cut straight, which changed those two
+The second block: the other 49 sectionals, in groups. It is finished, and
+with it M12, since a run of the cycle on the schedule published the complete
+set of fifty-six charts on 2026-12-18. The comparison has been made ready for
+them, and six groups have their boundaries. The first, of five, is Charlotte,
+Cincinnati, Detroit, Atlanta and Jacksonville, and the owner accepted it on
+2026-12-03. The second, of nine, is Halifax, Montreal, Lake Huron, Green Bay,
+Chicago, St. Louis, Memphis, New Orleans and Miami, and the owner accepted it
+on 2026-12-04. He said that day to push both groups, which put fourteen
+charts into the cycle on GitHub. The third, of ten, is Omaha, Kansas City,
+Wichita, Dallas-Ft Worth, Houston, San Antonio, Brownsville, Cheyenne, Twin
+Cities and Billings, and the owner accepted it on 2026-12-04. He decided two
+more things that day. The pixel check lets a pixel at full detail differ when
+the test proves that it is a tie, as Kansas City's one pixel is. And five
+places on Montreal and Lake Huron are cut straight, which changed those two
 boundaries. All ten charts of the group pass every check on the Mac. The
 group, the tie rule and the two boundaries were pushed on 2026-12-04, and CI
 passed on that push. GitHub then had thirty charts. A run of the cycle on
@@ -56,11 +57,20 @@ which is two charts, West and East, in one zip file. East lies across the
 measured on the files of edition 99 on 2026-12-16, and the code that lets
 the program tile, compare and describe East is in six commits. Five of
 them, the code and GDAL's scripts, were pushed on 2026-12-18 with the
-owner's go. The owner accepted the two boundaries on 2026-12-16. They are
-not pushed yet, so GitHub still has fifty-four charts. East also joined
-the sample set, by the owner's decision of 2026-12-16, with every check of
-its own, and the scripts of the cycle ran for both charts on this Mac, in
-a set of fifty-six.
+owner's go. The owner accepted the two boundaries on 2026-12-16. East also
+joined the sample set, by the owner's decision of 2026-12-16, with every
+check of its own, and the scripts of the cycle ran for both charts on this
+Mac, in a set of fifty-six. The rest, with the two charts, East's place in
+the sample set and the docs, was pushed on 2026-12-18, at 03:49 UTC, when
+he said so: eleven commits, b65ef28..dab6715. CI passed on that push, and
+East's job there was the first run of East on GitHub. GitHub then had
+fifty-six charts. A run of the cycle on the schedule started at 10:32 UTC
+the same day. It tiled and compared all fifty-six, with the publishing job
+that takes one chart at a time, and published them as the release
+`charts-2026-10-29-5`. That is M12's "done when": a scheduled run
+publishes a complete set. Its second part, that a failed comparison
+blocks publishing, was shown in the first block, with runs made to fail on
+purpose.
 
 Added
 
@@ -371,7 +381,8 @@ Changed
   draft, as before. The job has `actions: read` beside `contents: write`, to
   take the run's artifacts. It is still the only job that may write. It was
   pushed on 2026-12-05, with the fourth group, and ran that day for forty-one
-  charts, and on 2026-12-15 for fifty-four: see "Verified".
+  charts, on 2026-12-15 for fifty-four and on 2026-12-18 for fifty-six: see
+  "Verified".
 - The chart cycle takes a chart's name from the third word of its `served`
   line if there is one. The two new charts are fetched, tiled, compared and
   published one by one, as any two charts are, and the zip file that holds
@@ -385,6 +396,19 @@ Verified
   03:36 to 03:46 UTC: fmt, clippy, the tests, and the comparisons of the
   six charts of the sample set then and of the pair, with their snapshots
   unchanged. The cycle still had fifty-four charts, and published nothing.
+- CI passed on GitHub on commit dab6715, on 2026-12-18, the push that
+  brought the two Western Aleutian Islands charts, East's place in the
+  sample set and the docs: eleven commits, b65ef28..dab6715, pushed at
+  03:49 UTC when the owner said so, just after the FAA's zip file was
+  uploaded as a release file, at 03:48 UTC. All nine jobs passed, from
+  03:49:44 to 03:59:51 UTC (run 50220074884): fmt, clippy and the tests,
+  and the GDAL comparison of the seven charts of the sample set and of the
+  pair `washington+new-york`, with their snapshots unchanged. East's job
+  was the first run of East on GitHub, and it fetched the chart from the
+  FAA. Positions were within 1.655e-10 of a chart pixel, 0 chart pixels
+  lay outside the boundary, the header gave -180 to 180 with its center at
+  177.175221 west, and the program held 134.9 MB. So GitHub got fifty-six
+  charts at 03:49 UTC.
 - The Washington sample passes with its places read from the file, 17 gone
   and 11 kept, and its snapshot unchanged. The Point Barrow sectional of
   the edition in effect passes through the changed scripts.
@@ -789,6 +813,69 @@ Verified
   as `gh release list` showed on 2026-12-17. The waits from one run on the
   schedule to the next were 21.1, 15.2 and 6.5 hours. The last is shorter
   than any wait recorded before it, the shortest of which was 8.8 hours.
+- Three more runs on the schedule started before the two charts came into a
+  run, all on commit 2b1f2d5, which came before the code for them, and all
+  found nothing new with the fifty-four published: run 50036768420 at
+  10:57:22 UTC on 2026-12-17, run 50151374263 at 20:33:49 UTC the same day,
+  and run 50201504317 at 01:29:13 UTC on 2026-12-18. In each, the first job
+  said "The set published last is charts-2026-10-29-4." and ended with
+  `new=false`, and the tiling jobs and the publishing job were skipped, so
+  nothing was published. Each run took under a minute. The waits from one
+  run on the schedule to the next were 8.5 hours (02:24 to 10:57 UTC on
+  2026-12-17), 9.6 hours (10:57 to 20:33 UTC) and 4.9 hours (20:33 UTC on
+  2026-12-17 to 01:29 UTC on 2026-12-18). The last is shorter than any wait
+  recorded before it, the shortest of which was 6.5 hours. 2026-12-17 had
+  three runs, at 02:24, 10:57 and 20:33 UTC, the first day with more than
+  two.
+- The cycle ran on GitHub on the schedule on 2026-12-18, and published all
+  fifty-six charts: run 50276909534, on commit dab6715, started at 10:32:29
+  UTC, 15 minutes after the 10:17 UTC hour, and ended at 11:01:57 UTC, 29
+  minutes 28 seconds. GitHub's record does not say which hour a run belongs
+  to. All 58 jobs passed: the first job, fifty-six chart jobs and the
+  publishing job. The first job ran from 10:32:36 to 10:33:05 UTC, said
+  "The set published last is charts-2026-10-29-4.", named West and East as
+  not published ("edition 99 of 10/29/2026 is not published") and ended
+  with `new=true`. The chart jobs ran from 10:33:07 to 10:48:16 UTC, at
+  most twenty at one moment. The longest were Juneau's, 465 seconds,
+  Kodiak's, 379, Dutch Harbor's, 364, and Great Falls', 360. The shortest
+  were Hawaiian Islands', 118, West's, 121, and Seward's, 128, and East's
+  was 137, with 45 minutes allowed for each. All fifty-six charts passed
+  every check, with 120.5 MB (West) to 219.9 MB (McGrath) of memory by the
+  program's own count, on 16 threads. One has a tie, Kansas City's, one
+  pixel at the highest zoom. The other fifty-five have none.
+- The publishing job of that run took 13 minutes 34 seconds, from 10:48:22
+  to 11:01:56 UTC, and filling the draft one chart at a time 13 minutes 24
+  seconds. It published the release `charts-2026-10-29-5` at 11:01:54 UTC:
+  fifty-six tile files of 15,385,933,311 bytes together, which is 15.39 GB,
+  in 420,148 tiles, and `manifest.json`, 87,694 bytes, which names commit
+  dab6715. The release is not marked as the latest, as the workflow has it.
+  The set is more than the 14 GB of disk that a runner guarantees, and the
+  job took the tile files one at a time. The step that removes a draft was
+  skipped, as nothing failed, and has never run.
+- The release was checked afterwards, on the Mac, from the length and the
+  SHA-256 that GitHub gives for each file of a release and from the two
+  manifests. The tile files were not fetched. Each of the fifty-six has the
+  length and the SHA-256 that the manifest gives for it, and the manifest
+  gives every chart's comparison as passed. All fifty-six are the same
+  bytes as the files that the Mac made on 2026-12-16 in its run of the
+  cycle's scripts, whose manifest names commit 0c664c0 with changes not
+  committed. The 54 charts of the fourth set have the same tile files in
+  the fifth, byte for byte, and in their manifest entries the only line
+  that differs from the fourth set's is `memory`, for all 54: the
+  `positions`, `structure`, `pixels` and `boundary` lines are the same. So
+  the comparison with GDAL, made with the new scripts for all 54 on GitHub,
+  gave the numbers of the fourth set.
+- West's and East's numbers on GitHub, in that run, against those on the
+  Mac. West: positions within 1.684e-10 of a chart pixel on both; 252,726
+  pixels below full detail differ on GitHub and 252,729 on the Mac; 120.5
+  MB of memory on GitHub. East: positions within 1.655e-10 on GitHub and
+  1.664e-10 on the Mac; 187,247 pixels below full detail differ on GitHub
+  and 187,263 on the Mac; 133.7 MB of memory on GitHub. No pixel at zoom 12
+  differs on either machine, for either chart, and the `structure` and
+  `boundary` lines are the same on both. It is the kind of difference that
+  the other charts show, which `docs/comparison.md` tells. On GitHub the
+  comparison uses GDAL's x86-64 build, so the two charts are now compared
+  with that build too.
 - The code for the 180° meridian leaves the fifty-four charts of the cycle
   as they were, on the Mac on 2026-12-16. The tiler was built from commit
   9665c1b, which has none of it, and from commit 69f435b, which has it and
@@ -855,27 +942,23 @@ Verified
 
 Not checked
 
-- A run that the schedule starts and that publishes fifty-four charts. The
-  set of fifty-four was published by a run started by hand. A run on the
-  schedule has published sets of thirty and of forty-one charts, for charts
-  that were new, and has tiled no more than forty-one.
-- A run on the schedule that finds a new edition. Three runs that found
-  something new have happened, two on the schedule, with twenty-four and
-  with eleven new charts, and one by hand, with thirteen. So far only new
-  charts have made a run publish.
+- A run on the schedule that finds a new edition. Four runs that found
+  something new have happened, three on the schedule, with twenty-four,
+  eleven and two new charts, and one by hand, with thirteen. So far only
+  new charts have made a run publish.
 - A run that publishes with one chart failing and the others passing. And
   the step that removes a draft that could not be finished, which was
-  skipped in all three runs that made a set with a number after the date,
+  skipped in all four runs that made a set with a number after the date,
   as nothing failed, and has never run. The draft is made first now, so a
   step that fails leaves a draft with some files in it, and that step is to
   remove it.
 - A failing step of the publishing job that takes one chart at a time. Only
-  its good path has run on GitHub, for forty-one and for fifty-four charts.
-  The failing paths ran on the Mac, with a stand-in for `gh`. How much disk
-  the runner had is not known, because no step prints it, and `gh`'s disk
-  use while it unpacks an artifact was not measured. The disk was enough for
-  15.31 GB, taken one at a time.
-- Ties. The rule has run on the Mac and on GitHub for fifty-four charts.
+  its good path has run on GitHub, for forty-one, fifty-four and fifty-six
+  charts. The failing paths ran on the Mac, with a stand-in for `gh`. How
+  much disk the runner had is not known, because no step prints it, and
+  `gh`'s disk use while it unpacks an artifact was not measured. The disk
+  was enough for 15.39 GB, taken one at a time.
+- Ties. The rule has run on the Mac and on GitHub for fifty-six charts.
   Both found one tie, Kansas City's, the same pixel, and no other. How often
   a chart has one is not known. Not looked at: the arithmetic inside GDAL.
   Not tried: whether GDAL's reference can be given the projection's
@@ -886,28 +969,21 @@ Not checked
   positions may have other bits on x86-64 Linux. A run on GitHub's own
   machines would tell the two apart. Not looked at: the other 52 charts
   with GDAL's x86-64 build, and a real x86-64 machine other than GitHub's.
-- The schedule of four runs a day. Nineteen runs have started on it: two on
-  2026-12-05, thirteen from 2026-12-06 to 2026-12-14, one on 2026-12-15, two
-  on 2026-12-16 and one on 2026-12-17. 41 were planned from 16:17 UTC on
-  2026-12-05 to 20:50 UTC on 2026-12-15, and 15 started. The two runs of
-  2026-12-16 followed waits of 21.1 and 15.2 hours, and the run of
-  2026-12-17 one of 6.5 hours, which is shorter than any wait before it. No
-  day has more than two. GitHub's record does not say which hour a run
-  belongs to. Why fewer runs start than the schedule asks for is not known.
-- The two Western Aleutian Islands charts on GitHub. Nothing of them is
-  pushed, so a run of the cycle there has not tiled, compared or published
-  them, though the scripts have run for them on the Mac. How long East's
-  chart job takes on GitHub's machines is not known. Both were compared
-  with GDAL's Arm build only.
-- East in CI. Its comparison job is in `.github/workflows/ci.yml` and has
-  not run on GitHub, as it is not pushed yet.
+- The schedule of four runs a day. Twenty-three runs have started on it: two
+  on 2026-12-05, thirteen from 2026-12-06 to 2026-12-14, one on 2026-12-15,
+  two on 2026-12-16, three on 2026-12-17 and two on 2026-12-18. 41 were
+  planned from 16:17 UTC on 2026-12-05 to 20:50 UTC on 2026-12-15, and 15
+  started. The waits from one run to the next after that, with the run by
+  hand left out, were 21.1, 15.2, 6.5, 8.5, 9.6, 4.9 and 9.1 hours. The 4.9
+  hours, from 20:33 UTC on 2026-12-17 to 01:29 UTC on 2026-12-18, are
+  shorter than any wait before it: the shortest was 6.5. 2026-12-17 had
+  three runs, the first day with more than two. GitHub's record does not
+  say which hour a run belongs to. Why fewer runs start than the schedule
+  asks for is not known.
 - How a map viewer shows a tile file whose box is -180 to 180, as East's is.
-- The comparison with GDAL, with the new scripts, for 52 of the first
-  fifty-four charts. The boxes and the grids were held against the old ones
-  for nine of them, and the Washington sectional and L-34 were compared as
-  a whole. The other charts were shown for viGeo's side only, by the bytes
-  of their tile files. The measuring scripts were held against the
-  accepted entries for three sheets, not for the other 51.
+- The measuring scripts that were extended for the two Western Aleutian
+  Islands sheets were held against the accepted entries for three sheets,
+  not for the other 51.
 - Why the second tiling of the fifty-four took 1,539 seconds and the first
   1,355.
 
