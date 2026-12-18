@@ -163,22 +163,42 @@ impl LambertConformalConic {
     }
 
     /// PROJ's `lcc_e_forward`, between PROJ's forward steps.
-    fn forward_point(&self, longitude: f64, latitude: f64) -> Option<[f64; 2]> {
+    ///
+    /// The radius `rho` follows from the latitude alone, and it is the long
+    /// part of the math. `last` holds the bits of the last latitude that was
+    /// worked out, with its `rho`. A point with the same latitude takes that
+    /// `rho`. The first point with another latitude works its own out and
+    /// keeps it. This is no approximation: it is the same function of the
+    /// same number, called once where it was called for each point. A point
+    /// that is refused keeps nothing.
+    fn forward_point(
+        &self,
+        longitude: f64,
+        latitude: f64,
+        last: &mut Option<(u64, f64)>,
+    ) -> Option<[f64; 2]> {
         let (lam, phi) = fwd_prepare(longitude, latitude, self.lam0)?;
 
-        let rho = if (phi.abs() - FRAC_PI_2).abs() < EPS10 {
-            if phi * self.n <= 0.0 {
-                // The pole on the far side of the cone is at infinity.
-                return None;
-            }
-            0.0
-        } else {
-            self.c
-                * if self.shape.es != 0.0 {
-                    math::pow(pj_tsfn(phi, math::sin(phi), self.shape.e), self.n)
+        let rho = match *last {
+            Some((bits, rho)) if bits == phi.to_bits() => rho,
+            _ => {
+                let rho = if (phi.abs() - FRAC_PI_2).abs() < EPS10 {
+                    if phi * self.n <= 0.0 {
+                        // The pole on the far side of the cone is at infinity.
+                        return None;
+                    }
+                    0.0
                 } else {
-                    math::pow(math::tan(FRAC_PI_4 + 0.5 * phi), -self.n)
-                }
+                    self.c
+                        * if self.shape.es != 0.0 {
+                            math::pow(pj_tsfn(phi, math::sin(phi), self.shape.e), self.n)
+                        } else {
+                            math::pow(math::tan(FRAC_PI_4 + 0.5 * phi), -self.n)
+                        }
+                };
+                *last = Some((phi.to_bits(), rho));
+                rho
+            }
         };
         let lam = lam * self.n;
         let x = self.k0 * (rho * math::sin(lam));
@@ -217,9 +237,12 @@ impl LambertConformalConic {
 
 impl Projection for LambertConformalConic {
     fn forward(&self, points: &mut [[f64; 2]]) {
+        // The points of a tile come row by row, and a row has one latitude.
+        // See `forward_point`.
+        let mut last: Option<(u64, f64)> = None;
         for point in points {
             *point = self
-                .forward_point(point[0], point[1])
+                .forward_point(point[0], point[1], &mut last)
                 .unwrap_or([f64::NAN; 2]);
         }
     }
@@ -229,6 +252,128 @@ impl Projection for LambertConformalConic {
             *point = self
                 .inverse_point(point[0], point[1])
                 .unwrap_or([f64::NAN; 2]);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The same bits, where a not-a-number equals any other not-a-number.
+    fn same_bits(a: [f64; 2], b: [f64; 2]) -> bool {
+        a.into_iter()
+            .zip(b)
+            .all(|(p, q)| (p.is_nan() && q.is_nan()) || p.to_bits() == q.to_bits())
+    }
+
+    /// Latitudes in runs, in a bad order for a cache that is not careful: a
+    /// latitude that comes back after another, both poles, a latitude that
+    /// is refused, and a not-a-number. Each one has three longitudes, and a
+    /// not-a-number longitude comes in the middle of a run.
+    fn points() -> Vec<[f64; 2]> {
+        let latitudes = [
+            38.9,
+            38.9,
+            39.1,
+            38.9,
+            90.0,
+            90.0,
+            38.9,
+            -90.0,
+            -90.0,
+            38.9,
+            95.0,
+            95.0,
+            38.9,
+            f64::NAN,
+            f64::NAN,
+            38.9,
+            39.1,
+            -38.9,
+            -38.9,
+            -39.1,
+            -38.9,
+        ];
+        let mut points = Vec::new();
+        for latitude in latitudes {
+            for longitude in [-77.0, -76.0, -75.0] {
+                points.push([longitude, latitude]);
+            }
+        }
+        points.extend([[-77.0, 38.9], [f64::NAN, 38.9], [-76.0, 38.9]]);
+        points
+    }
+
+    fn cones() -> Vec<LambertConformalConic> {
+        let grs80 = Ellipsoid {
+            semi_major: 6378137.0,
+            inv_flattening: 298.257222101,
+        };
+        let sphere = Ellipsoid {
+            semi_major: 6371000.0,
+            inv_flattening: 0.0,
+        };
+        let new = |ellipsoid, p1, p2, phi0, lam0| {
+            LambertConformalConic::new(ellipsoid, p1, p2, phi0, lam0, 0.0, 0.0).unwrap()
+        };
+        vec![
+            // North, on the ellipsoid and on the sphere, and south.
+            new(grs80, 38.66, 33.33, 38.16, -75.5),
+            new(sphere, 38.66, 33.33, 38.16, -75.5),
+            new(grs80, -38.66, -33.33, -38.16, -75.5),
+            new(grs80, 40.0, 40.0, 40.0, -100.0),
+        ]
+    }
+
+    #[test]
+    fn a_slice_gives_what_each_point_gives_alone() {
+        let points = points();
+        for projection in cones() {
+            let mut whole = points.clone();
+            projection.forward(&mut whole);
+            let mut refused = 0;
+            for (start, result) in points.iter().zip(&whole) {
+                let mut one = [*start];
+                projection.forward(&mut one);
+                assert!(
+                    same_bits(one[0], *result),
+                    "{start:?} gives {:?} alone, and {result:?} in a slice",
+                    one[0]
+                );
+                if result[0].is_nan() {
+                    refused += 1;
+                }
+            }
+            // The test must reach both sides: points that are refused and
+            // points that are not.
+            assert!(refused > 10 && refused < points.len() - 10, "{refused}");
+        }
+    }
+
+    #[test]
+    fn a_refused_point_keeps_nothing() {
+        // The far pole of the northern cone is refused. The same latitude,
+        // twice, gives the same answer, and the points around it are not
+        // spoiled.
+        let projection = &cones()[0];
+        let mut points = [
+            [-77.0, 38.9],
+            [-77.0, -90.0],
+            [-77.0, -90.0],
+            [-77.0, 38.9],
+            [-77.0, 95.0],
+            [-77.0, 95.0],
+            [-77.0, 38.9],
+        ];
+        let mut alone = [[-77.0, 38.9]];
+        projection.forward(&mut alone);
+        projection.forward(&mut points);
+        for index in [0, 3, 6] {
+            assert!(same_bits(points[index], alone[0]), "{index}");
+        }
+        for index in [1, 2, 4, 5] {
+            assert!(points[index][0].is_nan() && points[index][1].is_nan());
         }
     }
 }

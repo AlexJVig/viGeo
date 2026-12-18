@@ -81,9 +81,23 @@ impl WebMercator {
     }
 
     /// PROJ's `merc_s_inverse`, between PROJ's inverse steps.
-    fn inverse_point(&self, x: f64, y: f64) -> [f64; 2] {
+    ///
+    /// The latitude `phi` follows from `y` alone. `last` holds the bits of
+    /// the last `y` that was worked out, with its `phi`. A point with the
+    /// same `y` takes that `phi`. The first point with another `y` works its
+    /// own out and keeps it. This is no approximation: it is the same
+    /// function of the same number, called once where it was called for each
+    /// point.
+    fn inverse_point(&self, x: f64, y: f64, last: &mut Option<(u64, f64)>) -> [f64; 2] {
         let (x, y) = inv_prepare(x, y, &self.shape, 0.0, 0.0);
-        let phi = math::atan(math::sinh(y / self.k0));
+        let phi = match *last {
+            Some((bits, phi)) if bits == y.to_bits() => phi,
+            _ => {
+                let phi = math::atan(math::sinh(y / self.k0));
+                *last = Some((y.to_bits(), phi));
+                phi
+            }
+        };
         let lam = x / self.k0;
         inv_finalize(lam, phi, 0.0)
     }
@@ -105,8 +119,78 @@ impl Projection for WebMercator {
     }
 
     fn inverse(&self, points: &mut [[f64; 2]]) {
+        // The points of a tile come row by row, and a row has one y. See
+        // `inverse_point`.
+        let mut last: Option<(u64, f64)> = None;
         for point in points {
-            *point = self.inverse_point(point[0], point[1]);
+            *point = self.inverse_point(point[0], point[1], &mut last);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The same bits, where a not-a-number equals any other not-a-number.
+    fn same_bits(a: [f64; 2], b: [f64; 2]) -> bool {
+        a.into_iter()
+            .zip(b)
+            .all(|(p, q)| (p.is_nan() && q.is_nan()) || p.to_bits() == q.to_bits())
+    }
+
+    #[test]
+    fn a_slice_gives_what_each_point_gives_alone() {
+        // Values of y in runs, one that comes back after another, zero and
+        // minus zero, which differ in their bits, the edge of the web map,
+        // values past it, an infinity and a not-a-number. Each has three
+        // values of x, and a not-a-number x comes in the middle of a run.
+        let ys = [
+            4_700_000.0,
+            4_700_000.0,
+            4_700_100.0,
+            4_700_000.0,
+            0.0,
+            0.0,
+            -0.0,
+            -0.0,
+            0.0,
+            20037508.342789244,
+            20037508.342789244,
+            -20037508.342789244,
+            30_000_000.0,
+            30_000_000.0,
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NAN,
+            f64::NAN,
+            4_700_000.0,
+            4_700_100.0,
+        ];
+        let mut points = Vec::new();
+        for y in ys {
+            for x in [-8_600_000.0, 0.0, 12_345.678] {
+                points.push([x, y]);
+            }
+        }
+        points.extend([[-8_600_000.0, 1.0], [f64::NAN, 1.0], [0.0, 1.0]]);
+
+        let projection = WebMercator::new();
+        let mut whole = points.clone();
+        projection.inverse(&mut whole);
+        for (start, result) in points.iter().zip(&whole) {
+            let mut one = [*start];
+            projection.inverse(&mut one);
+            assert!(
+                same_bits(one[0], *result),
+                "{start:?} gives {:?} alone, and {result:?} in a slice",
+                one[0]
+            );
+        }
+        // Zero and minus zero are not mixed up: the latitude keeps its sign.
+        let zero = whole[4 * 3 + 1];
+        let minus_zero = whole[6 * 3 + 1];
+        assert_eq!(zero[1].to_bits(), 0.0f64.to_bits());
+        assert_eq!(minus_zero[1].to_bits(), (-0.0f64).to_bits());
     }
 }
