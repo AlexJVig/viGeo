@@ -6,9 +6,11 @@
 // imports nothing from Node and uses nothing that only a browser has, so a
 // browser's worker and Node both load it.
 //
-// The program asks for 18 calls, and this host has those 18. If the program
-// is built so that it asks for another one, `run` stops before the start and
-// names it.
+// The program asks for 18 calls, and this host has those 18. Rust's test
+// programs ask for three more: random_get, fd_filestat_get and sched_yield.
+// The host has them too, so that the tests of the crates can run in wasm
+// under it. If a program is built so that it asks for any other call, `run`
+// stops before the start and names it.
 //
 // Use:
 //
@@ -237,6 +239,21 @@ export async function run(module, args, files, onLine) {
     return list;
   }
 
+  // The 64 bytes that tell about a file, a folder or a stream.
+  function putFilestat(at, filetype, size) {
+    const dv = view();
+    const base = u32(at);
+    dv.setBigUint64(base, 0n, true); // The device.
+    dv.setBigUint64(base + 8, 0n, true); // The inode.
+    dv.setUint8(base + 16, filetype);
+    dv.setBigUint64(base + 24, 1n, true); // One link.
+    dv.setBigUint64(base + 32, BigInt(size), true);
+    // The times are not kept. The program does not ask for them.
+    dv.setBigUint64(base + 40, 0n, true);
+    dv.setBigUint64(base + 48, 0n, true);
+    dv.setBigUint64(base + 56, 0n, true);
+  }
+
   // Every call answers with a number: 0, or what went wrong.
   function answer(call) {
     try {
@@ -254,7 +271,8 @@ export async function run(module, args, files, onLine) {
     }
   }
 
-  // The 18 calls. This is all that the program may ask for.
+  // The calls: the program's 18, and the three more of Rust's test programs.
+  // This is all that a program may ask for.
   const calls = {
     args_sizes_get: (countAt, sizeAt) =>
       answer(() => {
@@ -322,6 +340,19 @@ export async function run(module, args, files, onLine) {
         dv.setUint32(base + 4, 0, true);
         dv.setBigUint64(base + 8, ALL_RIGHTS, true);
         dv.setBigUint64(base + 16, ALL_RIGHTS, true);
+      }),
+
+    // About the same as path_filestat_get, for a stream, the folder or an
+    // open file. Rust's test programs ask for it.
+    fd_filestat_get: (fd, at) =>
+      answer(() => {
+        if (fd >= STDIN && fd <= STDERR) {
+          putFilestat(at, FILETYPE.characterDevice, 0);
+        } else if (fd === ROOT) {
+          putFilestat(at, FILETYPE.directory, 0);
+        } else {
+          putFilestat(at, FILETYPE.regularFile, fileOf(fd).file.size());
+        }
       }),
 
     // The one folder is "/", and there is no other. The program asks for
@@ -432,17 +463,7 @@ export async function run(module, args, files, onLine) {
         if (found === null) {
           throw new Refused(ERRNO.noent);
         }
-        const dv = view();
-        const base = u32(resultAt);
-        dv.setBigUint64(base, 0n, true); // The device.
-        dv.setBigUint64(base + 8, 0n, true); // The inode.
-        dv.setUint8(base + 16, found.directory ? FILETYPE.directory : FILETYPE.regularFile);
-        dv.setBigUint64(base + 24, 1n, true); // One link.
-        dv.setBigUint64(base + 32, BigInt(found.size), true);
-        // The times are not kept. The program does not ask for them.
-        dv.setBigUint64(base + 40, 0n, true);
-        dv.setBigUint64(base + 48, 0n, true);
-        dv.setBigUint64(base + 56, 0n, true);
+        putFilestat(resultAt, found.directory ? FILETYPE.directory : FILETYPE.regularFile, found.size);
       }),
 
     path_open: (fd, _dirflags, at, length, oflags, rights, _inheriting, fdflags, newAt) =>
@@ -486,6 +507,18 @@ export async function run(module, args, files, onLine) {
     proc_exit: (code) => {
       throw new ProgramExit(u32(code));
     },
+
+    // The two that are left are for Rust's test programs. A call of
+    // crypto.getRandomValues gives 65,536 bytes at most.
+    random_get: (at, length) =>
+      answer(() => {
+        for (let done = 0; done < u32(length); done += 65536) {
+          crypto.getRandomValues(bytes(u32(at) + done, Math.min(65536, u32(length) - done)));
+        }
+      }),
+
+    // There is one thread, so there is no one to yield to.
+    sched_yield: () => 0,
   };
 
   // Stop before the start, and say which call is missing.

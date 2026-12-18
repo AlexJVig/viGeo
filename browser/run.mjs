@@ -2,6 +2,16 @@
 //
 // Usage: node browser/run.mjs <the program's arguments>
 //        node browser/run.mjs tile chart.tif tiles.pmtiles
+//        node browser/run.mjs <a .wasm file> <that program's arguments>
+//
+// When the first argument names a file that ends in .wasm, that file is the
+// program, and it gets the arguments after it. This is the shape that cargo
+// wants of a runner for tests: with
+//     CARGO_TARGET_WASM32_WASIP1_RUNNER="node /path/to/browser/run.mjs"
+// cargo test --target wasm32-wasip1 calls it with each test program's .wasm
+// file, and then the test's own arguments. This script reads that file
+// itself, with node:fs. The program does not. The first argument of vigeo is
+// a command word, never a .wasm file.
 //
 // This is the same host as the browser's worker uses (host.js), with real
 // files in place of the browser's. So a run here checks our host, and not
@@ -12,9 +22,9 @@
 // A path with ".." is refused, and a path that starts with "/" is taken from
 // that folder too.
 //
-// The program is browser/vigeo.wasm, beside this file. scripts/browser.sh
-// builds it. The lines that the program prints go to stdout and stderr, and
-// Node exits with the program's own code.
+// With no .wasm file named, the program is browser/vigeo.wasm, beside this
+// file. scripts/browser.sh builds it. The lines that the program prints go
+// to stdout and stderr, and Node exits with the program's own code.
 //
 // Needs Node 22 or later, and nothing else.
 
@@ -66,8 +76,13 @@ function print(text, isError) {
 }
 
 try {
-  const module = await WebAssembly.compile(readFileSync(new URL("./vigeo.wasm", import.meta.url)));
-  const { code } = await run(module, process.argv.slice(2), files, print);
+  let args = process.argv.slice(2);
+  let program = new URL("./vigeo.wasm", import.meta.url);
+  if (args[0]?.endsWith(".wasm")) {
+    [program, ...args] = args;
+  }
+  const module = await WebAssembly.compile(readFileSync(program));
+  const { code } = await run(module, args, files, print);
   process.exitCode = code;
 } catch (e) {
   print(`run.mjs: ${e?.message ?? e}`, true);
