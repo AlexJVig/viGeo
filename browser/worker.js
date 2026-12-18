@@ -31,13 +31,16 @@
 // The program needs wasm bytes in browser/vigeo.wasm. scripts/browser.sh
 // builds that file.
 //
-// The files. No file is held in memory. The chart is read a piece at a time
-// with FileReaderSync. The output and the scratch file that the program
-// keeps beside it are in the page's private storage (OPFS), and the program
-// reads and writes them at an offset through a synchronous handle. Such a
-// handle comes from an asynchronous call, and the program's calls are not
+// The files. No file is held in memory, but for small parts. The chart is
+// read a piece at a time with FileReaderSync, and what is held of it is one
+// window of 1 MB for each open chart file, that the next reads are served
+// from. The output and the scratch file that the program keeps beside it
+// are in the page's private storage (OPFS), and the program reads and
+// writes them at an offset through a synchronous handle. Such a handle
+// comes from an asynchronous call, and the program's calls are not
 // asynchronous, so both handles are opened before the program starts, under
-// fixed names, and the program is shown a file only when it makes one.
+// fixed names, and the program is shown a file only when it makes one. The
+// output's SHA-256 is made from pieces of 1 MB that are read from it.
 //
 // The output stays in the private storage when the run is a success, as
 // "output.pmtiles", for the page to save. The next run takes it away first.
@@ -50,6 +53,14 @@ const SCRATCH = "output.pmtiles.scratch";
 
 // How much of the output is read for each step of its SHA-256.
 const HASH_PIECE = 1 << 20;
+
+// How much of the chart one read of FileReaderSync fetches. The program reads
+// the chart in tens of thousands of pieces of a few KB, and each call of
+// FileReaderSync costs far more than the copy of a few KB does. So a read
+// that the last fetch does not hold fetches the next 1 MB from where it
+// starts, and the reads after it are served from that. This is bounded: one
+// such window is held for each open chart file, and no more.
+const READ_AHEAD = 1 << 20;
 
 // SHA-256, a piece at a time. The browser's own crypto.subtle.digest takes a
 // whole file in memory, and an output may be 244 MB.
@@ -204,15 +215,29 @@ function slotFile({ handle }) {
   };
 }
 
-// An open file of the chart, which is read and never written. Each read is
-// a piece of the Blob, a few bytes or a few MB, as the program asks.
+// An open file of the chart, which is read and never written. It holds the
+// last window that was fetched, as READ_AHEAD says.
 function chartFile(chart) {
   const reader = new FileReaderSync();
+  const fetchFrom = (at, length) => new Uint8Array(reader.readAsArrayBuffer(chart.slice(at, at + length)));
+  let start = 0;
+  let held = new Uint8Array(0);
   return {
     read(bytes, at) {
-      const got = new Uint8Array(reader.readAsArrayBuffer(chart.slice(at, at + bytes.length)));
-      bytes.set(got);
-      return got.length;
+      // A read as large as a window goes straight through.
+      if (bytes.length >= READ_AHEAD) {
+        const got = fetchFrom(at, bytes.length);
+        bytes.set(got);
+        return got.length;
+      }
+      if (at < start || at + bytes.length > start + held.length) {
+        start = at;
+        held = fetchFrom(at, READ_AHEAD);
+      }
+      // Less than asked for, only at the end of the chart.
+      const count = Math.min(bytes.length, Math.max(0, start + held.length - at));
+      bytes.set(held.subarray(at - start, at - start + count));
+      return count;
     },
     write() {
       throw coded("EACCES", "the chart is read only");
