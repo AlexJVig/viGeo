@@ -1,0 +1,75 @@
+// Runs the program "vigeo", built for the browser, in Node.
+//
+// Usage: node browser/run.mjs <the program's arguments>
+//        node browser/run.mjs tile chart.tif tiles.pmtiles
+//
+// This is the same host as the browser's worker uses (host.js), with real
+// files in place of the browser's. So a run here checks our host, and not
+// Node's own WASI, which Node calls experimental.
+//
+// The program sees the folder that Node runs in as its root. It names its
+// files by paths from that folder, such as "chart.tif" or "out/tiles.pmtiles".
+// A path with ".." is refused, and a path that starts with "/" is taken from
+// that folder too.
+//
+// The program is browser/vigeo.wasm, beside this file. scripts/browser.sh
+// builds it. The lines that the program prints go to stdout and stderr, and
+// Node exits with the program's own code.
+//
+// Needs Node 22 or later, and nothing else.
+
+import { constants, closeSync, fstatSync, openSync, readFileSync, readSync, statSync, unlinkSync, writeSync } from "node:fs";
+
+import { run } from "./host.js";
+
+// Files of the folder that Node runs in, as host.js asks for them.
+const files = {
+  stat(path) {
+    const found = statSync(path, { throwIfNoEntry: false });
+    return found === undefined ? null : { size: found.size, directory: found.isDirectory() };
+  },
+
+  open(path, how) {
+    let flags = how.write ? constants.O_RDWR : constants.O_RDONLY;
+    if (how.create) {
+      flags |= constants.O_CREAT;
+    }
+    if (how.exclusive) {
+      flags |= constants.O_EXCL;
+    }
+    if (how.truncate) {
+      flags |= constants.O_TRUNC;
+    }
+    const fd = openSync(path, flags, 0o644);
+    return {
+      read: (bytes, at) => readSync(fd, bytes, 0, bytes.length, at),
+      write: (bytes, at) => writeSync(fd, bytes, 0, bytes.length, at),
+      size: () => fstatSync(fd).size,
+      close: () => closeSync(fd),
+    };
+  },
+
+  unlink(path) {
+    unlinkSync(path);
+  },
+};
+
+// A reader that goes away early, as "head" does, is no error of ours.
+process.stdout.on("error", () => {});
+process.stderr.on("error", () => {});
+function print(text, isError) {
+  try {
+    (isError ? process.stderr : process.stdout).write(`${text}\n`);
+  } catch {
+    // A closed pipe.
+  }
+}
+
+try {
+  const module = await WebAssembly.compile(readFileSync(new URL("./vigeo.wasm", import.meta.url)));
+  const { code } = await run(module, process.argv.slice(2), files, print);
+  process.exitCode = code;
+} catch (e) {
+  print(`run.mjs: ${e?.message ?? e}`, true);
+  process.exitCode = 1;
+}

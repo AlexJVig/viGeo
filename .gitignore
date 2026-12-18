@@ -8,6 +8,9 @@
 # Tiles made by "vigeo tile".
 /out/
 
+# The program built for the browser, by scripts/browser.sh.
+/browser/vigeo.wasm
+
 # Local settings of the Claude Code app, and its scratch files.
 /.claude/
 /.scratch/
