@@ -338,7 +338,10 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   (`docs/comparison.md`). Ask again before any other download.
 - Other platforms (M13), planned with the owner and accepted by him on
   2026-12-17. It was built on 2026-12-18, the day M12 was closed, and
-  `docs/platforms.md` has what was built and what was compared. The
+  `docs/platforms.md` has what was built and what was compared. It was
+  pushed that day when the owner said so, and CI passed on that push: all
+  targets build there, and the Washington sectional from the browser's
+  build and from the Arm machine has the snapshot's bytes. The
   Raspberry Pi is the 64-bit system, built and tested on GitHub's Arm Linux
   machine. The browser gets the program as it is, built for
   `wasm32-wasip1`, with a small JavaScript host of our own for its files
@@ -390,10 +393,13 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   name Xcode's folder, and that setting stays as it is. Still open: a
   public page on https for the iPhone, which needs a go of its own. On
   2026-12-18 the page ran in Safari in a simulator, from the Mac's
-  localhost. No phone is timed yet.
+  localhost. No phone is timed yet. Claude asked on 2026-12-18 whether
+  the public page comes now or in M14, and recommended M14. The owner has
+  not answered that yet.
 - M13 as built, on 2026-12-18. These are Claude's choices, and the owner
   has not reviewed them yet. The Mac has no Node: Bun, which is there,
-  runs `browser/run.mjs` in its place, and Node runs it in CI. The host
+  runs `browser/run.mjs` in its place, and Node runs it in CI (Node 24
+  there, and no older one was tried). The host
   has three calls more than the program's 18, so that cargo's tests of
   `crates/proj` run as wasm. `browser/package.json` only marks the folder's
   files as modules. The page keeps the tile file in the browser's storage
@@ -431,6 +437,8 @@ The last one needs the tiles that `scripts/compare.sh` leaves in
 4. Parallel by default: all cores, no flags. (Since M9: up to 16 of them,
    for the memory budget.)
 5. Deterministic: the same input and settings give identical bytes.
+   (Since M13 also from one platform to the next, on those that were tried:
+   the Mac, Linux on x86-64 and on Arm, and wasm.)
 
 ## Pipeline
 
