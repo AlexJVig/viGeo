@@ -867,6 +867,39 @@ lines of the table above.
   rounded, as IEEE 754 specifies. Which function gives the other bits was
   not looked at.
 
+**Since 2026-12-18 (M13).** The measurement above is small, and the largest
+difference it found is not the largest there is. On 2026-12-16 and
+2026-12-17 a program that is not in the repo, built for macOS and for Linux
+in the same way, worked out 17,981,600 sampled positions of the Washington
+sheet and as many of the Kansas City sheet, with the standard library's
+functions that the code used then. On Washington 3,042,324 positions (16.919
+percent) had other bits on Linux than on macOS, and the largest difference
+was 1.346e-10 of a chart pixel, in the row. On Kansas City 3,038,815
+(16.900 percent) had other bits, and the largest difference was 1.021e-10.
+For all 54 charts then in the set, every position of every top-zoom tile
+that the sheet's outline reaches was worked out, 26.8 billion in all, and
+in all 408,972 tiles at least one position had other bits. So 6.9e-11 is
+not the largest difference seen.
+
+Since M13 `crates/proj` has its own versions of those functions, all but
+`sqrt`, which stays the standard library's and is exact everywhere. They are
+copied from the `libm` crate, version 0.2.16. A test, `same_bits.rs`, holds
+the bits of a fixed grid of positions, and it gives the same three numbers
+on macOS, on Linux on Arm (musl, in GDAL's container) and in wasm. With the
+crate itself in a scratch copy, 0 of 17,981,600 sampled positions differed
+between macOS and Linux on each of the two sheets, and 0 of the 408,972
+tiles. Which of the standard library's functions gave other bits on Linux
+than on macOS was still not looked at. On the Mac, each of the twelve was
+taken from the standard library again, one at a time, and each time at least
+one of the test's three numbers changed. So each of the Mac's twelve gives
+other bits than the copy somewhere in the test's grid. On x86-64 Linux the
+test has not run: that is not checked until CI runs. The `positions` lines of
+the table above were made with the standard library's functions. Made again
+on the Mac on 2026-12-18 with the new math, against GDAL's Arm build, the
+terminal area chart's line is 3.065e-10 at -8608000 4600000, which was
+Linux's line, and Washington's is 2.601e-10 at -8180000 4320000, as it was.
+[platforms.md](platforms.md) tells the rest.
+
 **viGeo's tiles, macOS and Linux.** `vigeo tile`, built for macOS and for
 Linux (the same Arm target, in GDAL's Arm container), wrote three charts
 into folders: the terminal area chart (3,886 tiles), Washington (6,866) and
@@ -884,6 +917,15 @@ not a proof for every chart. viGeo's positions are not the same bits on
 every platform, so a pixel whose center lies closer to the line between two
 chart pixels than the platforms differ could come out with the other chart
 pixel. None was found.
+
+Since 2026-12-18 (M13) this holds for more charts, and the cause is gone on
+the platforms tried. The 56 charts of the published set, tiled again with
+M13's code, are the same bytes as the published files, on the Mac (56 of 56)
+and on Linux on Arm (56 of 56, Rust's target aarch64-unknown-linux-musl, in
+GDAL's container). And viGeo's positions are the same bits on macOS, on Linux
+on Arm and in wasm, as far as the test's grid shows. A pixel can no longer
+take another chart pixel on these platforms because of other last bits. That
+is not checked for x86-64 until CI runs the test there.
 
 **The two Western Aleutian Islands charts, on GitHub.** The Mac compared
 both with the Arm build only, on 2026-12-16. On GitHub the comparison uses
@@ -923,6 +965,10 @@ same bytes on both machines.
   pixel, ten thousand times that.
 - The thresholds do not depend on any of it. Every run passed.
 
+Since 2026-12-18 (M13) the second of the two things is gone between macOS,
+Linux on Arm and wasm: viGeo's own positions are the same bits there. The
+first, the digits of GDAL's reference, stays.
+
 **Not accounted for.** Washington's `positions` line on GitHub is 2.074e-10
 at -8640000 4260000. None of the four combinations tried on the Mac gives
 it: GDAL's two builds, each with viGeo's positions made on macOS and on
@@ -937,6 +983,11 @@ digit than it does emulated. Or viGeo's positions could have other bits on
 x86-64 Linux. The two were not told apart. That needs a run on GitHub's own
 machines.
 
+Since 2026-12-18 (M13) the test of the bits, `same_bits.rs`, runs in the
+`check` job, on GitHub's x86-64 machine. When it has run, it says whether
+viGeo's positions have other bits on x86-64 Linux, which is the second of the
+two possibilities. It says nothing about GDAL's digits.
+
 Not looked at:
 
 - A real x86-64 machine. The x86-64 build ran emulated on the Mac.
@@ -950,6 +1001,12 @@ Not looked at:
   why the bits change with the optimization.
 - viGeo built for x86-64 Linux on the Mac: Rust's target for it is not
   installed, and nothing was downloaded for it.
+
+Since 2026-12-18 (M13) the projections do not call the standard library's
+functions any more, but for `sqrt`. Which of them gave the other bits
+between the two systems, and why the bits changed with the optimization, was
+not looked at. With the copy, a debug build and a release build give the same
+three numbers in the test of the bits, on the Mac.
 
 ## GDAL as shipped
 
@@ -992,7 +1049,12 @@ datum handling.
 - viGeo's own positions do not have the same bits on macOS and on Linux.
   The largest difference seen is 6.9e-11 of a chart pixel. The tiles are
   the same bytes on both for the three charts tried. See "GDAL's two
-  builds, and viGeo on two platforms".
+  builds, and viGeo on two platforms". (Since 2026-12-18, M13: a wider
+  measurement found 1.346e-10 as the largest difference, and since M13
+  viGeo's positions are the same bits on macOS, on Linux on Arm and in wasm.
+  The tiles of all 56 charts of the published set are the same bytes on the
+  Mac and on Linux on Arm. x86-64 is not checked until CI runs. See
+  [platforms.md](platforms.md).)
 - With bilinear, cubic or lanczos for the lower zooms, GDAL writes extra,
   nearly empty tiles one tile beyond the data: 600 tiles against 566 in a
   trial block. With `average` it does not.
@@ -1013,10 +1075,18 @@ datum handling.
 ## Not compared yet
 
 - Other resampling methods, at zoom 12 or below it.
-- Whether the snapshot is the same on every platform (M13). It is on the
-  two tried so far. On 2026-12-05 `vigeo tile`, built for Linux on Arm,
-  wrote the same tiles as the Mac for three charts, the Washington
-  sectional among them. viGeo's positions are not the same bits on every
-  platform. This stays to be compared in M13.
+- Whether the snapshot is the same on every platform (M13). On 2026-12-05
+  `vigeo tile`, built for Linux on Arm, wrote the same tiles as the Mac for
+  three charts, the Washington sectional among them. M13 compared more on
+  2026-12-18, and [platforms.md](platforms.md) has it. The 56 charts of the
+  published set, tiled again, are the same bytes as the published files on
+  the Mac and on Linux on Arm. The Washington sectional made in wasm, by Bun
+  1.4.4, in Chrome 159, Safari 27.3 and Firefox 140 and in Safari in Xcode's
+  iOS simulator, has the same SHA-256 as the file that the Mac made, which
+  the snapshot test passes. viGeo's positions are the same bits on the Mac,
+  on Linux on Arm and in wasm. Not compared yet: the snapshot test itself on
+  the files made on Linux on Arm and in wasm, which the `pi` and `browser`
+  jobs of CI run, and viGeo's positions on x86-64. CI has not run those
+  jobs.
 - Washington's `positions` line on CI's Linux machine, which is not
   accounted for. See "GDAL's two builds, and viGeo on two platforms".

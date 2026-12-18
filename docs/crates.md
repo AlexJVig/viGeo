@@ -30,6 +30,12 @@ Not checked: builds for wasm32, iOS and Android; chart types other than a
 sectional; agreement with PROJ and GDAL themselves, which are not installed on
 this machine.
 
+(Added on 2026-12-18, in M13. The builds for wasm32 were checked on the Mac
+since then: the library crates build for `wasm32-unknown-unknown`, and the
+program builds for `wasm32-wasip1` and runs in a browser and in Bun.
+[platforms.md](platforms.md) tells it. The builds for iOS and Android are in
+CI jobs that have not run, so they are not checked until CI runs.)
+
 ## The sample chart
 
 The Washington sectional, edition 99, dated 10/29/2026, file
@@ -217,3 +223,26 @@ agreement with PROJ itself, which is M2's test.
 `proj4rs` is accurate and maintained. It is the fallback if M2 runs into
 trouble, and it could be a second reference in tests beside PROJ. That would
 be a dev-dependency, to be decided in the M2 plan.
+
+### Decided in M13: our own math functions
+
+Point 3 above said that the math functions were a risk for M13, and that it
+was not tested. It was measured in M13, on 2026-12-16 and 2026-12-17: with
+the standard library's functions, 16.9 percent of a sample of positions had
+other last bits on Linux than on macOS, and the largest difference was
+1.346e-10 of a chart pixel. [platforms.md](platforms.md) has the numbers.
+
+The owner accepted on 2026-12-17 that the math functions are `crates/proj`'s
+own. He first accepted the `libm` crate, version 0.2.16, as a dependency.
+Then he found it big for what viGeo needs, 146 files and 19,676 lines for
+twelve functions, and on the same day said "Yes, use the copy". The parts
+that the twelve functions need are copied into `crates/proj/src/math/`, with
+the origin header and the notice of each file, and
+`THIRD-PARTY-NOTICES.md` has the `libm` entry. viGeo has no new dependency,
+in the program or in the tests. The crate's results are held in a table in
+the tests, and the copy was compared with the crate once, in scratch, on at
+least 20 million inputs for each of 15 functions, with no result of other
+bits. The copy reads its tables with bounds checks, where the crate has
+`unsafe` code, and it leaves out the part for angles of about 1.6 million
+radians and more.
+

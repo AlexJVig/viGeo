@@ -992,9 +992,14 @@ What it showed, in short:
 - GDAL's reference positions differ between its two builds in their last
   digits. The largest difference seen is 1.0e-10 of a chart pixel.
 - viGeo's own positions have other last bits on Linux than on macOS. The
-  largest difference seen is 6.9e-11 of a chart pixel.
+  largest difference seen is 6.9e-11 of a chart pixel. (Since 2026-12-18,
+  M13: a wider measurement found 1.346e-10, and since M13 viGeo's positions
+  are the same bits on macOS, on Linux on Arm and in wasm. x86-64 is not
+  checked until CI runs.)
 - viGeo's tiles are the same bytes on macOS and on Linux for three charts,
-  the Kansas City tie included.
+  the Kansas City tie included. (Since 2026-12-18, M13: all 56 charts of the
+  published set, tiled again with M13's code, are the same bytes as the
+  published files, on the Mac and on Linux on Arm.)
 - One line is not accounted for: Washington's `positions` line on GitHub,
   2.074e-10 at -8640000 4260000. None of the four combinations tried on the
   Mac gives it.
@@ -1818,9 +1823,11 @@ machines, under "GDAL's two builds, and viGeo on two platforms".
   `positions` line on GitHub is not accounted for: GDAL's x86-64 build on a
   real x86-64 processor may print another last digit than it does emulated,
   or viGeo's positions may have other bits on x86-64 Linux. A run on
-  GitHub's own machines would tell the two apart. Not looked at: the other
-  52 charts with GDAL's x86-64 build, and a real x86-64 machine other than
-  GitHub's.
+  GitHub's own machines would tell the two apart. (Since 2026-12-18, M13:
+  the test `same_bits.rs` runs on GitHub's x86-64 machine, in the `check`
+  job. It will say whether viGeo's positions have other bits there. It has
+  not run yet.) Not looked at: the other 52 charts with GDAL's x86-64 build,
+  and a real x86-64 machine other than GitHub's.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
