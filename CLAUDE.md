@@ -337,7 +337,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   to see why the comparison's numbers differ between the Mac and GitHub
   (`docs/comparison.md`). Ask again before any other download.
 - Other platforms (M13), planned with the owner and accepted by him on
-  2026-12-17. Nothing of it is built, and it starts when M12 is closed. The
+  2026-12-17. It was built on 2026-12-18, the day M12 was closed, and
+  `docs/platforms.md` has what was built and what was compared. The
   Raspberry Pi is the 64-bit system, built and tested on GitHub's Arm Linux
   machine. The browser gets the program as it is, built for
   `wasm32-wasip1`, with a small JavaScript host of our own for its files
@@ -357,7 +358,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   charts kept their published bytes on the Mac, and the Washington
   sectional took a quarter less time on one thread. A test is to hold the
   checksum of the bits of a fixed grid of positions, so that every platform
-  must give the same ones.
+  must give the same ones. As built on 2026-12-18: all fifty-six charts of
+  the published set kept their bytes, on the Mac and on Linux on Arm, and
+  the test is `crates/proj/tests/same_bits.rs`.
 - Where those math functions come from, decided by the owner on 2026-12-17
   ("Yes, use the copy"). He had first accepted the `libm` crate, 0.2.16, as
   a dependency, and then found it big for what viGeo needs: 146 files and
@@ -371,8 +374,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   `unsafe` code. It leaves out the part for angles past about 1.6 million
   radians and gives not-a-number there: the projections refuse a longitude
   beyond 10 radians first. `sqrt` and `abs` stay the standard library's,
-  as both are exact everywhere. The copy is to be proved once against the
-  crate, bit for bit, in scratch. Nothing of it is built yet.
+  as both are exact everywhere. The copy was proved once against the
+  crate, bit for bit, in scratch, on 2026-12-18: fifteen functions, with
+  twenty million inputs or more for each.
 - Two downloads to the Mac, allowed by the owner on 2026-12-17 for M13:
   Rust's standard library for `wasm32-wasip1` and for
   `wasm32-unknown-unknown`. Ask again before any other download. With
@@ -384,7 +388,18 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   since 2026-12-16. He named no Raspberry Pi and no Android phone. The
   command line there points to the Command Line Tools, so a command must
   name Xcode's folder, and that setting stays as it is. Still open: a
-  public page on https for the iPhone, which needs a go of its own.
+  public page on https for the iPhone, which needs a go of its own. On
+  2026-12-18 the page ran in Safari in a simulator, from the Mac's
+  localhost. No phone is timed yet.
+- M13 as built, on 2026-12-18. These are Claude's choices, and the owner
+  has not reviewed them yet. The Mac has no Node: Bun, which is there,
+  runs `browser/run.mjs` in its place, and Node runs it in CI. The host
+  has three calls more than the program's 18, so that cargo's tests of
+  `crates/proj` run as wasm. `browser/package.json` only marks the folder's
+  files as modules. The page keeps the tile file in the browser's storage
+  for the page, has a button that removes it, and offers a file that an
+  earlier visit left. The program for Android is linked for API level 21.
+  In wasm the program has one thread, and `--threads` above 1 fails there.
 
 ## Commands
 
@@ -400,6 +415,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/cycle-chart.sh <chart>    # fetch one, tile it, compare it
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
     scripts/cycle-publish.sh <tag>    # in the workflow: fills the draft
+    scripts/browser.sh         # the program for the browser, into browser/
+    scripts/browser.sh tile <chart> <output>    # the same, then run in Node
     cargo test --release --workspace -- --include-ignored    # real chart too
 
 The last one needs the tiles that `scripts/compare.sh` leaves in
