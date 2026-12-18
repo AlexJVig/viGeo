@@ -691,9 +691,10 @@ is compared as before. `scripts/fetch-sample.sh` fetches the FAA's zip file
 for it, which is the one download of this work: 14,748,699 bytes, with the
 SHA-256 `85a1e27dda4982aac37d5072c180f5503252616058854069f0d962d5b87c85b1`,
 the same as was recorded on 2026-12-02. The unpacked files are those in
-`testdata/current/`, byte for byte. A copy of the zip file on GitHub,
-`sample-chart-western-aleutian-islands-99`, does not exist yet, and its
-upload waits for the owner.
+`testdata/current/`, byte for byte. A copy of the zip file is kept on
+GitHub, unaltered, as the release file
+`sample-chart-western-aleutian-islands-99`, uploaded with the owner's go
+on 2026-12-18.
 
 `scripts/gdal-positions.sh` has East in its list of charts now, and gives
 the saved reference positions byte for byte: 697 positions, 41 columns by
@@ -992,6 +993,8 @@ datum handling.
   platform. This stays to be compared in M13.
 - The two Western Aleutian Islands charts on GitHub's CI, and with GDAL's
   x86-64 build. They were compared on the Mac, with the Arm build, and
-  nothing of them is pushed.
+  the charts are not pushed yet. The code for them passed CI on 2026-12-18,
+  run 50218458042, with the six other charts of the sample set and the
+  pair.
 - Washington's `positions` line on CI's Linux machine, which is not
   accounted for. See "GDAL's two builds, and viGeo on two platforms".

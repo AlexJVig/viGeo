@@ -1650,11 +1650,9 @@ shortest was 8.8 hours.
   180 was not tried either.
 - **East in the sample set, on GitHub.** East's comparison job is in
   `.github/workflows/ci.yml`, and it has not run on GitHub. The copy of the
-  Western Aleutian Islands zip file there, as the release file
-  `sample-chart-western-aleutian-islands-99`, does not exist yet: its upload
-  waits for the owner. Until then the second address that
-  `scripts/fetch-sample.sh` tries for East finds nothing, and East depends
-  on the FAA's file.
+  Western Aleutian Islands zip file there, the release file
+  `sample-chart-western-aleutian-islands-99`, was uploaded with the owner's
+  go on 2026-12-18 and has not been fetched by CI.
 - **A run that the schedule starts and that publishes fifty-four charts.**
   The set of fifty-four was published by a run started by hand. A run on
   the schedule has published sets of thirty and of forty-one charts, for

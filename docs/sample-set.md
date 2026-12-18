@@ -16,14 +16,13 @@ tiled, cropped and compared with GDAL on every change.
 | Western Aleutian Islands East sectional | the one chart across the 180° meridian | `Western Aleutian Islands East SEC.tif` |
 
 All are of the edition dated 10/29/2026. `scripts/fetch-sample.sh` fetches
-them from the FAA, each pinned by its checksum. The FAA's zip for each but
-the last is also kept, unaltered, as a
+them from the FAA, each pinned by its checksum. The FAA's zip for each is
+also kept, unaltered, as a
 [release file](https://github.com/AlexJVig/viGeo/releases) on this repo,
-and the script falls back to that copy. The seventh has no such copy yet:
-the FAA's file, 14,748,699 bytes, is to be kept as the release file
-`sample-chart-western-aleutian-islands-99`, and that upload waits for the
-owner. Its zip holds a second chart, the West half of the sheet, which is
-unpacked beside East and is not in the sample set.
+and the script falls back to that copy. The seventh's, 14,748,699 bytes,
+is the release file `sample-chart-western-aleutian-islands-99`, since
+2026-12-18. Its zip holds a second chart, the West half of the sheet, which
+is unpacked beside East and is not in the sample set.
 
 ## Results
 

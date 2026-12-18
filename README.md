@@ -219,12 +219,10 @@ belong to that one edition, so the script fetches exactly that one. The FAA
 replaces the chart every 56 days. On 2026-11-28 it still served the edition
 before the current one but not the one before that, so it may stop serving
 edition 99 when edition 101 comes out, about 02/18/2027. The FAA's file for
-every chart of the sample set but the Western Aleutian Islands one is
-therefore also kept, unaltered, as a
+every chart of the sample set is therefore also kept, unaltered, as a
 [release file](https://github.com/AlexJVig/viGeo/releases) on this repo,
-and the script falls back to that copy. The copy of the Western Aleutian
-Islands file is not there yet: it waits for the owner. The FAA has said
-that its digital products are in the public domain.
+and the script falls back to that copy. The FAA has said that its digital
+products are in the public domain.
 
 ## Speed and memory
 
@@ -277,9 +275,10 @@ covers the charts that have a crop boundary: fifty-six in the list, of
 which fifty-four are on GitHub. Those have been there since 2026-12-15,
 when the thirteen Alaska sectionals of the fifth group came in. The other
 two, the Western Aleutian Islands West and East charts, were accepted by
-the owner on 2026-12-16 and are not pushed yet. It is set to run four times a day, and GitHub has started
-one or two a day since 2026-12-06. It publishes when the FAA has a new
-edition in effect or a chart is new in the list. The first set, published
+the owner on 2026-12-16 and are not pushed yet. It is set to run four
+times a day, and GitHub has started one or two a day since 2026-12-06. It
+publishes when the FAA has a new edition in effect or a chart is new in
+the list. The first set, published
 by hand, is the release
 [`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
 with the six charts there were then. The first run on the schedule that

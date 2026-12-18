@@ -54,12 +54,13 @@ The sixth is the last sectional: the Western Aleutian Islands sectional,
 which is two charts, West and East, in one zip file. East lies across the
 180° meridian, and the program did not take such a chart before. Both were
 measured on the files of edition 99 on 2026-12-16, and the code that lets
-the program tile, compare and describe East is in six commits on this Mac.
-The owner accepted the two boundaries on 2026-12-16. Nothing of this is
-pushed, so GitHub still has fifty-four charts. East also joined the sample
-set, by the owner's decision of 2026-12-16, with every check of its own,
-and the scripts of the cycle ran for both charts on this Mac, in a set of
-fifty-six.
+the program tile, compare and describe East is in six commits. Five of
+them, the code and GDAL's scripts, were pushed on 2026-12-18 with the
+owner's go. The owner accepted the two boundaries on 2026-12-16. They are
+not pushed yet, so GitHub still has fifty-four charts. East also joined
+the sample set, by the owner's decision of 2026-12-16, with every check of
+its own, and the scripts of the cycle ran for both charts on this Mac, in
+a set of fifty-six.
 
 Added
 
@@ -280,10 +281,10 @@ Added
   only chart that crosses the 180° meridian, so CI is to run it.
   `scripts/fetch-sample.sh` has a line for it: the folder, the file, the
   edition, the file's SHA-256, the FAA's address and the address of a copy
-  on GitHub, `sample-chart-western-aleutian-islands-99`, which does not
-  exist yet. The zip file holds West as well, and the script unpacks it
-  beside East. `scripts/compare.sh`, `scripts/gdal-positions.sh` and the
-  list in `crates/cli/tests/common/mod.rs` have East, `.github/workflows/ci.yml`
+  on GitHub, `sample-chart-western-aleutian-islands-99`. The zip file
+  holds West as well, and the script unpacks it beside East.
+  `scripts/compare.sh`, `scripts/gdal-positions.sh` and the list in
+  `crates/cli/tests/common/mod.rs` have East, `.github/workflows/ci.yml`
   has a comparison job for it, and `crates/cli/tests/reference/` has its
   three files for edition 99: GDAL's report, the reference positions and the
   snapshot. `docs/sample-set/western-aleutian-islands-east.png` is its
@@ -292,8 +293,10 @@ Added
   the FAA's zip file, 14,748,699 bytes, with the SHA-256
   `85a1e27dda4982aac37d5072c180f5503252616058854069f0d962d5b87c85b1`, the
   same as was recorded on 2026-12-02. The unpacked files are those in
-  `testdata/current/`, byte for byte. The copy of the zip file on GitHub
-  waits for the owner's go, and is not uploaded.
+  `testdata/current/`, byte for byte. With the owner's go the zip file
+  was uploaded, unaltered, as that copy on GitHub on 2026-12-18 at 03:48
+  UTC. GitHub gives it the same SHA-256, and so does the file fetched
+  back from there.
 
 Changed
 
@@ -376,6 +379,12 @@ Changed
 
 Verified
 
+- The code for a chart that crosses the 180° meridian on GitHub's CI. The
+  five commits of the code and of GDAL's scripts were pushed on 2026-12-18,
+  with the owner's go, and CI run 50218458042 passed all eight jobs, from
+  03:36 to 03:46 UTC: fmt, clippy, the tests, and the comparisons of the
+  six charts of the sample set then and of the pair, with their snapshots
+  unchanged. The cycle still had fifty-four charts, and published nothing.
 - The Washington sample passes with its places read from the file, 17 gone
   and 11 kept, and its snapshot unchanged. The Point Barrow sectional of
   the edition in effect passes through the changed scripts.
@@ -891,11 +900,7 @@ Not checked
   chart job takes on GitHub's machines is not known. Both were compared
   with GDAL's Arm build only.
 - East in CI. Its comparison job is in `.github/workflows/ci.yml` and has
-  not run on GitHub, as nothing is pushed.
-- The copy of the Western Aleutian Islands zip file on GitHub, as the
-  release file `sample-chart-western-aleutian-islands-99`. It does not
-  exist, and its upload waits for the owner. Until then the second address
-  that `scripts/fetch-sample.sh` tries for East finds nothing.
+  not run on GitHub, as it is not pushed yet.
 - How a map viewer shows a tile file whose box is -180 to 180, as East's is.
 - The comparison with GDAL, with the new scripts, for 52 of the first
   fifty-four charts. The boxes and the grids were held against the old ones

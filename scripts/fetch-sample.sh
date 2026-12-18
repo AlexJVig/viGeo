@@ -25,9 +25,8 @@
 # the current one, but not the one before that. If that holds, the FAA stops
 # serving this edition about 02/18/2027. So the FAA's file is also kept,
 # unaltered, as a release file on viGeo's GitHub repo, and that copy is
-# tried second. Every chart of the sample set but the Western Aleutian
-# Islands one has such a copy. The FAA has said that its digital products are
-# in the public domain.
+# tried second. Every chart of the sample set has such a copy. The FAA has
+# said that its digital products are in the public domain.
 #
 # Usage: scripts/fetch-sample.sh [<chart>...]
 #        With no name, all seven are fetched.
