@@ -74,3 +74,160 @@ jobs:
       - name: The other tests on the real chart
         if: matrix.chart == 'washington'
         run: cargo test --release --workspace --locked -- --include-ignored
+
+  # The program built for the browser (Rust's target wasm32-wasip1) and run
+  # in Node, with our own host for its files and its clock: browser/host.js.
+  # The browser's page uses the same host. So this proves the program and
+  # the host. It does not prove the page: Node is not a browser.
+  browser:
+    name: Browser build, run in Node
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      - name: Add Rust's two targets for wasm
+        run: rustup target add wasm32-wasip1 wasm32-unknown-unknown
+
+      # Others can use the library crates in wasm programs of their own, and
+      # such programs are often built for wasm32-unknown-unknown. That target has
+      # no files and no clock, which the program needs, so only the crates
+      # are built for it, and nothing runs. The program is not one of them.
+      - name: Build the library crates for wasm32-unknown-unknown
+        run: cargo build --locked --workspace --exclude vigeo --target wasm32-unknown-unknown
+
+      # The program becomes one wasm file, browser/vigeo.wasm.
+      - name: Build the program for the browser
+        run: scripts/browser.sh
+
+      # browser/run.mjs needs Node 22 or later. The image's Node is used, and
+      # this line puts its version in the log.
+      - name: Node's version
+        run: node --version
+
+      # Cargo runs each test program through our host, with run.mjs as the
+      # runner. The path is absolute because cargo runs a test from its
+      # crate's folder. This proves that the projection math gives the same
+      # bits in wasm as on every other platform (tests/same_bits.rs), and
+      # that it still agrees with PROJ there (tests/against_proj.rs).
+      - name: Test the projection math in wasm
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: node ${{ github.workspace }}/browser/run.mjs
+        run: cargo test --locked -p vigeo-proj --target wasm32-wasip1
+
+      # The same cache and the same key as the comparison job has for the
+      # Washington sectional, so that one download serves both.
+      - name: Keep the sample chart between runs
+        uses: actions/cache@v6
+        with:
+          path: testdata
+          key: sample-chart-washington-${{ hashFiles('scripts/fetch-sample.sh') }}
+
+      - name: Fetch the Washington sectional
+        run: scripts/fetch-sample.sh washington
+
+      # The wasm program sees the folder that Node runs in as its root, and
+      # does not make folders. So this runs from the repo's root, and the
+      # folder for the tiles is made first. The file goes where the snapshot
+      # test looks for viGeo's tiles.
+      - name: Tile the Washington sectional in Node
+        run: |
+          mkdir -p out/compare/washington
+          node browser/run.mjs tile "testdata/Washington/Washington SEC.tif" out/compare/washington/vigeo.pmtiles
+          sha256sum out/compare/washington/vigeo.pmtiles
+
+      # Only this test of the file runs: the others need GDAL's tiles. It
+      # holds each tile, and the whole file, against the snapshot that was
+      # made on the Mac. So the tiles that wasm makes must be the same bytes.
+      - name: Hold the tiles against the snapshot
+        run: cargo test --release --locked -p vigeo --test against_gdal the_same_tiles_as_the_snapshot -- --include-ignored --exact
+
+  # The program on 64-bit Arm Linux, built and run there. GitHub's Arm
+  # machine has the same kind of processor and system as a Raspberry Pi with
+  # a 64-bit system, so the same program runs on both. It is not a Pi: it has
+  # 4 cores and 16 GB of memory, so its time and its memory are its own.
+  pi:
+    name: 64-bit Arm Linux, as on a Raspberry Pi
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      # All the tests, which include the projection math against PROJ and
+      # the fixed grid of bits (crates/proj/tests/same_bits.rs).
+      - name: Tests
+        run: cargo test --workspace --locked
+
+      - name: Keep the sample chart between runs
+        uses: actions/cache@v6
+        with:
+          path: testdata
+          key: sample-chart-washington-${{ hashFiles('scripts/fetch-sample.sh') }}
+
+      - name: Fetch the Washington sectional
+        run: scripts/fetch-sample.sh washington
+
+      - name: Build the program
+        run: cargo build --release --locked -p vigeo
+
+      # The program's own settings, with no flags. Its last line has the
+      # time, the number of threads and the peak memory: those are the
+      # Arm machine's numbers, so the output stays in the log.
+      - name: Tile the Washington sectional
+        run: |
+          mkdir -p out/compare/washington
+          target/release/vigeo tile "testdata/Washington/Washington SEC.tif" out/compare/washington/vigeo.pmtiles
+
+      - name: Hold the tiles against the snapshot
+        run: cargo test --release --locked -p vigeo --test against_gdal the_same_tiles_as_the_snapshot -- --include-ignored --exact
+
+  # The whole program, built for 64-bit Android. This proves that it
+  # compiles and links with the NDK that the image has. Nothing runs: there
+  # is no device or emulator here, and no app.
+  android:
+    name: Android build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      - name: Add Rust's target for Android
+        run: rustup target add aarch64-linux-android
+
+      # The linker is the NDK's own clang, in the wrapper for API level 21,
+      # which is the lowest level that the NDK has. The variable is set in
+      # this shell, since "env:" would not expand ANDROID_NDK_HOME.
+      - name: Build the program
+        run: |
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang"
+          cargo build --release --locked -p vigeo --target aarch64-linux-android
+
+      - name: What was built
+        run: file target/aarch64-linux-android/release/vigeo
+
+  # The whole program, built for iOS. This proves that it compiles and links
+  # with Xcode's iOS SDK. Nothing runs, and nobody would run this program on
+  # iOS: an app would use the library crates.
+  ios:
+    name: iOS build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      - name: Add Rust's target for iOS
+        run: rustup target add aarch64-apple-ios
+
+      - name: Build the program
+        run: cargo build --release --locked -p vigeo --target aarch64-apple-ios
+
+      - name: What was built
+        run: file target/aarch64-apple-ios/release/vigeo
