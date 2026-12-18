@@ -358,9 +358,16 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   of positions, so that every platform must give the same ones.
 - Two downloads to the Mac, allowed by the owner on 2026-12-17 for M13:
   Rust's standard library for `wasm32-wasip1` and for
-  `wasm32-unknown-unknown`. Ask again before any other download. Still
-  open for M13: which devices the owner has for the timings, and a public
-  page on https for an iPhone, which needs a go of its own.
+  `wasm32-unknown-unknown`. Ask again before any other download. With
+  them the program was built for `wasm32-wasip1`, and the library crates
+  for `wasm32-unknown-unknown`, as they are, into a scratch folder. The
+  program asks its host for 18 calls. Nothing was run.
+- The devices for M13's timings, named by the owner on 2026-12-17: an
+  iPhone 13 Pro Max, and the simulators of Xcode 27.3, which is on the Mac
+  since 2026-12-16. He named no Raspberry Pi and no Android phone. The
+  command line there points to the Command Line Tools, so a command must
+  name Xcode's folder, and that setting stays as it is. Still open: a
+  public page on https for the iPhone, which needs a go of its own.
 
 ## Commands
 
