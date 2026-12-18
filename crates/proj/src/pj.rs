@@ -112,6 +112,7 @@
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 use crate::Error;
+use crate::math;
 
 /// PROJ's `PJ_EPS_LAT`.
 const PJ_EPS_LAT: f64 = 1e-12;
@@ -177,11 +178,11 @@ pub(crate) fn adjlon(mut longitude: f64) -> f64 {
 /// The function ts(phi) of Snyder (1987), equation 7-10: exp(-psi), where psi
 /// is the isometric latitude.
 pub(crate) fn pj_tsfn(phi: f64, sinphi: f64, e: f64) -> f64 {
-    let cosphi = phi.cos();
+    let cosphi = math::cos(phi);
     // exp(-asinh(tan(phi))) = 1 / (tan(phi) + sec(phi))
     //                       = cos(phi) / (1 + sin(phi)), good for phi > 0
     //                       = (1 - sin(phi)) / cos(phi), good for phi < 0
-    (e * (e * sinphi).atanh()).exp()
+    math::exp(e * math::atanh(e * sinphi))
         * if sinphi > 0.0 {
             cosphi / (1.0 + sinphi)
         } else {
@@ -208,7 +209,7 @@ pub(crate) fn pj_sinhpsi2tanphi(taup: f64, e: f64) -> Option<f64> {
     let stol = tol * taup.abs().max(1.0);
     // The initial guess. 70 corresponds to chi = 89.18 degrees.
     let mut tau = if taup.abs() > 70.0 {
-        taup * (e * e.atanh()).exp()
+        taup * math::exp(e * math::atanh(e))
     } else {
         taup / e2m
     };
@@ -219,7 +220,7 @@ pub(crate) fn pj_sinhpsi2tanphi(taup: f64, e: f64) -> Option<f64> {
     let mut i = NUMIT;
     while i > 0 {
         let tau1 = (1.0 + tau * tau).sqrt();
-        let sig = (e * (e * tau / tau1).atanh()).sinh();
+        let sig = math::sinh(e * math::atanh(e * tau / tau1));
         let taupa = (1.0 + sig * sig).sqrt() * tau - sig * tau1;
         let dtau = (taup - taupa) * (1.0 + e2m * (tau * tau))
             / (e2m * tau1 * (1.0 + taupa * taupa).sqrt());
@@ -238,7 +239,7 @@ pub(crate) fn pj_sinhpsi2tanphi(taup: f64, e: f64) -> Option<f64> {
 
 /// The latitude for a given ts, the inverse of `pj_tsfn`.
 pub(crate) fn pj_phi2(ts0: f64, e: f64) -> Option<f64> {
-    pj_sinhpsi2tanphi((1.0 / ts0 - ts0) / 2.0, e).map(f64::atan)
+    pj_sinhpsi2tanphi((1.0 / ts0 - ts0) / 2.0, e).map(math::atan)
 }
 
 /// What PROJ does to a geographic position before a projection's forward
@@ -311,7 +312,7 @@ mod tests {
         let e = Shape::new(6378137.0, 298.257222101).unwrap().e;
         for degrees in [-89.0f64, -45.0, -1.0, 0.0, 0.5, 38.5, 72.0, 89.9] {
             let phi = degrees.to_radians();
-            let back = pj_phi2(pj_tsfn(phi, phi.sin(), e), e).unwrap();
+            let back = pj_phi2(pj_tsfn(phi, math::sin(phi), e), e).unwrap();
             assert!(
                 (back - phi).abs() < 1e-14,
                 "{degrees}: {back} against {phi}"

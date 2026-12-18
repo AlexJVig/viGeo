@@ -44,6 +44,7 @@
 
 use vigeo_core::Projection;
 
+use crate::math;
 use crate::pj::{Shape, fwd_finalize, fwd_prepare, inv_finalize, inv_prepare};
 
 /// The semi-major axis of WGS 84, in metres.
@@ -75,14 +76,14 @@ impl WebMercator {
     fn forward_point(&self, longitude: f64, latitude: f64) -> Option<[f64; 2]> {
         let (lam, phi) = fwd_prepare(longitude, latitude, 0.0)?;
         let x = self.k0 * lam;
-        let y = self.k0 * phi.tan().asinh();
+        let y = self.k0 * math::asinh(math::tan(phi));
         Some(fwd_finalize(x, y, &self.shape, 0.0, 0.0))
     }
 
     /// PROJ's `merc_s_inverse`, between PROJ's inverse steps.
     fn inverse_point(&self, x: f64, y: f64) -> [f64; 2] {
         let (x, y) = inv_prepare(x, y, &self.shape, 0.0, 0.0);
-        let phi = (y / self.k0).sinh().atan();
+        let phi = math::atan(math::sinh(y / self.k0));
         let lam = x / self.k0;
         inv_finalize(lam, phi, 0.0)
     }

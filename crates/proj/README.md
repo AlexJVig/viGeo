@@ -7,7 +7,9 @@ standard parallels, on an ellipsoid or a sphere, and Web Mercator as
 EPSG:3857 defines it. Both are ported from PROJ 9.8.1 and tested against
 PROJ's own results, within a micrometre on 3014 positions.
 
-There is no datum handling. No dependency besides `vigeo-core`.
+There is no datum handling. No dependency besides `vigeo-core`. The math
+functions are the crate's own code, copied from the `libm` crate (0.2.16), so
+the results are the same bits on every platform.
 
 ## Status
 

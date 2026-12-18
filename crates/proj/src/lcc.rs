@@ -47,6 +47,7 @@ use std::f64::consts::{FRAC_PI_2, FRAC_PI_4};
 use vigeo_core::{Ellipsoid, Projection};
 
 use crate::Error;
+use crate::math;
 use crate::pj::{
     Shape, fwd_finalize, fwd_prepare, inv_finalize, inv_prepare, pj_msfn, pj_phi2, pj_tsfn,
 };
@@ -93,13 +94,13 @@ impl LambertConformalConic {
         if (phi1 + phi2).abs() < EPS10 {
             return invalid("the two standard parallels must not be opposite latitudes");
         }
-        let mut sinphi = phi1.sin();
+        let mut sinphi = math::sin(phi1);
         let mut n = sinphi;
-        let cosphi = phi1.cos();
+        let cosphi = math::cos(phi1);
         if cosphi.abs() < EPS10 || phi1.abs() >= FRAC_PI_2 {
             return invalid("the first standard parallel must be between -90 and 90 degrees");
         }
-        if phi2.cos().abs() < EPS10 || phi2.abs() >= FRAC_PI_2 {
+        if math::cos(phi2).abs() < EPS10 || phi2.abs() >= FRAC_PI_2 {
             return invalid("the second standard parallel must be between -90 and 90 degrees");
         }
 
@@ -109,40 +110,42 @@ impl LambertConformalConic {
             let ml1 = pj_tsfn(phi1, sinphi, shape.e);
             if secant {
                 // Secant cone.
-                sinphi = phi2.sin();
-                n = (m1 / pj_msfn(sinphi, phi2.cos(), shape.es)).ln();
+                sinphi = math::sin(phi2);
+                n = math::log(m1 / pj_msfn(sinphi, math::cos(phi2), shape.es));
                 if n == 0.0 {
                     return invalid("the eccentricity is too close to one");
                 }
                 let ml2 = pj_tsfn(phi2, sinphi, shape.e);
-                let denom = (ml1 / ml2).ln();
+                let denom = math::log(ml1 / ml2);
                 if denom == 0.0 {
                     return invalid("the eccentricity is too close to one");
                 }
                 n /= denom;
             }
-            let c = m1 * ml1.powf(-n) / n;
+            let c = m1 * math::pow(ml1, -n) / n;
             let rho0 = c * if (phi0.abs() - FRAC_PI_2).abs() < EPS10 {
                 0.0
             } else {
-                pj_tsfn(phi0, phi0.sin(), shape.e).powf(n)
+                math::pow(pj_tsfn(phi0, math::sin(phi0), shape.e), n)
             };
             (rho0, c)
         } else {
             if secant {
-                n = (cosphi / phi2.cos()).ln()
-                    / ((FRAC_PI_4 + 0.5 * phi2).tan() / (FRAC_PI_4 + 0.5 * phi1).tan()).ln();
+                n = math::log(cosphi / math::cos(phi2))
+                    / math::log(
+                        math::tan(FRAC_PI_4 + 0.5 * phi2) / math::tan(FRAC_PI_4 + 0.5 * phi1),
+                    );
             }
             if n == 0.0 {
                 // The likely reason is that the parallels are too close to
                 // the equator.
                 return invalid("the two standard parallels must not be opposite latitudes");
             }
-            let c = cosphi * (FRAC_PI_4 + 0.5 * phi1).tan().powf(n) / n;
+            let c = cosphi * math::pow(math::tan(FRAC_PI_4 + 0.5 * phi1), n) / n;
             let rho0 = if (phi0.abs() - FRAC_PI_2).abs() < EPS10 {
                 0.0
             } else {
-                c * (FRAC_PI_4 + 0.5 * phi0).tan().powf(-n)
+                c * math::pow(math::tan(FRAC_PI_4 + 0.5 * phi0), -n)
             };
             (rho0, c)
         };
@@ -172,14 +175,14 @@ impl LambertConformalConic {
         } else {
             self.c
                 * if self.shape.es != 0.0 {
-                    pj_tsfn(phi, phi.sin(), self.shape.e).powf(self.n)
+                    math::pow(pj_tsfn(phi, math::sin(phi), self.shape.e), self.n)
                 } else {
-                    (FRAC_PI_4 + 0.5 * phi).tan().powf(-self.n)
+                    math::pow(math::tan(FRAC_PI_4 + 0.5 * phi), -self.n)
                 }
         };
         let lam = lam * self.n;
-        let x = self.k0 * (rho * lam.sin());
-        let y = self.k0 * (self.rho0 - rho * lam.cos());
+        let x = self.k0 * (rho * math::sin(lam));
+        let y = self.k0 * (self.rho0 - rho * math::cos(lam));
 
         Some(fwd_finalize(x, y, &self.shape, self.x0, self.y0))
     }
@@ -191,7 +194,7 @@ impl LambertConformalConic {
         x /= self.k0;
         y /= self.k0;
         y = self.rho0 - y;
-        let mut rho = x.hypot(y);
+        let mut rho = math::hypot(x, y);
         let (lam, phi) = if rho != 0.0 {
             if self.n < 0.0 {
                 rho = -rho;
@@ -199,11 +202,11 @@ impl LambertConformalConic {
                 y = -y;
             }
             let phi = if self.shape.es != 0.0 {
-                pj_phi2((rho / self.c).powf(1.0 / self.n), self.shape.e)?
+                pj_phi2(math::pow(rho / self.c, 1.0 / self.n), self.shape.e)?
             } else {
-                2.0 * (self.c / rho).powf(1.0 / self.n).atan() - FRAC_PI_2
+                2.0 * math::atan(math::pow(self.c / rho, 1.0 / self.n)) - FRAC_PI_2
             };
-            (x.atan2(y) / self.n, phi)
+            (math::atan2(x, y) / self.n, phi)
         } else {
             (0.0, if self.n > 0.0 { FRAC_PI_2 } else { -FRAC_PI_2 })
         };

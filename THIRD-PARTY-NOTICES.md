@@ -1,7 +1,8 @@
 # Third-party notices
 
-viGeo is ported in part from GDAL and PROJ. This file lists every project
-that code was ported from, with that project's full license text.
+viGeo is ported in part from GDAL and PROJ, and its math functions are copied
+from the `libm` crate. This file lists every project that code was ported
+from, with that project's full license text.
 
 Each ported file in this repo starts with an origin header: the project, its
 version, the path of the original file, and the original file's copyright
@@ -233,4 +234,187 @@ Copyright information can be found in source files.
  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  DEALINGS IN THE SOFTWARE.
+```
+
+## libm 0.2.16
+
+Source: the `libm` crate, version 0.2.16, from crates.io. Its repository is
+<https://github.com/rust-lang/compiler-builtins>. The SHA-256 of the crate
+file is `b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981`.
+
+Files ported from, with the copyright lines of each:
+
+- `src/math/sin.rs`, ported in `crates/proj/src/math/sin.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunPro, a Sun Microsystems, Inc. business.
+- `src/math/cos.rs`, ported in `crates/proj/src/math/cos.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunPro, a Sun Microsystems, Inc. business.
+- `src/math/tan.rs`, ported in `crates/proj/src/math/tan.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunPro, a Sun Microsystems, Inc. business.
+- `src/math/k_sin.rs`, ported in `crates/proj/src/math/k_sin.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunSoft, a Sun Microsystems, Inc. business.
+- `src/math/k_cos.rs`, ported in `crates/proj/src/math/k_cos.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunSoft, a Sun Microsystems, Inc. business.
+- `src/math/k_tan.rs`, ported in `crates/proj/src/math/k_tan.rs`
+  - Copyright 2004 Sun Microsystems, Inc.  All Rights Reserved.
+- `src/math/rem_pio2.rs`, ported in `crates/proj/src/math/rem_pio2.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunPro, a Sun Microsystems, Inc. business.
+  - Optimized by Bruce D. Evans.
+- `src/math/atan.rs`, ported in `crates/proj/src/math/atan.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunPro, a Sun Microsystems, Inc. business.
+- `src/math/atan2.rs`, ported in `crates/proj/src/math/atan2.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunSoft, a Sun Microsystems, Inc. business.
+- `src/math/expm1.rs`, ported in `crates/proj/src/math/expm1.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunPro, a Sun Microsystems, Inc. business.
+- `src/math/exp.rs`, ported in `crates/proj/src/math/exp.rs`
+  - Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+- `src/math/log.rs`, ported in `crates/proj/src/math/log.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunSoft, a Sun Microsystems, Inc. business.
+- `src/math/log1p.rs`, ported in `crates/proj/src/math/log1p.rs`
+  - Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+  - Developed at SunPro, a Sun Microsystems, Inc. business.
+- `src/math/pow.rs`, ported in `crates/proj/src/math/pow.rs`
+  - Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+- `src/math/asinh.rs`, ported in `crates/proj/src/math/asinh.rs`
+  - No notice of its own
+- `src/math/atanh.rs`, ported in `crates/proj/src/math/atanh.rs`
+  - No notice of its own
+- `src/math/sinh.rs`, ported in `crates/proj/src/math/sinh.rs`
+  - No notice of its own
+- `src/math/expo2.rs`, ported in `crates/proj/src/math/expo2.rs`
+  - No notice of its own
+- `src/math/hypot.rs`, ported in `crates/proj/src/math/hypot.rs`
+  - No notice of its own
+- `src/math/generic/scalbn.rs`, ported in `crates/proj/src/math/scalbn.rs`
+  - No notice of its own
+- `src/math/mod.rs` (the word helpers only), ported in `crates/proj/src/math/mod.rs`
+  - No notice of its own
+
+Fourteen of these files carry a permission notice of their own, in one of four
+wordings. Each wording follows, word for word, with the files that carry it.
+All four are Sun Microsystems' notice from the FreeBSD math library, which is
+the origin that each of these files names. `rem_pio2.rs` adds the line
+"Optimized by Bruce D. Evans." after its notice.
+
+`sin.rs`, `cos.rs`, `tan.rs`, `rem_pio2.rs`, `atan.rs`, `expm1.rs` and
+`log1p.rs`:
+
+```text
+====================================================
+Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+Developed at SunPro, a Sun Microsystems, Inc. business.
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
+====================================================
+```
+
+`k_sin.rs`, `k_cos.rs`, `atan2.rs` and `log.rs`:
+
+```text
+====================================================
+Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+Developed at SunSoft, a Sun Microsystems, Inc. business.
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
+====================================================
+```
+
+`exp.rs` and `pow.rs`:
+
+```text
+====================================================
+Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
+
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
+====================================================
+```
+
+`k_tan.rs`:
+
+```text
+====================================================
+Copyright 2004 Sun Microsystems, Inc.  All Rights Reserved.
+
+Permission to use, copy, modify, and distribute this
+software is freely granted, provided that this notice
+is preserved.
+====================================================
+```
+
+The other files carry no notice of their own: `asinh.rs`, `atanh.rs`,
+`sinh.rs`, `expo2.rs`, `hypot.rs`, `scalbn.rs` and the word helpers in
+`mod.rs`. The crate's `LICENSE.txt` covers them. Its MIT license and its
+copyright statements follow, word for word. `LICENSE.txt` also holds the
+Apache License 2.0, as the other license under which the crate's contributors
+agree to license their code. viGeo takes the code under the MIT license, so
+that text is not repeated here.
+
+```text
+rust-lang/libm as a whole is available for use under the MIT license:
+
+------------------------------------------------------------------------------
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+This Rust library contains the following copyrights:
+
+    Copyright (c) 2018 Jorge Aparicio
+
+Portions of this software are derived from third-party works licensed under
+terms compatible with the above MIT license:
+
+* musl libc https://www.musl-libc.org/. This library contains the following
+  copyright:
+
+      Copyright © 2005-2020 Rich Felker, et al.
+
+* The CORE-MATH project https://core-math.gitlabpages.inria.fr/. CORE-MATH
+  routines are available under the MIT license on a per-file basis.
+
+The musl libc COPYRIGHT file also includes the following notice relevant to
+math portions of the library:
+
+------------------------------------------------------------------------------
+Much of the math library code (src/math/* and src/complex/*) is
+Copyright © 1993,2004 Sun Microsystems or
+Copyright © 2003-2011 David Schultz or
+Copyright © 2003-2009 Steven G. Kargl or
+Copyright © 2003-2009 Bruce D. Evans or
+Copyright © 2008 Stephen L. Moshier or
+Copyright © 2017-2018 Arm Limited
+and labelled as such in comments in the individual source files. All
+have been licensed under extremely permissive terms.
+------------------------------------------------------------------------------
+
+Copyright notices are retained in src/* files where relevant.
 ```

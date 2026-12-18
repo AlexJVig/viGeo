@@ -5,10 +5,13 @@
 //! PROJ 9.8.1 and are tested against PROJ's own results.
 //!
 //! There is no datum handling here. A projection converts between a
-//! geographic position and a projected position on one ellipsoid.
+//! geographic position and a projected position on one ellipsoid. The math
+//! functions under them are this crate's own, copied from the `libm` crate, so
+//! that a position is the same bits on every platform.
 
 mod error;
 mod lcc;
+mod math;
 mod merc;
 mod pj;
 
