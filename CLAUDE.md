@@ -347,15 +347,31 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   the browser's build. Not in the milestone: an app, bindings for other
   languages, threads in the browser, 32-bit systems and Windows.
 - The same bytes on every platform (M13), accepted by the owner on
-  2026-12-17 as two changes together. `crates/proj` takes its math
-  functions from the `libm` crate, 0.2.16, without its default feature. It
-  is that crate's one new dependency. And the projections work out the
+  2026-12-17 as two changes together. `crates/proj` gets math functions
+  of its own, in place of the standard library's, which give other last
+  digits from one system to the next. And the projections work out the
   math of a latitude once for a row of pixels, not once for each pixel.
   That is no approximation, and it changes what M9 left alone. In a scratch
-  copy, with both changes, all fifty-four charts kept their published
-  bytes on the Mac, and the Washington sectional took a quarter less time
-  on one thread. A test is to hold the checksum of the bits of a fixed grid
-  of positions, so that every platform must give the same ones.
+  copy, with both changes and the `libm` crate's functions, all fifty-four
+  charts kept their published bytes on the Mac, and the Washington
+  sectional took a quarter less time on one thread. A test is to hold the
+  checksum of the bits of a fixed grid of positions, so that every platform
+  must give the same ones.
+- Where those math functions come from, decided by the owner on 2026-12-17
+  ("Yes, use the copy"). He had first accepted the `libm` crate, 0.2.16, as
+  a dependency, and then found it big for what viGeo needs: 146 files and
+  19,676 lines, for twelve functions. So the parts that the twelve need
+  are ported into `crates/proj`, for that crate's own use, with the origin
+  header and the notice of each file and with THIRD-PARTY-NOTICES.md in
+  the same commit, as rule 6 has it for GDAL and PROJ. viGeo gets no new
+  dependency, in the program or in the tests. A copy also cannot change
+  its last digits with a later version of the crate, which a dependency
+  could. The copy reads its tables with bounds checks, where the crate has
+  `unsafe` code. It leaves out the part for angles past about 1.6 million
+  radians and gives not-a-number there: the projections refuse a longitude
+  beyond 10 radians first. `sqrt` and `abs` stay the standard library's,
+  as both are exact everywhere. The copy is to be proved once against the
+  crate, bit for bit, in scratch. Nothing of it is built yet.
 - Two downloads to the Mac, allowed by the owner on 2026-12-17 for M13:
   Rust's standard library for `wasm32-wasip1` and for
   `wasm32-unknown-unknown`. Ask again before any other download. With
