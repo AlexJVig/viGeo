@@ -6,16 +6,26 @@ says which targets there are, how each is built, what was compared with the
 desktop, how long the program took and how much memory it used, and what is
 not checked yet.
 
-**Where it stands on 2026-12-18.** The code is in nine commits on the Mac,
-`1d48393` to `a143e69`. Nothing is pushed, and CI has not run on any of it.
-Everything here about GitHub's machines is not checked until CI runs.
+**Where it stands on 2026-12-18.** The code is in nine commits, `1d48393` to
+`a143e69`. Three commits of docs follow them, `148fd21` to `3739015`. The
+owner said "Yes, push" on 2026-12-18, and all twelve went to `main`. CI run
+50408602332, on commit `3739015`, passed all 13 jobs. "On GitHub" below has
+what each showed. M13's "done when" in the brief is: "all targets build in
+CI. Outputs match on one chart." It is met. Washington, tiled in Node from the
+browser's build and tiled on GitHub's Arm machine, passes the snapshot test,
+and the file from Node has the desktop's SHA-256. M13 is finished, with one
+part of the plan still open: time and memory on a real phone and on a real
+Raspberry Pi.
 
-**The result so far.** On the Mac, on Linux on Arm and as wasm in browsers,
-the program wrote the same bytes as the desktop's, for every chart that was
-tried: 56 charts on the Mac and on Linux on Arm, and two charts in wasm. A
-browser page that runs the program was driven in the Claude app's browser
-pane and in Safari in Xcode's iOS simulator. The four jobs for GitHub are
-written and have not run.
+**The result.** On every platform that ran the program, it wrote the same
+bytes as the desktop's for every chart that was tried. That is 56 charts on
+the Mac and on Linux on Arm in a container, two charts as wasm on the Mac, in
+Bun and in browsers, and, on GitHub, Washington on Linux on Arm and as wasm in
+Node. On GitHub's x86-64 machine the eight comparisons with GDAL passed with
+M13's code. A browser page that runs the program was driven in the Claude
+app's browser pane and in Safari in Xcode's iOS simulator. The Android and
+iOS builds link in CI, and nothing ran there. No phone and no Raspberry Pi
+was timed.
 
 ## The targets
 
@@ -29,21 +39,31 @@ written and have not run.
 
 The `check` job, which is older than M13, runs all the tests on
 `ubuntu-latest`, an x86-64 Linux machine. Since M13 that includes the test
-of the bits (below). So x86-64 is covered by that job, and it has not run
-the new test yet.
+of the bits (below). So x86-64 is covered by that job, and the test passed
+there in run 50408602332: x86-64 gives the same three numbers.
 
+- **The images that ran** in run 50408602332, from the logs. `ubuntu-latest`
+  was the image `ubuntu-26.04`, version 20261214.36.1, on x86-64.
+  `ubuntu-24.04-arm` was an image of version 20261213.212.1. `macos-latest`
+  was the image `macos-26-arm64`, version 20261207.0551.1. The plan had read
+  Ubuntu 24.04 for `ubuntu-latest`, with Node 22.23.5. That did not apply:
+  `browser` and `android` ran on Ubuntu 26.04, and the Node on it was
+  v24.24.0.
 - **"Raspberry Pi" means a 64-bit Raspberry Pi OS.** The plan lists the Pi 3,
   4 and 5, the 400 and 500, and the Zero 2 W as the models that take such a
   system, and the Pi 1, the Pi 2, the Zero and the Zero W as the ones that
   do not. That is the plan's list. No Pi was tried.
 - **GitHub's Arm machine is not a Pi.** It has the same kind of processor
-  and system, so the same program runs on both. It has 4 cores, 16 GB of
-  memory and 14 GB of disk, as GitHub's documentation said when the plan was
-  written on 2026-12-16. That was not checked on the machine. Its time and
-  its memory are its own, and they stand in for a Pi's.
+  and system, so the same program runs on both. GitHub's documentation said
+  when the plan was written on 2026-12-16 that it has 4 cores, 16 GB of
+  memory and 14 GB of disk. The program took 4 threads there, and its default
+  is one thread for each core. The memory and the disk were not checked on
+  the machine. Its time and its memory are its own, and they stand in for a
+  Pi's.
 - **Android and iOS build the whole program**, not only the crates. That
-  also proves that it links. Nothing runs there, and nobody would run the
-  program on iOS: an app would use the crates, and M13 has no app.
+  also proves that it links, and in run 50408602332 both jobs built and
+  linked it. Nothing runs there, and nobody would run the program on iOS: an
+  app would use the crates, and M13 has no app.
 - **The API level of the Android build is 21.** That is Claude's choice, not
   the owner's. Rust's page for the target names no lowest level.
 - **The library crates for `wasm32-unknown-unknown`** are built so that
@@ -199,7 +219,11 @@ the Mac when `ln` is the standard library's.
 | `same_bits.rs`, three numbers | The Mac, a debug build and a release build | The numbers in the table above |
 | `same_bits.rs` | Linux on Arm, musl, in the container | The same three numbers |
 | `same_bits.rs` | `wasm32-wasip1`, run by Bun 1.4.4 with our host as cargo's runner | The same three numbers |
-| `same_bits.rs` | x86-64 Linux, the `check` job | Not checked until CI runs |
+| `same_bits.rs` | x86-64 Linux, the `check` job on GitHub (run 50408602332) | The three tests pass: the same three numbers |
+| `same_bits.rs`, with the 22 unit tests and the 9 tests against PROJ | Linux on Arm with glibc, the `pi` job on GitHub. The Mac's check in the container was musl | All pass |
+| `same_bits.rs`, with the 22 unit tests and the 9 tests against PROJ | `wasm32-wasip1`, run by Node v24.24.0 with `run.mjs` as cargo's runner, the `browser` job on GitHub | All pass |
+| Washington, tiled with the program's own settings, against the snapshot | Linux on Arm with glibc, the `pi` job on GitHub | The snapshot test passes |
+| Washington, tiled in wasm, against the snapshot | Node v24.24.0, the `browser` job on GitHub | The snapshot test passes. The file's SHA-256 is the desktop's |
 
 - **The copy is in the repo as a table.** The repo has no `libm` dependency,
   not even in tests. `crates/proj/src/math/tests.rs` keeps a small table of
@@ -213,6 +237,12 @@ the Mac when `ln` is the standard library's.
   bytes.
 - **The tests of `crates/proj` in wasm.** Under Bun on the Mac, with our host,
   22 unit tests, the 9 tests against PROJ and the 3 of `same_bits.rs` pass.
+  Under Node v24.24.0 on GitHub, in the `browser` job, the same 22, 9 and 3
+  pass.
+- **The positions in CI.** The comparison's `positions` lines are the same on
+  GitHub's x86-64 machine as on the Mac, for seven charts, digit for digit.
+  The reference positions in CI are the repo's saved files, the same on both.
+  [comparison.md](comparison.md) has the lines.
 
 ### What it cost in time
 
@@ -287,8 +317,14 @@ program builds for this target with no change to its Rust code.
 
 With arguments, the script runs the program in Node:
 `scripts/browser.sh tile testdata/<chart>.tif out/<name>.pmtiles`. That needs
-Node 22 or later. The Mac has no Node, so that form was not run there: Bun
-1.4.4 ran `browser/run.mjs` in Node's place.
+Node. The Mac has no Node, so that form was not run there: Bun 1.4.4 ran
+`browser/run.mjs` in Node's place. On GitHub the `browser` job runs
+`node browser/run.mjs` itself and not this form of the script, so the form
+was not run there either. Node v24.24.0 ran `run.mjs` on GitHub. An older
+Node was not tried. The plan had read that the Ubuntu 24.04 image has Node
+22.23.5 and the comments in the code said "Node 22 or later", but the
+image that ran was Ubuntu 26.04, with Node v24.24.0. The comments now say
+that Node 24 ran it and that an older Node was not tried.
 
 ### The files
 
@@ -422,7 +458,9 @@ bytes.
 ### The program in wasm
 
 Each result below is the same bytes as the desktop's file: the same size and
-the same SHA-256. All were made on the same Mac, on 2026-12-18.
+the same SHA-256. All but the last row were made on the same Mac, on
+2026-12-18. The last row was made on GitHub, in run 50408602332 of the same
+day.
 
 | Where | Chart | Time | wasm memory |
 |---|---|---|---|
@@ -435,6 +473,7 @@ the same SHA-256. All were made on the same Mac, on 2026-12-18.
 | Safari in Xcode's simulator (iPhone 18 Pro, iOS 27.3), from the Mac's localhost | terminal area chart | 45.7 s | 18,743,296 bytes |
 | The same simulator | Washington | 54.9 s | 21,692,416 bytes |
 | The same simulator, a real pick of the file through the page's own Files picker | terminal area chart | 32.4 s | 18.7 MB; the program's own count was 16.9 MB at most |
+| Node v24.24.0 on GitHub's x86-64 machine (`browser` job), `run.mjs` | Washington | 103.0 s | not recorded; the program's own count was 19.5 MB at most |
 
 - **The time** is the program's own. **The wasm memory** is the size that
   the program's memory grew to. The program's own count is the peak that its
@@ -451,6 +490,10 @@ the same SHA-256. All were made on the same Mac, on 2026-12-18.
 - **The memory of the browser's own process was not measured.**
 - **On the desktop**, the same Mac takes 36.0 s for Washington on one thread
   (the table above).
+- **The GitHub row is another machine.** Its 103.0 s on one thread is not set
+  against the Mac's times, and no native program was timed on one thread on
+  that machine, so it says nothing of what wasm costs there. The program's
+  own count, 19.5 MB, is the same as in Bun on the Mac.
 
 **The page itself.** `index.html` was driven in the app's browser pane. A
 run of the terminal area chart was made there, with the file handed to the
@@ -475,8 +518,9 @@ worker.
 
 ### The CI jobs, tried on the Mac
 
-`.github/workflows/ci.yml` has four jobs after `compare`. None has run on
-GitHub. On the Mac, on 2026-12-18:
+`.github/workflows/ci.yml` has four jobs after `compare`. Before they ran on
+GitHub, their commands were tried on the Mac, on 2026-12-18. "On GitHub",
+after this part, tells what they gave there. On the Mac:
 
 - **The library crates for `wasm32-unknown-unknown`**, the build command of
   the `browser` job: tried, and the eight crates build.
@@ -490,6 +534,56 @@ GitHub. On the Mac, on 2026-12-18:
   and it names the tile 11/575/778 and the file. It fails on tiles of 512
   pixels too: 5,039 tiles are gone and 1,828 are changed.
 
+### On GitHub
+
+The twelve commits `1d48393` to `3739015` were pushed to `main` on
+2026-12-18, when the owner said "Yes, push". CI run 50408602332 ran on commit
+`3739015`, from 23:14:44 to 23:24:28 UTC. All 13 jobs passed: `check`, the
+eight `compare` jobs, `browser`, `pi`, `android` and `ios`. What follows is
+read from the run's logs.
+
+- **`check`**, 1 min 14 s, on x86-64 Linux, toolchain
+  `1.100.1-x86_64-unknown-linux-gnu`. `cargo fmt`, clippy and all the tests
+  pass. The three tests of `same_bits.rs` pass there, so x86-64 gives the same
+  three numbers as the Mac, Linux on Arm and wasm.
+- **`pi`**, 1 min 19 s. `rustup` is on the image, and it installed
+  `1.100.1-aarch64-unknown-linux-gnu`. So this is Linux on Arm with glibc,
+  where the Mac's check in a container was musl. `cargo test --workspace
+  --locked` passes. That includes the 22, 9 and 3 tests of `vigeo-proj`: its
+  unit tests, its tests against PROJ and `same_bits.rs`. Washington, tiled
+  with the program's own settings, printed "6866 written, 253 empty and
+  skipped, 243.7 MB, 12.2 s on 4 threads, 56.9 MB of memory at most". The
+  snapshot test `the_same_tiles_as_the_snapshot` passes: 1 passed, 51
+  filtered out.
+- **`browser`**, 2 min 21 s. Node is v24.24.0. The library crates build for
+  `wasm32-unknown-unknown`, and the program builds for `wasm32-wasip1`.
+  `cargo test --locked -p vigeo-proj --target wasm32-wasip1`, with
+  `browser/run.mjs` as the runner in Node, passes the 22 unit tests, the 9
+  tests against PROJ and the 3 of `same_bits.rs`. Washington, tiled in Node
+  with our host, printed "6866 written, 253 empty and skipped, 243.7 MB,
+  103.0 s on 1 thread, 19.5 MB of memory at most". The file's `sha256sum` is
+  `ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a`, the
+  desktop's. The snapshot test passes on that file. The chart came from the
+  cache that the `compare` job for Washington keeps (a cache hit).
+- **`android`**, 25 s. The build and the link pass. `file` says: "ELF 64-bit
+  LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked,
+  interpreter /system/bin/linker64, for Android 21, built by NDK r27d
+  (13750724), not stripped". Nothing ran.
+- **`ios`**, 32 s. The build and the link pass. `file` says: "Mach-O 64-bit
+  executable arm64". Nothing ran.
+- **The positions.** In this run the `positions` line of each of seven
+  charts equals, digit for digit, the Mac's line of the same day with the same
+  code. [comparison.md](comparison.md) has the lines, and what it means for
+  the line that was not accounted for.
+- **CI's time.** The run took 9 min 44 s, with 13 jobs. The run before,
+  50347643023 on `ff7be02`, had nine jobs and took 8 min 29 s. In both the
+  longest job is the comparison of the merged pair: 9 min 35 s now and 8 min
+  22 s before. Each of the four new jobs ended before it. The four together
+  took 4 min 37 s of machine time.
+- **The Arm machine stood in for a Pi.** Washington took 12.2 s on 4 threads
+  there and the program held 56.9 MB at most, by its own count. These are the
+  numbers of GitHub's Arm machine, and it is not a Pi.
+
 ### The checks of every milestone
 
 On the Mac, on 2026-12-18, on the code of the nine commits:
@@ -502,6 +596,10 @@ On the Mac, on 2026-12-18, on the code of the nine commits:
   seven charts of the sample set and for the merged pair: all eight pass,
   with 52 tests each. [comparison.md](comparison.md) has what they compare.
 
+On GitHub, run 50408602332 ran the same: `check` (formatting, clippy and all
+the tests) and the eight comparisons passed, as the part "On GitHub" above
+tells.
+
 ### Devices
 
 The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
@@ -510,10 +608,14 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
 - **The simulator**: above. It shows that the page works on iOS. It does not
   show how long a phone takes.
 - **The iPhone 13 Pro Max** was not timed. An iPhone needs the page on https,
-  and a public page needs the owner's go, which has not been given.
-- **The Raspberry Pi** was not timed. GitHub's Arm machine is to stand in for
-  it, and it has not run.
-- **Android and iOS** are built in CI and not run.
+  and a public page needs the owner's go. The owner did not answer the
+  question about a public page on https. It is open: it is proposed for M14,
+  and it is not decided.
+- **The Raspberry Pi** was not timed. GitHub's Arm machine stood in for it,
+  and gave these numbers for Washington on 4 threads: 12.2 s and 56.9 MB at
+  most, by the program's own count. That machine is not a Pi, and the numbers
+  are its own.
+- **Android and iOS** are built and linked in CI and not run.
 
 ## Seen on the way
 
@@ -529,25 +631,26 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
 
 ## Not checked yet
 
-- **Everything on GitHub's machines.** CI has not run on this code. That is
-  the `browser`, `pi`, `android` and `ios` jobs, and the new test on the
-  `check` job's x86-64 machine.
-- **Node itself.** The Mac has no Node. Bun 1.4.4 ran `browser/run.mjs`, the
-  host and the tests in wasm. The `browser` job runs Node on `ubuntu-latest`.
-  `run.mjs` needs Node 22 or later. The plan read in GitHub's list for the
-  Ubuntu 24.04 image, on 2026-12-16, that the image has Node 22.23.5. That
-  was not run.
-- **The Arm machine.** Its label `ubuntu-24.04-arm`, whether `rustup` is on
-  it, and its time and memory.
-- **The Android build and the iOS build.** For Android, the NDK's linker for
-  API level 21. For iOS, whether Xcode's iOS SDK on the image is all the
-  program needs. Neither build was tried on the Mac: Rust's standard library
-  for these two targets was not downloaded there, and the owner was not asked
-  for it.
-- **What the four jobs add to CI's time.**
-- **The bits on x86-64.** The copy is plain Rust, so the same bits are
-  expected, and the test shows it when it runs.
-- **A phone, a Raspberry Pi and an Android phone.** None was timed.
+- **An older Node.** Only Node v24.24.0 ran `browser/run.mjs`, on GitHub.
+  The plan had read that the image would have Node 22.23.5, and the code said
+  "Node 22 or later". The image was Ubuntu 26.04 and not 24.04, so Node 22 was
+  never tried. The comments now say what is known. The Mac has no Node, and
+  Bun 1.4.4 ran the file there.
+- **The Android program and the iOS program, run.** Both build and link in CI.
+  Nothing ran: there is no device or emulator in the job, and the program is
+  not an app.
+- **The form of `scripts/browser.sh` with arguments.** The Mac has no Node,
+  and the `browser` job runs `node browser/run.mjs` itself.
+- **The Arm machine's memory and disk.** The program took 4 threads there.
+  The 16 GB of memory and the 14 GB of disk are GitHub's documentation, and
+  were not checked on the machine.
+- **More than Washington on the Arm machine and in Node on GitHub.** Only
+  that chart was tiled there. The 56 charts of the published set were tiled
+  again on the Mac and on Linux on Arm in a container (musl). On GitHub the
+  `compare` jobs tiled the seven charts of the sample set and the merged pair
+  on x86-64. No run of the cycle has made a manifest since M13.
+- **A phone, a real Raspberry Pi and an Android phone.** None was timed.
+  GitHub's Arm machine gave a time and a memory, and it is not a Pi.
 - **Whether an iPhone's Safari gives a page about 490 MB of private storage
   and lets it run for minutes.** If it does not, the terminal area chart is
   the one to try there: 33 MB in, 147 MB out.
@@ -561,7 +664,9 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
   functions alone there: the position step was 1.4 times slower on Linux
   with them (97.5 ns against 68.5 ns, smallest of three), against 2.2 times on
   the Mac (109.6 ns against 50.9 ns, smallest of five). The row cache was
-  timed on the Mac only.
+  timed on the Mac only. The Arm machine's 12.2 s for Washington is one
+  number, and there is no run from before the row cache on Linux to hold it
+  against.
 
 ## Not in this milestone
 

@@ -225,19 +225,37 @@ smallest of three is in bold.
   2026-12-01, with the program of M9, and they are left as they were. The
   viGeo lines in it are for the program before M13. GDAL's lines are as they
   were.
-- **Not timed on Linux.** The row-wise change was timed on the Mac only.
+- **Not timed on Linux, before and after.** The row-wise change was timed on
+  the Mac only. The numbers from GitHub below are of the program after the
+  change, and there is no run from before it on Linux to hold them against.
+
+**On GitHub, on 2026-12-18.** CI run 50408602332, on commit `3739015`, tiled
+Washington in two jobs, and these are the numbers that the program prints at
+its end. Each is one run, not the smallest of three.
+
+| Where | Threads | Time | The program's own count of memory, at most |
+|---|---|---|---|
+| GitHub's Arm Linux machine (`pi` job), the native program with its own settings | 4 | 12.2 s | 56.9 MB |
+| GitHub's x86-64 machine (`browser` job), the program in wasm, run by Node v24.24.0 with our host | 1 | 103.0 s | 19.5 MB |
+
+Both wrote 6866 tiles and skipped 253 empty ones, in a file of 243.7 MB. The
+Arm machine is not a Raspberry Pi, and the numbers are its own. The Mac's
+runs are on another machine. They are not set against these.
+[platforms.md](platforms.md) has the rest of the run.
 
 ## Not covered yet
 
-- Timings on a phone and on a Raspberry Pi (M13). Neither was timed. The
-  owner named an iPhone 13 Pro Max, which needs a public page on https that
-  has not been asked for, and Xcode's simulators, which run on the Mac's
-  processor. He named no Raspberry Pi and no Android phone. GitHub's Arm
-  Linux machine is to stand in for a Pi, and CI has not run on it.
-  [platforms.md](platforms.md) has the times in the browser, in Bun and in
-  the simulator, all on the Mac, and what is not checked. With one thread
-  the program starts no thread at all, which is what a system without
+- Timings on a phone and on a real Raspberry Pi (M13). Neither was timed.
+  The owner named an iPhone 13 Pro Max, which needs a public page on https.
+  He did not answer the question about that page. It is open, proposed for
+  M14, and not decided. He also named Xcode's simulators, which run on the
+  Mac's processor. He named no Raspberry Pi and no Android phone. GitHub's
+  Arm Linux machine stood in for a Pi: its time and memory are above, and it
+  is not a Pi. [platforms.md](platforms.md) has the times in the browser, in
+  Bun and in the simulator, all on the Mac, and what is not checked. With one
+  thread the program starts no thread at all, which is what a system without
   threads needs. In wasm it ran on one thread, and `--threads` above 1 fails
   there.
-- Timings on GitHub's machines, which CI has not run yet.
+- The memory of the browser's own process, and the time and memory of any
+  chart other than Washington on GitHub's Arm machine and in Node.
 - A smaller tile format.

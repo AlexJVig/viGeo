@@ -994,15 +994,17 @@ What it showed, in short:
 - viGeo's own positions have other last bits on Linux than on macOS. The
   largest difference seen is 6.9e-11 of a chart pixel. (Since 2026-12-18,
   M13: a wider measurement found 1.346e-10, and since M13 viGeo's positions
-  are the same bits on macOS, on Linux on Arm and in wasm. x86-64 is not
-  checked until CI runs.)
+  are the same bits on macOS, on Linux on Arm and in wasm, and the test of
+  the bits passes on GitHub's x86-64 machine, in CI run 50408602332.)
 - viGeo's tiles are the same bytes on macOS and on Linux for three charts,
   the Kansas City tie included. (Since 2026-12-18, M13: all 56 charts of the
   published set, tiled again with M13's code, are the same bytes as the
   published files, on the Mac and on Linux on Arm.)
 - One line is not accounted for: Washington's `positions` line on GitHub,
   2.074e-10 at -8640000 4260000. None of the four combinations tried on the
-  Mac gives it.
+  Mac gives it. (Since 2026-12-18, M13: part of it is known. The last part
+  of this page, "Not checked yet", and [comparison.md](comparison.md) tell
+  what.)
 
 The detail is in [comparison.md](comparison.md), under "GDAL's two builds,
 and viGeo on two platforms".
@@ -1824,10 +1826,19 @@ machines, under "GDAL's two builds, and viGeo on two platforms".
   real x86-64 processor may print another last digit than it does emulated,
   or viGeo's positions may have other bits on x86-64 Linux. A run on
   GitHub's own machines would tell the two apart. (Since 2026-12-18, M13:
-  the test `same_bits.rs` runs on GitHub's x86-64 machine, in the `check`
-  job. It will say whether viGeo's positions have other bits there. It has
-  not run yet.) Not looked at: the other 52 charts with GDAL's x86-64 build,
-  and a real x86-64 machine other than GitHub's.
+  the test `same_bits.rs` ran on GitHub's x86-64 machine, in the `check` job
+  of CI run 50408602332, and passes. In CI, where the reference positions
+  are the repo's saved files, Washington's `positions` line was not the same
+  on GitHub and on the Mac before M13, and since M13 it is, for seven
+  charts. So before M13 viGeo's positions had other bits on x86-64 Linux
+  than on the Mac. That line of the cycle's manifest, 2.074e-10 at -8640000
+  4260000, was made against a reference that GDAL made fresh. It was not
+  made again since M13, because no run of the cycle has made a manifest, so
+  whether GDAL's x86-64 build on a real processor also prints other last
+  digits is not known.
+  [comparison.md](comparison.md) has the lines.) Not looked at: the other 52
+  charts with GDAL's x86-64 build, and a real x86-64 machine other than
+  GitHub's.
 - **When "the edition in effect" changes.** Edition 100 is dated
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on

@@ -25,15 +25,16 @@ release
 [docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
 [CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
 
-The milestone now under way is M13, other platforms. The program builds for
-a web browser and runs there, and a bare page runs it ("In the browser"
-below). Four CI jobs are written to build it for the browser, for 64-bit Arm
-Linux, for Android and for iOS. They have not run on GitHub yet, so those
-builds are not checked, and M13 is not finished. The math functions of the
-projections are now the `proj` crate's own, so that a position is the same
-bits on every platform. [docs/platforms.md](docs/platforms.md) says what was
-built, what was compared and what is not checked yet. The next milestone is
-M14, release 0.1.
+The last milestone finished is M13, other platforms, on 2026-12-18. It gave
+three things. The math functions of the projections are now the `proj`
+crate's own, so that a position is the same bits on every platform that was
+tried. The program builds for a web browser and runs there, and a bare page
+runs it ("In the browser" below). And CI builds the program for 64-bit Arm
+Linux, for Android and for iOS, and holds Washington, tiled on Arm Linux and
+in the browser's build, against the snapshot. No phone and no real Raspberry
+Pi was timed. [docs/platforms.md](docs/platforms.md) says what was built,
+what was compared and what is not checked yet. The next milestone is M14,
+release 0.1.
 
 What works today:
 
@@ -118,7 +119,7 @@ positions. There is no datum handling: NAD83 and WGS 84 count as the same
 position. The math functions under them, `sin`, `pow` and the rest, are the
 crate's own code, copied from the `libm` crate (0.2.16). A test holds the
 bits of a fixed grid of positions. It gives the same numbers on a Mac, on
-Linux on Arm and in wasm, and it has not run on x86-64 yet.
+Linux on Arm, in wasm and on x86-64 Linux.
 
 The `tiles` crate has the web map grid: tile addresses, the block of tiles
 that covers a box (by the same rule GDAL uses), the zoom that keeps a
@@ -170,10 +171,13 @@ cargo test --workspace --locked
 ```
 
 CI runs the last three on every push to `main` and on every pull request.
-The workflow has four more jobs, written to build the program for a web
-browser, for 64-bit Arm Linux, for Android and for iOS.
-[docs/platforms.md](docs/platforms.md) tells what each does. They have not
-run on GitHub yet.
+The workflow has four more jobs, which build the program for a web browser,
+for 64-bit Arm Linux, for Android and for iOS. They run on every push too.
+[docs/platforms.md](docs/platforms.md) tells what each does. They passed on
+GitHub on 2026-12-18, in CI run 50408602332. The jobs for the browser and for
+Arm Linux also tile the Washington sectional and hold the tiles against the
+snapshot. The jobs for Android and iOS build and link the program, and run
+nothing.
 
 Some tests need the real sample chart, which is not in the repo. They are
 skipped by default. CI runs them in a second job, "GDAL comparison". To run
@@ -239,7 +243,9 @@ this is worked out from the file sizes and was not measured. The Washington
 sectional came out with the same SHA-256 as on the desktop in Chrome 159,
 Safari 27.3 and Firefox 140 on a Mac, in 53.0 to 69.6 seconds. The
 Baltimore-Washington terminal area chart did the same in Safari in Xcode's
-iOS simulator. No phone and no Raspberry Pi was timed.
+iOS simulator. On GitHub, on 2026-12-18, CI ran the Washington sectional
+through the same program in Node, on one thread, in 103.0 seconds, and the
+file has the same SHA-256. No phone and no Raspberry Pi was timed.
 [docs/platforms.md](docs/platforms.md) has the table, the limits, and what is
 not checked.
 

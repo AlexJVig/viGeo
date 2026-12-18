@@ -9,7 +9,8 @@ PROJ's own results, within a micrometre on 3014 positions.
 
 There is no datum handling. No dependency besides `vigeo-core`. The math
 functions are the crate's own code, copied from the `libm` crate (0.2.16), so
-the results are the same bits on every platform.
+the results are the same bits on every platform that was tried: macOS, Linux
+on x86-64 and on Arm, and wasm.
 
 ## Status
 

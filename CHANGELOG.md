@@ -8,13 +8,18 @@ been released yet.
 ### M13 Other platforms
 
 The program builds for a web browser and runs there, and its projections now
-give the same bits on every platform that was tried. The code is in nine
-commits on the Mac, `1d48393` to `a143e69`, made on 2026-12-18. Nothing is
-pushed, and CI has not run on any of it. So the four new jobs, for the
-browser, for Arm Linux, for Android and for iOS, are not checked, and the
-milestone's "done when", that all targets build in CI and that outputs match
-on one chart, is not checked either. This entry has no closing line yet: it
-is added when CI has passed.
+give the same bits on every platform that was tried. It is finished, and the
+milestone's "done when" is met: all targets build in CI, and the outputs
+match on one chart. The code is in nine commits, `1d48393` to `a143e69`,
+made on 2026-12-18, and three commits of docs follow them, `148fd21` to
+`3739015`. All twelve were pushed to `main` on 2026-12-18, when the owner
+said "Yes, push". CI passed on that push, with all 13 jobs, in run
+50408602332 on commit `3739015`. The four new jobs, for the browser, for Arm
+Linux, for Android and for iOS, ran there for the first time. Washington,
+tiled in Node from the browser's build and tiled on GitHub's Arm machine,
+passes the snapshot test, and the file from Node has the desktop's SHA-256.
+One part of the plan is still open: time and memory on a real phone and on
+a real Raspberry Pi.
 
 The owner accepted the plan on 2026-12-17. It has two main parts.
 The first is that the program gives the same bytes on every platform. The
@@ -89,6 +94,12 @@ Changed
 - `docs/comparison.md`, `docs/speed.md`, `docs/crates.md`,
   `docs/chart-cycle.md` and the README got dated notes where a sentence of an
   earlier milestone is no longer so. The README has a part on the browser.
+  After CI ran on 2026-12-18, the notes and the entry that said "not checked
+  until CI runs" were brought up to what CI showed.
+- Three comments said "Node 22 or later": in `browser/run.mjs`,
+  `scripts/browser.sh` and `.github/workflows/ci.yml`. Only Node v24.24.0 ran
+  the file, on GitHub, so they now say that Node 24 ran it and that an older
+  Node was not tried. Comments only: no code and no command changed.
 
 Decided, by the owner on 2026-12-17
 
@@ -104,7 +115,8 @@ Decided, by the owner on 2026-12-17
 - The devices for the timings: an iPhone 13 Pro Max and the simulators of
   Xcode 27.3. He named no Raspberry Pi and no Android phone.
 - Still open, and it needs a go of its own: a public page on https for the
-  iPhone.
+  iPhone. The owner did not answer that question on 2026-12-18. It is
+  proposed for M14, and it is not decided.
 
 Verified, on the Mac unless it says otherwise
 
@@ -175,8 +187,75 @@ Verified, on the Mac unless it says otherwise
   browser pane. A file that is not a chart went through the worker, the host
   and the program there, and the program gave its own message.
 
+Verified, on GitHub on 2026-12-18, on commit 3739015
+
+- CI passed, with all 13 jobs: `check`, the eight `compare` jobs, `browser`,
+  `pi`, `android` and `ios`. Run 50408602332 ran from 23:14:44 to 23:24:28
+  UTC, and took 9 min 44 s. The run before it, 50347643023 on `ff7be02`,
+  had nine jobs and took 8 min 29 s. In both the longest job is the merged
+  pair's comparison, 9 min 35 s now and 8 min 22 s before. Each of the four
+  new jobs ended before it, and together they took 4 min 37 s of machine
+  time.
+- The machines, from the logs. `ubuntu-latest` was the image `ubuntu-26.04`,
+  version 20261214.36.1, on x86-64. `ubuntu-24.04-arm` was an image of
+  version 20261213.212.1. `macos-latest` was `macos-26-arm64`, version
+  20261207.0551.1. The plan had read Ubuntu 24.04 with Node 22.23.5 for
+  `ubuntu-latest`, and that did not apply.
+- `check`, 1 min 14 s, on x86-64 Linux with the toolchain
+  `1.100.1-x86_64-unknown-linux-gnu`: formatting, clippy and all the tests
+  pass. The three tests of `same_bits.rs` pass there, so x86-64 gives the same
+  three numbers as the Mac, Linux on Arm and wasm.
+- `pi`, 1 min 19 s: `rustup` is on the image, and it installed
+  `1.100.1-aarch64-unknown-linux-gnu`, so this is Linux on Arm with glibc,
+  where the check on the Mac in a container was musl. `cargo test --workspace
+  --locked` passes, with the 22, 9 and 3 tests of `vigeo-proj`. Washington,
+  tiled with the program's own settings: "6866 written, 253 empty and
+  skipped, 243.7 MB, 12.2 s on 4 threads, 56.9 MB of memory at most". The
+  snapshot test `the_same_tiles_as_the_snapshot` passes. This machine stood
+  in for a Raspberry Pi, and it is not one.
+- `browser`, 2 min 21 s, with Node v24.24.0. The library crates build for
+  `wasm32-unknown-unknown`, and the program for `wasm32-wasip1`. The tests of
+  `vigeo-proj` run in wasm with `browser/run.mjs` as the runner: the 22 unit
+  tests, the 9 tests against PROJ and the 3 of `same_bits.rs` pass.
+  Washington, tiled in Node with our host: "6866 written, 253 empty and
+  skipped, 243.7 MB, 103.0 s on 1 thread, 19.5 MB of memory at most". The
+  file's `sha256sum` is
+  `ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a`, the
+  desktop's, and the snapshot test passes on it. The chart came from the cache
+  that the Washington `compare` job keeps.
+- `android`, 25 s: the build and the link pass. `file` says "ELF 64-bit LSB
+  pie executable, ARM aarch64, version 1 (SYSV), dynamically linked,
+  interpreter /system/bin/linker64, for Android 21, built by NDK r27d
+  (13750724), not stripped". Nothing ran.
+- `ios`, 32 s: the build and the link pass. `file` says "Mach-O 64-bit
+  executable arm64". Nothing ran.
+- The `positions` line of each of seven charts, in the `compare` jobs, is
+  the Mac's line of 2026-12-18 with the same code, digit for digit.
+  Washington: 2.601e-10 at -8180000 4320000. Point Barrow: 1.699e-10 at
+  -16200000 10320000. Hawaiian Islands: 1.514e-10 at -17425000 2250000.
+  Terminal area chart: 3.065e-10 at -8608000 4600000. L-34: 1.389e-10 at
+  -8075000 4600000. New York: 2.535e-10 at -8575000 4975000. Western
+  Aleutian Islands East: 1.664e-10 at 20820000 6660000. In CI the reference
+  positions are the repo's saved files, the same on both machines. The
+  `pixels` lines of Washington (869,916 of 449,970,176, in 292 tiles) and of
+  the terminal area chart (685,687 of 254,672,896, in 211 tiles) are those
+  that `docs/comparison.md` already has for GDAL's x86-64 build.
+
 Found
 
+- The `positions` lines on GitHub are the Mac's since M13. In run
+  50347643023, with the code from before M13 and the same saved reference
+  file, Washington's line on GitHub was 2.201e-10 at -8640000 4320000, where
+  the Mac had 2.601e-10 at -8180000 4320000. So before M13 viGeo's own
+  positions had other bits on x86-64 Linux than on the Mac. This answers, for
+  CI, the second of the two possibilities in "Not accounted for" in
+  `docs/comparison.md`. It does not rule out the first: that GDAL's x86-64
+  build on a real processor prints other last digits than it does emulated.
+  The line that note is about, 2.074e-10 at -8640000 4260000, is from the
+  cycle's manifest, where GDAL's reference is made fresh, and no run of the
+  cycle has made a manifest since M13.
+- `ubuntu-latest` is Ubuntu 26.04 and not 24.04, so `browser` and `android`
+  ran there, and Node there is v24.24.0. Node 22 was never tried.
 - The difference between macOS and Linux in viGeo's own positions is larger
   than `docs/comparison.md` had. With the standard library's functions, of
   17,981,600 sampled positions of the Washington sheet, 3,042,324 (16.919
@@ -210,29 +289,37 @@ Found
   which did not follow the removals. In the app's browser pane the line went
   back to 0 MB after a removal.
 - GitHub's Arm machine is not a Raspberry Pi. It has the same kind of
-  processor and system, and its numbers will stand in for a Pi's.
+  processor and system, and its numbers stood in for a Pi's: Washington took
+  12.2 s on 4 threads and the program held 56.9 MB at most.
 
 Not checked
 
-- Everything on GitHub's machines: the four new jobs, and the test of the bits
-  on the `check` job's x86-64 machine. CI has not run.
-- Node itself. The Mac has no Node, and Bun 1.4.4 ran `browser/run.mjs` in its
-  place.
-- The Arm machine: its label `ubuntu-24.04-arm`, whether `rustup` is on it,
-  and its time and memory.
-- The Android build and the iOS build: the NDK's linker for API level 21, and
-  Xcode's SDK. Neither was tried on the Mac, since Rust's standard library
-  for those two targets was not downloaded and the owner was not asked.
-- What the four jobs add to CI's time.
-- A phone, a Raspberry Pi and an Android phone: none was timed. The iPhone 13
-  Pro Max needs a public page on https. Whether an iPhone's Safari gives a
-  page about 490 MB of private storage, and lets it run for minutes, is not
-  known. That need is worked out from the sizes of the tile file and its
-  scratch file, and was not measured.
+- An older Node. Only Node v24.24.0 ran `browser/run.mjs`, on GitHub. Node 22
+  was never tried, and neither is the form of `scripts/browser.sh` with
+  arguments: the Mac has no Node, and the `browser` job runs
+  `node browser/run.mjs` itself.
+- The Android program and the iOS program, run. Both build and link, and
+  nothing ran.
+- The Arm machine's memory and disk. The program took 4 threads there. The 16
+  GB and the 14 GB are from GitHub's documentation.
+- More than Washington on the Arm machine and in Node on GitHub. The 56
+  charts of the published set were tiled again on the Mac and on Linux on Arm
+  in a container only. No run of the cycle has made a manifest since M13, so
+  the cycle's own `positions` line for Washington was not made again with the
+  new math. Whether GDAL's x86-64 build on a real processor prints other last
+  digits than it does emulated is not known.
+- A phone, a real Raspberry Pi and an Android phone: none was timed. GitHub's
+  Arm machine gave a time and a memory for Washington, and it is not a Pi. The
+  iPhone 13 Pro Max needs a public page on https, which is open. Whether an
+  iPhone's Safari gives a page about 490 MB of private storage, and lets it
+  run for minutes, is not known. That need is worked out from the sizes of the
+  tile file and its scratch file, and was not measured.
 - The browser's own process: its memory was not measured. Only the memory
   that the program grew to was. Old versions of the browsers were not tried.
-  Only two charts were tiled in wasm.
-- The speed of the row-wise change on Linux. It was timed on the Mac only.
+  Only two charts were tiled in wasm on the Mac, and Washington in Node on
+  GitHub.
+- The speed of the row-wise change on Linux. It was timed on the Mac only, and
+  the Arm machine's 12.2 s is one number with no run from before the change.
 
 Not in this milestone
 

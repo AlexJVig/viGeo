@@ -30,11 +30,15 @@ Not checked: builds for wasm32, iOS and Android; chart types other than a
 sectional; agreement with PROJ and GDAL themselves, which are not installed on
 this machine.
 
-(Added on 2026-12-18, in M13. The builds for wasm32 were checked on the Mac
-since then: the library crates build for `wasm32-unknown-unknown`, and the
-program builds for `wasm32-wasip1` and runs in a browser and in Bun.
-[platforms.md](platforms.md) tells it. The builds for iOS and Android are in
-CI jobs that have not run, so they are not checked until CI runs.)
+(Added on 2026-12-18, in M13. The builds for wasm32 were checked since then:
+the library crates build for `wasm32-unknown-unknown`, and the program builds
+for `wasm32-wasip1` and runs in a browser and in Bun on the Mac, and in Node
+v24.24.0 on GitHub. The builds for iOS and Android were checked on GitHub in
+CI run 50408602332 of that day, on commit `3739015`: the whole program builds
+and links for `aarch64-apple-ios` (a Mach-O arm64 executable) and for
+`aarch64-linux-android` (an ELF aarch64 executable, for Android 21, built
+with the NDK). Nothing was run on either. [platforms.md](platforms.md) tells
+it.)
 
 ## The sample chart
 
