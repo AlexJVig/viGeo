@@ -17,22 +17,29 @@ The layout is written from the PMTiles specification, and the gzip framing
 of the directories and metadata from RFC 1952. One outside dependency:
 `miniz_oxide`, for the deflate compression. Tile IDs come from `vigeo-tiles`.
 
+This example needs `vigeo-core` and `vigeo-tiles` as dependencies too, for
+`Bounds` and `TileCoord`, and a PNG file named `tile.png`:
+
 ```rust
 use vigeo_core::Bounds;
 use vigeo_format_pmtiles::{Description, PmTilesWriter, TileType};
 use vigeo_tiles::TileCoord;
 
-let description = Description {
-    tile_type: TileType::Png,
-    // West, south, east and north, in degrees. A box with its west greater
-    // than its east crosses the 180 degree meridian.
-    bounds: Bounds::new(-79.9, 35.5, -71.7, 40.3),
-    metadata: vec![("name".to_string(), "My tiles".to_string())],
-};
-let file = std::io::BufWriter::new(std::fs::File::create("tiles.pmtiles")?);
-let mut writer = PmTilesWriter::new(file, description)?;
-writer.add_tile(TileCoord::new(0, 0, 0)?, &png_bytes)?;
-writer.finish()?;
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let description = Description {
+        tile_type: TileType::Png,
+        // West, south, east and north, in degrees. A box with its west greater
+        // than its east crosses the 180 degree meridian.
+        bounds: Bounds::new(-79.9, 35.5, -71.7, 40.3),
+        metadata: vec![("name".to_string(), "My tiles".to_string())],
+    };
+    let png_bytes = std::fs::read("tile.png")?;
+    let file = std::io::BufWriter::new(std::fs::File::create("tiles.pmtiles")?);
+    let mut writer = PmTilesWriter::new(file, description)?;
+    writer.add_tile(TileCoord::new(0, 0, 0)?, &png_bytes)?;
+    writer.finish()?;
+    Ok(())
+}
 ```
 
 Tiles are stored as they are given and marked as not compressed any further,
@@ -47,8 +54,8 @@ box in order is written as before.
 
 ## Status
 
-Early work. This is version 0.0.x, and the interfaces will change.
+The interfaces may change before version 1.0.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [`LICENSE`](https://github.com/AlexJVig/viGeo/blob/main/LICENSE).

@@ -13,12 +13,19 @@ The web map tile grid in pure Rust. Part of [viGeo](https://github.com/AlexJVig/
 
 No dependency besides `vigeo-core`.
 
+## How it fits
+
+`vigeo-format-pmtiles` takes its tile IDs from this crate, and the `vigeo`
+program cuts its tiles on this grid.
+
 ## Status
 
-Early work. This is version 0.0.x, and the interfaces will change.
+The interfaces may change before version 1.0.
 
 ## License
 
-MIT. See `LICENSE`. Some files are ported from other projects and start with
-the original copyright notice. `THIRD-PARTY-NOTICES.md` lists those projects
-with their license texts.
+MIT. See [`LICENSE`](https://github.com/AlexJVig/viGeo/blob/main/LICENSE).
+Some files are ported from other projects and start with the original
+copyright notice.
+[`THIRD-PARTY-NOTICES.md`](https://github.com/AlexJVig/viGeo/blob/main/THIRD-PARTY-NOTICES.md)
+lists those projects with their license texts.

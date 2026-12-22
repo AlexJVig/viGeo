@@ -1,22 +1,56 @@
 # vigeo
 
-The command line program of [viGeo](https://github.com/AlexJVig/viGeo), a set of small Rust crates for turning
-rasters into map tiles, ported in part from GDAL and PROJ.
+`vigeo` turns FAA aeronautical charts, which are GeoTIFF files, into map tiles in one PMTiles file.
+It is the program of [viGeo](https://github.com/AlexJVig/viGeo), a set of small Rust crates, ported in part from GDAL and PROJ.
+The output is not certified for navigation.
 
-So far it has three commands:
+## Install
+
+You need Rust 1.100 or newer. Then run:
+
+```sh
+cargo install vigeo --locked
+```
+
+Cargo builds the program from source. `--locked` builds it with the versions
+of its dependencies that viGeo was tested with. `vigeo --version` checks the
+install.
+
+## Example
+
+This fetches the FAA's zip file of the Washington sectional, edition 99, which
+the viGeo repo keeps unaltered as a release file. It unpacks the zip and tiles
+the chart. It needs `curl` and `unzip`, and about 360 MB of disk.
+
+```sh
+curl -fLO https://github.com/AlexJVig/viGeo/releases/download/sample-chart-washington-99/Washington.zip
+unzip Washington.zip -d Washington
+vigeo tile "Washington/Washington SEC.tif" washington.pmtiles
+```
+
+`washington.pmtiles` has 243,696,947 bytes. Its SHA-256 is
+`ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a` on every
+system that was tried.
+
+The [README of the viGeo repo](https://github.com/AlexJVig/viGeo/blob/main/README.md)
+has the rest: the systems that were tried, speed and memory, and how the tiles
+are checked against GDAL.
+
+## Commands
 
 ```sh
 vigeo info <file>
 vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
                               [--description <text>] [--attribution <text>]
 vigeo charts
+vigeo --help
+vigeo --version
 ```
 
 `info` prints a GeoTIFF's size, projection parameters, origin, pixel size,
 corner coordinates and color table or colors, in the layout of GDAL's
-`gdalinfo`. For
-an FAA chart that `vigeo-faa-charts` knows, it also prints the chart's crop
-boundary.
+`gdalinfo`. For an FAA chart that `vigeo-faa-charts` knows, it also prints the
+chart's crop boundary.
 
 `tile` cuts a GeoTIFF into PNG map tiles on the web map grid: the zoom that
 keeps its full detail, and every zoom below it, each averaged from the one
@@ -44,25 +78,25 @@ beside it, `<output>.scratch`, which grows as large as the output and is
 removed at the end.
 
 `tile` works with one thread for every core, and no more than 16 unless
-`--threads` asks for more. Each thread holds about 12 MB, and the six
-charts of the sample set stay under 256 MB, as do two sectionals merged. The output is the same bytes whatever the number of
-threads. The last line it prints says how long it took and how much memory
-it held at most, by its own count.
+`--threads` asks for more. Each thread holds about 12 MB. The seven charts of
+viGeo's test set stay under 256 MB, as do two sectionals merged, by the
+program's own count. The output is the same bytes whatever the number of
+threads. The last line `tile` prints says how long it took and how much
+memory it held at most.
 
 `charts` lists the FAA charts that `vigeo-faa-charts` knows where to fetch,
 one to a line, with tabs between four parts: a short name, the chart file's
 name, the name of the FAA's zip file without its ending, and the address at
-which the FAA's lookup service gives the chart's edition in effect. The
-scripts of viGeo's chart cycle read it.
-
-**The output is not certified for navigation.**
+which the FAA's lookup service gives the chart's edition in effect.
 
 ## Status
 
-Early work. This is version 0.0.x, and the interfaces will change.
+The commands and their options may change before version 1.0.
 
 ## License
 
-MIT. See `LICENSE`. Some files are ported from other projects and start with
-the original copyright notice. `THIRD-PARTY-NOTICES.md` lists those projects
-with their license texts.
+MIT. See [`LICENSE`](https://github.com/AlexJVig/viGeo/blob/main/LICENSE).
+Some files are ported from other projects and start with the original
+copyright notice.
+[`THIRD-PARTY-NOTICES.md`](https://github.com/AlexJVig/viGeo/blob/main/THIRD-PARTY-NOTICES.md)
+lists those projects with their license texts.

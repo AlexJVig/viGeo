@@ -10,14 +10,20 @@ The file layout, the CRC-32 and the row filters are written from the PNG
 specification. One dependency: `miniz_oxide`, for the zlib compression.
 
 ```rust
-let pixels = vec![255u8; 256 * 256 * 4];
-let file = vigeo_format_png::encode_rgba8(256, 256, &pixels)?;
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let pixels = vec![255u8; 256 * 256 * 4];
+    let file = vigeo_format_png::encode_rgba8(256, 256, &pixels)?;
+    std::fs::write("tile.png", file)?;
+    Ok(())
+}
 ```
+
+The `vigeo` program uses it to encode its tiles.
 
 ## Status
 
-Early work. This is version 0.0.x, and the interfaces will change.
+The interfaces may change before version 1.0.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [`LICENSE`](https://github.com/AlexJVig/viGeo/blob/main/LICENSE).
