@@ -101,16 +101,29 @@ fn chart_across_the_meridian(folder: &Path, name: &str) -> PathBuf {
     path
 }
 
-/// A tile's pixels as red, green, blue and alpha.
+/// A tile's pixels as red, green, blue and alpha. The file may have a
+/// palette, or full color with or without alpha.
 fn decode(file: &[u8]) -> Vec<u8> {
-    let decoder = png::Decoder::new(std::io::Cursor::new(file));
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(file));
+    // A palette comes back as the colors it stands for, with the alpha of
+    // its transparency chunk where it has one.
+    decoder.set_transformations(png::Transformations::EXPAND);
     let mut reader = decoder.read_info().unwrap();
+    assert_eq!(reader.info().bit_depth, png::BitDepth::Eight);
     let mut pixels = vec![0u8; reader.output_buffer_size().unwrap()];
     let info = reader.next_frame(&mut pixels).unwrap();
     pixels.truncate(info.buffer_size());
-    assert_eq!(info.color_type, png::ColorType::Rgba);
     assert_eq!(info.bit_depth, png::BitDepth::Eight);
-    pixels
+    match info.color_type {
+        png::ColorType::Rgba => pixels,
+        png::ColorType::Rgb => pixels
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .flat_map(|&[red, green, blue]| [red, green, blue, 255])
+            .collect(),
+        other => panic!("a tile is {other:?}, not a palette or full color"),
+    }
 }
 
 fn vigeo(arguments: &[&str]) -> Output {
