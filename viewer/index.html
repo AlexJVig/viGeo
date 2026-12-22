@@ -16,11 +16,16 @@
       pmtiles  a PMTiles file to show, for example ../out/washington.pmtiles
       tiles    without "pmtiles": the tile address pattern of a folder of
                tiles (default ../out/washington/{z}/{x}/{y}.png)
-      zoom     the highest zoom of a folder's tiles (default 12)
+      zoom     the highest zoom of a folder's tiles (default 11, which is
+               full detail for a sectional in tiles of 512 pixels)
       minzoom  the lowest zoom of a folder's tiles (default: the same as
                "zoom", so that only that zoom is shown). A PMTiles file says
                its own zooms
-      size     the tile size in pixels (default 256)
+      size     the tile size in pixels (default 512, which is what "vigeo
+               tile" makes unless it is given --tile-size). A set made with
+               --tile-size 256 needs size=256, and for a folder zoom=12 as
+               well: a sectional's full detail is one zoom finer in tiles
+               of 256
       lib      where the map library is loaded from (default: a public CDN)
       pmlib    where the PMTiles library is loaded from (default: a public CDN)
 
@@ -140,16 +145,18 @@ function openFile() {
 function start(file) {
 const tiles = new URL(params.get('tiles') || '../out/washington/{z}/{x}/{y}.png', location.href).href
   .replaceAll('%7B', '{').replaceAll('%7D', '}');
-const tileZoom = file ? file.zoom : Number(params.get('zoom') || 12);
+const tileZoom = file ? file.zoom : Number(params.get('zoom') || 11);
 const lowestTileZoom = file ? file.minZoom : Number(params.get('minzoom') || tileZoom);
-const tileSize = Number(params.get('size') || 256);
+const tileSize = Number(params.get('size') || 512);
 const chart = file
   ? { type: 'raster', url: 'pmtiles://' + file.address, tileSize: tileSize }
   : { type: 'raster', tiles: [tiles], tileSize: tileSize, minzoom: lowestTileZoom, maxzoom: tileZoom };
 
-// MapLibre counts zoom for 512-pixel tiles. At "nativeZoom" one pixel of a
-// tile of the highest zoom is one screen pixel, and each zoom below it is
-// one map zoom further out.
+// MapLibre counts zoom for 512-pixel tiles. With tiles of 512 pixels, the
+// default, the offset is 0 and a tile's zoom is the map's zoom. Tiles of 256
+// pixels need one zoom more for the same detail, and the offset is 1. At
+// "nativeZoom" one pixel of a tile of the highest zoom is one screen pixel,
+// and each zoom below it is one map zoom further out.
 const mapZoomOffset = Math.log2(512 / tileSize);
 const nativeZoom = tileZoom - mapZoomOffset;
 

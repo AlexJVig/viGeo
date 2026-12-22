@@ -248,7 +248,7 @@ jobs:
           sha256_form='^[0-9a-f]{64}$'
           expected="$(bash "${root}/scripts/readme-block.sh" sha256)"
           recorded="$(awk '$1 == "file" { print $2 }' "${snapshot}")"
-          # 243696947 as 243,696,947, which is how the README writes it.
+          # 148954035 as 148,954,035, which is how the README writes it.
           written="$(printf '%s\n' "${recorded}" | awk '{ s = $0; out = ""; while (length(s) > 3) { out = "," substr(s, length(s) - 2) out; s = substr(s, 1, length(s) - 3) } print s out }')"
           rustc_version="$(rustc --version)"
           vigeo_version="$(vigeo --version)"

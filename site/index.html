@@ -110,13 +110,13 @@
   <p>viGeo's tiles are compared with GDAL's on every change, and before this
   page is built. For this chart, these checks pass:</p>
   <ul>
-    <li>Both sides hold the same 6,866 tiles.</li>
+    <li>Both sides hold the same 1,827 tiles.</li>
     <li>Positions: the farthest viGeo is from GDAL is 2.6e-10 of a chart
     pixel. The limit is a millionth of a chart pixel.</li>
-    <li>Full detail: none of the 330,235,904 pixels differs.</li>
+    <li>Full detail: none of the 345,243,648 pixels differs.</li>
     <li>Lower zooms: each is averaged from the zoom above. A value may lie
     above GDAL's by at most 1 for each zoom below the highest, may never lie
-    below it, and the transparency may not differ. 0.7 % of these pixels
+    below it, and the transparency may not differ. 0.5 % of these pixels
     differ, by at most 2 of 255.</li>
   </ul>
   <p>The numbers are those of
@@ -156,11 +156,11 @@
 
 const $ = (id) => document.getElementById(id);
 
-// The tiles are 256 pixels wide. MapLibre counts zoom for tiles of 512
-// pixels, so a tile of zoom z is drawn one pixel for one pixel at map zoom
-// z - OFFSET. A source that does not say its tile size gets 512, and is then
-// drawn at double size.
-const TILE_SIZE = 256;
+// The tiles are 512 pixels wide, on both sides. MapLibre counts zoom for
+// tiles of 512 pixels, so a tile of zoom z is drawn one pixel for one pixel
+// at map zoom z - OFFSET, and OFFSET is 0 for these tiles. (Tiles of 256
+// pixels would give 1.) A source that does not say its tile size gets 512.
+const TILE_SIZE = 512;
 const OFFSET = Math.log2(512 / TILE_SIZE);
 // How far past full detail a visitor may zoom in, in map zooms.
 const EXTRA = 3;
