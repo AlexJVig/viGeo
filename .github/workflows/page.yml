@@ -1,0 +1,100 @@
+name: Public page
+
+# Builds viGeo's public page and puts it on GitHub Pages: the Washington
+# sectional, tiled by viGeo and by GDAL, in two maps side by side, with the
+# tiling page of the browser (browser/) and the notices beside it.
+#
+# It runs by hand only, from the Actions page, and never on a push or on a
+# schedule. Each run makes the page public, so the owner is asked before each
+# one. The repo's Pages setting must have the source "GitHub Actions", or the
+# deploy job stops with a message that says so.
+#
+# The build job makes viGeo's tile file and GDAL's tiles of the sample chart
+# in GDAL's pinned container, as the comparison job of ci.yml does, and
+# compares them: scripts/compare.sh washington. If the comparison fails, the
+# job fails and nothing is deployed. Then it builds the program for the
+# browser, puts the site together in out/page/ (scripts/page.sh) and keeps it
+# as the artifact that Pages takes. The site is about 0.47 GB. Pages takes
+# 1 GB, and a deploy must end within 10 minutes.
+on:
+  workflow_dispatch:
+
+# One run at a time, so that two runs cannot deploy at once. A run that has
+# started is not cancelled by another.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # The page is built from the main branch only. A run by hand may name any
+  # branch, and each deploy makes the page public, so a run from another
+  # branch builds nothing and deploys nothing. The deploy job needs this
+  # job, and has the same condition as well, so that it is skipped in any
+  # case.
+  build:
+    name: Build the site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      # rust-toolchain.toml names the version and the components.
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      - name: Add Rust's target for the browser
+        run: rustup target add wasm32-wasip1
+
+      # The same cache and the same key as the comparison job of ci.yml has
+      # for the Washington sectional, so that one download serves both.
+      - name: Keep the sample chart between runs
+        uses: actions/cache@v6
+        with:
+          path: testdata
+          key: sample-chart-washington-${{ hashFiles('scripts/fetch-sample.sh') }}
+
+      - name: Fetch the Washington sectional
+        run: scripts/fetch-sample.sh washington
+
+      # GDAL runs from its pinned container image, which Docker pulls here.
+      # This leaves viGeo's file and GDAL's tiles in out/compare/washington/.
+      - name: Compare with GDAL
+        run: scripts/compare.sh washington
+
+      # The program becomes one wasm file, browser/vigeo.wasm.
+      - name: Build the program for the browser
+        run: scripts/browser.sh
+
+      - name: Put the site together
+        run: scripts/page.sh
+
+      - name: Keep the site for Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: out/page
+
+  # Only this job may deploy. It needs two permissions that the rest of the
+  # workflow does not have: pages: write lets it create the Pages deployment,
+  # and id-token: write lets it ask for the token that proves to Pages which
+  # run and which branch the deployment comes from. It gets no other
+  # permission, and it runs none of the repo's own code.
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

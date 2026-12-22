@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>viGeo and GDAL, side by side</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Washington sectional chart, tiled by viGeo and by GDAL, in two maps that move together. Not for navigation.">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<!--
+  The public page of viGeo: one chart, tiled twice, in two maps side by side.
+  The left map shows viGeo's tile file, washington.pmtiles. The right map
+  shows GDAL's tiles, the folder gdal/. The two maps move together.
+
+  scripts/page.sh puts this page together with its files, in out/page/:
+      washington.pmtiles   viGeo's tile file
+      gdal/                GDAL's tiles, as gdal/<zoom>/<column>/<row>.png
+      facts.json           numbers about the build. The page works without it.
+      browser/             the tiling page: tile a chart in your browser
+      notices/             licenses and notices
+  Every address here is relative, so that the page works under a sub-path.
+  The page takes no address from its own address: no query parameter and no
+  fragment names a script, a style or a tile file. (viewer/ does that, and
+  is a local tool for that reason. It is not part of this page.)
+
+  The map libraries are MapLibre GL JS 5.24.1 and pmtiles.js 4.5.0, loaded
+  from unpkg at exactly those versions. The integrity attributes make the
+  browser refuse a file whose bytes are other than the ones that were
+  checked. If you change a version, compute the new hashes from the files
+  (the command is in scripts/page.sh's header) and put them here.
+
+  The output is not certified for navigation.
+-->
+<style>
+  :root { color-scheme: light dark; }
+  [hidden] { display: none !important; }
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; }
+  .text { max-width: 46em; margin: 0 auto; padding: 0 16px; }
+  h1 { font-size: 22px; margin: 16px 0 8px; }
+  h2 { font-size: 17px; margin: 24px 0 4px; }
+  code { font: 13px ui-monospace, monospace; overflow-wrap: anywhere; }
+  .warning { padding: 8px 10px; border: 1px solid #c00; border-radius: 4px; }
+  #problem { padding: 8px 10px; border: 1px solid #c00; border-radius: 4px; }
+  .maps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 8px; }
+  .pane { position: relative; height: 70vh; min-height: 320px; background: #8c8c8c; }
+  .map { position: absolute; inset: 0; }
+  .label {
+    position: absolute; top: 8px; left: 8px; z-index: 2; padding: 2px 8px;
+    border-radius: 3px; background: rgba(255, 255, 255, 0.92); color: #000;
+    font-weight: 600; pointer-events: none;
+  }
+  #zoom { font-variant-numeric: tabular-nums; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; }
+  dt { font-weight: 600; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  /* No fixed color: the text keeps the scheme's own, a little lighter. */
+  footer { margin-bottom: 32px; font-size: 13px; opacity: 0.8; }
+  @media (max-width: 720px) {
+    .maps { grid-template-columns: 1fr; }
+    .pane { height: 45vh; height: 45dvh; }
+  }
+</style>
+</head>
+<body>
+<div class="text">
+  <h1>viGeo and GDAL, side by side</h1>
+  <p>This is the Washington sectional chart, tiled twice. On the left, the
+  tiles are viGeo's. On the right, they are GDAL's. Move or zoom one map and
+  the other follows. Zoom in to see single pixels.</p>
+  <p class="warning"><strong>Not for navigation.</strong> viGeo's output is not
+  certified for navigation.</p>
+  <noscript><p id="nojs">The maps need JavaScript.</p></noscript>
+  <p id="problem" role="alert" hidden></p>
+</div>
+
+<div class="maps">
+  <div class="pane">
+    <div id="map-vigeo" class="map" role="region" aria-label="viGeo's tiles"></div>
+    <span class="label">viGeo</span>
+  </div>
+  <div class="pane">
+    <div id="map-gdal" class="map" role="region" aria-label="GDAL's tiles"></div>
+    <span class="label">GDAL 3.13.3</span>
+  </div>
+</div>
+
+<div class="text">
+  <p id="zoom" aria-live="polite">&nbsp;</p>
+
+  <h2>The chart</h2>
+  <p>The chart is the Washington sectional of edition 99, dated 10/29/2026.
+  It is the FAA's chart. The FAA reissues a sectional every 56 days, so a
+  newer edition is in effect, or soon will be. This page shows one edition
+  and does not follow the chart cycle. It is a sample, and it is not the chart
+  in effect. The FAA has the charts in effect on
+  <a href="https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/vfr/">its page for visual charts</a>.</p>
+  <p>The chart is cropped to its main body. The legend, the notes in the
+  margins and the Norfolk inset are left out, and so are the parts of labels
+  that hang over the border. The FAA's full sheet of this edition is
+  <a href="https://github.com/AlexJVig/viGeo/releases/download/sample-chart-washington-99/Washington.zip">kept, unaltered, as a file of viGeo's repository</a>.</p>
+
+  <h2>How GDAL's side was made</h2>
+  <p>GDAL's tiles are the reference of viGeo's own tests: GDAL 3.13.3, with
+  exact positions, no datum shift, nearest neighbor at full detail,
+  <code>average</code> for each lower zoom, and the same crop boundary as
+  viGeo's. This is not GDAL with its default settings.
+  <a href="https://github.com/AlexJVig/viGeo/blob/main/docs/comparison.md">docs/comparison.md</a>
+  says how both sides are set up.</p>
+
+  <h2>What the checks found</h2>
+  <p>viGeo's tiles are compared with GDAL's on every change, and before this
+  page is built. For this chart, these checks pass:</p>
+  <ul>
+    <li>Both sides hold the same 6,866 tiles.</li>
+    <li>Positions: the farthest viGeo is from GDAL is 2.6e-10 of a chart
+    pixel. The limit is a millionth of a chart pixel.</li>
+    <li>Full detail: none of the 330,235,904 pixels differs.</li>
+    <li>Lower zooms: each is averaged from the zoom above. A value may lie
+    above GDAL's by at most 1 for each zoom below the highest, may never lie
+    below it, and the transparency may not differ. 0.7 % of these pixels
+    differ, by at most 2 of 255.</li>
+  </ul>
+  <p>The numbers are those of
+  <a href="https://github.com/AlexJVig/viGeo/blob/main/docs/sample-set.md">docs/sample-set.md</a>.</p>
+
+  <section id="facts" hidden>
+    <h2>This build</h2>
+    <dl>
+      <dt>viGeo's file</dt><dd><code id="vigeo-file"></code>, <span id="vigeo-bytes"></span> bytes</dd>
+      <dt>SHA-256</dt><dd><code id="vigeo-sha"></code></dd>
+      <dt>GDAL's tiles</dt><dd><span id="gdal-tiles"></span> files, <span id="gdal-bytes"></span> bytes in all</dd>
+      <dt>Built from</dt><dd id="build"></dd>
+    </dl>
+  </section>
+
+  <h2>More</h2>
+  <ul>
+    <li><a href="https://github.com/AlexJVig/viGeo">viGeo's repository</a></li>
+    <li><a href="browser/">Tile a chart in your browser</a></li>
+    <li><a href="notices/">Licenses and notices</a></li>
+  </ul>
+
+  <footer>
+    <p>The maps are drawn with MapLibre GL JS, and viGeo's file is read with
+    pmtiles.js of the PMTiles project. Both are under the BSD license (three
+    clauses):
+    <a href="https://github.com/maplibre/maplibre-gl-js/blob/v5.24.1/LICENSE.txt">MapLibre's license</a>,
+    <a href="https://github.com/protomaps/PMTiles/blob/main/LICENSE">pmtiles.js's license</a>.
+    Your browser loads both from unpkg.</p>
+  </footer>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js" integrity="sha384-pbKNZbDshUsLnZMIVsn/t+j3xEY9PGfuX5Z22l5rcy/obXz3EwaMx1F5d9sRsJMn" crossorigin="anonymous"></script>
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+
+// The tiles are 256 pixels wide. MapLibre counts zoom for tiles of 512
+// pixels, so a tile of zoom z is drawn one pixel for one pixel at map zoom
+// z - OFFSET. A source that does not say its tile size gets 512, and is then
+// drawn at double size.
+const TILE_SIZE = 256;
+const OFFSET = Math.log2(512 / TILE_SIZE);
+// How far past full detail a visitor may zoom in, in map zooms.
+const EXTRA = 3;
+// The page's two layouts are told apart at this width, here and in the CSS.
+const NARROW = '(max-width: 720px)';
+
+function problem(text) {
+  $('problem').textContent = text;
+  $('problem').hidden = false;
+}
+
+// A tile file's address, in the folder of this page.
+const here = (name) => new URL(name, location.href).href;
+
+// The file is read a few bytes at a time, with byte range requests. The
+// browser's cache is kept out of it: asked for a second range of a file, some
+// simple web servers answer "not modified", and the library takes that as an
+// error. A server that does not answer a range with status 206 would send the
+// whole file for every tile, so that is an error here too.
+function rangeSource(address) {
+  return {
+    getKey: () => address,
+    getBytes: async (offset, length, signal) => {
+      const response = await fetch(address, {
+        signal: signal,
+        cache: 'no-store',
+        headers: { range: 'bytes=' + offset + '-' + (offset + length - 1) },
+      });
+      if (response.status !== 206) {
+        throw new Error('the web server answered a byte range request with status ' + response.status);
+      }
+      return { data: await response.arrayBuffer() };
+    },
+  };
+}
+
+// One map of the chart. "source" is a raster source of the style.
+function makeMap(container, source, header) {
+  const map = new maplibregl.Map({
+    container: container,
+    style: {
+      version: 8,
+      sources: { chart: source },
+      layers: [
+        { id: 'paper', type: 'background', paint: { 'background-color': '#8c8c8c' } },
+        {
+          id: 'chart', type: 'raster', source: 'chart',
+          // No smoothing and no fade-in: the tiles are shown as they are.
+          paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0 },
+        },
+      ],
+    },
+    center: [0, 0],
+    zoom: 0,
+    minZoom: header.minZoom - OFFSET,
+    maxZoom: header.maxZoom - OFFSET + EXTRA,
+    renderWorldCopies: false,
+    // The maps only move and zoom. They do not turn or tilt.
+    dragRotate: false,
+    pitchWithRotate: false,
+    touchPitch: false,
+    // On a phone the maps fill the screen, and one finger must still be
+    // able to scroll the page.
+    cooperativeGestures: window.matchMedia(NARROW).matches,
+    attributionControl: false,
+  });
+  map.touchZoomRotate.disableRotation();
+  map.keyboard.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  return map;
+}
+
+// Makes "to" show what "from" shows. A jump fires the events of "to"
+// before it returns, and the flag makes "to"'s handler do nothing then. A
+// map that is already where the other one is takes no jump either, so that
+// even an event that came late could not start a round.
+let jumping = false;
+function follow(from, to) {
+  from.on('move', () => {
+    if (jumping) return;
+    const a = from.getCenter();
+    const b = to.getCenter();
+    if (Math.abs(a.lng - b.lng) < 1e-9 && Math.abs(a.lat - b.lat) < 1e-9
+        && Math.abs(from.getZoom() - to.getZoom()) < 1e-9) return;
+    jumping = true;
+    try {
+      to.jumpTo({ center: a, zoom: from.getZoom() });
+    } finally {
+      jumping = false;
+    }
+  });
+}
+
+async function start() {
+  if (typeof maplibregl === 'undefined' || typeof pmtiles === 'undefined') {
+    problem('The map libraries could not be loaded from unpkg, so there are no maps. Check the connection, and that nothing blocks unpkg.com.');
+    return;
+  }
+  const address = here('washington.pmtiles');
+  const archive = new pmtiles.PMTiles(rangeSource(address));
+  const protocol = new pmtiles.Protocol();
+  maplibregl.addProtocol('pmtiles', protocol.tile);
+  protocol.add(archive);
+
+  let header;
+  try {
+    header = await archive.getHeader();
+  } catch (error) {
+    problem('The tile file could not be read: ' + error.message);
+    return;
+  }
+
+  // GDAL's tiles lie in a folder, as <zoom>/<column>/<row>.png, rows counted
+  // from the north. The address is made whole here, because MapLibre
+  // fetches tiles from workers, and restores the braces that URL escaped.
+  const folder = here('gdal/{z}/{x}/{y}.png').replaceAll('%7B', '{').replaceAll('%7D', '}');
+  let left;
+  let right;
+  try {
+    left = makeMap('map-vigeo',
+      { type: 'raster', url: 'pmtiles://' + address, tileSize: TILE_SIZE }, header);
+    right = makeMap('map-gdal',
+      {
+        type: 'raster', tiles: [folder], tileSize: TILE_SIZE,
+        minzoom: header.minZoom, maxzoom: header.maxZoom,
+        // The same box as the tile file's own, so that no tile outside it
+        // is asked for.
+        bounds: [header.minLon, header.minLat, header.maxLon, header.maxLat],
+      },
+      header);
+  } catch (error) {
+    problem('The maps could not be started: ' + error.message + ' They need a browser with WebGL.');
+    return;
+  }
+  follow(left, right);
+  follow(right, left);
+
+  // Which zoom's tiles the maps are drawing: the nearest to the map's own
+  // zoom, within the zooms there are.
+  const showZoom = () => {
+    const wanted = Math.round(left.getZoom() + OFFSET);
+    const drawn = Math.min(header.maxZoom, Math.max(header.minZoom, wanted));
+    $('zoom').textContent = 'Tiles of zoom ' + drawn
+      + (drawn === header.maxZoom ? ', full detail' : ', ' + (header.maxZoom - drawn) + ' out from full detail')
+      + '. The tile file has zooms ' + header.minZoom + ' to ' + header.maxZoom + '.';
+  };
+  left.on('zoom', showZoom);
+
+  // Both maps start on the whole chart. The file says where it lies.
+  left.fitBounds([[header.minLon, header.minLat], [header.maxLon, header.maxLat]],
+    { padding: 12, animate: false });
+  showZoom();
+}
+
+// The numbers of the build, from facts.json. Without the file, or with a
+// file that does not have them, the lines stay out. Everything is put in
+// the page as text.
+function showFacts(facts) {
+  const number = (value) => (Number.isFinite(value) ? value.toLocaleString('en-US') : null);
+  const vigeo = facts && facts.vigeo;
+  const gdal = facts && facts.gdal;
+  const build = facts && facts.build;
+  if (!vigeo || !gdal || number(vigeo.bytes) === null || typeof vigeo.sha256 !== 'string'
+      || typeof vigeo.file !== 'string' || number(gdal.tiles) === null || number(gdal.bytes) === null) {
+    return;
+  }
+  $('vigeo-file').textContent = vigeo.file;
+  $('vigeo-bytes').textContent = number(vigeo.bytes);
+  $('vigeo-sha').textContent = vigeo.sha256;
+  $('gdal-tiles').textContent = number(gdal.tiles);
+  $('gdal-bytes').textContent = number(gdal.bytes);
+  const line = $('build');
+  if (build && typeof build.commit === 'string' && /^[0-9a-f]{40}$/.test(build.commit)) {
+    const link = document.createElement('a');
+    link.href = 'https://github.com/AlexJVig/viGeo/commit/' + build.commit;
+    link.textContent = build.commit.slice(0, 12);
+    line.append('commit ', link);
+    if (build.dirty === true) line.append(' (with changes that were not committed)');
+    if (typeof build.date === 'string') line.append(', on ' + build.date + ' (UTC)');
+  } else if (build && typeof build.date === 'string') {
+    line.append('on ' + build.date + ' (UTC)');
+  }
+  $('facts').hidden = false;
+}
+
+fetch('facts.json', { cache: 'no-cache' })
+  .then((response) => (response.ok ? response.json() : null))
+  .catch(() => null)
+  .then(showFacts);
+
+start();
+</script>
+</body>
+</html>
