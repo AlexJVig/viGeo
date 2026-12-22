@@ -9,7 +9,7 @@ vigeo tile "Washington SEC.tif" "New York SEC.tif" out/both.pmtiles
 ![The Washington and New York sectionals in one set of tiles](neighbors/washington-and-new-york.png)
 
 The Washington and New York sectionals as the merged tiles show them, at
-zoom 6. The hole in the ocean is where the Washington sheet has its inset
+zoom 5. The hole in the ocean is where the Washington sheet has its inset
 map of Norfolk.
 
 ## The rule
@@ -48,7 +48,7 @@ matters which one is on top.
 ![The seam near Harrisburg with New York on top](neighbors/harrisburg-new-york-on-top.png)
 
 **New York on top**, which is how the two are merged in the comparison. The
-picture is at zoom 11, around Harrisburg. The seam follows New York's two
+picture is at zoom 10, around Harrisburg. The seam follows New York's two
 border lines: 77°W runs down the picture a third of the way in from the
 left, and 40°N runs across it near the bottom. The black corner at the top
 left is empty: it is north of the Washington sheet and west of New York's

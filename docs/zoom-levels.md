@@ -17,18 +17,18 @@ before. A test requires them to be what the tiles show now
 
 Cut from the chart with nearest neighbor.
 
-![The chart at zoom 12](zoom-levels/washington-zoom-12.png)
+![The chart at zoom 11](zoom-levels/washington-zoom-11.png)
 
 ## Zoom 11, one level out
 
-![The chart at zoom 11](zoom-levels/washington-zoom-11.png)
+![The chart at zoom 10](zoom-levels/washington-zoom-10.png)
 
 ## Zoom 10, two levels out
 
 Airport names, frequencies and the notes in the airspace boxes can still be
 read.
 
-![The chart at zoom 10](zoom-levels/washington-zoom-10.png)
+![The chart at zoom 9](zoom-levels/washington-zoom-9.png)
 
 ## Why averaging
 
