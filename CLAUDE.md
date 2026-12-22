@@ -623,6 +623,21 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     about 9.5 GB in place of 15.39 GB, is an estimate.
   - What this file says elsewhere about 256-pixel tiles, zoom 12 and 16
     threads is the program as built. Those lines change when M15 is built.
+  - The start, decided by the owner on 2026-12-22 ("Start building M15
+    now"), on the day he accepted the plan, and with M14 still open. The
+    plan's line is that nothing of M15 is built before M14 is closed, unless
+    the owner says otherwise. This is the owner saying otherwise. Claude's
+    reading, which is not his words: it is an exception to working rule 2
+    for M15 only, and it changes nothing of M14. The publish of 0.1.0 and
+    the tag still wait until the first cycle run that sees edition 100 has
+    been read, and each of M14's steps is still asked for apart.
+  - Where M15 is built, which is Claude's choice: on the branch
+    `claude/m15-tile-size-format`, cut from `main` at `21f30c8`. `main`
+    stays as M14 left it until the owner says that M15 goes there. There
+    are two reasons. The chart cycle builds viGeo from `main`, so M15 on
+    `main` would put the set of edition 100 into the new form by the
+    schedule, before the two runs by hand that the plan has. And 0.1.0 is
+    to be published from M14's files.
 
 ## Commands
 
