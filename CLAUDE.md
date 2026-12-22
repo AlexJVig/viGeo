@@ -5,7 +5,7 @@ map tiles. MIT-licensed, ported in part from GDAL and PROJ, and structured so
 other GDAL functions can be added later as separate crates.
 
 `docs/BRIEF.md` is the source of truth: goal, scope, requirements, pipeline,
-crate layout, test strategy and the milestones M0 to M14. Read it before any
+crate layout, test strategy and the milestones M0 to M15. Read it before any
 work. This file holds the working rules and a short form of the brief's
 conventions. Where the two differ, the brief wins. CHANGELOG.md gets an entry
 for each finished milestone, so it shows which one is current.
@@ -577,6 +577,52 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     a go first. The crates.io token is never Claude's to handle. The merge
     of the pull request stood first in this list until the owner made it, on
     2026-12-22.
+- Tile size and tile format (M15). The brief ended at M14. On 2026-12-22 the
+  owner said "Let's plan the next milestone", and chose this one from four
+  candidates ("Tile size and format"). The plan was written that day, from
+  measurements of the seven sample charts and the merged pair at both tile
+  sizes. It put eight decisions to him, each with a recommendation. Claude
+  asked: "Do you accept the plan with the recommended option for each of the
+  eight decisions?" He answered: "As recommended". The plan is
+  `.scratch/m15/PLAN.md`, and the measurements are beside it. Nothing of M15
+  is built before M14 is closed, by working rule 2. The plan says so, and he
+  accepted it with that line.
+  - The brief has an entry for M15, with the plan's text.
+  - Tiles are 512 pixels by default, and `--tile-size 256` stays. Full
+    detail is then zoom 11 for a sectional. The tile size changes no pixel:
+    the 512 set is the 256 set regrouped, as measured on all eight sets. It
+    changes the files' size by 0.2 %.
+  - Each tile is the smallest PNG that keeps every pixel. A tile of 256
+    colors or fewer is written with a palette, at 8 bits a pixel, with no
+    filter. Any other tile is written in full color, without the alpha when
+    every pixel is opaque. It is tried twice, with the filter rule of M4 and
+    with no filter, and the smaller one is kept. No pixel changes. There is
+    no tile format but PNG, no tile that loses a pixel, and no new
+    dependency. Measured: the seven sample charts go from 1,269.5 MB to
+    783.9 MB.
+  - The memory budget stays 256 MB. At 512 pixels the program takes at most
+    8 threads by itself, in blocks of 4 by 4 tiles. At 256 pixels it keeps
+    16 threads and blocks of 8 by 8. Measured at 512 pixels, on 8 threads
+    with such blocks: 171 to 199 MB over six sets. On 16 threads no size of
+    block kept every set under the budget.
+  - The rule for the lowest zoom stays: down to the zoom at which the whole
+    chart fits in one tile. That zoom keeps its number. Its tile is 512
+    pixels, so the 256-pixel picture of a chart is gone.
+  - Every threshold of the comparison stays as it is, with the highest zoom
+    read as 11 for a sectional.
+  - The set in the new form is published by a run of the cycle by hand,
+    after CI has passed on the pushed work, and after a run by hand that
+    does not publish. Claude asks before the run that publishes.
+  - M15 ends with version 0.2.0 on crates.io, for all nine crates.
+  - Each of these is asked for apart, when it comes: each push, the run of
+    the cycle that publishes, `cargo publish`, the tag `v0.2.0` with its
+    GitHub release, and each run of the page's workflow.
+  - Not tried when he accepted: the merged pair and the chart that crosses
+    the 180° meridian against GDAL at 512 pixels, and any chart of the cycle
+    beyond the seven samples. The size of the published set in the new form,
+    about 9.5 GB in place of 15.39 GB, is an estimate.
+  - What this file says elsewhere about 256-pixel tiles, zoom 12 and 16
+    threads is the program as built. Those lines change when M15 is built.
 
 ## Commands
 

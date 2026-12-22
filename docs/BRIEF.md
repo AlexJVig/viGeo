@@ -198,3 +198,12 @@ M14 Release 0.1
   Build: README with usage, benchmarks, comparison results and notices. A
   public page showing these tiles beside GDAL's. A tagged release.
   Done when: a stranger can install it and tile a chart from the README alone.
+
+M15 Tile size and tile format
+  Build: tiles of 512 pixels by default. Each tile written as the smallest
+  PNG that keeps every pixel, with a palette where the tile's colors allow
+  it. The comparison, the snapshots, the scripts, the pages and the published
+  set moved to that form.
+  Done when: the whole sample set passes the comparison in CI in the new
+  form, with the thresholds as they are. The published set is in the new
+  form. The README gives the sizes before and after.
