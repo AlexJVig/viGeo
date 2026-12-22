@@ -405,9 +405,9 @@ VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
 ### 6. Pictures
 
 `docs/zoom-levels/` holds three pictures cut out of viGeo's tiles around
-Washington National Airport, at zooms 12, 11 and 10. `docs/cropping/` holds
-two of the cropped chart: the whole of it at zoom 7, and its south-west
-corner at zoom 12. The check requires them to be what the tiles show now,
+Washington National Airport, at zooms 11, 10 and 9. `docs/cropping/` holds
+two of the cropped chart: the whole of it at zoom 6, and its south-west
+corner at zoom 11. The check requires them to be what the tiles show now,
 so they cannot go stale. The same command remakes them.
 
 ### 7. Boundary

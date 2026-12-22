@@ -7,7 +7,7 @@ viGeo crops a chart it knows to its body. This page says how.
 
 ![The cropped Washington sectional](cropping/washington-cropped.png)
 
-The Washington sectional as viGeo's tiles show it, at zoom 7. The legend on
+The Washington sectional as viGeo's tiles show it, at zoom 6. The legend on
 the west side and the tables along the bottom are gone, and so is a thin
 strip of blank paper along the east edge. The hole in the ocean is where the
 sheet has its inset map of Norfolk.
@@ -105,7 +105,7 @@ and is partly transparent.
 
 ![The south-west corner at full detail](cropping/washington-south-west-corner.png)
 
-The corner where the two limits meet, at zoom 12. One pixel's width of each
+The corner where the two limits meet, at zoom 11. One pixel's width of each
 border line is left.
 
 ### Where this departs from the brief
