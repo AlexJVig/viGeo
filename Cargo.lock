@@ -183,7 +183,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "vigeo"
-version = "0.0.2"
+version = "0.1.0"
 dependencies = [
  "pmtiles",
  "png",
@@ -200,15 +200,15 @@ dependencies = [
 
 [[package]]
 name = "vigeo-core"
-version = "0.0.2"
+version = "0.1.0"
 
 [[package]]
 name = "vigeo-faa-charts"
-version = "0.0.2"
+version = "0.1.0"
 
 [[package]]
 name = "vigeo-format-geotiff"
-version = "0.0.2"
+version = "0.1.0"
 dependencies = [
  "vigeo-core",
  "weezl",
@@ -216,7 +216,7 @@ dependencies = [
 
 [[package]]
 name = "vigeo-format-pmtiles"
-version = "0.0.2"
+version = "0.1.0"
 dependencies = [
  "miniz_oxide 0.9.1",
  "pmtiles",
@@ -226,7 +226,7 @@ dependencies = [
 
 [[package]]
 name = "vigeo-format-png"
-version = "0.0.2"
+version = "0.1.0"
 dependencies = [
  "miniz_oxide 0.9.1",
  "png",
@@ -234,14 +234,14 @@ dependencies = [
 
 [[package]]
 name = "vigeo-proj"
-version = "0.0.2"
+version = "0.1.0"
 dependencies = [
  "vigeo-core",
 ]
 
 [[package]]
 name = "vigeo-tiles"
-version = "0.0.2"
+version = "0.1.0"
 dependencies = [
  "vigeo-core",
  "vigeo-format-geotiff",
@@ -250,7 +250,7 @@ dependencies = [
 
 [[package]]
 name = "vigeo-warp"
-version = "0.0.2"
+version = "0.1.0"
 dependencies = [
  "vigeo-core",
  "vigeo-format-geotiff",

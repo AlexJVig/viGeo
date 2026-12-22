@@ -3,12 +3,16 @@ name = "vigeo-warp"
 description = "viGeo: reprojection and resampling."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
+keywords = ["reprojection", "resampling", "raster", "gis"]
+categories = ["science::geo"]
 
 [dependencies]
-vigeo-core = { path = "../core", version = "0.0.2" }
+vigeo-core = { path = "../core", version = "0.1.0" }
 
 [dev-dependencies]
 vigeo-format-geotiff = { path = "../format-geotiff" }
