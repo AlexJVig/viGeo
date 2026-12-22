@@ -255,6 +255,51 @@ fn a_cropped_chart_is_the_same_whatever_the_number_of_threads() {
 }
 
 #[test]
+fn a_known_chart_that_is_not_its_sheet_gets_a_notice_and_is_tiled_all_the_same() {
+    let folder = folder("sheet-notice");
+    // The name of a known chart, and a file that is not the sheet that its
+    // boundary was measured on: it is much smaller.
+    let known = chart(&folder, "Washington SEC.tif", 2700, 300);
+    let output = folder.join("known.pmtiles");
+    let run = vigeo(&["tile", known.to_str().unwrap(), output.to_str().unwrap()]);
+    assert_eq!(run.status.code(), Some(0));
+    assert!(output.exists());
+    let said = String::from_utf8_lossy(&run.stderr);
+    let notices: Vec<&str> = said
+        .lines()
+        .filter(|line| line.contains("is not the sheet"))
+        .collect();
+    assert_eq!(notices.len(), 1, "{said}");
+    assert!(
+        notices[0].starts_with(&format!(
+            "{} is not the sheet that the boundary of the chart Washington SEC was \
+             measured on: it is 2700 by 300 pixels, and that sheet was ",
+            known.display()
+        )),
+        "{}",
+        notices[0]
+    );
+    assert!(notices[0].ends_with(". The crop may be wrong for this edition"));
+    // It comes next to the line about the boundary, after it.
+    let lines: Vec<&str> = said.lines().collect();
+    let boundary = lines
+        .iter()
+        .position(|line| line.starts_with("cropped to the boundary of the chart"))
+        .unwrap();
+    assert!(lines[boundary + 1].contains("is not the sheet"), "{said}");
+
+    // A file with a name that is not known has no sheet to be held against.
+    let other = chart(&folder, "little.tif", 2700, 300);
+    let run = vigeo(&[
+        "tile",
+        other.to_str().unwrap(),
+        folder.join("other.pmtiles").to_str().unwrap(),
+    ]);
+    assert_eq!(run.status.code(), Some(0));
+    assert!(!String::from_utf8_lossy(&run.stderr).contains("is not the sheet"));
+}
+
+#[test]
 fn a_full_color_chart_in_tiles_that_lies_turned_is_tiled() {
     let folder = folder("turned");
     // A chart as the FAA's IFR enroute charts are: red, green and blue in

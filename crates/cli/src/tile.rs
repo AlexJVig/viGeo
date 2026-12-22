@@ -8,8 +8,9 @@
 //!
 //! A chart that `vigeo-faa-charts` knows by its file's name is cropped to
 //! its main body: a pixel of the top zoom is kept when its center lies
-//! inside the chart's boundary, and is transparent otherwise. Any other
-//! raster is tiled whole.
+//! inside the chart's boundary, and is transparent otherwise. If the file
+//! is not the sheet that the boundary was measured on, a notice says so, and
+//! the chart is cropped all the same. Any other raster is tiled whole.
 //!
 //! A raster that crosses the 180 degree meridian has a box on the web map
 //! that runs past its east edge, and is made in two layers: the part west of
@@ -58,6 +59,7 @@ use crate::folder::TileFolder;
 use crate::memory;
 use crate::ordered::in_order;
 use crate::pyramid::{Counts, Pyramid};
+use crate::sheet;
 use crate::spool::Spool;
 
 /// The most threads the program takes by itself. Each thread holds about
@@ -171,6 +173,15 @@ fn look_at(file: &Path, grid: &TileGrid) -> Result<Found, Box<dyn Error>> {
     let region = match vigeo_faa_charts::chart_named(&name) {
         Some(chart) => {
             eprintln!("cropped to the boundary of the chart {}", chart.name);
+            // The boundary was measured on one edition's file. A file of
+            // another sheet is cropped all the same, and the notice says so.
+            if let Some(measured) = &chart.sheet {
+                let found = sheet::measure(size, &geo_transform, source_projection.as_ref());
+                let file = file.display().to_string();
+                if let Some(notice) = sheet::notice(&file, &chart.name, measured, &found) {
+                    eprintln!("{notice}");
+                }
+            }
             Some(region_on_the_web_map(&chart.boundary, grid, around)?)
         }
         None => {
