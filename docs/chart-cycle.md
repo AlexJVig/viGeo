@@ -209,7 +209,7 @@ the same address and with the same checksum, is not fetched again.
 | No chart pixel lies outside the boundary | yes |
 | The places measured on the sheet are cut away or kept | yes |
 | The file is the sheet the boundary was measured on | yes |
-| Memory stays within 256 MB on 16 threads | yes |
+| Memory stays within 256 MB, on 8 threads (16 before M15) | yes |
 | One side moved by one pixel makes a check fail | yes |
 | Snapshot of viGeo's earlier output | no: a new edition has none |
 | Pictures in the docs | no: they belong to the pinned edition |
@@ -322,6 +322,12 @@ full detail that are ties, which comparison.md tells too. The example above
 has no such ending, and neither have the entries of tile files made before
 that day.
 
+The example is an entry of a set made before M15, with tiles of 256 pixels.
+Since M15 the program makes tiles of 512 pixels, and an entry for the same
+chart would have `tileSize` 512, the zooms 5 to 11, 789 tiles, and a memory
+line that names 8 threads. Its file's size and SHA-256 are not known, because
+no set has been made in the new form.
+
 ## Publishing
 
 A set is published as one GitHub release, named after the cycle:
@@ -368,6 +374,15 @@ answers requests for a part of a file, which is how a PMTiles file is
 read. But it does not send the header a web page on another site needs to
 read from it. So the files are for download, and for apps. A map page in a
 browser needs another host, which is M14's question.
+
+These sets are in the form from before M15, with tiles of 256 pixels. M15
+made the files smaller. Tiled again on the Mac in the new form, the 56 charts
+come to 9.51 GB of tiles where these sets have 15.38 GB, and the largest
+file, Great Falls', to about 331 MB where it is 506 MB. A set in the new form
+has not been made. It is to come from a run of the cycle by hand, after CI
+has passed on the pushed work and after a run by hand that does not publish
+(the owner accepted this on 2026-12-22). The run that publishes is asked for
+apart.
 
 There is no merged file yet: each chart has its own. Which chart lies on
 top where two overlap needs a rule first, and that is for later.
@@ -1869,7 +1884,8 @@ machines, under "GDAL's two builds, and viGeo on two platforms".
 
 - One merged file for a region, and the rule for which chart lies on top.
 - The tile format and the tile size. The files are large because averaged
-  tiles compress poorly as PNG.
+  tiles compress poorly as PNG. (M15 took this up, after this milestone: the
+  tile size and the PNG writer changed, and the files are smaller.)
 - A host that a web page can read the tiles from, and the map page (M14).
 - Terminal area charts, helicopter charts and IFR charts beyond the two
   that have a boundary.

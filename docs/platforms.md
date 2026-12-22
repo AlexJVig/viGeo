@@ -27,6 +27,17 @@ app's browser pane and in Safari in Xcode's iOS simulator. The Android and
 iOS builds link in CI, and nothing ran there. No phone and no Raspberry Pi
 was timed.
 
+**Since M15 (2026-12-22).** M15 made tiles of 512 pixels the default and changed
+how a tile's PNG is written. The program now writes other bytes than it did in
+M13, with the same pixels. This page is the record of M13, made with M13's
+program: tiles of 256 pixels, each a full-color PNG with alpha, and zoom 12 as a
+sectional's highest zoom. So the sizes, tile counts, zooms, times and memory
+below are those of the earlier form, and they were not made again, except where
+a sentence says so: the table of the two PMTiles files, under the second heading
+"The files", gives the files that the program writes since M15. CI has not run
+on M15's form yet, so nothing on this page says that the browser's build or the
+Arm machine give the new form's bytes. "Not checked yet" lists it.
+
 ## The targets
 
 | Platform | Job in `ci.yml` | Machine | Rust target | Linked with | What runs | What is compared |
@@ -278,7 +289,8 @@ Smallest of three:
 
 [speed.md](speed.md) has all the runs. The output is the same file both
 ways: 243,696,947 bytes, SHA-256
-`ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a`. The peak
+`ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a`, which is
+M13's file, with tiles of 256 pixels. The peak
 resident memory was the same within the noise, about 27 to 35 MB on one thread
 and 127 to 135 MB on 8.
 
@@ -445,7 +457,10 @@ from the same files. No other web server was tried.
 - **Storage.** A sectional needs about 490 MB of the page's private storage
   while the program runs and 244 MB after. These are worked out from the sizes
   of the tile file and its scratch file. They were not measured. The browser
-  pane of the Claude app offered the page about 3,141 MB.
+  pane of the Claude app offered the page about 3,141 MB. Those sizes are of
+  M13's file. By the same arithmetic M15's Washington file, 148,954,035 bytes,
+  needs about 300 MB while the program runs and 149 MB after. That was not
+  measured either.
 - **Which browsers have the private storage.** Safari since version 15.2,
   also on iOS, Chrome since 102 and Firefox since 111. This was read from MDN
   and caniuse on 2026-12-16. It was not tried on old versions. The page checks
@@ -457,17 +472,27 @@ from the same files. No other web server was tried.
 
 ### The files
 
-Both files are made on the Mac by the normal program, with no options.
+Both files are made on the Mac by the normal program, with no options. The
+table gives them as the program writes them since M15, with tiles of 512
+pixels.
 
 | Chart | Bytes | SHA-256 |
 |---|---|---|
-| Baltimore-Washington terminal area chart | 146,537,309 | `0ef2a70ab960a34b4ccbf91dd3410b7f83d9e1a1e5730aade0b2126e889c9473` |
+| Baltimore-Washington terminal area chart | 89,158,053 | `31e9af824023811e43571a8c276167717917387b46ea31f4ec1bfb8bf14f8e9a` |
 | Washington sectional | 148,954,035 | `9bb644fe9a448f29ea00f76603fa91bc26bd4f554c64c68127ae9df03c10662a` |
+
+The runs of M13 below were made with M13's files. The terminal area chart's
+was 146,537,309 bytes, SHA-256
+`0ef2a70ab960a34b4ccbf91dd3410b7f83d9e1a1e5730aade0b2126e889c9473`, and the
+Washington sectional's was 243,696,947 bytes, SHA-256
+`ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a`. Where
+this page says "the desktop's SHA-256" or "the same bytes as the desktop's
+file" for those runs, it means those two.
 
 With the `--description` and `--attribution` of the published set, the
 terminal area chart in wasm gave the published file's SHA-256 as well:
 `43d059634e9f0d36965e2af73e8d7e1c295c3d91734e3bd49e2ee9565d521127`, 146,537,581
-bytes.
+bytes. That is the published file of the sets made before M15.
 
 ### The program in wasm
 
@@ -518,11 +543,11 @@ error message. The pane also showed the save link's name, address and size
 offer of a file that an earlier visit left, the removal of what a broken-off
 run left, and the messages where the page cannot work.
 
-In Safari in the simulator, the page loaded and offered the file that an
-earlier run had left, and its Remove button emptied the storage. A real pick
-of the terminal area chart then ran: the chart was put into the simulator's
-"On My iPhone" folder and picked through the Files picker. It gave 146,537,309
-bytes with the desktop's SHA-256, in 32.4 s. The page said "The program's
+In Safari in the simulator, the page loaded and offered the file that an earlier
+run had left, and its Remove button emptied the storage. A real pick of the
+terminal area chart then ran: the chart was put into the simulator's "On My
+iPhone" folder and picked through the Files picker. It gave 146,537,309 bytes
+(M13's file) with the desktop's SHA-256, in 32.4 s. The page said "The program's
 memory grew to 18.7 MB", and the Remove button emptied the storage again.
 
 The file picker was used in the app's browser pane, with a small file, and in
@@ -546,7 +571,8 @@ after this part, tells what they gave there. On the Mac:
 - **The snapshot test**, `the_same_tiles_as_the_snapshot`. It passes on
   Washington's file. It fails, as it must, on that file with one bit changed,
   and it names the tile 11/575/778 and the file. It fails on tiles of 512
-  pixels too: 5,039 tiles are gone and 1,828 are changed.
+  pixels too, which was not the default then: 5,039 tiles are gone and 1,828
+  are changed.
 
 ### On GitHub
 
@@ -554,7 +580,8 @@ The twelve commits `1d48393` to `3739015` were pushed to `main` on
 2026-12-18, when the owner said "Yes, push". CI run 50408602332 ran on commit
 `3739015`, from 23:14:44 to 23:24:28 UTC. All 13 jobs passed: `check`, the
 eight `compare` jobs, `browser`, `pi`, `android` and `ios`. What follows is
-read from the run's logs.
+read from the run's logs. The run was made with M13's program, with tiles of
+256 pixels, and its lines are quoted as they were.
 
 - **`check`**, 1 min 14 s, on x86-64 Linux, toolchain
   `1.100.1-x86_64-unknown-linux-gnu`. `cargo fmt`, clippy and all the tests
@@ -631,8 +658,9 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
   of those steps still needs his go. No phone has been timed.)
 - **The Raspberry Pi** was not timed. GitHub's Arm machine stood in for it,
   and gave these numbers for Washington on 4 threads: 12.2 s and 56.9 MB at
-  most, by the program's own count. That machine is not a Pi, and the numbers
-  are its own.
+  most, by the program's own count, with tiles of 256 pixels, before M15.
+  That machine is not a Pi, and the numbers are its own. They were not made
+  again with M15's form.
 - **Android and iOS** are built and linked in CI and not run.
 
 ## Seen on the way
@@ -649,6 +677,14 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
 
 ## Not checked yet
 
+- **M15's form on these platforms.** M15's program writes tiles of 512 pixels
+  and other PNG bytes. CI has not run on it. So it is not shown that
+  Washington, tiled on GitHub's Arm machine and in wasm under Node, gives the
+  new snapshot's bytes, which are the file in that table. The times and
+  the memory of this page were not made again either. One number is known:
+  natively on the Mac, on one thread, the program's own count for Washington
+  is 40.6 MB with tiles of 512 pixels and 17.4 MB with 256. So the wasm figure
+  of 19.5 MB, which is of the 256 form, is not the figure for the new form.
 - **An older Node.** Only Node v24.24.0 ran `browser/run.mjs`, on GitHub.
   The plan had read that the image would have Node 22.23.5, and the code said
   "Node 22 or later". The image was Ubuntu 26.04 and not 24.04, so Node 22 was
@@ -670,8 +706,10 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
 - **A phone, a real Raspberry Pi and an Android phone.** None was timed.
   GitHub's Arm machine gave a time and a memory, and it is not a Pi.
 - **Whether an iPhone's Safari gives a page about 490 MB of private storage
-  and lets it run for minutes.** If it does not, the terminal area chart is
-  the one to try there: 33 MB in, 147 MB out.
+  and lets it run for minutes.** That is M13's figure for a sectional. With
+  M15's file it is about 300 MB, worked out and not measured. If it does not,
+  the terminal area chart is the one to try there: 33 MB in, and 147 MB out
+  with M13's file (89 MB with M15's).
 - **The storage line on an iPhone.** See "Seen on the way".
 - **The old versions of the browsers** that the private storage needs.
 - **More than two charts in wasm.** Only the terminal area chart and the
@@ -693,4 +731,4 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
 - A library call that tiles a chart.
 - Threads in the browser.
 - 32-bit systems and Windows.
-- The tile size and the tile format.
+- The tile size and the tile format. (M15 took them up.)

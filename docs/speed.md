@@ -6,13 +6,16 @@ compares with GDAL on the same chart and the same machine.
 
 ## How the work is shared out
 
-The top zoom is made in blocks of 8 by 8 tiles: the tiles that lie under
-one tile three zooms out.
+The top zoom is made in blocks of tiles: as many as fit in 2,048 pixels a
+side, and at most 8 by 8. With tiles of 512 pixels, the default, a block is
+4 by 4 tiles, the tiles that lie under one tile two zooms out. With tiles of
+256 pixels it is 8 by 8 tiles, under one tile three zooms out. Before M15 it
+was always 8 by 8 tiles of 256 pixels.
 
 - **A thread makes a whole block.** It reads the block's part of the chart
-  once, cuts the block's tiles from that, crops them, and averages the three
+  once, cuts the block's tiles from that, crops them, and averages the
   zooms below them, down to the block's own tile. For a sectional those are
-  zooms 12 to 9.
+  zooms 11 to 9 (12 to 9 with tiles of 256 pixels).
 - **One thread takes the blocks in order.** It writes their tiles, and makes
   the last zooms from the blocks' own tiles: zooms 8 to 5, which are 52
   tiles for a sectional.
@@ -27,8 +30,9 @@ one tile three zooms out.
 The threads are the standard library's, and they live in the program. The
 crates know nothing of them.
 
-`vigeo tile` takes one thread for every core, and no more than 16 by itself.
-`--threads <number>` sets any other number.
+`vigeo tile` takes one thread for every core, and by itself no more than 16
+with tiles of 256 pixels or fewer, 8 with 512, and half as many for each
+doubling after that. `--threads <number>` sets any other number.
 
 ## One read for a block
 
@@ -37,9 +41,12 @@ it has to be decoded from its start to get at any part of it. Before this
 milestone every tile read its own part of the chart, and each row was
 decoded about 80 times in a run. That was a third of the whole time.
 
-Now a block's part of the chart is read once and held in memory, and its 64
-tiles are cut from that. A row is decoded about twelve times. The held part
-is about 1,500 by 1,500 pixels of one byte each, a little over 2 MB.
+Now a block's part of the chart is read once and held in memory, and its
+tiles are cut from that: 64 of them with tiles of 256 pixels, 16 with 512.
+A row is decoded about twelve times. The held part is about 1,500 by 1,500
+pixels of one byte each, a little over 2 MB. A block covers 2,048 pixels of
+the web map a side whatever the tile size, so the held part does not change
+with it. (The twelve was counted in M9, with tiles of 256 pixels.)
 
 Reads that fall outside the held part go to the file as before, so holding
 changes how fast a tile is made and never what is in it.
@@ -51,18 +58,21 @@ twice its own size. Its part would be about 19 MB, and on 8 threads the
 program held 327 MB. So a part of more than 4 MB is not held whole: it is
 held a quarter of the block at a time, or a sixteenth. With that the same
 run holds 92 MB. The four VFR charts of the sample set come out as before,
-to the byte.
+to the byte. (This was measured in M10, with blocks of 8 by 8 tiles of 256
+pixels, which cover the ground of a block of 4 by 4 tiles of 512.)
 
 When several charts are merged, a thread holds a part of each chart that
 reaches its block. The charts that reach a block share the 4 MB, and a
 chart that does not reach it holds nothing meanwhile. Two sectionals
-merged hold 204 to 217 MB on 16 threads: [neighbors.md](neighbors.md).
+merged held 204 to 217 MB on 16 threads in M11, with tiles of 256 pixels,
+and 198.6 MB on 8 threads with tiles of 512 in the comparison of M15:
+[neighbors.md](neighbors.md).
 
 ## Memory
 
 The budget is **256 MB** for a sectional, by the program's own count, on any
 machine. The owner set it on 2026-12-01, from these measurements on the
-cropped Washington sectional:
+cropped Washington sectional, made in M9 with tiles of 256 pixels:
 
 | Threads | Held at most, by viGeo's count | By the system |
 |---|---|---|
@@ -72,15 +82,19 @@ cropped Washington sectional:
 | 8 | 105 MB | 120 MB |
 | 16 | 195 MB | 210 MB |
 
-CI's Linux machine, with four cores, held 194 MB on 16 threads. The count
+In M9 CI's Linux machine, with four cores, held 194 MB on 16 threads. The count
 does not depend on the number of cores, only on the number of threads.
 
-That is about 8 MB, and 12 MB more for each thread. A thread's 12 MB are the
-held part of the chart, the pixels of a few tiles on their way down the
-zooms, and the block's finished tiles until they are taken. None of it
-grows with the size of the chart.
+That is about 8 MB, and 12 MB more for each thread, in M9. A thread's
+memory is the held part of the chart, the pixels of a few tiles on their way
+down the zooms, and the block's finished tiles until they are taken. None of
+it grows with the size of the chart. Since M15 a thread holds about 11 MB
+with tiles of 256 pixels and about 21 MB with 512: see "Tile size and
+memory" below.
 
-The budget is why the program takes no more than 16 threads by itself.
+The budget is why the program takes no more than 16 threads by itself with
+tiles of 256 pixels, 8 with 512, and half as many for each doubling after
+that.
 
 **How it is counted.** Every request the program makes for memory passes
 through a counter on its way to the system, and the last line the program
@@ -89,10 +103,88 @@ leaves out what the program does not ask for: its own code, the threads'
 stacks, and what the system keeps in hand. The system's figure for the
 process is 4 to 20 MB more.
 
-**The ceiling test.** `scripts/compare.sh` has viGeo make its file on 16
-threads, whatever the machine has, because that is where it holds the most.
-A test then requires that run to have stayed under the budget. It runs with
-the comparison, on every change.
+**The ceiling test.** `scripts/compare.sh` has viGeo make its file on 8
+threads, whatever the machine has, because that is the most the program takes
+by itself with tiles of 512 pixels, the default. (Before M15 it was 16
+threads, with tiles of 256 pixels.) A test then requires that run to have
+stayed under the budget. It runs with the comparison, on every change.
+
+## Tile size and memory
+
+(Added on 2026-12-22, for M15.) M15 made 512 pixels the default tile size.
+A thread holds more with larger tiles, so the program takes fewer threads by
+itself, and the budget of 256 MB holds. These are the program's own count for
+the cropped Washington sectional into one PMTiles file, from runs made for
+M15. The count is not a time. The Mac was busy during the runs (load averages
+of 14 to 83), so no time is given.
+
+| Tile size | Threads | Held at most |
+|---|---|---|
+| 128 pixels | 16 | 49.7 MB |
+| 256 pixels | 1 | 17.4 MB |
+| 256 pixels | 8, by itself on this Mac | 92.8 MB |
+| 256 pixels | 16 | 170.5 MB |
+| 512 pixels, the default | 1 | 40.6 MB |
+| 512 pixels | 2 | 61.8 MB |
+| 512 pixels | 8, by itself on this Mac | 187.7 MB |
+| 512 pixels | 16, with `--threads 16` | 335.4 MB |
+| 1,024 pixels | 1 | 129.5 MB |
+| 1,024 pixels | 4 | 309.8 and 315.9 MB, in two runs |
+| 2,048 pixels | 1 | 453.2 MB |
+| 2,048 pixels | 2 | 697.2 and 702.6 MB, in two runs |
+
+- **A thread holds about 11 MB with tiles of 256 pixels and about 21 MB with
+  512.** That is read from the table: 17.4 MB on one thread and 92.8 MB on 8
+  for 256, 40.6 MB and 187.7 MB for 512. The program's help text says it.
+- **The rule for the threads is the table's.** By itself the program takes at
+  most 16 threads with tiles of 256 pixels or fewer, 8 with 512, 4 with 1,024
+  and 2 with 2,048. It keeps the budget for 256 and 512 only. With 1,024 pixels
+  it held 309.8 to 315.9 MB on 4 threads, and with 2,048 pixels 453.2 MB on one
+  thread. With 512 pixels on 16 threads, asked for with `--threads`, it held
+  335.4 MB.
+- **Where the 8 threads at 512 come from.** Before M15's code was written,
+  a build with blocks of 8 by 8, 4 by 4 and 2 by 2 tiles ran six sets at 512
+  pixels (Washington, New York, Point Barrow, L-34, the terminal area chart
+  and the merged pair). With blocks of 8 by 8 tiles, as the program had
+  them, the sets held 256 to 338 MB on 8 threads. With blocks of 4 by 4 they
+  held 171 to 199 MB on 8 threads, and 309 to 375 MB on 16, which is over the
+  budget for every set. So the program takes blocks of 4 by 4 and 8 threads
+  at 512. The bytes of the files did not depend on the block.
+- **On 8 threads with the default size** the seven sample charts held 168.9
+  to 195.4 MB in the comparison's runs, and the two sectionals merged 198.6
+  MB. The Washington sectional held 179.3 to 190.7 MB in the runs made for
+  M15: one run moves by about 10 MB from the last, with the order in which
+  the threads finish.
+- **All 56 charts of the cycle**, tiled on the Mac on 8 threads, held 159.3
+  to 200.7 MB (Bethel the most).
+- **The bytes do not depend on the number of threads.** The Washington
+  sectional on 1, 2, 8 and 16 threads came out as the same file, 148,954,035
+  bytes, with the SHA-256 that the README has.
+
+**The size of the tiles.** M15 also changed how a tile's PNG is written, and
+that is what made the files smaller. The sizes of the tiles' PNG bytes, in
+bytes, with the program before M15 and now, at both tile sizes:
+
+| | Before, 256 | Before, 512 | Now, 256 | Now, 512 |
+|---|---|---|---|---|
+| Washington | 243,680,518 | 244,698,487 | 148,239,421 | 148,937,606 |
+| New York | 392,915,186 | 393,959,880 | 247,254,262 | 248,305,196 |
+| Point Barrow | 325,976,285 | 325,391,383 | 199,670,663 | 199,838,279 |
+| Hawaiian Islands | 58,523,335 | 59,021,342 | 34,035,701 | 34,538,593 |
+| Terminal area chart | 146,520,867 | 147,534,526 | 88,595,232 | 89,141,611 |
+| IFR low L-34 | 59,369,978 | 59,900,991 | 35,455,573 | 36,643,676 |
+| Western Aleutian Islands East | 42,476,465 | 41,260,114 | 26,687,301 | 26,760,381 |
+| The seven charts | 1,269,462,634 | 1,271,766,723 | 779,938,153 | 784,165,342 |
+| Washington and New York merged | 622,366,145 | 624,314,735 | 386,630,564 | 388,306,137 |
+
+The tile size moves the size by 0.2 percent for the seven charts (1,269.5 MB to
+1,271.8 MB before, 779.9 MB to 784.2 MB now). The PNG writer makes it 38 percent
+smaller, at 512 pixels. For all 56 charts of the cycle the tiles went from
+15,384,251,341 bytes to 9,510,950,203, which is 61.82 percent, from 57.16
+percent (Anchorage) to 67.09 percent (Juneau) for one chart. The Washington
+sectional's tiles by zoom, in the new form, are in
+[zoom-levels.md](zoom-levels.md). The pixels did not change:
+[comparison.md](comparison.md), check 11, and the README have how that was held.
 
 ## Compared with GDAL
 
@@ -109,6 +201,10 @@ Every run is made three times, or as many times as the number that is given
 the standard output. A line for each single run is printed on the error
 stream. It starts with "# " and has the time of the run, its memory, the
 clock time and the load.
+
+Since M15 `scripts/benchmark.sh` gives GDAL the tile size that viGeo uses, so
+both cut tiles of 512 pixels. Every run on this page was made before that,
+with tiles of 256 pixels.
 
 **Two runs on 2026-12-21.** The benchmark was made twice that day, each time
 with `scripts/benchmark.sh 5`, after M13. The first ran from 20:50 to 21:37,
@@ -361,12 +457,15 @@ Two kinds of work are left, and both were left on purpose.
 - **Projection math.** viGeo projects every pixel. GDAL projects some and
   fills in the rest, within an eighth of a pixel. Doing the same would cost
   the pixel-for-pixel match with GDAL that the comparison rests on.
-- **PNG encoding.** It belongs with the choice of tile format, which is
-  still open.
+- **PNG encoding.** It belongs with the choice of tile format, which was
+  still open then. M15 took it up: each tile is now the smallest PNG that
+  keeps every pixel, and the program tries two compressions of a tile that is
+  not a palette tile. No sample of the time that costs has been taken.
 
 The table of shares above is of the program as it was in M9. No new sample
-was taken after the change that M13 made, which the next part tells. So the
-shares are not known for today's program.
+was taken after the change that M13 made, which the next part tells, and none
+after M15 changed the PNG writer. So the shares are not known for today's
+program.
 
 ## Since M13: the projection math
 
@@ -405,7 +504,8 @@ smallest of three is in bold.
 
 - **The output is the same file both ways.** It has 243,696,947 bytes and
   the SHA-256
-  `ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a`.
+  `ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a`. That is
+  M13's file, with tiles of 256 pixels. M15's is smaller.
 - **The memory is the same within the noise.** The system's peak resident
   memory was about 27 to 35 MB on one thread and 127 to 135 MB on 8, before
   and after. In a run of the commands of CI's job for Arm Linux, made on the
@@ -447,9 +547,10 @@ its end. Each is one run, not the smallest of three.
 | GitHub's Arm Linux machine (`pi` job), the native program with its own settings | 4 | 12.2 s | 56.9 MB |
 | GitHub's x86-64 machine (`browser` job), the program in wasm, run by Node v24.24.0 with our host | 1 | 103.0 s | 19.5 MB |
 
-Both wrote 6866 tiles and skipped 253 empty ones, in a file of 243.7 MB. The
-Arm machine is not a Raspberry Pi, and the numbers are its own. The Mac's
-runs are on another machine. They are not set against these.
+Both wrote 6866 tiles and skipped 253 empty ones, in a file of 243.7 MB. That
+was before M15, with tiles of 256 pixels, and it was not made again for the new
+form. The Arm machine is not a Raspberry Pi, and the numbers are its own. The
+Mac's runs are on another machine. They are not set against these.
 [platforms.md](platforms.md) has the rest of the run.
 
 ## Not covered yet
@@ -467,4 +568,6 @@ runs are on another machine. They are not set against these.
   there.
 - The memory of the browser's own process, and the time and memory of any
   chart other than Washington on GitHub's Arm machine and in Node.
-- A smaller tile format.
+- A smaller tile format. (M15 took it up. It has no tile format but PNG, and
+  no tile that loses a pixel. Each tile is the smallest PNG that keeps every
+  pixel.)
