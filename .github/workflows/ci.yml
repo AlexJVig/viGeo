@@ -138,6 +138,21 @@ jobs:
           node browser/run.mjs tile "testdata/Washington/Washington SEC.tif" out/compare/washington/vigeo.pmtiles
           sha256sum out/compare/washington/vigeo.pmtiles
 
+      # The program has one thread in wasm, and a second thread would stop
+      # it with a panic. So it refuses --threads above 1 at the start: one
+      # line on the error stream, a status that is not 0, and no file. The
+      # step fails unless it does.
+      - name: Refuse more than one thread in Node
+        run: |
+          mkdir -p out
+          status=0
+          node browser/run.mjs tile "testdata/Washington/Washington SEC.tif" out/threads-two.pmtiles --threads 2 2> out/threads-two.txt || status=$?
+          cat out/threads-two.txt
+          echo "status ${status}"
+          test "${status}" -ne 0
+          grep -qxF "vigeo: the program runs on one thread in WebAssembly, so --threads cannot be above 1" out/threads-two.txt
+          test ! -e out/threads-two.pmtiles
+
       # Only this test of the file runs: the others need GDAL's tiles. It
       # holds each tile, and the whole file, against the snapshot that was
       # made on the Mac. So the tiles that wasm makes must be the same bytes.
