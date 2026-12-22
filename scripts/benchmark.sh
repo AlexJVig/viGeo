@@ -26,6 +26,19 @@
 # fastest is kept: other programs on the machine can only slow a run down.
 # The memory is the most the system saw the process hold in that run.
 #
+# What is printed, and where. The standard output holds the table and
+# nothing else, so it can be pasted as it is. The error stream holds cargo's
+# messages and one more line for every single run, so that the spread of the
+# runs can be seen. A line of a run starts with "# " and has these fields,
+# split by " | ": the program, the work, the threads, the number of the run,
+# its time, the system's memory (in the container only), viGeo's own count
+# (where the program gives one), the clock time with its zone, and the load.
+# The container's clock is UTC. Its load is the one of the kernel under the
+# container, which on a Mac is Docker's virtual machine. On this machine the
+# load is the one that "uptime" gives. Each line of the table has the
+# numbers of the fastest of its runs. To keep both:
+#   scripts/benchmark.sh 5 > table.md 2> runs.txt; grep '^# ' runs.txt
+#
 # Usage: scripts/benchmark.sh [<runs>]
 # Needs: bash, cargo with Rust's Linux target for this machine's processor
 #        (rustup target add aarch64-unknown-linux-musl, or x86_64-...), a
@@ -79,19 +92,22 @@ cores="$(nproc)"
 
 # Runs a command RUNS times and prints the fastest run as a line of the
 # table: its seconds, the most memory the system saw, and viGeo's own count
-# if the command printed one.
+# if the command printed one. Every run also gets a line on the error
+# stream, which starts with "# ".
 run() {
   program="$1"; work="$2"; threads="$3"; shift 3
   best=""; memory=""; counted=""
-  for _ in $(seq "${RUNS}"); do
+  for n in $(seq "${RUNS}"); do
     rm -rf /tmp/out /tmp/out.pmtiles
     /usr/bin/time -f '%e %M' -o /tmp/time.txt "$@" > /tmp/stdout.txt 2> /tmp/stderr.txt ||
       { cat /tmp/stderr.txt >&2; exit 1; }
     read -r seconds kilobytes < /tmp/time.txt
+    own="$(sed -n 's/.*, \([0-9.]*\) MB of memory at most$/\1 MB/p' /tmp/stdout.txt)"
+    echo "# ${program} | ${work} | ${threads} | run ${n} | ${seconds} s | ${kilobytes} kB | ${own} | at $(date '+%H:%M:%S %Z'), load $(cut -d' ' -f1-3 /proc/loadavg)" >&2
     if [ -z "${best}" ] || awk -v a="${seconds}" -v b="${best}" 'BEGIN { exit !(a < b) }'; then
       best="${seconds}"
       memory="$(awk -v k="${kilobytes}" 'BEGIN { printf "%.0f MB", k / 1000 }')"
-      counted="$(sed -n 's/.*, \([0-9.]*\) MB of memory at most$/\1 MB/p' /tmp/stdout.txt)"
+      counted="${own}"
     fi
   done
   echo "| ${program} | ${work} | ${threads} | ${best} s | ${memory} | ${counted} |"
@@ -137,14 +153,17 @@ cp "${chart}" "${scratch}/Washington SEC.tif"
 native() {
   work="$1"; file="$2"; shift 2
   best=""; counted=""; threads=""
-  for _ in $(seq "${runs}"); do
+  for n in $(seq "${runs}"); do
     rm -f "${scratch}/out.pmtiles"
     summary="$(target/release/vigeo tile "${scratch}/${file}" "${scratch}/out.pmtiles" "$@" 2> /dev/null)"
     seconds="$(printf '%s\n' "${summary}" | sed -n 's/.*, \([0-9.]*\) s on \([0-9]*\) thread.*/\1/p')"
+    used="$(printf '%s\n' "${summary}" | sed -n 's/.*, \([0-9.]*\) s on \([0-9]*\) thread.*/\2/p')"
+    own="$(printf '%s\n' "${summary}" | sed -n 's/.*, \([0-9.]*\) MB of memory at most$/\1 MB/p')"
+    echo "# viGeo, on this machine | ${work} | ${used} | run ${n} | ${seconds} s | | ${own} | at $(date '+%H:%M:%S %Z'), load $(uptime | sed 's/.*load average[s]*: //')" >&2
     if [[ -z "${best}" ]] || awk -v a="${seconds}" -v b="${best}" 'BEGIN { exit !(a < b) }'; then
       best="${seconds}"
-      threads="$(printf '%s\n' "${summary}" | sed -n 's/.*, \([0-9.]*\) s on \([0-9]*\) thread.*/\2/p')"
-      counted="$(printf '%s\n' "${summary}" | sed -n 's/.*, \([0-9.]*\) MB of memory at most$/\1 MB/p')"
+      threads="${used}"
+      counted="${own}"
     fi
   done
   echo "| viGeo, on this machine | ${work} | ${threads} | ${best} s | | ${counted} |"
