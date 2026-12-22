@@ -29,8 +29,14 @@ GitHub since 2026-12-22, on the branch `claude/m14-release-0.1`, in a pull
 request into `main`. `main` there stays at `ba25427`, and the chart cycle
 builds viGeo from `main`. So what waits for the first run of the chart cycle
 that sees edition 100 is the merge of the pull request, with the owner's go.
-CI runs on the pull request, and its result is not read yet. The paragraph above
-says "pushed" and "not pushed" as it was true on 2026-12-21.
+CI passed on the pull request: see "Verified, on GitHub on 2026-12-22" below.
+Just after midnight the owner turned Auto-fix on for pull request 1 ("Turn
+Auto-fix on"). Claude repairs a failing CI check, a merge conflict with `main`
+(by merging `main` into the branch) or a review comment, and pushes the repair
+to the branch without asking each time. That holds for this pull request only,
+and it does not merge. [CLAUDE.md](CLAUDE.md) has the rest. The paragraph above
+is as it was true on 2026-12-21: it says "not pushed", and that nothing in the
+entry has run on GitHub.
 
 The owner accepted the plan on 2026-12-21 ("Alright, I approve"). The plan put
 seventeen decisions to him, each with a recommendation. He gave no answer by
@@ -310,6 +316,22 @@ the tiling page, below, were made afterward, on the committed tree.
   what the workflow assumes was run by hand and gave exit 0. The workflow
   itself has never run.
 
+Verified, on GitHub on 2026-12-22, on commit `65f0993`
+
+- Pull request 1, from `claude/m14-release-0.1` into `main`, is open, not a
+  draft and not merged. CI ran on it and passed, with all 13 checks. They
+  ended between 05:03 and 05:12 UTC on 2026-12-22, which is 00:03 to 00:12 US
+  Eastern time. The 13 are: "fmt, clippy, tests"; the eight comparisons with
+  GDAL (washington, point-barrow, hawaiian-islands, baltimore-washington-tac,
+  enr-l34, new-york, western-aleutian-islands-east and washington+new-york);
+  "64-bit Arm Linux, as on a Raspberry Pi"; "Browser build, run in Node";
+  "Android build"; and "iOS build". This is the first time that CI saw the
+  commits of M14.
+- In the job "Browser build, run in Node", the new step "Refuse more than one
+  thread in Node" ran and ended with success, and so did "Hold the tiles
+  against the snapshot". So the refusal of `--threads` above 1 is now checked
+  in Node on GitHub. Before, it ran in Bun only.
+
 Found
 
 - A reader who had only the README, and who knows a shell and no Rust, listed
@@ -360,17 +382,16 @@ Found
 
 Not checked
 
-- Anything on GitHub: CI on these commits (since 2026-12-22 it runs on the pull
-  request, and its result is not read yet), the new step of the `browser` job
-  in Node (it ran in Bun only), and the two workflows `page.yml` and
-  `stranger.yml`, which have never run. Whether the deploy job is skipped when
-  the build job is, is not known: `page.yml` has the same condition on both.
+- The two workflows `page.yml` and `stranger.yml`, which have never run on
+  GitHub. Whether the deploy job is skipped when the build job is, is not
+  known: `page.yml` has the same condition on both.
 - Whether a newer stable Rust than 1.100.1 gives the same bytes. Only 1.100.1
-  built viGeo. The lowest Rust that builds it is 1.88 by reading, and no older
-  Rust was run. `rust-version = "1.100"` was not tried against an older Rust,
-  and the words of Cargo's refusal were not seen. Whether `cargo install --git`
-  keeps the machine's Rust, in place of the repo's `rust-toolchain.toml`, was
-  not verified. The stranger's first run shows these.
+  built viGeo, on the Mac and in CI. The lowest Rust that builds it is 1.88 by
+  reading, and no older Rust was run. `rust-version = "1.100"` was not tried
+  against an older Rust, and the words of Cargo's refusal were not seen.
+  Whether `cargo install --git` keeps the machine's Rust, in place of the
+  repo's `rust-toolchain.toml`, was not verified. The stranger's first run
+  shows these.
 - Anything on Windows. An install on a machine without a C compiler.
 - The `curl` and `unzip` lines of the README's example on the Mac: fetching the
   zip is a download. The zip's SHA-256 in the README is GitHub's own record of
