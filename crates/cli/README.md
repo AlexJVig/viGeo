@@ -31,8 +31,11 @@ vigeo tile "Washington/Washington SEC.tif" washington.pmtiles
 ```
 
 `washington.pmtiles` has 148,954,035 bytes. Its SHA-256 is
-`9bb644fe9a448f29ea00f76603fa91bc26bd4f554c64c68127ae9df03c10662a` on every
-system that was tried.
+`9bb644fe9a448f29ea00f76603fa91bc26bd4f554c64c68127ae9df03c10662a`, as made on
+a Mac. The same bytes are expected on every system. Until December 2026 the
+tiles were 256 pixels square, and every tile was written in full color with
+alpha. In that earlier form the Mac, Linux and the browser's build gave the
+same bytes as one another. CI has not run on the present form yet.
 
 The [README of the viGeo repo](https://github.com/AlexJVig/viGeo/blob/main/README.md)
 has the rest: the systems that were tried, speed and memory, and how the tiles
@@ -56,7 +59,8 @@ chart's crop boundary.
 
 `tile` cuts a GeoTIFF into PNG map tiles on the web map grid: the zoom that
 keeps its full detail, and every zoom below it, each averaged from the one
-above, down to the zoom at which the whole raster fits in one tile. An
+above, down to the zoom at which the whole raster fits in one tile. The tiles
+are 512 pixels square, unless `--tile-size` says another size. An
 output whose name ends in `.pmtiles` becomes one PMTiles file. Any other
 output is a folder, filled as `<output>/<zoom>/<column>/<row>.png`.
 
@@ -79,12 +83,15 @@ While a PMTiles file is being written, its tiles wait in a scratch file
 beside it, `<output>.scratch`, which grows as large as the output and is
 removed at the end.
 
-`tile` works with one thread for every core, and no more than 16 unless
-`--threads` asks for more. Each thread holds about 12 MB. The seven charts of
-viGeo's test set stay under 256 MB, as do two sectionals merged, by the
-program's own count. The output is the same bytes whatever the number of
-threads. The last line `tile` prints says how long it took and how much
-memory it held at most.
+`tile` works with one thread for every core. By itself it takes no more than
+16 threads with tiles of 256 pixels, 8 with 512, the default, and half as many
+for each doubling after that, unless `--threads` asks for more. A thread holds
+about 11 MB with tiles of 256 pixels and about 21 MB with 512. The seven charts
+of viGeo's test set stay under 256 MB, as do two sectionals merged, by the
+program's own count, with tiles of 512 pixels on 8 threads. The budget is
+promised for tiles of 256 and 512 pixels only. The output is the same bytes
+whatever the number of threads. The last line `tile` prints says how long it
+took and how much memory it held at most.
 
 `charts` lists the FAA charts that `vigeo-faa-charts` knows where to fetch,
 one to a line, with tabs between four parts: a short name, the chart file's
