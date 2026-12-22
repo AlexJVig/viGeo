@@ -406,6 +406,41 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   for the page, has a button that removes it, and offers a file that an
   earlier visit left. The program for Android is linked for API level 21.
   In wasm the program has one thread, and `--threads` above 1 fails there.
+- Release 0.1 (M14), planned on 2026-12-21 and accepted by the owner that
+  day ("Alright, I approve"). The plan put seventeen decisions to him, each
+  with a recommendation. Claude took his answer as the recommended one for
+  each, and told him so. The plan is `.scratch/m14/PLAN.md`.
+  - Installing is by `cargo install vigeo --locked` from crates.io. 0.1
+    has no built programs. All nine crates go to 0.1.0 together, and
+    `vigeo-format-pmtiles` and `vigeo-faa-charts` are new there. The crates
+    name Rust 1.100, the one version that was tested.
+  - Windows is tried once, in the stranger's workflow. Nothing is repaired
+    for it in 0.1.
+  - The public page is the repo's GitHub Pages. It shows the Washington
+    sectional of edition 99: viGeo's tile file beside the tiles of GDAL's
+    reference. The tiling page of M13 is on the same site, for the iPhone's
+    timing. The page's map libraries come from unpkg, at fixed versions and
+    with integrity hashes.
+  - The stranger is a workflow on fresh GitHub machines that runs the
+    README's own commands, and a helper that reads only the README. The
+    README's first example is the sample chart from the repo's release
+    file, whose tile file has a known SHA-256.
+  - The program gets a notice for a chart whose file is not the sheet its
+    boundary was measured on, a message for `--threads` above 1 in wasm, a
+    range check on the latitude of origin, `--version`, and "not for
+    navigation" in its help text. No tile byte moves.
+  - THIRD-PARTY-NOTICES.md gets `libm`'s license file whole, and the
+    notices of what a built program holds besides the ported code.
+  - Left for after 0.1: the tile size and the tile format, a real
+    Raspberry Pi, an older Node, built programs on the release.
+  - M14 pushes nothing and publishes nothing before the first cycle run
+    that sees edition 100 has been read. A changed sheet is corrected
+    first.
+  - The benchmark is made again on the Mac as it is, with five runs. The
+    repo's "About" box gets a text at the release.
+  - Each of these is asked for apart, when it comes: each push, turning
+    GitHub Pages on, each run that deploys the page, the publish on
+    crates.io, the tag with its GitHub release, and the "About" box.
 
 ## Commands
 
