@@ -6,7 +6,9 @@ The output is not certified for navigation.
 
 ## Install
 
-You need Rust 1.100 or newer. Then run:
+You need Rust 1.100 or newer, and a linker, which a C compiler brings. The
+[README of the viGeo repo](https://github.com/AlexJVig/viGeo/blob/main/README.md)
+says how to get both. Then run:
 
 ```sh
 cargo install vigeo --locked
