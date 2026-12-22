@@ -626,9 +626,9 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
   question about a public page on https. It is open: it is proposed for M14,
   and it is not decided. (Dated note, 2026-12-21: the owner accepted the plan
   of M14, which puts the tiling page on the repo's GitHub Pages, for this
-  timing. That page is not public yet: nothing is pushed, GitHub Pages is not
-  turned on, and the workflow that deploys it has not run. Each of those
-  steps still needs his go. No phone has been timed.)
+  timing. That page is not public yet: the commits are not on `main`, GitHub
+  Pages is not turned on, and the workflow that deploys it has not run. Each
+  of those steps still needs his go. No phone has been timed.)
 - **The Raspberry Pi** was not timed. GitHub's Arm machine stood in for it,
   and gave these numbers for Washington on 4 threads: 12.2 s and 56.9 MB at
   most, by the program's own count. That machine is not a Pi, and the numbers

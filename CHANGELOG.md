@@ -23,6 +23,15 @@ at a time. [docs/release.md](docs/release.md) has the order and says which
 steps cannot be undone. Nothing in this entry has run on GitHub or on
 crates.io.
 
+Added on 2026-12-22. Just before midnight US Eastern time on 2026-12-21 the
+owner asked for a pull request, with the app's "Create PR". The commits are on
+GitHub since 2026-12-22, on the branch `claude/m14-release-0.1`, in a pull
+request into `main`. `main` there stays at `ba25427`, and the chart cycle
+builds viGeo from `main`. So what waits for the first run of the chart cycle
+that sees edition 100 is the merge of the pull request, with the owner's go.
+CI runs on the pull request, and its result is not read yet. The paragraph above
+says "pushed" and "not pushed" as it was true on 2026-12-21.
+
 The owner accepted the plan on 2026-12-21 ("Alright, I approve"). The plan put
 seventeen decisions to him, each with a recommendation. He gave no answer by
 number. Claude took his answer as the recommended option for each, and told
@@ -351,7 +360,8 @@ Found
 
 Not checked
 
-- Anything on GitHub: CI on these commits, the new step of the `browser` job
+- Anything on GitHub: CI on these commits (since 2026-12-22 it runs on the pull
+  request, and its result is not read yet), the new step of the `browser` job
   in Node (it ran in Bun only), and the two workflows `page.yml` and
   `stranger.yml`, which have never run. Whether the deploy job is skipped when
   the build job is, is not known: `page.yml` has the same condition on both.
