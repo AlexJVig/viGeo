@@ -1,395 +1,501 @@
 # viGeo
 
-viGeo is a set of small Rust crates for turning rasters into web map tiles.
-It is ported in part from GDAL and PROJ, and it is kept thin: each crate does
-one job, has as few dependencies as it can, and can be used on its own.
+viGeo is a command-line program that turns the FAA's aeronautical charts into
+map tiles. The FAA publishes a chart as a GeoTIFF file: a large image that also
+says where on Earth each pixel lies. viGeo takes the chart's main body (the
+printed map, without the legend, tables and margins), redraws it on the grid
+that most web maps use (Web Mercator), and cuts it into PNG tiles from full
+detail down to the zoom at which the whole chart fits in one tile. A zoom is a
+level of detail: the higher the number, the finer the tiles. The tiles go into
+one [PMTiles](https://docs.protomaps.com/pmtiles/) file, which a web map reads a
+few bytes at a time. It works on sectionals (the FAA's visual flight charts,
+each of a region), terminal area charts (the same, at twice the scale, around a
+large airport) and IFR enroute charts.
 
-Its first use, and the reason it exists, is turning FAA raster aeronautical
-charts (GeoTIFF) into tiles packed in a PMTiles file, for the web and for
-phones. Only what that needs gets built. The crates are kept general, so
-that others can take the ones they need and build further.
+viGeo is written in Rust. viGeo and the crates it uses have no C code. It uses
+every core of a machine, up to 16. It is ported in part from GDAL and PROJ, the
+open-source libraries that much map software uses to read geographic files and
+to convert positions between projections. The program uses three crates from
+outside: `weezl` decodes LZW, and `miniz_oxide`, which depends on `adler2`,
+compresses PNG tile data and PMTiles directories and metadata. The rest is our
+own code, split into small crates that each do one job and can be used on their
+own.
 
 **The output is not certified for navigation.**
 
-## Status
+## Install
 
-Early work. viGeo can read a chart, report on it, crop it to the chart's
-main body, and cut it into PNG map tiles on all the machine's cores, from
-full detail down through the zoomed-out levels, packed into one PMTiles
-file. It can merge neighboring charts into one set of tiles. A chart cycle
-that fetches, tiles, compares and publishes each new edition is built and
-has a schedule of four runs a day on GitHub. A run of the cycle on the
-schedule made a set of tiles with all fifty-six charts, on 2026-12-18: the
-release
-[`charts-2026-10-29-5`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-5).
-[docs/BRIEF.md](docs/BRIEF.md) lists the milestones, and
-[CHANGELOG.md](CHANGELOG.md) records each one as it is finished.
+To try viGeo with nothing installed, use the tiling page at
+<https://alexjvig.github.io/viGeo/browser/>. It runs the program in your
+browser, on one thread, so it is slow: [Platforms](#platforms) gives its times.
 
-The last milestone finished is M13, other platforms, on 2026-12-18. It gave
-three things. The math functions of the projections are now the `proj`
-crate's own, so that a position is the same bits on every platform that was
-tried. The program builds for a web browser and runs there, and a bare page
-runs it ("In the browser" below). And CI builds the program for 64-bit Arm
-Linux, for Android and for iOS, and holds Washington, tiled on Arm Linux and
-in the browser's build, against the snapshot. No phone and no real Raspberry
-Pi was timed. [docs/platforms.md](docs/platforms.md) says what was built,
-what was compared and what is not checked yet. The next milestone is M14,
-release 0.1.
+To install the program, you need Rust 1.100 or newer, and a linker.
 
-What works today:
+**Rust.** Install rustup from <https://rustup.rs> and open a new shell. rustup's
+standard installation is enough: it installs Rust together with cargo, the tool
+that builds and installs Rust programs. `rustc --version` shows your version,
+for example `rustc 1.100.1 (20ddd0171 2026-11-25)`. A fresh rustup installation
+is new enough. If your Rust is older, update it:
 
 ```sh
-cargo run --release -p vigeo -- info "testdata/Washington/Washington SEC.tif"
-cargo run --release -p vigeo -- tile "testdata/Washington/Washington SEC.tif" out/washington.pmtiles
+rustup update stable
 ```
 
-`vigeo tile` cuts a chart into PNG tiles on the web map grid and packs them
-into one PMTiles file. Given an output name that does not end in
-`.pmtiles`, it writes a folder of `zoom/column/row.png` files instead.
+That works only for a Rust that rustup installed. A Rust from your system's
+package manager is updated by that manager, or replaced by rustup's.
 
-The highest zoom is the one that keeps the chart's full detail. There a
-palette is expanded to full color and each tile is reprojected with nearest
-neighbor. Every zoom below it is made from the zoom above by averaging,
-down to the zoom at which the whole chart fits in one tile. Chart text is
-still readable two zooms out: [docs/zoom-levels.md](docs/zoom-levels.md)
-has pictures.
+**A linker.** Rust needs a linker, and a C compiler brings one.
+[Rust's book](https://doc.rust-lang.org/book/ch01-01-installation.html) says to
+install a C compiler if you get linker errors: on macOS run
+`xcode-select --install`, and on Ubuntu install the `build-essential` package.
+viGeo and the crates it uses have no C code. The C compiler is wanted for its
+linker only. This was not tried on a machine without a C compiler.
 
-An FAA chart file shows the whole printed sheet: the chart, a legend, tables
-and notes around it, and sometimes an inset map printed over it. A chart
-that viGeo knows by its file's name is cropped to its main body, and the
-tiles are transparent everywhere else. So far it knows fifty-six charts:
-fifty-four sectional charts, the Baltimore-Washington terminal area chart
-and the IFR enroute low chart L-34. The sectionals are Washington, New York,
-Charlotte, Cincinnati, Detroit, Atlanta, Jacksonville, Halifax, Montreal,
-Lake Huron, Green Bay, Chicago, St. Louis, Memphis, New Orleans, Miami,
-Omaha, Kansas City, Wichita, Dallas-Ft Worth, Houston, San Antonio,
-Brownsville, Cheyenne, Twin Cities, Billings, Great Falls, Seattle, Klamath
-Falls, San Francisco, Los Angeles, Las Vegas, Salt Lake City, Denver,
-Albuquerque, Phoenix, El Paso, Cape Lisburne, Nome, Fairbanks, Dawson,
-Bethel, McGrath, Anchorage, Seward, Juneau, Ketchikan, Kodiak, Cold Bay,
-Dutch Harbor, Western Aleutian Islands, Point Barrow and Hawaiian Islands.
-The Western Aleutian Islands sectional is two charts in one file from the
-FAA, West and East, and East lies across the 180° meridian. The owner
-accepted the two on 2026-12-16, and they have been in the chart cycle on
-GitHub since 2026-12-18. Any other file is tiled whole.
-[docs/cropping.md](docs/cropping.md) has pictures, and says what is left
-out.
+Then install viGeo:
 
-Several charts of one scale can be tiled into one set of tiles:
-
+<!-- readme-block:install -->
 ```sh
-cargo run --release -p vigeo -- tile "testdata/Washington/Washington SEC.tif" \
-    "testdata/New_York/New York SEC.tif" out/both.pmtiles
+cargo install vigeo --locked
+```
+<!-- /readme-block:install -->
+
+`--locked` makes cargo build with the versions of the three outside crates
+that viGeo was tested with. Cargo builds the program from source on your
+machine and puts it in `~/.cargo/bin`, which rustup puts on your path. On a Mac
+with eight cores the build took about half a minute, with the crates already on
+the disk. Other machines were not timed. The install ended well if cargo's last
+line begins with ``Installed package `vigeo v0.1.0`` and ends with
+``(executable `vigeo`)``.
+
+Check the install with `vigeo --version`. It prints `vigeo 0.1.0`. If the shell
+does not find `vigeo`, open a new shell, or add `~/.cargo/bin` to your path. If
+cargo says that a package needs a newer Rust, run `rustup update stable` and
+install again.
+
+viGeo was tried on macOS on Arm, on Linux on x86-64 and on Linux on Arm. It was
+not tried on macOS on Intel or on Windows. [Platforms](#platforms) has the rest.
+
+## Tile a chart
+
+This fetches the FAA's own zip file of the Washington sectional, edition 99
+(kept unaltered as a release file of this repo), unpacks it and tiles it. Run it
+in a new folder. It needs `curl` and `unzip`, and about 360 MB of disk: the zip,
+the chart in it and the tile file are 58.2 MB, 60.0 MB and 243.7 MB. (`curl -fLO`
+follows GitHub's redirect, fails on an HTTP error and keeps the file's name.)
+
+<!-- readme-block:tile -->
+```sh
+curl -fLO https://github.com/AlexJVig/viGeo/releases/download/sample-chart-washington-99/Washington.zip
+unzip Washington.zip -d Washington
+vigeo tile "Washington/Washington SEC.tif" washington.pmtiles
+```
+<!-- /readme-block:tile -->
+
+If `washington.pmtiles` exists already, the program stops and names the file.
+Delete the file, or choose another name:
+
+```
+vigeo: Washington/Washington SEC.tif: the file washington.pmtiles exists: choose a new name or remove it first
 ```
 
-Each chart is reprojected and cropped by itself. Where two overlap, every
-pixel comes from one of them, the one named later, and nothing is mixed.
-[docs/neighbors.md](docs/neighbors.md) has pictures of the seam between the
-Washington and New York sectionals.
+The program prints `cropped to the boundary of the chart Washington SEC`, a
+line with the chart file's size, a line for each zoom from the highest down, and
+last a line like this one, as GitHub's four-core Arm Linux machine printed it:
 
-The sample sectional gives 6866 tiles over zooms 5 to 12, 5039 of them at
-zoom 12, in a file of 244 MB. On a Mac with eight cores that takes 14
-seconds and about 100 MB of memory, and on one thread 53 seconds and 20 MB.
-The projection math of M13 made that faster: on 2026-12-18 the smallest of
-three runs took 7.2 seconds on eight cores and 36.0 seconds on one thread,
-with the same memory within the noise. The file is the same bytes whatever
-the number of threads. The lower zooms take half of the file, because
-averaged tiles compress poorly as PNG.
+```
+zooms 5 to 12, 256-pixel tiles: 6866 written, 253 empty and skipped, 243.7 MB, 12.2 s on 4 threads, 56.9 MB of memory at most
+```
 
-Those tiles are compared with GDAL's on every change. They are read back
-out of the PMTiles file by an independent reader. With GDAL set to the same
-resampling, exact positions, no datum shift and the same crop boundary, the
-two hold the same 6866 tiles. At zoom 12 not one of 330 million pixels
-differs. Below it, 0.7 percent of the pixels differ, by at most 2 of 255:
-GDAL takes some means that end in exactly one half down, and viGeo takes
-them all up. [docs/comparison.md](docs/comparison.md) has the setup and the
-numbers. The Washington and New York sectionals merged are compared the
-same way, with GDAL's own merging of the two: both hold the same 14,950
-tiles, and at zoom 12 not one of 724 million pixels differs.
+On your machine the zooms (5 to 12), the tile counts (6866 written, 253 empty
+and skipped) and the size (243.7 MB) are the same. The seconds, the threads and
+the memory depend on the machine. The program works on one thread for each core,
+up to 16. On a Mac with eight cores this took 7.2 seconds, and with one thread
+36.0 seconds (the smallest of three runs each, with browsers open on the Mac).
+[Speed and memory](#speed-and-memory) has the memory, and times for other work.
 
-`vigeo info` prints a chart's size, projection parameters, origin, pixel
-size, corner coordinates and color table or colors. The lines it shares with GDAL's
-`gdalinfo` use the same layout, and for the sample chart they are identical
-to GDAL 3.13.3's. For a chart whose boundary it knows, it prints that too.
+`washington.pmtiles` has 243,696,947 bytes, and this SHA-256 on every system
+that was tried:
 
-The `proj` crate has the two projections the tiler needs, forward and
-inverse: Lambert Conformal Conic and Web Mercator. They are ported from
-PROJ 9.8.1 and agree with it to a few billionths of a metre on 3014 test
-positions. There is no datum handling: NAD83 and WGS 84 count as the same
-position. The math functions under them, `sin`, `pow` and the rest, are the
-crate's own code, copied from the `libm` crate (0.2.16). A test holds the
-bits of a fixed grid of positions. It gives the same numbers on a Mac, on
-Linux on Arm, in wasm and on x86-64 Linux.
+<!-- readme-block:sha256 -->
+```
+ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a  washington.pmtiles
+```
+<!-- /readme-block:sha256 -->
 
-The `tiles` crate has the web map grid: tile addresses, the block of tiles
-that covers a box (by the same rule GDAL uses), the zoom that keeps a
-chart's full detail, the zoom where a set of zoom levels can stop, and
-PMTiles tile IDs. A sectional reaches full detail at zoom 12 with 256-pixel
-tiles.
+Print yours with `sha256sum washington.pmtiles` on Linux, and with
+`shasum -a 256 washington.pmtiles` on macOS. If it differs, check the zip
+first. It has 58,204,602 bytes, and GitHub lists this SHA-256 for it:
+`ce01f9348363e33976dbf63f00524ee3d0211a5db54c10ee61ab2ff3bb395b53`. If your zip
+differs, fetch it again. If your zip is right and the tile file still differs,
+that is a fault in viGeo or in your build: please report it at
+<https://github.com/AlexJVig/viGeo/issues>.
 
-The reader handles what the FAA's charts have been seen to use: classic
-TIFF in strips or in tiles, no compression or LZW, 8-bit palette pixels or
-full color, a position given by a pixel size and a tied point or by a
-matrix, which may turn the chart, and a Lambert Conformal Conic projection
-given by GeoTIFF keys. It refuses anything else with a message that says
-what it found. It reads windows, so a whole chart is never held in memory.
+### Another chart
 
-## Layout
+The sample is one fixed edition, dated 10/29/2026. The FAA reissues every chart
+every 56 days, so for a chart in effect, go to the FAA. Its page for VFR charts
+is <https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/vfr/>,
+and each zip file there holds the chart as a `.tif` file. The FAA's lookup
+service, which needs no credentials, gives the address of the zip file of the
+edition in effect. `vigeo charts` lists the charts that viGeo knows, one to a
+line, with tabs between four parts: a short name, the chart file's name, the zip
+file's name and the address that asks the lookup service. This is the line for
+Washington, with the tabs shown as spaces:
 
-One Cargo workspace. Each folder under `crates/` holds a package named
-`vigeo-<folder>`, except `cli`, whose package is `vigeo` itself.
+```
+washington  Washington SEC.tif  Washington  https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff
+```
 
-| Folder | Job |
-|---|---|
-| `core` | shared types and interfaces only |
-| `format-geotiff` | reads charts |
-| `proj` | projection math |
-| `warp` | reprojection and resampling |
-| `tiles` | tile grid and zoom levels |
-| `format-pmtiles` | writes the tile file |
-| `format-png` | writes PNG images |
-| `faa-charts` | chart list, crop boundaries, FAA quirks |
-| `cli` | the tiler program, `vigeo` |
-
-The crates are on [crates.io](https://crates.io/crates/vigeo) under these
-names, except `format-pmtiles` and `faa-charts`, which are new and not
-released yet. Only `faa-charts` and the program know anything about the FAA.
-
-[docs/crates.md](docs/crates.md) evaluates the outside crates considered for
-TIFF reading, PMTiles writing and projection.
-
-## Building
-
-You need [rustup](https://rustup.rs). The Rust version is pinned in
-`rust-toolchain.toml`, and rustup installs it on first use.
+Send a request to that address, with the header `Accept: application/json`:
 
 ```sh
-cargo build --workspace
+curl -s -H 'Accept: application/json' 'https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff'
+```
+
+The answer, trimmed, for the edition in effect when this was written:
+
+```
+{"status":{"code":200,"message":"OK"},"edition":[{ ... "editionDate":"10/29/2026","editionNumber":99,"product":{ ... "url":"https://aeronav.faa.gov/visual/10-29-2026/sectional-files/Washington.zip"}}]}
+```
+
+`product.url` is the address of the zip file. Fetch it with `curl -fLO`, unpack
+it, and tile the `.tif` file as above. A newer edition has another number, date
+and address. If the answer lists more than one zip file (an IFR enroute chart's
+does: it lists the whole series), take the entry whose `product.url` ends in the
+zip file's name, the third part of the line, and `.zip`
+([docs/chart-cycle.md](docs/chart-cycle.md) has more on the service).
+
+### More on the command
+
+`vigeo --help` prints the whole command, with what each part does:
+
+```
+vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
+           [--description <text>] [--attribution <text>]
+```
+
+- **Keep the FAA's file name.** viGeo finds a chart's crop boundary by the
+  file's name without its ending. So `Washington SEC.tif` is the chart
+  `Washington SEC`. Capital and small letters from A to Z count as the same. A
+  file with a name that viGeo does not know is tiled whole, legend and margins
+  included, and the program says so: "no boundary is known for a file named ...:
+  the whole raster is tiled". Only a chart's main body is georeferenced, so the
+  tiles then show the legend and the margins at positions where they do not
+  belong.
+- **A new edition may have a new sheet.** The sheet is the whole chart file as
+  the FAA issues it: its size in pixels and the places of its four corners. The
+  boundaries were measured on one edition's sheet of each chart. If your file
+  has another size, or a corner more than 0.00001 degrees from where it was,
+  the program prints a notice and crops all the same. It reads like this (the
+  numbers are from a test with the wrong file):
+
+  ```
+  <file> is not the sheet that the boundary of the chart <chart> was measured on: it is 17885 by 12377 pixels, and that sheet was 16708 by 12341; its farthest corner lies 3.991966 of a degree from where it lay on that sheet. The crop may be wrong for this edition
+  ```
+
+  If you see it, look at the edges of the tiles. A legend or margin that shows,
+  or chart that is cut away, means that the crop is wrong. Please report it,
+  with the chart's name and edition, at
+  <https://github.com/AlexJVig/viGeo/issues>
+  ([docs/comparison.md](docs/comparison.md), check 8).
+- **`vigeo info <file>`** prints a GeoTIFF's size, georeferencing and color
+  table, and for a chart that viGeo knows, its crop boundary.
+- **`--threads <number>`** sets the number of threads. The file has the same
+  bytes whatever the number. Each thread holds about 12 MB.
+- **`--tile-size <pixels>`** sets the tile size. The tiles are 256 by 256 pixels
+  unless you ask for another size, and only 256 is compared with GDAL.
+- **A folder of PNG files** comes out when the output's name does not end in
+  `.pmtiles`: `<output>/<zoom>/<column>/<row>.png`. The folder must be new or
+  empty. A `.pmtiles` file that exists is not overwritten.
+- **Several charts** are merged into one set of tiles when you name them
+  all: `vigeo tile <chart> <chart> both.pmtiles`. Each chart is reprojected and
+  cropped by itself. Where two overlap, each pixel comes from the chart named
+  later, and nothing is mixed. The charts must have their full detail at the
+  same zoom, so a sectional and a terminal area chart are refused, and so is a
+  chart that crosses the 180° meridian ([docs/neighbors.md](docs/neighbors.md)).
+- **`--description <text>` and `--attribution <text>`** put texts into a
+  PMTiles file's metadata. Without them the file holds the chart's name only.
+
+## Look at the tiles
+
+**What you should see.** The chart of the area around Washington, D.C., from
+79°W to about 71.7°W and from 36°N to about 40.3°N. Washington National Airport
+is at 38.85°N, 77.04°W. The file has the zooms 5 to 12. Outside the chart's body
+the tiles are transparent, and a tile with nothing in it is not written. The
+program has no command that reads a PMTiles file's header. The last line of
+`vigeo tile` names the zooms, and `vigeo info <chart file>` prints where the
+chart's file lies and its crop limits. Other charts have other zooms: 7 to 13
+for the terminal area chart, and 4 to 11 for the Point Barrow sectional
+([docs/sample-set.md](docs/sample-set.md)).
+
+**The public page** at <https://alexjvig.github.io/viGeo/> shows the Washington
+sectional of edition 99 twice, side by side: viGeo's tile file on the left, and
+GDAL's reference tiles on the right. It shows this repo's own copy of that chart
+and cannot open your file. It shows what a right result looks like. It loads its
+two map libraries from unpkg, so your browser contacts unpkg too. The tiling
+page at <https://alexjvig.github.io/viGeo/browser/> runs the program in your
+browser. You pick a chart file, and it makes the PMTiles file in your browser's
+storage for the page, from which you can save it. The chart is read a piece at a
+time and is not sent anywhere. The tiling page loads no library.
+
+**Your own file in the PMTiles project's viewer:** drop it on
+<https://pmtiles.io>. An earlier tile file of the Washington sectional showed
+there when it was dropped on a page with no map position in its address. With a
+map position left in the address, the page came up empty at first
+([CHANGELOG.md](CHANGELOG.md), M6). This was not tried again with the file of
+this release.
+
+**Your own file in the viewer of this repo.** `viewer/index.html` shows a PMTiles
+file or a folder of tiles from your own disk. It needs a web server that answers
+byte range requests, because a PMTiles file is read a few bytes at a time, and
+an internet connection, because it loads two map libraries from unpkg. In the
+folder where you made `washington.pmtiles`:
+
+```sh
+git clone https://github.com/AlexJVig/viGeo
+cd viGeo
+mkdir out
+cp ../washington.pmtiles out/
+ruby -run -e httpd . -p 8000
+```
+
+Then open <http://localhost:8000/viewer/?pmtiles=../out/washington.pmtiles>.
+Press Ctrl-C in the shell to stop the server. The viewer opens at Washington
+National Airport and draws airport markers and lines of latitude and longitude
+for the sample chart: for another chart, move the map. The comment at the top of
+`viewer/index.html` lists its other settings.
+
+Ruby's server is the one that was tried: it answers a request for a part of a
+file with status 206, as the viewer needs. Python's `http.server` sends the whole
+file with status 200, so it cannot be used. macOS has Ruby (2.6.10 on the Mac it
+was tried on), and a Linux machine may not. Ruby 3.0 and newer leave out the
+`webrick` server that this command uses: `gem install webrick` should add it
+(not tried).
+
+## Use the tiles in a map of your own
+
+[`site/index.html`](site/index.html) is a whole working example: a page with
+MapLibre GL JS and pmtiles.js that reads viGeo's file. A few facts that it
+relies on:
+
+- The host must answer byte range requests with status 206. A server that does
+  not gives the whole file for each request, and `site/index.html` stops with an
+  error.
+- The tiles are PNG files of 256 by 256 pixels, on the web map grid. A map
+  library that expects 512-pixel tiles draws them at double size unless you say
+  that they are 256. MapLibre GL JS assumes 512 for a raster source that does
+  not state its tile size. State `tileSize: 256`, as `site/index.html` and
+  `viewer/index.html` do.
+- A folder output has the layout `<zoom>/<column>/<row>.png`, with rows counted
+  from the north. Most map libraries call that layout XYZ, and `{z}/{x}/{y}.png`
+  is its address pattern. A folder has no header: give the library the lowest
+  and highest zoom yourself.
+- Positions are on WGS 84. The FAA's charts are on NAD83, and viGeo takes
+  NAD83 and WGS 84 as the same position, with no datum shift. GDAL as shipped
+  shifts positions by up to 0.9 m where it has a datum grid for a state
+  ([docs/comparison.md](docs/comparison.md), "GDAL as shipped").
+
+## The FAA's charts
+
+The FAA's charting FAQ, as the Internet Archive has it from 12/31/2025, said
+that its digital products are in the public domain, that no release or credit
+is needed to use them, and that tailored versions are to keep all notations and
+symbology of the originals. The page is no longer on the FAA's site.
+
+A chart file shows the whole printed sheet. viGeo crops a chart that it knows to
+its main body, so the tiles leave out the legend, the tables and the notes and
+scales in the margins, any inset map, and the parts of labels that hang over
+the border line. Inside the boundary nothing is drawn over and nothing is left
+out. At full detail each tile pixel has the color of one chart pixel (nearest
+neighbor resampling), and each lower zoom is the average of the zoom above it.
+[docs/cropping.md](docs/cropping.md) has pictures and says how each boundary is
+measured. The full sheet is the FAA's zip file, and the address of the chart's
+zip file is in each tile file of the chart cycle and in the manifest. A tile
+file that you make yourself says nothing of this unless you give
+`--description` and `--attribution`.
+
+## Ready-made tiles
+
+A GitHub workflow of this repo, the chart cycle, makes tiles of every FAA chart
+that viGeo has a boundary for, and publishes them. This version of viGeo has a
+boundary for 56 charts: `vigeo charts` lists them. The workflow asks the FAA for
+each chart's edition in effect, tiles the chart, compares the tiles with GDAL's,
+and publishes a set only if every chart passes.
+
+A set is one release of this repo with a tag that starts with `charts-` and
+holds the date of the edition, such as `charts-2026-10-29`. A number after the
+date, as in `charts-2026-10-29-5`, is a later set of the same cycle, made again
+because a chart was added or viGeo changed. Take the newest: the latest date,
+and for one date the highest number. The release holds one PMTiles file for each
+chart, up to 506 MB each, and a `manifest.json` that gives each file's size and
+SHA-256, the FAA file it was made from and the result of its comparison. Find
+the sets on the [releases page](https://github.com/AlexJVig/viGeo/releases).
+These releases are tile sets, not releases of the program.
+
+Each tile file says in its metadata which chart and edition it is, that it is
+not for navigation, what of the sheet is left out, and where the FAA's full
+sheet is. The files are for download and for apps. GitHub's file server answers
+requests for a part of a file, but it sends no `Access-Control-Allow-Origin`
+header, which a web page on another site needs before it may read from a server.
+So a web page cannot read a release file in place: download the file and host it
+yourself, on a server that answers byte range requests
+([docs/release.md](docs/release.md) says what was measured).
+[docs/chart-cycle.md](docs/chart-cycle.md) has the whole of the cycle.
+
+## Compared with GDAL
+
+Every change to viGeo is checked against GDAL on the seven charts of the sample
+set, and on the Washington and New York sectionals merged: eight comparisons.
+Both programs cut tiles from the same chart file, and the checks compare the
+positions, the set of tiles and every pixel. viGeo's tiles are read back out of
+the PMTiles file by an independent reader, the `pmtiles` crate. These are the
+results, with each chart cropped to its body: both sides hold the same tiles for
+every chart. The farthest position from GDAL's is 3.1e-10 of a chart pixel, and
+no pixel at full detail differs. Below full detail 0.2 to 1.0 percent of the
+pixels differ, by at most 3 of 255. [docs/sample-set.md](docs/sample-set.md) has
+the numbers for each chart. The two sectionals merged are compared with GDAL's
+own merging of them: the same 14,950 tiles, and not one of 723,714,048 pixels at
+full detail differs ([docs/neighbors.md](docs/neighbors.md)).
+
+**The thresholds.** Positions must agree with GDAL's within a millionth of a
+chart pixel. At full detail no pixel may differ, but for a proved tie: a pixel
+whose center lies within a millionth of a chart pixel of the line between two
+chart pixels, where both programs give the color of one of the two. At most 8
+pixels of a chart may be ties. Below full detail, a value may lie above GDAL's by at
+most one for each zoom below the highest, never below it, and no alpha value may
+differ. [docs/comparison.md](docs/comparison.md) has the setup and the reasons.
+
+**What "GDAL" means here.** It is GDAL 3.13.3 with PROJ 9.8.1, from the container
+image `ghcr.io/osgeo/gdal:alpine-small-3.13.3`, set to do what viGeo does: exact
+positions, nearest neighbor resampling at full detail and averaging below it, no
+datum shift, and the same crop. It is not GDAL with its default settings, which
+accept an error of up to an eighth of a pixel in positions. With GDAL's own
+positions and datum handling and nearest neighbor resampling, 0.38 percent of
+the pixels of the uncropped Washington sectional at zoom 12 differed from
+viGeo's ([docs/comparison.md](docs/comparison.md), "How GDAL is set up").
+
+To run the comparison yourself, clone the repo with
+`git clone https://github.com/AlexJVig/viGeo`, and in the clone run
+`scripts/fetch-sample.sh washington` and `scripts/compare.sh washington`. That
+needs cargo, Docker, curl and unzip. Docker fetches GDAL's image at the first
+run. The scripts take one to two and a half minutes on a recent Mac.
+
+## Speed and memory
+
+The memory budget is 256 MB for a sectional, by the program's own count, on any
+machine. The program counts every request it makes for memory, and its last
+line gives the most it held. It takes at most 16 threads by itself, because each
+thread holds about 12 MB. Over the seven sample charts, on 16 threads, the most
+held was 135 to 197 MB. A test requires each comparison run to stay under the
+budget.
+
+`scripts/benchmark.sh` times viGeo against GDAL on the Washington sectional,
+with both inside GDAL's container so that they share the machine. For the whole
+sheet, cut into a folder of tiles, on a Mac with eight cores:
+
+| | All cores | One thread | Memory, all cores | Memory, one thread |
+|---|---|---|---|---|
+| viGeo | 24.1 s | 67.0 s | 95 MB | 19 MB |
+| GDAL 3.13.3 | 22.9 s | 66.9 s | 150 MB | 456 MB |
+
+These times are not those of "Tile a chart": there the cropped chart goes into
+one PMTiles file on the Mac itself, and here the whole sheet goes into a folder
+of tiles inside GDAL's container.
+
+Each number is the fastest of five runs, made on 2026-12-21 on a machine that
+other programs were using heavily, so take them as rough: viGeo's five runs with
+all cores took 24.1 to 40.0 s. They do not tell which program is faster in time.
+viGeo holds less memory. GDAL interpolates most positions, and viGeo projects
+every one. [docs/speed.md](docs/speed.md) has the whole table, the five runs
+behind each line, how the work is shared between the threads, and where the time
+goes.
+
+## Platforms
+
+| System | What was tried | Result |
+|---|---|---|
+| macOS on Arm, a Mac | All tests. The eight comparisons with GDAL. All 56 charts of the cycle's set, tiled again | The same bytes as the published files, 56 of 56 |
+| Linux on x86-64, GitHub's `ubuntu-latest` | All tests and the eight comparisons, on every change | They pass |
+| Linux on Arm, GitHub's `ubuntu-24.04-arm` | All tests, and Washington tiled and held against the snapshot, on every change. Also 56 charts tiled in a container, with musl | They pass. Washington took 12.2 s on 4 threads and held 56.9 MB. 56 of 56 the same bytes |
+| A web browser: the program built for `wasm32-wasip1`, run by a bare page | Washington in Chrome 159, Safari 27.3 and Firefox 140 on a Mac. Washington in Node 24.24.0 on GitHub | The same SHA-256 as the desktop. One thread: 53.0 to 69.6 s in the browsers, 103.0 s in Node |
+| Android and iOS | The program is built and linked in CI | Nothing runs there |
+
+Not tried:
+
+- Windows.
+- macOS on Intel.
+- A real Raspberry Pi. GitHub's Arm Linux machine stands in for a 64-bit one.
+- A phone. No phone was timed. The page ran in Safari in Xcode's iOS simulator.
+- 32-bit systems.
+- A Node older than 24.24.0.
+- Threads in the browser.
+
+The library crates also build for `wasm32-unknown-unknown`, and nothing runs
+there. [docs/platforms.md](docs/platforms.md) has what was built, what was
+compared, the times and what is not checked yet.
+
+## The crates
+
+One Cargo workspace, with a folder under `crates/` for each package. The
+program is `vigeo`. The other eight are libraries, for those who build on them.
+Each can be used on its own, and nothing is promised yet about the stability of
+their interfaces.
+
+| Package on crates.io | Folder | Job |
+|---|---|---|
+| [`vigeo`](https://crates.io/crates/vigeo) | [`crates/cli`](crates/cli) | the tiler program |
+| [`vigeo-core`](https://crates.io/crates/vigeo-core) | [`crates/core`](crates/core) | shared types and interfaces |
+| [`vigeo-format-geotiff`](https://crates.io/crates/vigeo-format-geotiff) | [`crates/format-geotiff`](crates/format-geotiff) | a small GeoTIFF reader with windowed reads |
+| [`vigeo-proj`](https://crates.io/crates/vigeo-proj) | [`crates/proj`](crates/proj) | projection math |
+| [`vigeo-warp`](https://crates.io/crates/vigeo-warp) | [`crates/warp`](crates/warp) | reprojection and resampling |
+| [`vigeo-tiles`](https://crates.io/crates/vigeo-tiles) | [`crates/tiles`](crates/tiles) | tile grid and zoom levels |
+| [`vigeo-format-pmtiles`](https://crates.io/crates/vigeo-format-pmtiles) | [`crates/format-pmtiles`](crates/format-pmtiles) | writes tiles into a PMTiles file |
+| [`vigeo-format-png`](https://crates.io/crates/vigeo-format-png) | [`crates/format-png`](crates/format-png) | a small PNG writer |
+| [`vigeo-faa-charts`](https://crates.io/crates/vigeo-faa-charts) | [`crates/faa-charts`](crates/faa-charts) | FAA chart list, crop boundaries and chart quirks |
+
+What is specific to the FAA's charts lives in `vigeo-faa-charts`.
+[docs/crates.md](docs/crates.md) says which outside crates were looked at for
+TIFF reading, PMTiles writing and projection, and what was decided for each.
+
+## License and notices
+
+viGeo is under the MIT license: see [LICENSE](LICENSE).
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has two parts:
+
+- **Code that was ported.** GDAL, libgeotiff (which GDAL bundles), PROJ and, for
+  the math functions of the `vigeo-proj` crate, the `libm` crate. Each has its
+  full license text.
+- **What a built program holds besides.** The three outside crates in the
+  program (`weezl`, `miniz_oxide` and `adler2`) and Rust's standard library,
+  and in the program for the browser parts of wasi-libc, which is C code from
+  outside the viGeo crates. The license texts that go with them are there.
+
+A program built for another system holds other code of that system's. The
+notices do not cover it.
+
+## More
+
+- [CHANGELOG.md](CHANGELOG.md) has an entry for each finished milestone.
+- [docs/BRIEF.md](docs/BRIEF.md) has the goal, the scope, the requirements and
+  the milestones.
+- The other pages in [docs](docs): [sample-set.md](docs/sample-set.md),
+  [comparison.md](docs/comparison.md), [cropping.md](docs/cropping.md),
+  [neighbors.md](docs/neighbors.md), [zoom-levels.md](docs/zoom-levels.md),
+  [speed.md](docs/speed.md), [platforms.md](docs/platforms.md),
+  [chart-cycle.md](docs/chart-cycle.md), [crates.md](docs/crates.md) and
+  [release.md](docs/release.md).
+
+To work on viGeo, clone the repo. It has a `rust-toolchain.toml` that names Rust
+1.100.1: if rustup does not install it by itself, run `rustup toolchain install`
+in the clone. Then:
+
+```sh
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 ```
 
-CI runs the last three on every push to `main` and on every pull request.
-The workflow has four more jobs, which build the program for a web browser,
-for 64-bit Arm Linux, for Android and for iOS. They run on every push too.
-[docs/platforms.md](docs/platforms.md) tells what each does. They passed on
-GitHub on 2026-12-18, in CI run 50408602332. The jobs for the browser and for
-Arm Linux also tile the Washington sectional and hold the tiles against the
-snapshot. The jobs for Android and iOS build and link the program, and run
-nothing.
-
-Some tests need the real sample chart, which is not in the repo. They are
-skipped by default. CI runs them in a second job, "GDAL comparison". To run
-them yourself, fetch the chart and run the comparison once (both below),
-and then:
-
-```sh
-cargo test --release --workspace -- --include-ignored
-```
-
-## Looking at the tiles
-
-`viewer/index.html` is a bare page that shows a PMTiles file or a folder of
-tiles. Serve the repo's top folder with a static web server and open the
-page:
-
-```sh
-ruby -run -e httpd . -p 8000
-```
-
-Then go to <http://localhost:8000/viewer/?pmtiles=../out/washington.pmtiles>.
-A PMTiles file is read a few bytes at a time, so the server must support
-byte range requests. Ruby's does. Python's `http.server` does not, and the
-page then says so. For a folder of tiles any server will do, and the address
-is <http://localhost:8000/viewer/?minzoom=5>, with the folder's lowest zoom.
-
-The page marks twelve airports at their published positions and draws lines
-of latitude and longitude, so you can see whether the chart sits where it
-should. It loads the MapLibre map library, and the PMTiles project's library
-for reading the file, from a public CDN, so it needs internet. The comment
-at the top of the page lists its settings.
-
-The PMTiles project has a viewer of its own at <https://pmtiles.io>, which
-takes a file dropped on its page. It moves to the file's area only when it
-is opened fresh. If its address holds a map position from an earlier visit,
-or a file is dropped on a page that already shows one, the map stays where
-it was and can come up empty: its "fit to bounds" button then brings the
-chart up.
-
-## In the browser
-
-`browser/index.html` is a bare page that runs viGeo's tiler in a web browser.
-You pick a chart, the page shows the program's own lines as they come, and it
-offers the PMTiles file for saving, with its size and its SHA-256. The
-program is the same one as on the desktop, built for Rust's target
-`wasm32-wasip1`, with a small JavaScript host in this repo for its files and
-its clock. The chart is read from your computer a piece at a time and is not
-sent anywhere. **The tiles are not for navigation.**
-
-```sh
-rustup target add wasm32-wasip1
-scripts/browser.sh
-python3 -m http.server 8741 --bind 127.0.0.1 --directory browser
-```
-
-Then open <http://localhost:8741/>. The page must be on https or on
-localhost. Another web server for the folder should do as well, and only
-this one was tried.
-
-The program runs on one thread there. A sectional needs about 490 MB of the
-browser's private storage for the page while it runs, and 244 MB after:
-this is worked out from the file sizes and was not measured. The Washington
-sectional came out with the same SHA-256 as on the desktop in Chrome 159,
-Safari 27.3 and Firefox 140 on a Mac, in 53.0 to 69.6 seconds. The
-Baltimore-Washington terminal area chart did the same in Safari in Xcode's
-iOS simulator. On GitHub, on 2026-12-18, CI ran the Washington sectional
-through the same program in Node, on one thread, in 103.0 seconds, and the
-file has the same SHA-256. No phone and no Raspberry Pi was timed.
-[docs/platforms.md](docs/platforms.md) has the table, the limits, and what is
-not checked.
-
-## Sample charts
-
-```sh
-scripts/fetch-sample.sh washington
-```
-
-This downloads edition 99 of the Washington sectional, dated 10/29/2026,
-from the FAA (about 58 MB), checks the chart file against its SHA-256 and
-unpacks it into `testdata/Washington`. It needs bash, curl and unzip, and no
-account or key. Git ignores `testdata/`: chart files are never committed.
-
-With no name the script fetches the whole sample set, 305 MB in all: the
-Washington, New York, Point Barrow, Hawaiian Islands and Western Aleutian
-Islands East sectionals, the Baltimore-Washington terminal area chart, and
-the IFR enroute low chart L-34. The East chart is the one that crosses the
-180° meridian. Its zip file holds the West chart as well, which is
-unpacked beside it and is not in the sample set. All seven are tiled,
-cropped and compared with GDAL on every change.
-[docs/sample-set.md](docs/sample-set.md) has a picture of each chart and
-the results.
-
-The tests that use the chart, the saved GDAL reports and the snapshot all
-belong to that one edition, so the script fetches exactly that one. The FAA
-replaces the chart every 56 days. On 2026-11-28 it still served the edition
-before the current one but not the one before that, so it may stop serving
-edition 99 when edition 101 comes out, about 02/18/2027. The FAA's file for
-every chart of the sample set is therefore also kept, unaltered, as a
-[release file](https://github.com/AlexJVig/viGeo/releases) on this repo,
-and the script falls back to that copy. The FAA has said that its digital
-products are in the public domain.
-
-## Speed and memory
-
-`vigeo tile` works with one thread for every core, up to 16, and stays
-under 256 MB of memory for a sectional. `--threads` sets another number of
-threads. A test holds every change to the memory budget.
-
-```sh
-scripts/benchmark.sh
-```
-
-This times viGeo against GDAL on the sample chart, with both inside GDAL's
-container so that they share the machine. For the whole sheet, cut into a
-folder of tiles, on a Mac with eight cores:
-
-| | All cores | One thread | Memory, all cores | Memory, one thread |
-|---|---|---|---|---|
-| viGeo | 14.3 s | 67.7 s | 99 MB | 18 MB |
-| GDAL 3.13.3 | 13.9 s | 49.6 s | 151 MB | 460 MB |
-
-Each number is the fastest of three runs, on a machine that other programs
-were using, so take them as rough. They are of 2026-12-01, before the change
-to the projection math in M13. GDAL interpolates most positions, and viGeo
-projects every one. [docs/speed.md](docs/speed.md) has the whole table, how
-the work is shared out between the threads, and where the time goes.
-
-## The chart cycle
-
-The FAA reissues its charts every 56 days. Five scripts and a workflow turn
-the edition in effect into a set of tile files. The first four run on any
-machine, and these are three of them:
-
-```sh
-scripts/cycle-look.sh             # asks the FAA which editions are in effect
-scripts/cycle-chart.sh washington # fetches one chart, tiles it, compares it with GDAL
-scripts/cycle-manifest.sh         # checks that the set is complete, writes its manifest
-```
-
-Every chart is compared with GDAL before anything is published, and one
-chart that fails keeps the whole set back. Each tile file says in its
-metadata which chart and edition it is, that it is not for navigation, what
-of the sheet is left out, and where the FAA's full sheet is. The manifest
-lists every file with its checksum, the FAA file it was made from and the
-comparison's result.
-
-`.github/workflows/cycle.yml` runs the same on GitHub and publishes a set as
-a release. The fifth script, `scripts/cycle-publish.sh`, puts the tile files
-into the release one at a time, and is for the workflow only. The workflow
-covers the charts that have a crop boundary: fifty-six in the list, all of
-them on GitHub. Fifty-four have been there since 2026-12-15, when the
-thirteen Alaska sectionals of the fifth group came in, and the Western
-Aleutian Islands West and East charts since 2026-12-18. It is set to run
-four times a day, and GitHub has started one to three a day since
-2026-12-06. It publishes when the FAA has a new edition in effect or a
-chart is new in the list. The first set, published by hand, is the release
-[`charts-2026-10-29`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29),
-with the six charts there were then. The first run on the schedule that
-published, on 2026-12-05, made the release
-[`charts-2026-10-29-2`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-2),
-with thirty charts. A second run that day made the release
-[`charts-2026-10-29-3`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-3),
-with the forty-one charts of that day. A run started by hand on 2026-12-15
-made the release
-[`charts-2026-10-29-4`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-4),
-with all fifty-four charts there were then. A run on the schedule on
-2026-12-18 made the release
-[`charts-2026-10-29-5`](https://github.com/AlexJVig/viGeo/releases/tag/charts-2026-10-29-5),
-with all fifty-six.
-[docs/chart-cycle.md](docs/chart-cycle.md) has the whole of it.
-
-## Comparing with GDAL
-
-```sh
-scripts/compare.sh washington
-```
-
-This has viGeo write its PMTiles file and GDAL cut its reference tiles for
-a sample chart, and compares them: positions, the set of tiles, every
-pixel, the crop boundary, the size and place of the chart's file, viGeo's
-own earlier output, and the memory it held. It also moves viGeo's side by
-one pixel and requires the comparison to fail. CI runs it for the seven
-charts of the sample set and for two of them merged, on every change, each
-in a job of its own.
-[docs/comparison.md](docs/comparison.md) describes the setup, the results
-and the thresholds. `scripts/gdal-tiles.sh` and `scripts/gdal-positions.sh`
-make GDAL's side on their own.
-
-```sh
-scripts/gdal-info.sh "testdata/Washington/Washington SEC.tif"
-```
-
-This prints GDAL's own report on a chart. GDAL runs from its official
-container image, pinned to version 3.13.3, so it needs a running Docker and
-installs nothing else. The saved report for the sample chart is in
-`crates/cli/tests/reference/`.
-
-```sh
-scripts/proj-reference.sh
-```
-
-This remakes the files the projection tests compare with, under
-`crates/proj/tests/reference/`. It runs PROJ 9.8.1 from the same image. The
-files are in the repo, so the tests themselves need neither Docker nor a
-chart.
-
-## License
-
-MIT, see [LICENSE](LICENSE).
-
-Files ported from another project start with that project's original
-copyright and permission notice.
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists those projects with
-their full license texts. So far that is GDAL, its bundled copy of libgeotiff,
-PROJ and, for the math functions of the `proj` crate, the `libm` crate.
+Some tests need the real sample charts, which are not in the repo.
+`scripts/fetch-sample.sh` fetches them into `testdata/`, which git ignores, and
+`cargo test --release --workspace -- --include-ignored` then runs them, after
+`scripts/compare.sh` has left the tiles they read.
