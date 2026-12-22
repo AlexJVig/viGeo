@@ -91,6 +91,11 @@ impl LambertConformalConic {
         let phi0 = latitude_of_origin.to_radians();
         let invalid = |what: &str| Err(Error::InvalidParameters(what.to_string()));
 
+        // PROJ refuses this in its set-up that all projections share, with
+        // "|lat_0| should be <= 90°". A not-a-number is refused too.
+        if phi0.is_nan() || phi0.abs() > FRAC_PI_2 {
+            return invalid("the latitude of origin must be between -90 and 90 degrees");
+        }
         if (phi1 + phi2).abs() < EPS10 {
             return invalid("the two standard parallels must not be opposite latitudes");
         }
@@ -348,6 +353,48 @@ mod tests {
             // The test must reach both sides: points that are refused and
             // points that are not.
             assert!(refused > 10 && refused < points.len() - 10, "{refused}");
+        }
+    }
+
+    #[test]
+    fn a_latitude_of_origin_past_the_poles_is_refused() {
+        let grs80 = Ellipsoid {
+            semi_major: 6378137.0,
+            inv_flattening: 298.257222101,
+        };
+        let sphere = Ellipsoid {
+            semi_major: 6371000.0,
+            inv_flattening: 0.0,
+        };
+        let with = |ellipsoid, phi0| {
+            LambertConformalConic::new(ellipsoid, 38.66, 33.33, phi0, -75.5, 0.0, 0.0)
+        };
+        for ellipsoid in [grs80, sphere] {
+            // The poles themselves, and a latitude like the chart's, are fine.
+            for phi0 in [90.0, -90.0, 0.0, 38.16] {
+                assert!(with(ellipsoid, phi0).is_ok(), "{phi0}");
+            }
+            // PROJ refuses these with "|lat_0| should be <= 90°". A latitude of
+            // 360 would give a wrong position, and the others not-a-number.
+            for phi0 in [
+                90.000001,
+                -90.000001,
+                95.0,
+                -95.0,
+                200.0,
+                360.0,
+                f64::NAN,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+            ] {
+                match with(ellipsoid, phi0) {
+                    Err(Error::InvalidParameters(why)) => assert_eq!(
+                        why, "the latitude of origin must be between -90 and 90 degrees",
+                        "{phi0}"
+                    ),
+                    other => panic!("{phi0} gave {other:?}"),
+                }
+            }
         }
     }
 
