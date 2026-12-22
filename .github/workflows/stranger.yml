@@ -1,0 +1,301 @@
+name: Stranger
+
+# Plays a stranger who knows a shell and not Rust, and who installs viGeo and
+# tiles a chart from the README alone. On each machine it gets Rust as the
+# README says, installs the program as the README says, runs the README's
+# first example in an empty folder, and holds the tile file's SHA-256 against
+# the one the README states. It holds the SHA-256 of the sample's zip file,
+# which the example downloads, against the README's too. It uses the README as
+# it is at the commit that the run was started from: scripts/readme-block.sh
+# cuts the commands out of README.md, so this workflow runs the very text a
+# stranger copies.
+#
+# It runs by hand only, from the Actions page, and never on a push or on a
+# schedule. It reads the repo and writes nothing. It is a check for the
+# release (docs/release.md), and it was written without being run: the first
+# run is also its first test.
+#
+# The input "source" says where the program comes from:
+#
+#   commit     The README's install line, with the program taken from the
+#              commit of this run in its place: "cargo install --git <the
+#              repo> --rev <the commit> --locked vigeo". Use this before the
+#              release, when crates.io does not have the program yet. The
+#              install runs in an empty folder outside the checkout, so that
+#              the repo's rust-toolchain.toml, which names Rust 1.100.1, does
+#              not choose the Rust, as it would not for a stranger. The
+#              repo's Cargo.lock at that commit is used, because of --locked.
+#   crates.io  The README's install line as it stands, "cargo install vigeo
+#              --locked". Use this after the release. The README is still the
+#              one at the commit of this run.
+#
+# The input "rust" says which Rust to get. "stable", the default, runs the
+# README's own line, "rustup update stable", which gives the newest Rust that
+# the day has. Any other value, such as 1.100.1, installs that version with
+# rustup and makes it the default: it holds the README's "1.100 or newer" at
+# its lower end. Every Rust command runs in an empty folder outside the
+# checkout, where rust-toolchain.toml does not apply.
+#
+# Linux on x86-64, Linux on Arm and macOS on Arm are required. Windows is
+# tried once, by the owner's decision: its job may fail without failing the
+# run, and nothing is repaired for it. The README's commands are for a shell
+# with curl and unzip, so on Windows they run in the Git Bash that the machine
+# has. The machines' own Rust, rustup and curl are the ones on the images.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Where the program comes from
+        type: choice
+        options:
+          - commit
+          - crates.io
+        default: commit
+      rust:
+        description: The Rust to get. "stable" is what the README tells a stranger to get
+        type: string
+        default: stable
+
+run-name: The stranger, with the program from ${{ inputs.source }} and Rust ${{ inputs.rust }}
+
+permissions:
+  contents: read
+
+jobs:
+  stranger:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    # Only the job that is marked so may fail without failing the run.
+    continue-on-error: ${{ matrix.try_once == true }}
+    strategy:
+      # One machine's result says nothing about another's, so all of them run.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux, x86-64
+            os: ubuntu-latest
+          - name: Linux, Arm
+            os: ubuntu-24.04-arm
+          - name: macOS, Arm
+            os: macos-latest
+          - name: Windows, x86-64, tried once
+            os: windows-latest
+            try_once: true
+    defaults:
+      run:
+        # Git Bash on Windows, bash on the others.
+        shell: bash
+    env:
+      SOURCE: ${{ inputs.source }}
+      RUST: ${{ inputs.rust }}
+      MACHINE: ${{ matrix.name }}
+    steps:
+      # Git for Windows checks files out with Windows line ends unless told
+      # not to, and bash cannot run a script that has them. This is the
+      # workflow's own setting and not the stranger's: a stranger who clones
+      # the repo does not need a script of it.
+      - name: Check files out as git has them
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The stranger's folder: empty, and outside the checkout. Every Rust
+      # command and the README's own commands run in a folder like it, so
+      # that the repo's rust-toolchain.toml does not apply to them.
+      - name: Make an empty folder outside the checkout
+        run: |
+          folder="$(mktemp -d)"
+          echo "STRANGER=${folder}" >> "${GITHUB_ENV}"
+          echo "The stranger's folder is ${folder}"
+          ls -A "${folder}"
+          test -z "$(ls -A "${folder}")"
+
+      # This workflow runs two lines that the README has: the one that
+      # updates Rust, and the one that names the lowest Rust. If the README
+      # changes them, this step fails, and the workflow is to change with it.
+      - name: Hold the README against what this workflow assumes
+        run: |
+          grep -qxF 'rustup update stable' README.md || {
+            echo "error: README.md has no line that is exactly 'rustup update stable'" >&2
+            exit 1
+          }
+          grep -qF 'Rust 1.100 or newer' README.md || {
+            echo "error: README.md does not say 'Rust 1.100 or newer'" >&2
+            exit 1
+          }
+
+      - name: What the machine has before
+        run: |
+          cd "${STRANGER}"
+          uname -a
+          rustup --version || echo "no rustup"
+          rustc --version || echo "no rustc"
+          curl --version | sed -n 1p
+          command -v unzip || echo "no unzip"
+          command -v sha256sum || command -v shasum || echo "no sha256sum and no shasum"
+
+      # The README's own line for an older Rust, or another Rust if the
+      # input asks for one. The log names the Rust that the machine got.
+      - name: Get Rust, as the README says
+        run: |
+          cd "${STRANGER}"
+          if [[ "${RUST}" == "stable" ]]; then
+            rustup update stable
+          else
+            rustup toolchain install "${RUST}" --profile minimal
+            rustup default "${RUST}"
+          fi
+          rustup show active-toolchain
+          rustc --version
+          cargo --version
+          # The README says 1.100 or newer.
+          version="$(rustc --version | awk '{ print $2 }')"
+          major="${version%%.*}"
+          rest="${version#*.}"
+          minor="${rest%%.*}"
+          if [[ "${major}" -lt 1 || ( "${major}" -eq 1 && "${minor}" -lt 100 ) ]]; then
+            echo "error: the README says Rust 1.100 or newer, and this machine has ${version}" >&2
+            exit 1
+          fi
+
+      # The install line is the README's. For "commit" the line is changed
+      # in the one place that names the program, and the step fails unless
+      # that text is in the line exactly once.
+      #
+      # In "commit" mode cargo unpacks the repo, with its rust-toolchain.toml,
+      # into its own folder. Rustup is believed to leave the Rust that cargo
+      # was started with in place, so that every machine builds with the Rust
+      # of the step before. That is not verified: it was neither read in
+      # rustup's documentation nor run. If the log of this step shows rustup
+      # fetching 1.100.1, it did not hold.
+      - name: Install viGeo, as the README says
+        run: |
+          line="$(bash scripts/readme-block.sh install)"
+          echo "The README says:"
+          echo "  ${line}"
+          if [[ "${SOURCE}" == "commit" ]]; then
+            readme_line='cargo install vigeo --locked'
+            found="$(printf '%s\n' "${line}" | { grep -oF -- "${readme_line}" || true; } | wc -l | tr -d ' ')"
+            if [[ "${found}" -ne 1 ]]; then
+              echo "error: the README's install line has '${readme_line}' ${found} times, and must have it once" >&2
+              exit 1
+            fi
+            repo="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+            line="${line/${readme_line}/cargo install --git ${repo} --rev ${GITHUB_SHA} --locked vigeo}"
+            echo "This run installs from its commit instead:"
+            echo "  ${line}"
+          fi
+          # A folder of its own, outside the checkout.
+          cd "$(mktemp -d)"
+          bash -c "${line}"
+          command -v vigeo
+          # The README says that this prints "vigeo" and a version. An
+          # old program, such as 0.0.2 on crates.io, has no --version.
+          printed="$(vigeo --version)"
+          echo "${printed}"
+          version_line='^vigeo [0-9]+\.[0-9]+\.[0-9]+$'
+          [[ "${printed}" =~ ${version_line} ]]
+
+      - name: Run the README's commands in the empty folder
+        run: |
+          block="$(bash scripts/readme-block.sh tile)"
+          cd "${STRANGER}"
+          echo "The README says:"
+          printf '%s\n' "${block}" | sed 's/^/  /'
+          test -z "$(ls -A)"
+          # The README's commands, stopping at the first one that fails.
+          bash -eux -o pipefail -c "${block}"
+          ls -l
+
+      # The README states the file's SHA-256. The repo holds no SHA-256 of
+      # this file in a form that a program reads: the snapshot has the file's
+      # length and an FNV-1a checksum
+      # (crates/cli/tests/reference/washington-ed99.tiles.txt). So the
+      # README's value is the one home of the SHA-256. The length is held
+      # against the snapshot's. The README's SHA-256 must also be the one
+      # that docs/platforms.md records in prose for the desktop's file. CI's
+      # own jobs hold the bytes against the snapshot's checksum.
+      #
+      # The README also states the SHA-256 of the sample's zip file,
+      # Washington.zip. That value is GitHub's own record of the release
+      # file, and no download was held against it before this step. The zip
+      # still lies in the stranger's folder, where the README's commands put
+      # it. The README is the one home of the value: the step computes the
+      # zip's SHA-256 and fails unless README.md holds it.
+      - name: Hold the files against the README
+        run: |
+          root="${PWD}"
+          snapshot="${root}/crates/cli/tests/reference/washington-ed99.tiles.txt"
+          cd "${STRANGER}"
+          file=washington.pmtiles
+          test -f "${file}"
+          size="$(wc -c < "${file}" | tr -d ' ')"
+          if command -v sha256sum >/dev/null 2>&1; then
+            found="$(sha256sum "${file}" | cut -d ' ' -f 1)"
+          else
+            found="$(shasum -a 256 "${file}" | cut -d ' ' -f 1)"
+          fi
+          zip=Washington.zip
+          test -f "${zip}"
+          if command -v sha256sum >/dev/null 2>&1; then
+            zip_found="$(sha256sum "${zip}" | cut -d ' ' -f 1)"
+          else
+            zip_found="$(shasum -a 256 "${zip}" | cut -d ' ' -f 1)"
+          fi
+          sha256_form='^[0-9a-f]{64}$'
+          expected="$(bash "${root}/scripts/readme-block.sh" sha256)"
+          recorded="$(awk '$1 == "file" { print $2 }' "${snapshot}")"
+          # 243696947 as 243,696,947, which is how the README writes it.
+          written="$(printf '%s\n' "${recorded}" | awk '{ s = $0; out = ""; while (length(s) > 3) { out = "," substr(s, length(s) - 2) out; s = substr(s, 1, length(s) - 3) } print s out }')"
+          rustc_version="$(rustc --version)"
+          vigeo_version="$(vigeo --version)"
+
+          echo "tile file:        ${file}, ${size} bytes"
+          echo "SHA-256 found:    ${found}"
+          echo "zip file:         ${zip}, SHA-256 ${zip_found}"
+          echo "SHA-256 README:   ${expected}"
+          echo "length, snapshot: ${recorded}"
+          echo "length, README:   ${written}"
+          {
+            echo "### ${MACHINE}"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Program from | ${SOURCE} |"
+            echo "| Rust | ${rustc_version} |"
+            echo "| viGeo | ${vigeo_version} |"
+            echo "| Tile file | ${size} bytes |"
+            echo "| SHA-256 | \`${found}\` |"
+            echo "| The README's | \`${expected}\` |"
+            echo "| Zip file's SHA-256 | \`${zip_found}\` |"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+          status=0
+          if [[ "${found}" != "${expected}" ]]; then
+            echo "error: the SHA-256 of ${file} is not the one the README states" >&2
+            status=1
+          fi
+          if [[ "${size}" != "${recorded}" ]]; then
+            echo "error: ${file} has ${size} bytes, and the snapshot says ${recorded}" >&2
+            status=1
+          fi
+          if ! grep -qF "${written}" "${root}/README.md"; then
+            echo "error: README.md does not write the length ${written}, which the snapshot gives" >&2
+            status=1
+          fi
+          if ! grep -qF "${expected}" "${root}/docs/platforms.md"; then
+            echo "error: docs/platforms.md does not record the SHA-256 that the README states" >&2
+            status=1
+          fi
+          # An empty value would match every line, so it is held to its form.
+          if [[ ! "${zip_found}" =~ ${sha256_form} ]]; then
+            echo "error: the SHA-256 of ${zip} is not 64 hexadecimal digits: '${zip_found}'" >&2
+            status=1
+          elif ! grep -qF "${zip_found}" "${root}/README.md"; then
+            echo "error: the SHA-256 of ${zip}, ${zip_found}, is not in README.md: the README's value for the zip is wrong, or the download is not the release file" >&2
+            status=1
+          fi
+          exit "${status}"
