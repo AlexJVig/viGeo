@@ -216,10 +216,15 @@ At the release the second line must print `v0.1.0`. Today it prints
 
 The page needs a host that answers requests for a part of a file (a PMTiles file
 is read a few bytes at a time) and, for a page on another site, sends a
-cross-origin header. The tile file is 243,696,947 bytes, and GDAL's 6,866 tiles
-beside it are 224,645,672 bytes: the site is about 0.47 GB. Seven sample charts
-would be 2.45 GB. All 56 charts would be about 31 GB. That is twice viGeo's
-15.4 GB for the 56 tile files. GDAL's side for the 56 charts was not measured.
+cross-origin header. The tile file is 148,954,035 bytes, and GDAL's 1,827 tiles
+beside it are 225,040,634 bytes: the site is about 0.38 GB (the page's files add
+up to 376,611,578 bytes, by `scripts/page.sh` on 2026-12-22). Before M15 the
+tile file was 243,696,947 bytes and GDAL's 6,866 tiles beside it were
+224,645,672 bytes: the site was about 0.47 GB. Seven sample charts would then
+have been 2.45 GB, and all 56 charts about 31 GB, twice viGeo's 15.4 GB for the
+56 tile files. Those two sums were not made again: viGeo's 56 tile files are
+9.51 GB since M15, as measured on the Mac, and GDAL's side for the other charts
+was not measured.
 
 **GitHub Pages, of this repo, is the host.** It needs nothing new: no account, no
 cost, no secret and no domain, only one setting in the repo. The page and the
@@ -233,7 +238,7 @@ a store such as R2, and is left for after 0.1.
 | GitHub Pages | 0, for a public repo | A site of 1 GB at most. A soft limit of 100 GB of traffic a month. A deploy must end in 10 minutes. No limit for one file is listed. Meant "primarily as a showcase" for projects. | One setting in the repo. |
 | Cloudflare R2 | 10 GB free, then 0.0185 USD a GB a month. No fee for traffic. | The free `r2.dev` address is for development and is rate-limited. A real address needs a domain in the same Cloudflare account, or a Worker. | A new Cloudflare account. A bucket, a cross-origin rule, a token, three secrets in GitHub. |
 | Source Cooperative | "to be announced" | In beta. Publishing needs to be accepted first. | An application, and a wait of unknown length. |
-| Hugging Face, a dataset | 0, "best-effort" | 3,000 requests in 5 minutes for one visitor. The data must "offer genuine value" for reuse. A folder of 6,866 small files is a poor fit. | An account, and a token as a secret in GitHub. |
+| Hugging Face, a dataset | 0, "best-effort" | 3,000 requests in 5 minutes for one visitor. The data must "offer genuine value" for reuse. A folder of 1,827 small files is a poor fit. | An account, and a token as a secret in GitHub. |
 | Backblaze B2, Amazon S3, Tigris, Bunny | 0.14 to 0.71 USD a month for all 56 charts. S3 adds 0.09 USD a GB of traffic past 100 GB. Bunny has a minimum of 1 USD a month. | | An account each, and keys as secrets. |
 
 Out: GitHub's release files and the Internet Archive answer requests for a part
@@ -247,7 +252,7 @@ arithmetic from those prices.
 
 **Three risks of GitHub Pages, and how each is met.**
 
-1. Whether a file of 244 MB, in a site of 0.47 GB, deploys within the 10
+1. Whether a file of 149 MB, in a site of 0.38 GB, deploys within the 10
    minutes: **not verified.** A test deploy would be public. The first deploy
    shows it (step 3). If it fails, the answer is R2, and the plan changes.
 2. Pages compresses a compressible file when the browser accepts gzip, and then
@@ -327,8 +332,9 @@ against the program that `cargo install --path` installed from the working tree,
 on the chart file that was already there (SHA-256
 `e2723abd05f5dbfe961ce57fde2a7f205111dddf31b5e7a3185b873cdf531412`, the one
 `scripts/fetch-sample.sh` pins), which gave 243,696,947 bytes with the README's
-SHA-256; and requests for 16 bytes of a release file and of other hosts' files,
-which gave the cross-origin facts above.
+SHA-256 of that day (M14's file, with tiles of 256 pixels; since M15 the file
+has 148,954,035 bytes and another SHA-256); and requests for 16 bytes of a
+release file and of other hosts' files, which gave the cross-origin facts above.
 
 Not tried: the publish, the tag, the release, the page on the web, the stranger's
 workflow on GitHub, and everything on Windows. The words of Cargo's refusal for
