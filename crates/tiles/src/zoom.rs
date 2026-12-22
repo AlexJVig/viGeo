@@ -113,12 +113,13 @@ mod tests {
     #[test]
     fn full_detail_is_the_first_zoom_at_least_as_fine() {
         let grid = TileGrid::default();
-        // Zoom 11 has 76.4 m pixels and zoom 12 has 38.2 m pixels.
-        assert_eq!(full_detail_zoom(&grid, 53.7), Ok(12));
-        assert_eq!(full_detail_zoom(&grid, 76.0), Ok(12));
-        assert_eq!(full_detail_zoom(&grid, 38.3), Ok(12));
-        assert_eq!(full_detail_zoom(&grid, 38.2), Ok(13));
-        assert_eq!(full_detail_zoom(&grid, 77.0), Ok(11));
+        // Tiles of 512 pixels: zoom 10 has 76.4 m pixels and zoom 11 has
+        // 38.2 m pixels.
+        assert_eq!(full_detail_zoom(&grid, 53.7), Ok(11));
+        assert_eq!(full_detail_zoom(&grid, 76.0), Ok(11));
+        assert_eq!(full_detail_zoom(&grid, 38.3), Ok(11));
+        assert_eq!(full_detail_zoom(&grid, 38.2), Ok(12));
+        assert_eq!(full_detail_zoom(&grid, 77.0), Ok(10));
         // A pixel size that is exactly a zoom's own gets that zoom, also
         // when it is off by rounding.
         let zoom_11 = grid.resolution(11).unwrap();
@@ -154,9 +155,20 @@ mod tests {
 
     #[test]
     fn larger_tiles_reach_full_detail_one_zoom_earlier() {
+        // Tiles of 256 pixels: zoom 11 has 76.4 m pixels and zoom 12 has
+        // 38.2 m pixels.
+        let small = TileGrid::new(256).unwrap();
+        assert_eq!(full_detail_zoom(&small, 53.7), Ok(12));
+        assert_eq!(full_detail_zoom(&small, 76.0), Ok(12));
+        assert_eq!(full_detail_zoom(&small, 38.3), Ok(12));
+        assert_eq!(full_detail_zoom(&small, 38.2), Ok(13));
+        assert_eq!(full_detail_zoom(&small, 77.0), Ok(11));
         let large = TileGrid::new(512).unwrap();
         assert_eq!(full_detail_zoom(&large, 53.7), Ok(11));
         assert_eq!(full_detail_zoom(&large, 77.0), Ok(10));
+        // The default is the larger one.
+        assert_eq!(full_detail_zoom(&TileGrid::default(), 53.7), Ok(11));
+        assert_eq!(full_detail_zoom(&TileGrid::default(), 77.0), Ok(10));
     }
 
     #[test]
@@ -165,29 +177,31 @@ mod tests {
         // The Washington sectional: 924 km wide and 675 km tall. A tile is
         // 1252 km wide at zoom 5 and 626 km at zoom 6.
         let chart = Bounds::new(-8_899_900.0, 4_231_300.0, -7_976_300.0, 4_906_000.0);
-        assert_eq!(fitting_zoom(&grid, chart, 12), Ok(5));
-        // The tile size does not change the ground a tile covers.
-        assert_eq!(fitting_zoom(&TileGrid::new(512).unwrap(), chart, 11), Ok(5));
+        assert_eq!(fitting_zoom(&grid, chart, 11), Ok(5));
+        // The tile size does not change the ground a tile covers: the same
+        // chart on tiles of 256 pixels, with their deeper top zoom.
+        assert_eq!(fitting_zoom(&TileGrid::new(256).unwrap(), chart, 12), Ok(5));
         // The taller side counts as much as the wider one.
         let tall = Bounds::new(0.0, 0.0, 10.0, 924_000.0);
-        assert_eq!(fitting_zoom(&grid, tall, 12), Ok(5));
+        assert_eq!(fitting_zoom(&grid, tall, 11), Ok(5));
         // Never deeper than asked, however small the box.
         let small = Bounds::new(0.0, 0.0, 100.0, 100.0);
-        assert_eq!(fitting_zoom(&grid, small, 12), Ok(12));
+        assert_eq!(fitting_zoom(&grid, small, 11), Ok(11));
         assert_eq!(fitting_zoom(&grid, small, 0), Ok(0));
-        // A box exactly one tile wide fits that tile's zoom.
-        let span = grid.resolution(7).unwrap() * 256.0;
+        // A box exactly one tile wide fits that tile's zoom. A tile is 512
+        // pixels wide here.
+        let span = grid.resolution(7).unwrap() * 512.0;
         assert_eq!(
-            fitting_zoom(&grid, Bounds::new(0.0, 0.0, span, 1.0), 12),
+            fitting_zoom(&grid, Bounds::new(0.0, 0.0, span, 1.0), 11),
             Ok(7)
         );
         assert_eq!(
-            fitting_zoom(&grid, Bounds::new(0.0, 0.0, span * 1.001, 1.0), 12),
+            fitting_zoom(&grid, Bounds::new(0.0, 0.0, span * 1.001, 1.0), 11),
             Ok(6)
         );
         // Larger than the world, and a zoom the grid does not have.
         let huge = Bounds::new(-1.0e9, -1.0e9, 1.0e9, 1.0e9);
-        assert_eq!(fitting_zoom(&grid, huge, 12), Ok(0));
+        assert_eq!(fitting_zoom(&grid, huge, 11), Ok(0));
         assert_eq!(fitting_zoom(&grid, small, 31), Err(Error::InvalidZoom(31)));
     }
 

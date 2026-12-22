@@ -2,10 +2,10 @@
 //!
 //! The charts carry the Washington sectional's georeferencing and a pattern
 //! for pixels. Their corner is the sheet's north-west corner, which lies in
-//! column 1138 of the tiles of zoom 12. A block of tiles ends after column
-//! 1143, so a chart that is seven tiles wide falls into two blocks, and the
-//! threads have something to share out. The tests need no file from
-//! outside the repo.
+//! column 569 of the tiles of zoom 11, which are 512 pixels wide. A block of
+//! tiles ends after column 571, so a chart that is four tiles wide falls into
+//! two blocks, and the threads have something to share out. The tests need no
+//! file from outside the repo.
 //!
 //! Two of the tests merge two charts. The second chart has the same pixel
 //! size and lies partly over the first.
@@ -187,7 +187,9 @@ fn the_file_is_the_same_bytes_whatever_the_number_of_threads() {
     let summary = tile(&chart, &one, &["--threads", "1"]);
     assert!(summary.contains(" on 1 thread,"), "{summary}");
     let written = number_before(&summary, " written");
-    assert!(written > 20.0, "{summary}");
+    // The top zoom is 4 tiles wide and 2 high, and the zooms down to 9 have
+    // 6 and 2 tiles more, so at most 16 are written.
+    assert!(written > 10.0 && written <= 16.0, "{summary}");
     let expected = fs::read(&one).unwrap();
 
     let three = folder.join("three.pmtiles");
@@ -197,10 +199,10 @@ fn the_file_is_the_same_bytes_whatever_the_number_of_threads() {
     assert!(fs::read(&three).unwrap() == expected, "three threads");
 
     // The summary also says how much memory was held at most. A tile's
-    // pixels alone are a quarter of a megabyte, and a small chart stays far
-    // below a hundred.
+    // pixels alone are a megabyte, and a small chart stays far below a
+    // hundred.
     let held = number_before(&summary, " MB of memory at most");
-    assert!(held > 0.25 && held < 100.0, "{summary}");
+    assert!(held > 1.0 && held < 100.0, "{summary}");
 
     // With no number given, the program takes one thread for every core.
     let all = folder.join("all.pmtiles");
@@ -230,17 +232,17 @@ fn a_folder_of_tiles_is_the_same_whatever_the_number_of_threads() {
     assert!(files_in(&four) == expected);
 
     // The tiles of the top zoom lie in two blocks: on both sides of the
-    // line between columns 1143 and 1144.
+    // line between columns 571 and 572.
     let columns: Vec<u32> = expected
         .keys()
-        .filter(|file| file.starts_with("12"))
+        .filter(|file| file.starts_with("11"))
         .map(|file| {
             let column = file.components().nth(1).unwrap().as_os_str();
             column.to_str().unwrap().parse().unwrap()
         })
         .collect();
-    assert!(columns.iter().any(|column| *column <= 1143), "{columns:?}");
-    assert!(columns.iter().any(|column| *column >= 1144), "{columns:?}");
+    assert!(columns.iter().any(|column| *column <= 571), "{columns:?}");
+    assert!(columns.iter().any(|column| *column >= 572), "{columns:?}");
 }
 
 #[test]
@@ -343,7 +345,7 @@ fn a_full_color_chart_in_tiles_that_lies_turned_is_tiled() {
     let rows = |tiles: &BTreeMap<PathBuf, Vec<u8>>| -> Vec<u32> {
         tiles
             .keys()
-            .filter(|file| file.starts_with("12"))
+            .filter(|file| file.starts_with("11"))
             .map(|file| {
                 let row = file.file_stem().unwrap();
                 row.to_str().unwrap().parse().unwrap()
@@ -395,7 +397,7 @@ fn two_charts_are_merged_with_the_one_named_later_on_top() {
     let top_zoom = |name: &str| -> BTreeMap<PathBuf, Vec<u8>> {
         files_in(&folder.join(name))
             .into_iter()
-            .filter(|(file, _)| file.starts_with("12"))
+            .filter(|(file, _)| file.starts_with("11"))
             .map(|(file, png)| (file, decode(&png)))
             .collect()
     };
@@ -409,7 +411,7 @@ fn two_charts_are_merged_with_the_one_named_later_on_top() {
     // At the top zoom the merged tiles are the tiles of either chart, and
     // each is the upper chart's tile laid over the lower chart's: a pixel
     // of the upper chart where it has one, and the lower chart's otherwise.
-    let blank = vec![0u8; 256 * 256 * 4];
+    let blank = vec![0u8; 512 * 512 * 4];
     let mut both = 0;
     for (name, upper, lower) in [
         ("east-on-top", &easts, &wests),
@@ -449,7 +451,7 @@ fn two_charts_are_merged_with_the_one_named_later_on_top() {
             zoom.to_str().unwrap().to_string()
         })
         .collect();
-    assert!(zooms.iter().any(|zoom| zoom != "12"), "{zooms:?}");
+    assert!(zooms.iter().any(|zoom| zoom != "11"), "{zooms:?}");
     assert!(merged.len() > wests.len().max(easts.len()));
 }
 
@@ -471,7 +473,7 @@ fn charts_that_cannot_be_merged_are_refused() {
         assert_eq!(run.status.code(), Some(1));
         let said = String::from_utf8_lossy(&run.stderr);
         assert!(
-            said.contains("west has its full detail at zoom 12 and finer at zoom 13"),
+            said.contains("west has its full detail at zoom 11 and finer at zoom 12"),
             "{said}"
         );
         assert!(!output.exists());
@@ -617,7 +619,7 @@ fn a_chart_across_the_180_meridian_has_tiles_on_both_edges_of_the_web_map() {
     // The lowest zoom is the one at which the whole chart is about as wide
     // as a tile, and it is not the whole world, as it would be if the chart
     // were taken to run from the west edge of the web map to the east edge.
-    assert!(summary.starts_with("zooms 9 to 12, "), "{summary}");
+    assert!(summary.starts_with("zooms 9 to 11, "), "{summary}");
     let tiles = tiles_in(&one);
     assert_eq!(tiles.len() as f64, number_before(&summary, " written"));
 
@@ -626,32 +628,29 @@ fn a_chart_across_the_180_meridian_has_tiles_on_both_edges_of_the_web_map() {
     // the world nor is it cut off at the edge.
     let top: Vec<(u32, u32)> = tiles
         .iter()
-        .filter(|(zoom, _, _)| *zoom == 12)
+        .filter(|(zoom, _, _)| *zoom == 11)
         .map(|(_, column, row)| (*column, *row))
         .collect();
     let west: Vec<u32> = top
         .iter()
         .map(|tile| tile.0)
-        .filter(|c| *c > 2048)
+        .filter(|c| *c > 1024)
         .collect();
     let east: Vec<u32> = top
         .iter()
         .map(|tile| tile.0)
-        .filter(|c| *c < 2048)
+        .filter(|c| *c < 1024)
         .collect();
-    assert!(west.iter().all(|column| *column >= 4090), "{west:?}");
-    assert!(east.iter().all(|column| *column <= 5), "{east:?}");
-    assert!(west.contains(&4095), "{west:?}");
+    assert!(west.iter().all(|column| *column >= 2045), "{west:?}");
+    assert!(east.iter().all(|column| *column <= 2), "{east:?}");
+    assert!(west.contains(&2047), "{west:?}");
     assert!(east.contains(&0), "{east:?}");
     let rows: Vec<u32> = top.iter().map(|tile| tile.1).collect();
-    assert!(
-        rows.iter().all(|row| (1345..=1355).contains(row)),
-        "{rows:?}"
-    );
+    assert!(rows.iter().all(|row| (672..=677).contains(row)), "{rows:?}");
 
     // The lowest zoom has a tile on each side of the meridian, and each of
     // the zooms between them has tiles on both sides.
-    for zoom in 9..=12u8 {
+    for zoom in 9..=11u8 {
         let columns: Vec<u32> = tiles
             .iter()
             .filter(|(z, _, _)| *z == zoom)
@@ -664,19 +663,25 @@ fn a_chart_across_the_180_meridian_has_tiles_on_both_edges_of_the_web_map() {
         assert!(columns.contains(&0), "zoom {zoom}: {columns:?}");
     }
 
-    // The tiles beside the meridian are of the chart: one of the middle
-    // rows has no transparent pixel in the last column and the first.
-    let middle = rows[rows.len() / 2];
-    for column in [4095, 0] {
-        let png = &files_in(&one)[&PathBuf::from(format!("12/{column}/{middle}.png"))];
+    // The tiles beside the meridian are of the chart. A tile is 512 pixels
+    // wide, and the chart is about one tile and a third high, so it lies in
+    // two rows of tiles: in the lower row it fills most of its tile, and in
+    // the upper row about half of it.
+    let files = files_in(&one);
+    let opaque_in = |column: u32, row: u32| {
+        let png = &files[&PathBuf::from(format!("11/{column}/{row}.png"))];
         let pixels = decode(png);
-        let opaque = pixels
+        pixels
             .as_chunks::<4>()
             .0
             .iter()
             .filter(|p| p[3] == 255)
-            .count();
-        assert!(opaque > 256 * 256 * 3 / 4, "column {column}: {opaque}");
+            .count()
+    };
+    for column in [2047, 0] {
+        let (upper, lower) = (opaque_in(column, 674), opaque_in(column, 675));
+        assert!(upper > 512 * 512 / 4, "column {column}: {upper}");
+        assert!(lower > 512 * 512 * 3 / 4, "column {column}: {lower}");
     }
 }
 
@@ -705,7 +710,7 @@ fn the_header_of_a_chart_across_the_180_meridian_has_the_whole_width_and_its_mid
 
     let reader = pmtiles::PmTilesReader::new_with_path(&output).unwrap();
     let header = reader.get_header();
-    assert_eq!((header.min_zoom, header.max_zoom), (9, 12));
+    assert_eq!((header.min_zoom, header.max_zoom), (9, 11));
     // A header holds a box that is in order, so the longitudes reach all
     // the way round. The latitudes are the chart's: about 52 degrees north.
     assert_eq!(

@@ -42,7 +42,11 @@ use crate::{Error, MAX_ZOOM, TileCoord};
 /// grid runs from minus this to plus this in both directions.
 const HALF_CIRCUMFERENCE: f64 = 6378137.0 * std::f64::consts::PI;
 
-/// The tile size the grid is defined with.
+/// The tile size of GDAL's `GoogleMapsCompatible` tile matrix set, which
+/// defines the zoom numbers: the ground a tile covers at a zoom, and the size
+/// of a pixel when a tile has this many pixels a side. A grid of another
+/// tile size keeps the ground of a tile, so its pixels are as many times
+/// smaller as its tiles are larger.
 const NATIVE_TILE_SIZE: f64 = 256.0;
 
 /// The web map grid with a chosen tile size in pixels.
@@ -55,8 +59,10 @@ pub struct TileGrid {
 }
 
 impl TileGrid {
-    /// The usual tile size.
-    pub const DEFAULT_TILE_SIZE: u32 = 256;
+    /// The tile size of a grid that is made with [`TileGrid::default`]: 512
+    /// pixels, which is what MapLibre takes a raster source's tiles to be
+    /// unless it is told another size.
+    pub const DEFAULT_TILE_SIZE: u32 = 512;
 
     pub fn new(tile_size: u32) -> Result<Self, Error> {
         if tile_size == 0 {
@@ -232,13 +238,27 @@ mod tests {
     #[test]
     fn the_grid_has_the_standard_constants() {
         assert_eq!(HALF_CIRCUMFERENCE, H);
-        let grid = TileGrid::default();
+        // The standard matrix has tiles of 256 pixels.
+        let grid = TileGrid::new(256).unwrap();
         assert_eq!(grid.tile_size(), 256);
         assert_eq!(grid.resolution(0).unwrap(), 156543.03392804097);
         assert_eq!(grid.resolution(1).unwrap(), 156543.03392804097 / 2.0);
         assert!((grid.resolution(12).unwrap() - 38.21851414258813).abs() < 1e-12);
         assert_eq!(grid.resolution(31), Err(Error::InvalidZoom(31)));
         assert_eq!(TileGrid::new(0), Err(Error::InvalidTileSize(0)));
+    }
+
+    #[test]
+    fn the_default_grid_has_tiles_of_512_pixels() {
+        let grid = TileGrid::default();
+        assert_eq!(TileGrid::DEFAULT_TILE_SIZE, 512);
+        assert_eq!(grid.tile_size(), 512);
+        assert_eq!(grid, TileGrid::new(512).unwrap());
+        // Tiles twice as wide have pixels half the size, at every zoom: the
+        // world is one tile at zoom 0, with 512 pixels where there were 256.
+        assert_eq!(grid.resolution(0).unwrap(), 156543.03392804097 / 2.0);
+        assert_eq!(grid.resolution(1).unwrap(), 156543.03392804097 / 4.0);
+        assert!((grid.resolution(11).unwrap() - 38.21851414258813).abs() < 1e-12);
     }
 
     #[test]
@@ -276,7 +296,7 @@ mod tests {
 
     #[test]
     fn known_places_fall_in_their_known_tiles() {
-        let grid = TileGrid::default();
+        let grid = TileGrid::new(256).unwrap();
         // Washington DC, 77.0369 W 38.9072 N. PROJ puts it at this Web
         // Mercator position (crates/proj/tests/reference/webmerc.txt).
         let (x, y) = (-8575708.480292337, 4708387.472702678);
@@ -312,7 +332,7 @@ mod tests {
 
     #[test]
     fn a_box_gets_the_tiles_it_covers() {
-        let grid = TileGrid::default();
+        let grid = TileGrid::new(256).unwrap();
         // Inside one tile.
         assert_eq!(
             grid.tile_range(tile_units(3, 2.3, 5.1, 2.7, 5.9), 3)
