@@ -31,11 +31,12 @@
 //! in that order, low zooms first, so on their way to it the tiles wait in
 //! a scratch file beside it.
 //!
-//! The work is shared out in blocks of 8 by 8 tiles of the top zoom. Each
-//! thread makes whole blocks, down to the block's own tile three zooms out,
-//! and the blocks are taken in ID order by one thread, which writes them
-//! and makes the last few zooms. So the output is the same bytes whatever
-//! the number of threads.
+//! The work is shared out in blocks of tiles of the top zoom, as many as fit
+//! in 2048 pixels a side and at most 8 by 8: 8 by 8 tiles of 256 pixels, 4
+//! by 4 of 512. Each thread makes whole blocks, down to the block's own
+//! tile, and the blocks are taken in ID order by one thread, which writes
+//! them and makes the last few zooms. So the output is the same bytes
+//! whatever the number of threads, and whatever the size of the blocks.
 
 use std::error::Error;
 use std::fs::{self, File};
@@ -53,7 +54,7 @@ use vigeo_tiles::{
 };
 use vigeo_warp::{Region, outline_bounds_wrapping};
 
-use crate::block::{BLOCK_ZOOMS, Layer, Worker, blocks};
+use crate::block::{Layer, Worker, block_zooms, blocks};
 use crate::crop::{moved, region_on_the_web_map, within_limits};
 use crate::folder::TileFolder;
 use crate::memory;
@@ -62,10 +63,15 @@ use crate::pyramid::{Counts, Pyramid};
 use crate::sheet;
 use crate::spool::Spool;
 
-/// The most threads the program takes by itself. Each thread holds about
-/// 12 MB, and with this many a sectional stays under the memory budget of
-/// 256 MB on any machine. More are taken only when they are asked for.
-pub const MOST_THREADS: usize = 16;
+/// The most threads the program takes by itself, for a tile size. It is 16
+/// for tiles of up to 256 pixels, and half as many each time the side of a
+/// tile doubles: 8 for 512, and never fewer than one. A thread holds about
+/// 11 MB with tiles of 256 pixels and about 21 MB with 512. With this many a
+/// sectional stays under the memory budget of 256 MB on any machine at those
+/// two sizes. More are taken only when they are asked for.
+pub fn most_threads(tile_size: u32) -> usize {
+    (16 * 256 / (tile_size.max(1) as usize)).clamp(1, 16)
+}
 
 /// What is found out about one raster before any tile is made.
 struct Found {
@@ -221,7 +227,7 @@ fn look_at(file: &Path, grid: &TileGrid) -> Result<Found, Box<dyn Error>> {
 
 /// `files` are the rasters, of which a later one lies over an earlier one.
 /// `threads` is the number of threads to work with, or `None` for one for
-/// every core the system gives this program, up to [`MOST_THREADS`].
+/// every core the system gives this program, up to [`most_threads`].
 /// `texts` are more for a PMTiles file's metadata, after the name: keys and
 /// their texts, in order. A folder of tiles has no place for them.
 pub fn run(
@@ -320,7 +326,7 @@ pub fn run(
         .unwrap_or_else(|| {
             thread::available_parallelism()
                 .map_or(1, usize::from)
-                .min(MOST_THREADS)
+                .min(most_threads(tile_size))
         })
         .max(1);
     let on_the_grid = |raster: &Found| {
@@ -471,9 +477,12 @@ where
     let mut pyramid = Pyramid::new(sink, grid.tile_size(), min_zoom);
     let mut empty = 0u64;
     if let Some(top) = tiles.first().map(|tile| tile.z()) {
-        // A block's own tile is a few zooms out, and never below the lowest
-        // zoom there is to make.
-        let block_zoom = top.saturating_sub(BLOCK_ZOOMS).max(min_zoom).min(top);
+        // A block's own tile is a few zooms out, as many as the tile size
+        // allows, and never below the lowest zoom there is to make.
+        let block_zoom = top
+            .saturating_sub(block_zooms(grid.tile_size()))
+            .max(min_zoom)
+            .min(top);
         let blocks = blocks(tiles, block_zoom);
         in_order(
             &blocks,
@@ -506,8 +515,31 @@ mod tests {
     use vigeo_tiles::TileGrid;
     use vigeo_warp::Region;
 
-    use super::{layers_of, world_of};
+    use super::{layers_of, most_threads, world_of};
     use crate::crop::{region_on_the_web_map, within_limits};
+
+    #[test]
+    fn the_most_threads_halve_each_time_the_side_of_a_tile_doubles() {
+        // Up to 256 pixels the most is 16, and it is 8 for 512.
+        for tile_size in [1, 64, 128, 256] {
+            assert_eq!(most_threads(tile_size), 16, "{tile_size}");
+        }
+        assert_eq!(most_threads(512), 8);
+        assert_eq!(most_threads(1024), 4);
+        assert_eq!(most_threads(2048), 2);
+        assert_eq!(most_threads(4096), 1);
+        // Never fewer than one, however large the tile.
+        assert_eq!(most_threads(8192), 1);
+        assert_eq!(most_threads(u32::MAX), 1);
+        // Between two sizes of a power of two, 16 * 256 over the size, down.
+        assert_eq!(most_threads(257), 15);
+        assert_eq!(most_threads(300), 13);
+        assert_eq!(most_threads(511), 8);
+        assert_eq!(most_threads(513), 7);
+        // A tile size of nothing is refused before threads are counted. It
+        // is not a division by zero here all the same.
+        assert_eq!(most_threads(0), 16);
+    }
 
     #[test]
     fn a_raster_that_stays_on_the_web_map_is_one_layer() {

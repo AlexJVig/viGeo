@@ -497,6 +497,29 @@ fn charts_that_cannot_be_merged_are_refused() {
 }
 
 #[test]
+fn tiles_of_2048_pixels_are_a_block_each_and_come_out_the_same_on_any_threads() {
+    let folder = folder("large-tiles");
+    // A chart a little wider than a tile of zoom 9, which is 2048 pixels
+    // wide and 78 km on the web map: two tiles of the top zoom, and the one
+    // tile of zoom 8 below them. At this size a block is one tile, so each
+    // of the two tiles is a block of its own.
+    let chart = chart(&folder, "little.tif", 1500, 200);
+    let one = folder.join("one");
+    let two = folder.join("two");
+    let summary = tile(&chart, &one, &["--tile-size", "2048", "--threads", "1"]);
+    assert!(
+        summary.starts_with("zooms 8 to 9, 2048-pixel tiles: 3 written"),
+        "{summary}"
+    );
+    tile(&chart, &two, &["--tile-size", "2048", "--threads", "2"]);
+    let tiles = files_in(&one);
+    assert!(files_in(&two) == tiles);
+    let mut written: Vec<(u8, u32, u32)> = tiles_in(&one);
+    written.sort();
+    assert_eq!(written, [(8, 71, 96), (9, 142, 193), (9, 143, 193)]);
+}
+
+#[test]
 fn a_number_of_threads_that_is_none_is_refused() {
     let folder = folder("refused");
     let chart = chart(&folder, "little.tif", 300, 300);

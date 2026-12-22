@@ -1,11 +1,12 @@
 //! One block of tiles, made by one thread.
 //!
 //! The top zoom is cut in blocks: the tiles that lie under one tile a few
-//! zooms out. A block is a job of its own. Its part of the raster is read
-//! once and held, its tiles are warped and cropped from that, and the zooms
-//! below are averaged from them, down to the block's own tile. What comes
-//! back is the block's tiles as PNG files, and the pixels of its own tile
-//! for the zooms further down.
+//! zooms out, as many as fit in 2048 pixels a side and at most 8 by 8. A
+//! block is a job of its own. Its part of the raster is read once and held,
+//! its tiles are warped and cropped from that, and the zooms below are
+//! averaged from them, down to the block's own tile. What comes back is the
+//! block's tiles as PNG files, and the pixels of its own tile for the zooms
+//! further down.
 //!
 //! A block may be made from several rasters. Each is warped and cropped by
 //! itself, and where they overlap a later one is laid over an earlier one,
@@ -27,10 +28,31 @@ use vigeo_warp::{
 
 use crate::pyramid::Pyramid;
 
+/// The most pixels along a side that a block spans.
+const BLOCK_SIDE: u64 = 2048;
+
+/// The most zooms a block spans below the top one.
+const MOST_BLOCK_ZOOMS: u8 = 3;
+
 /// The zooms a block spans below the top one: its own tile is this many
-/// zooms out, and it is two to that power tiles wide and high. With three,
-/// a block is 8 by 8 tiles.
-pub const BLOCK_ZOOMS: u8 = 3;
+/// zooms out, and it is two to that power tiles wide and high. A block is
+/// as many tiles as fit in 2048 pixels a side, and never more than 8 by 8.
+/// So tiles of up to 256 pixels go in blocks of 8 by 8, tiles of 512 in
+/// blocks of 4 by 4, and tiles of 1024 in blocks of 2 by 2. Tiles above 1024
+/// are a block each.
+///
+/// What a thread holds has two parts. The buffers of one tile grow with the
+/// square of the tile size, whatever the block is. What the block covers,
+/// the raster held for it and the tiles it has made, grows with the ground
+/// it spans. A block of 2048 pixels covers about the same ground at any tile
+/// size from 256 to 1024, because a chart's pixels are about as large on the
+/// ground whatever the tile size.
+pub fn block_zooms(tile_size: u32) -> u8 {
+    (0..=MOST_BLOCK_ZOOMS)
+        .rev()
+        .find(|zooms| u64::from(tile_size) << zooms <= BLOCK_SIDE)
+        .unwrap_or(0)
+}
 
 /// Red, green, blue and alpha, one byte each.
 const BPP: usize = 4;
@@ -400,10 +422,61 @@ where
 mod tests {
     use vigeo_tiles::{TileCoord, tile_from_id, tile_id};
 
-    use super::{Block, ancestor, blocks};
+    use super::{Block, ancestor, block_zooms, blocks};
 
     fn tile(z: u8, x: u32, y: u32) -> TileCoord {
         TileCoord::new(z, x, y).unwrap()
+    }
+
+    #[test]
+    fn a_block_is_as_many_tiles_as_fit_in_2048_pixels_and_at_most_8_by_8() {
+        // Up to 256 pixels, 8 by 8 tiles: 2048 pixels at 256, less below.
+        for tile_size in [1, 64, 128, 200, 256] {
+            assert_eq!(block_zooms(tile_size), 3, "{tile_size}");
+        }
+        // Then 4 by 4 up to 512, 2 by 2 up to 1024, and one tile above.
+        for tile_size in [257, 300, 511, 512] {
+            assert_eq!(block_zooms(tile_size), 2, "{tile_size}");
+        }
+        for tile_size in [513, 1000, 1024] {
+            assert_eq!(block_zooms(tile_size), 1, "{tile_size}");
+        }
+        for tile_size in [1025, 2048, 4096, 100_000, u32::MAX] {
+            assert_eq!(block_zooms(tile_size), 0, "{tile_size}");
+        }
+    }
+
+    #[test]
+    fn no_block_could_have_one_zoom_more_and_still_fit() {
+        for tile_size in (1..=3000u32).chain([65_536, u32::MAX]) {
+            let side = u64::from(tile_size) << block_zooms(tile_size);
+            // Where even one tile is more than that, a block is that tile.
+            assert!(side <= 2048 || block_zooms(tile_size) == 0, "{tile_size}");
+            // One zoom more would be too much, or is more than 8 by 8.
+            if block_zooms(tile_size) < 3 {
+                assert!(side * 2 > 2048, "{tile_size}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_block_of_one_tile_is_the_tile_itself() {
+        // Where a tile is larger than a block may be, the block's own tile
+        // is at the top zoom, and blocks come one for each tile.
+        let zooms = block_zooms(2048);
+        assert_eq!(zooms, 0);
+        let top = 9u8;
+        let mut tiles = vec![
+            tile(top, 255, 301),
+            tile(top, 256, 301),
+            tile(top, 256, 302),
+        ];
+        tiles.sort_by_key(|tile| tile_id(*tile));
+        let made = blocks(&tiles, top - zooms);
+        assert_eq!(made.len(), 3);
+        for (block, tile) in made.iter().zip(&tiles) {
+            assert_eq!((block.tile, block.top.as_slice()), (*tile, &[*tile][..]));
+        }
     }
 
     #[test]
