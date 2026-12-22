@@ -479,6 +479,18 @@ and names both files' size and corners.
 A chart with no `sheet` line fails too, and the failure gives the line for
 its file. That is how a new chart gets its line.
 
+Since 2026-12-21 `vigeo tile` holds the file it is given against its `sheet`
+line too (`crates/cli/src/sheet.rs`). It measures the file as this test does,
+with the same tolerance, 0.00001 degrees. If the size differs or a corner lies
+farther away, it prints one line on the error stream, "`<file>` is not the
+sheet that the boundary of the chart `<chart>` was measured on: `<what
+differs>`. The crop may be wrong for this edition", and tiles all the same,
+with status 0. A file with a name that the program does not know, and a chart
+with no `sheet` line, get no notice. The notice stops nothing. This check is
+still what keeps a set from being published. None of the 66 chart files on the
+Mac gave the notice when the program was changed, and edition 98 of the
+Washington sectional gives none, as it passes this check.
+
 What it cannot see is anything that is drawn differently on a sheet of the
 same size and in the same place, such as an inset that has moved.
 

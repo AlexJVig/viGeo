@@ -441,6 +441,81 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - Each of these is asked for apart, when it comes: each push, turning
     GitHub Pages on, each run that deploys the page, the publish on
     crates.io, the tag with its GitHub release, and the "About" box.
+- M14 as built, on 2026-12-21. These are Claude's choices, and the owner has
+  not reviewed them yet. The milestone is not finished. The work is committed
+  on the Mac and nothing is pushed: 17 commits, `2a2a576` to `fa99fa0`, and
+  the docs commit that follows them. CHANGELOG.md has the entry, with what
+  was checked and what was not.
+  - The stranger's workflow (`.github/workflows/stranger.yml`) installs the
+    program from the commit of the run by default, with `cargo install --git
+    <repo> --rev <commit> --locked vigeo`, and from crates.io when its input
+    `source` says so. Its input `rust` is Claude's addition. By default the
+    workflow gets the newest stable Rust with the README's own line, in an
+    empty folder outside the checkout, so that `rust-toolchain.toml` (Rust
+    1.100.1) does not choose the Rust. It holds the zip's SHA-256 against the
+    README's as well as the tile file's, and the README's value against
+    `docs/platforms.md`. Linux on x86-64, Linux on Arm and macOS on Arm must
+    pass. Windows is tried once and may fail. The workflow has never run.
+  - The crates (`de60c92`, `6998251`). Each crate's keywords and categories
+    are from crates.io's own category list. `vigeo-proj` has the keyword
+    `web-mercator` and not `proj`, because the crate is not PROJ and not a
+    binding to it. `aerospace` for `vigeo-faa-charts` is a judgment. The
+    README of `vigeo-faa-charts` no longer lists every sectional by name:
+    `charts.txt` has the list. The program's description is "viGeo: turns FAA
+    raster charts (GeoTIFF) into PMTiles map tiles. Not for navigation."
+    (`b726944`). The workspace's `homepage` is the page's address, and
+    docs/release.md puts the page before the publish. `rust-version =
+    "1.100"` was not tried against an older Rust.
+  - The check on the latitude of origin (`da9596d`) is written from what PROJ
+    9.8.1 does in the pinned container: it refuses a size above 90 degrees,
+    and accepts 90 and -90. Claude read PROJ's `src/init.cpp` afterwards, at
+    the tag 9.8.1, to see where PROJ's rule is: lines 650 to 657 hold it, as
+    `if (fabs(PIN->phi0) > M_HALFPI)`. A not-a-number does not fail that test,
+    and viGeo refuses it by Claude's choice. Claude did not count the reading
+    as ported code, so `crates/proj/src/lcc.rs` keeps the one origin header it
+    had, for `lcc.cpp`, there is none for `init.cpp`, and
+    THIRD-PARTY-NOTICES.md does not change in that commit. The owner may judge
+    that differently.
+  - In the program, `version`, `--version` and `-V` print `vigeo 0.1.0`.
+    `--threads` above 1 in wasm ends with status 2, before any file is made,
+    with one line. The sheet notice is one line on the error stream, with
+    status 0 and the same tiles: "`<file>` is not the sheet that the boundary
+    of the chart `<chart>` was measured on: `<what differs>`. The crop may be
+    wrong for this edition". It uses the file's name as it was given on the
+    command line. A file with an unknown name, or a chart with no `sheet` line,
+    gets no notice. The sheet check of M12 is still what keeps a set from
+    being published.
+  - The page: `scripts/page.sh` puts it together in `out/page/`, which git
+    ignores, and was run on the Mac only. `.github/workflows/page.yml` runs
+    by hand only, and only from `main`, on both of its jobs. The workflow has
+    never run.
+  - The notices (`8c4e22a`) give the license texts of what a built program
+    holds besides the ported code: three crates from outside, Rust's standard
+    library 1.100.1, and, for the program built for the browser, the parts of
+    wasi-libc that it holds. The list of those parts was made from the
+    program for the browser as built on 2026-12-18. The build of 2026-12-21
+    has the same C-level names and the same crate names, and its list was not
+    made again. A program built for another system is not covered.
+  - The benchmark of 2026-12-21 ran on a Mac that other work kept busy, with
+    a load average of 89 before the start. Its times are rough, and the
+    README says that they do not tell which program is faster in time. The
+    memory figures are steady. Claude's rule for a repeat, set before any
+    second run: run again when all three load averages are below 4, and take
+    the run that started at the lower load. No sample came near it, so no
+    repeat was made. A repeat on a quiet Mac is for the owner to ask for.
+  - The README is 501 lines. A reader who had only the README listed 29
+    doubts, and the README answers them. It gives one way to install. Its
+    example's third line was run on the Mac, on the chart file that was
+    already there. The `curl` and `unzip` lines were not run, because
+    fetching the zip is a download.
+  - Still to ask for, each apart, when it comes: each push (steps 2, 4 and
+    11 of docs/release.md), turning GitHub Pages on and each run of the page's
+    workflow, `cargo publish` for the nine crates, which cannot be undone and
+    makes `vigeo-format-pmtiles` and `vigeo-faa-charts` new names on
+    crates.io, the tag `v0.1.0` with its GitHub release, the "About" box, and
+    the push of a boundary if a sheet of edition 100 changed. No download to
+    the Mac is planned, and one needs a go first. The crates.io token is
+    never Claude's to handle.
 
 ## Commands
 
@@ -451,17 +526,25 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/compare.sh         # both tile sets, then the GDAL comparison
     scripts/compare.sh <chart> # the same for another chart of the sample set
     scripts/compare.sh washington+new-york    # two charts merged
-    scripts/benchmark.sh       # viGeo against GDAL, time and memory
+    scripts/benchmark.sh [<runs>]    # viGeo against GDAL, time and memory
     scripts/cycle-look.sh      # the editions the FAA has in effect
     scripts/cycle-chart.sh <chart>    # fetch one, tile it, compare it
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
     scripts/cycle-publish.sh <tag>    # in the workflow: fills the draft
     scripts/browser.sh         # the program for the browser, into browser/
     scripts/browser.sh tile <chart> <output>    # the same, then run in Node
+    scripts/page.sh            # the public page, into out/page/ (git ignores it)
+    scripts/readme-block.sh [install|tile|sha256]    # a block of README.md
     cargo test --release --workspace -- --include-ignored    # real chart too
 
 The last one needs the tiles that `scripts/compare.sh` leaves in
-`out/compare/washington/`.
+`out/compare/washington/`. So does `scripts/page.sh`, which also needs
+`browser/vigeo.wasm` from `scripts/browser.sh`. `scripts/benchmark.sh` makes
+three runs of each line unless a number is given. It takes the fastest of
+each line for the table on its standard output, and prints every run on its
+error stream. `scripts/readme-block.sh` prints the commands that the README
+tells a stranger to type, so that the stranger's workflow runs the README's
+own text.
 
 ## Hard requirements
 
