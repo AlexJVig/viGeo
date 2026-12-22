@@ -6,12 +6,13 @@
 //! pictures of its zoom levels and of its corner.
 //!
 //! `VIGEO_SAMPLE` may also name charts that are merged into one set of
-//! tiles, as `washington+new-york`. The comparisons with GDAL's tiles, the
-//! snapshot and the memory check are then made on the merged tiles, against
-//! GDAL's own merging of the same charts. The checks of one chart's
-//! positions and boundary are passed over, because each chart has them in a
-//! run of its own, and three checks of the merging take their place. They
-//! are at the end of this list.
+//! tiles, as `washington+new-york`. The comparisons with GDAL's tiles are
+//! then made on the merged tiles, against GDAL's own merging of the same
+//! charts, and so are the snapshot, the memory check and the check of the
+//! two tile sizes. The checks of one chart's positions and boundary are
+//! passed over, because each chart has them in a run of its own, and three
+//! checks of the merging take their place. They are in item 10 of this
+//! list.
 //!
 //! `VIGEO_EDITION` names another edition of the chart than the one the
 //! saved references belong to: a folder in `testdata/`, such as `current`
@@ -19,8 +20,9 @@
 //! its side fresh for it, the reference positions too. Every comparison
 //! with GDAL is made, and the boundary, the sheet and the memory are
 //! checked. The snapshot and the pictures are passed over: they are viGeo's
-//! earlier output for the pinned edition. `scripts/cycle-chart.sh` runs it
-//! so.
+//! earlier output for the pinned edition. The check of the two tile sizes is
+//! passed over too: `scripts/compare.sh` makes the 256 set for the pinned
+//! edition only. `scripts/cycle-chart.sh` runs it so.
 //!
 //! `VIGEO_FAIL_ON_PURPOSE` holds viGeo's tiles against GDAL's one pixel too
 //! far east, so that the pixel comparison fails. It is there to show that
@@ -28,9 +30,9 @@
 //!
 //! Four comparisons with GDAL 3.13.3, one with the chart's crop boundary,
 //! one of the chart's file with the file that boundary was measured on, two
-//! with viGeo's own earlier output, and one check of its memory.
-//! `docs/comparison.md` says how both sides are set up and where the
-//! thresholds come from.
+//! with viGeo's own earlier output, one check of its memory, and one of its
+//! two tile sizes against each other. `docs/comparison.md` says how both
+//! sides are set up and where the thresholds come from.
 //!
 //! 1. Position. A grid of positions on the web map grid must land on the
 //!    same place in the chart as GDAL puts them, to a small fraction of a
@@ -89,13 +91,22 @@
 //!     none of them may differ from GDAL's. And along the line where the
 //!     charts meet, no pixel may be empty.
 //!
+//! 11. Tile sizes. The program makes tiles of 512 pixels by default, and
+//!     tiles of 256 pixels on request. Every tile of the default set must be
+//!     the four tiles of the 256 set at the zoom one finer laid two by two,
+//!     where a tile that is not there is a tile with nothing in it. A tile
+//!     is in the default set exactly when one of its four is in the other.
+//!     The lowest zoom of the 256 set is part of no tile of the default
+//!     set, and is left out and counted. GDAL is not part of this check.
+//!
 //! The comparisons are themselves checked: with viGeo's side moved by one
 //! pixel, the position comparison must fail, and the pixel comparison must
 //! fail at every zoom. No pixel is a tie then: ties are looked for in the
 //! tiles as they are. With the boundary moved by one pixel, the boundary
 //! comparison must fail. With the file one pixel larger, or moved by one
 //! pixel, the sheet check must fail. With the charts laid over one another
-//! the other way, the merging comparison must fail.
+//! the other way, the merging comparison must fail. With the 256 set held
+//! one tile too far east, the check of the tile sizes must fail.
 //!
 //! The chart and the tiles are not in the repo, so these tests only run on
 //! request. This makes both tile sets and then runs them:
@@ -108,6 +119,8 @@
 //!     VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh
 
 mod common;
+#[path = "common/regroup.rs"]
+mod regrouping;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -127,6 +140,7 @@ use vigeo_warp::{
 };
 
 use common::{Sample, compare_folder, other_edition, repo, sample, sample_chart, sample_named};
+use regrouping::{Regrouping, regroup};
 
 /// The farthest viGeo's position for a point may lie from GDAL's, in chart
 /// pixels: a millionth of a pixel, which is 0.04 mm on the ground. The first
@@ -162,8 +176,8 @@ const _: () = assert!(DIFFERING_KEPT as u64 >= MAX_DIFFERENT_PIXELS + MAX_TIED_P
 /// GDAL takes some means that end in exactly one half down where viGeo takes
 /// them up, and a zoom made from tiles that differ by so much can differ by
 /// one more. Nothing else may differ: no value may be lower than GDAL's, and
-/// no alpha value may differ at all. The first run measured 1 at zoom 11 and
-/// 2 at each zoom from 10 down to 5.
+/// no alpha value may differ at all. The first run measured 1 at the first
+/// zoom below the highest and 2 at each zoom below that.
 const MAX_VALUE_DIFFERENCE_PER_ZOOM: u8 = 1;
 
 /// Whether a count of differing pixels is within the threshold. It says "at
@@ -173,8 +187,15 @@ fn within_threshold(different: u64) -> bool {
     different <= MAX_DIFFERENT_PIXELS
 }
 
-/// The width and height of a tile, in pixels.
-const TILE: usize = 256;
+/// The width and height of a tile, in pixels: the tiles that `vigeo tile`
+/// writes without being asked for another size.
+const TILE: usize = 512;
+
+/// The tile size that `scripts/compare.sh` also asks the program for, so that
+/// the check of the two tile sizes has a second set. A tile of `TILE` pixels
+/// is four of these.
+const SMALL_TILE: usize = 256;
+const _: () = assert!(TILE == 2 * SMALL_TILE);
 
 // Position
 
@@ -542,6 +563,11 @@ fn tiles_in(folder: &Path) -> BTreeMap<Address, PathBuf> {
 /// of a tile that the chart fills. A tile of viGeo's may also have a palette,
 /// with or without a transparency chunk.
 fn decode(file: &[u8], what: &str) -> Vec<u8> {
+    decode_sized(file, what, TILE)
+}
+
+/// The same for a tile of any one size, a square of `size` pixels.
+fn decode_sized(file: &[u8], what: &str, size: usize) -> Vec<u8> {
     let mut decoder = png::Decoder::new(std::io::Cursor::new(file));
     // A palette comes back as the colors it stands for, with the alpha of
     // its transparency chunk where it has one.
@@ -554,7 +580,7 @@ fn decode(file: &[u8], what: &str) -> Vec<u8> {
     assert_eq!(info.bit_depth, png::BitDepth::Eight, "{what}");
     assert_eq!(
         (info.width as usize, info.height as usize),
-        (TILE, TILE),
+        (size, size),
         "{what}"
     );
     match info.color_type {
@@ -970,7 +996,7 @@ mod tie_rule {
 
     /// The chart is 16,601 by 12,345 pixels.
     const SIZE: (u32, u32) = (16601, 12345);
-    /// The center of tile 12/1026/1552's pixel at column 99, row 48.
+    /// The center of tile 11/513/776's pixel at column 99, row 48.
     const CENTER: [f64; 2] = [16474.634489068296, 884.9999999998709];
     const OURS: [u8; 4] = [184, 152, 152, 255];
     const THEIRS: [u8; 4] = [168, 136, 136, 255];
@@ -1181,25 +1207,25 @@ mod tie_rule {
 
     #[test]
     fn the_highest_zoom_may_have_one_difference_that_is_a_tie() {
-        assert_eq!(count(1, 1).verdict(12, 12), Ok(()));
-        assert_eq!(count(0, 0).verdict(12, 12), Ok(()));
+        assert_eq!(count(1, 1).verdict(11, 11), Ok(()));
+        assert_eq!(count(0, 0).verdict(11, 11), Ok(()));
         assert_eq!(
-            count(MAX_TIED_PIXELS, MAX_TIED_PIXELS).verdict(12, 12),
+            count(MAX_TIED_PIXELS, MAX_TIED_PIXELS).verdict(11, 11),
             Ok(())
         );
     }
 
     #[test]
     fn the_highest_zoom_may_not_have_a_difference_that_is_no_tie() {
-        let why = count(2, 1).verdict(12, 12).unwrap_err();
+        let why = count(2, 1).verdict(11, 11).unwrap_err();
         assert_eq!(why, "1 pixels differ and are no ties, and 0 may");
-        let why = count(1, 0).verdict(12, 12).unwrap_err();
+        let why = count(1, 0).verdict(11, 11).unwrap_err();
         assert_eq!(why, "1 pixels differ and are no ties, and 0 may");
     }
 
     #[test]
     fn the_highest_zoom_may_not_have_more_ties_than_the_most() {
-        let why = count(9, 9).verdict(12, 12).unwrap_err();
+        let why = count(9, 9).verdict(11, 11).unwrap_err();
         assert_eq!(why, "9 pixels differ and are ties, and 8 may");
     }
 
@@ -1210,7 +1236,7 @@ mod tie_rule {
             passed_over: 1,
             ..ZoomCount::default()
         };
-        assert_eq!(zoom.verdict(11, 12), Ok(()));
+        assert_eq!(zoom.verdict(10, 11), Ok(()));
         // And the thresholds there are what they were.
         let zoom = ZoomCount {
             different: 1,
@@ -1218,33 +1244,36 @@ mod tie_rule {
             higher: 1,
             ..zoom
         };
-        assert!(zoom.verdict(11, 12).is_err());
-        assert_eq!(zoom.verdict(10, 12), Ok(()));
+        assert!(zoom.verdict(10, 11).is_err());
+        assert_eq!(zoom.verdict(9, 11), Ok(()));
     }
 
     #[test]
     fn the_pixel_a_tie_is_averaged_into_is_found_at_each_zoom() {
-        // Column 99 and row 48 of tile 12/1026/1552 is column 262,755 and
-        // row 397,360 of zoom 12's grid.
-        let from = ((12, 1026, 1552), (99, 48));
-        assert_eq!(averaged_into(from.0, from.1, 1), ((11, 513, 776), (49, 24)));
-        assert_eq!(averaged_into(from.0, from.1, 7), ((5, 8, 12), (4, 32)));
+        // Column 99 and row 48 of tile 11/513/776 is column 262,755 and
+        // row 397,360 of zoom 11's grid.
+        let from = ((11, 513, 776), (99, 48));
+        assert_eq!(
+            averaged_into(from.0, from.1, 1),
+            ((10, 256, 388), (305, 24))
+        );
+        assert_eq!(averaged_into(from.0, from.1, 6), ((5, 8, 12), (9, 64)));
         // Two tiles side by side go into one tile a zoom down, a half each:
         // the right one into its right half.
         assert_eq!(
-            averaged_into((12, 1027, 0), (255, 255), 1),
-            ((11, 513, 0), (255, 127))
+            averaged_into((11, 1027, 0), (511, 511), 1),
+            ((10, 513, 0), (511, 255))
         );
         assert_eq!(
-            averaged_into((12, 1027, 1), (0, 0), 1),
-            ((11, 513, 0), (128, 128))
+            averaged_into((11, 1027, 1), (0, 0), 1),
+            ((10, 513, 0), (256, 256))
         );
     }
 
     fn tie_at(column: usize, row: usize) -> Tie {
         Tie {
             pixel: Differing {
-                tile: (12, 1026, 1552),
+                tile: (11, 513, 776),
                 column,
                 row,
                 ours: OURS,
@@ -1258,16 +1287,16 @@ mod tie_rule {
     #[test]
     fn a_tie_is_passed_over_at_every_lower_zoom_once() {
         let passed_over = passed_over_for(&[tie_at(99, 48)], 5);
-        assert_eq!(passed_over.len(), 7);
-        assert_eq!(passed_over[&(11, 513, 776)], vec![(49, 24)]);
-        assert_eq!(passed_over[&(5, 8, 12)], vec![(4, 32)]);
-        assert!(passed_over.keys().all(|tile| (5..=11).contains(&tile.0)));
+        assert_eq!(passed_over.len(), 6);
+        assert_eq!(passed_over[&(10, 256, 388)], vec![(305, 24)]);
+        assert_eq!(passed_over[&(5, 8, 12)], vec![(9, 64)]);
+        assert!(passed_over.keys().all(|tile| (5..=10).contains(&tile.0)));
         // A pixel beside it goes into the same pixel one zoom down, which
         // is passed over once.
         let passed_over = passed_over_for(&[tie_at(99, 48), tie_at(98, 48)], 5);
-        assert_eq!(passed_over[&(11, 513, 776)], vec![(49, 24)]);
+        assert_eq!(passed_over[&(10, 256, 388)], vec![(305, 24)]);
         // A chart whose lowest zoom is higher has fewer.
-        assert_eq!(passed_over_for(&[tie_at(99, 48)], 10).len(), 2);
+        assert_eq!(passed_over_for(&[tie_at(99, 48)], 9).len(), 2);
         assert!(passed_over_for(&[], 5).is_empty());
     }
 
@@ -1275,7 +1304,7 @@ mod tie_rule {
     fn a_tie_is_told_in_one_line() {
         assert_eq!(
             tie_line(&tie_at(99, 48)),
-            "tie: 12/1026/1552 column 99 row 48: viGeo 184,152,152 from chart pixel \
+            "tie: 11/513/776 column 99 row 48: viGeo 184,152,152 from chart pixel \
              (16474, 884), GDAL 168,136,136 from (16474, 885); the center falls at column \
              16474.634489068295807 row 884.999999999870852 of the chart, 1.3e-10 of a chart \
              pixel from the line between them"
@@ -2419,7 +2448,7 @@ mod across_the_meridian {
     const EAST: &str = "Western Aleutian Islands East SEC";
 
     /// The zoom the tests place the boundary on: full detail for a sectional.
-    const Z: u8 = 12;
+    const Z: u8 = 11;
 
     fn sheet(corners: [[f64; 2]; 4]) -> Sheet {
         Sheet {
@@ -2704,12 +2733,14 @@ mod across_the_meridian {
 
 /// The most memory the tiler may hold while it tiles a sectional, by its
 /// own count, in megabytes. The owner set it on 2026-12-01, after the first
-/// parallel runs measured 198 MB on 16 threads and 105 MB on 8.
+/// parallel runs measured 198 MB on 16 threads and 105 MB on 8, with tiles
+/// of 256 pixels.
 const MEMORY_BUDGET_MB: f64 = 256.0;
 
-/// The most threads the tiler takes by itself. The comparison's run is made
-/// with this many, which is where it holds the most memory.
-const MOST_THREADS: u32 = 16;
+/// The most threads the tiler takes by itself at the default tile size. The
+/// comparison's run is made with this many, which is where it holds the most
+/// memory within the budget.
+const MOST_THREADS: u32 = 8;
 
 #[test]
 #[ignore = "needs viGeo's tiles: run scripts/compare.sh"]
@@ -2739,8 +2770,8 @@ fn the_tiler_stays_under_its_memory_budget() {
         f64::from(MOST_THREADS),
         "the run was not made on the most threads the tiler takes by itself"
     );
-    // A tile's pixels alone are a quarter of a megabyte.
-    assert!(held > 0.25, "{summary}");
+    // A tile's pixels alone are a megabyte.
+    assert!(held > 1.0, "{summary}");
     assert!(
         held <= MEMORY_BUDGET_MB,
         "the tiler held {held} MB, over its budget of {MEMORY_BUDGET_MB} MB"
@@ -2753,8 +2784,9 @@ fn the_tiler_stays_under_its_memory_budget() {
 /// Airport, by its longitude and latitude.
 const PICTURE_CENTER: (f64, f64) = (-77.037721, 38.851440);
 
-/// The width and height of a picture, in pixels: two tiles.
-const PICTURE: usize = 2 * TILE;
+/// The width and height of a picture, in pixels. It does not follow the tile
+/// size, so that the pictures keep their pixels.
+const PICTURE: usize = 512;
 
 /// A rectangle of the map at one zoom, cut out of viGeo's tiles as they
 /// are: red, green, blue and alpha. `left` and `top` are its corner on the
@@ -2827,12 +2859,36 @@ fn picture(vigeo: &VigeoFile, z: u8) -> Vec<u8> {
     vigeo_format_png::encode_rgba8(PICTURE as u32, PICTURE as u32, &pixels).unwrap()
 }
 
-/// The whole chart at one zoom as the tiles show it, with a few pixels of
-/// nothing around it, written as one PNG file. A chart that crosses the 180
-/// degree meridian, with `across` set, is shown in one piece: the tiles east
-/// of the meridian come after the west ones.
-fn picture_of_the_whole(vigeo: &VigeoFile, z: u8, across: bool) -> Vec<u8> {
-    const AROUND: usize = 8;
+/// The whole chart at one zoom as the tiles show it: the pixels of the tiles
+/// that hold chart, with the corner they start at on the zoom's grid.
+struct Whole {
+    corner: (usize, usize),
+    size: (usize, usize),
+    block: Vec<u8>,
+    /// The first and the last column and row of pixels that show chart, in
+    /// the block.
+    first: (usize, usize),
+    last: (usize, usize),
+}
+
+impl Whole {
+    /// How many blocks of `side` pixels, laid on the zoom's grid, the chart
+    /// reaches into, along the columns and along the rows.
+    fn blocks_of(&self, side: usize) -> (usize, usize) {
+        let span = |first: usize, last: usize, corner: usize| {
+            (corner + last) / side - (corner + first) / side + 1
+        };
+        (
+            span(self.first.0, self.last.0, self.corner.0),
+            span(self.first.1, self.last.1, self.corner.1),
+        )
+    }
+}
+
+/// The whole chart at one zoom as the tiles show it. A chart that crosses the
+/// 180 degree meridian, with `across` set, is shown in one piece: the tiles
+/// east of the meridian come after the west ones.
+fn whole_chart(vigeo: &VigeoFile, z: u8, across: bool) -> Whole {
     let at_zoom: Vec<&Address> = vigeo.tiles.iter().filter(|tile| tile.0 == z).collect();
     let columns = at_zoom
         .iter()
@@ -2856,10 +2912,26 @@ fn picture_of_the_whole(vigeo: &VigeoFile, z: u8, across: bool) -> Vec<u8> {
     let pixels: Vec<usize> = (0..size.0)
         .filter(|pixel| (0..size.1).any(|line| shown(*pixel, line)))
         .collect();
-    let (first, last) = (
-        (pixels[0], lines[0]),
-        (pixels[pixels.len() - 1], lines[lines.len() - 1]),
-    );
+    Whole {
+        corner,
+        size,
+        block,
+        first: (pixels[0], lines[0]),
+        last: (pixels[pixels.len() - 1], lines[lines.len() - 1]),
+    }
+}
+
+/// The whole chart at one zoom as the tiles show it, with a few pixels of
+/// nothing around it, written as one PNG file.
+fn picture_of_the_whole(vigeo: &VigeoFile, z: u8, across: bool) -> Vec<u8> {
+    const AROUND: usize = 8;
+    let Whole {
+        size,
+        block,
+        first,
+        last,
+        ..
+    } = whole_chart(vigeo, z, across);
     let (width, height) = (
         last.0 - first.0 + 1 + 2 * AROUND,
         last.1 - first.1 + 1 + 2 * AROUND,
@@ -2932,20 +3004,19 @@ fn the_pictures_of_the_crop_show_the_tiles() {
     }
     let vigeo = vigeo_file();
     let (lowest, top) = vigeo.zooms;
-    // The whole chart at the highest of the three lowest zooms at which it
-    // is no more than four tiles wide and three high, so that the picture
-    // stays small. For the Washington sectional, one corner at full detail
-    // as well.
+    // The whole chart at the highest of the two lowest zooms at which it
+    // lies in no more than four blocks of 256 pixels across and three
+    // down, so that the picture stays small. That is how far out the
+    // pictures were taken when a tile was 256 pixels wide, and the blocks
+    // keep them there. For the Washington sectional, one corner at full
+    // detail as well.
+    const BLOCK: usize = 256;
     let across = sample_crosses_the_meridian();
     let fits = |z: u8| {
-        let tiles = vigeo.tiles.iter().filter(|tile| tile.0 == z);
-        let (columns, rows): (BTreeSet<u32>, BTreeSet<u32>) = tiles
-            .map(|tile| (column_along(tile.1, z, across), tile.2))
-            .unzip();
-        let span = |set: &BTreeSet<u32>| set.last().unwrap() - set.first().unwrap() + 1;
-        span(&columns) <= 4 && span(&rows) <= 3
+        let (along, down) = whole_chart(&vigeo, z, across).blocks_of(BLOCK);
+        along <= 4 && down <= 3
     };
-    let z = (lowest..=(lowest + 2).min(top))
+    let z = (lowest..=(lowest + 1).min(top))
         .rev()
         .find(|z| fits(*z))
         .unwrap_or(lowest);
@@ -2968,6 +3039,122 @@ fn the_pictures_of_the_crop_show_the_tiles() {
             "the south-west corner",
         );
     }
+}
+
+// The two tile sizes
+
+/// viGeo's tiles of 256 pixels, one PMTiles file: the same chart or charts
+/// as the default tiles, which `scripts/compare.sh` makes beside them.
+fn small_path() -> PathBuf {
+    let path = compare_folder().join("vigeo-256.pmtiles");
+    assert!(
+        path.is_file(),
+        "{} is missing: run scripts/compare.sh",
+        path.display()
+    );
+    path
+}
+
+/// The default tiles held against the tiles of 256 pixels, as they are and
+/// with the smaller ones one tile too far east.
+struct TileSizes {
+    /// The lowest and the highest zoom of each set.
+    zooms: (u8, u8),
+    small_zooms: (u8, u8),
+    as_they_are: Regrouping,
+    too_far_east: Regrouping,
+}
+
+static TILE_SIZES: LazyLock<TileSizes> = LazyLock::new(|| {
+    let large = vigeo_file();
+    let small = pmtiles_file(&small_path());
+    let held = |east: u32| {
+        regroup(
+            &large.tiles,
+            &small.tiles,
+            TILE,
+            east,
+            |tile| decode(&(large.read)(tile), &format!("viGeo's {}", name(tile))),
+            |tile| {
+                let what = format!("viGeo's {} of {SMALL_TILE} pixels", name(tile));
+                decode_sized(&(small.read)(tile), &what, SMALL_TILE)
+            },
+        )
+    };
+    TileSizes {
+        zooms: large.zooms,
+        small_zooms: small.zooms,
+        as_they_are: held(0),
+        too_far_east: held(1),
+    }
+});
+
+#[test]
+#[ignore = "needs both sets of viGeo's tiles: run scripts/compare.sh"]
+fn the_tiles_of_256_pixels_are_the_default_tiles_regrouped() {
+    if !pinned_edition("tile sizes") {
+        return;
+    }
+    let sizes = &*TILE_SIZES;
+    let found = &sizes.as_they_are;
+    println!(
+        "tile sizes: {} tiles of {TILE} pixels are each the four of {SMALL_TILE} pixels one zoom \
+         finer, laid two by two, from {} tiles of {SMALL_TILE}, {} of them with a tile of the four \
+         missing; {} tiles at zoom {} of the {SMALL_TILE} set have no larger tile and are left out",
+        found.tiles,
+        found.small_tiles,
+        found.partly_empty,
+        found.left_out.len(),
+        sizes.small_zooms.0
+    );
+    assert!(found.tiles > 0, "there are no tiles to compare");
+    // The smaller set has the zooms of the default set and one finer. Its
+    // lowest zoom is the one that is left out.
+    assert_eq!(sizes.small_zooms, (sizes.zooms.0, sizes.zooms.1 + 1));
+    assert!(
+        !found.left_out.is_empty()
+            && found
+                .left_out
+                .iter()
+                .all(|tile| tile.0 == sizes.small_zooms.0),
+        "{}",
+        names(&found.left_out)
+    );
+    assert!(
+        found.only_large.is_empty() && found.only_small.is_empty(),
+        "only the tiles of {TILE} pixels have {}, only the tiles of {SMALL_TILE} pixels say {}",
+        names(&found.only_large),
+        names(&found.only_small)
+    );
+    assert_eq!(
+        found.different,
+        0,
+        "{} of {} pixels differ, in {}",
+        found.different,
+        found.pixels,
+        names(&found.tiles_that_differ)
+    );
+}
+
+#[test]
+#[ignore = "needs both sets of viGeo's tiles: run scripts/compare.sh"]
+fn the_tiles_of_256_pixels_one_tile_too_far_east_are_noticed() {
+    if !pinned_edition("tile sizes, one tile off") {
+        return;
+    }
+    let moved = &TILE_SIZES.too_far_east;
+    println!(
+        "tile sizes, one tile too far east: {} of {} pixels differ, in {} tiles, and {} tiles are \
+         in one set only",
+        moved.different,
+        moved.pixels,
+        moved.tiles_that_differ.len(),
+        moved.only_large.len() + moved.only_small.len()
+    );
+    assert!(
+        !moved.holds(),
+        "the check of the tile sizes passes with the tiles of {SMALL_TILE} pixels one tile too far east"
+    );
 }
 
 // Merged charts
