@@ -22,7 +22,7 @@ install.
 
 This fetches the FAA's zip file of the Washington sectional, edition 99, which
 the viGeo repo keeps unaltered as a release file. It unpacks the zip and tiles
-the chart. It needs `curl` and `unzip`, and about 360 MB of disk.
+the chart. It needs `curl` and `unzip`, and about 270 MB of disk.
 
 ```sh
 curl -fLO https://github.com/AlexJVig/viGeo/releases/download/sample-chart-washington-99/Washington.zip
@@ -30,8 +30,8 @@ unzip Washington.zip -d Washington
 vigeo tile "Washington/Washington SEC.tif" washington.pmtiles
 ```
 
-`washington.pmtiles` has 243,696,947 bytes. Its SHA-256 is
-`ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a` on every
+`washington.pmtiles` has 148,954,035 bytes. Its SHA-256 is
+`9bb644fe9a448f29ea00f76603fa91bc26bd4f554c64c68127ae9df03c10662a` on every
 system that was tried.
 
 The [README of the viGeo repo](https://github.com/AlexJVig/viGeo/blob/main/README.md)
