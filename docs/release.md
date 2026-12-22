@@ -88,7 +88,10 @@ The steps are in this order. Each has its check. Rules behind the order:
    run passed again.
 2. **Merge the pull request** that holds the commits of the release, with the
    owner's go. CLAUDE.md has Claude's advice on the kind of merge. Check: CI
-   passes, all jobs.
+   passes, all jobs. (The owner made this step himself on 2026-12-22, with
+   "Rebase and merge", before step 1. Step 1 is still to come. By Claude's
+   reading it comes before step 7, the publish. The changelog has the ids
+   that the commits have on `main`.)
 3. **Put the page on the web.** With the owner's go, set the source of GitHub
    Pages to "GitHub Actions" in the repo's settings. Then, with the owner's go,
    start the workflow "Public page" by hand from `main`. Check: the deploy ends

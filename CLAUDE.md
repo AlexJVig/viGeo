@@ -464,6 +464,24 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     his words: a repair that would change a threshold of the comparison, a
     chart's boundary, what a test checks, a snapshot's checksum, or any
     decision of the owner's is not made. Claude stops and asks him.
+  - The merge, made by the owner on 2026-12-22. He merged pull request 1
+    himself on GitHub, at 13:24 UTC, with "Rebase and merge", before the
+    first cycle run that sees edition 100. Since then `main` holds M14, at
+    `dcde0a3`, and the chart cycle builds viGeo from it. The files are those
+    of the branch at `994e624`, and each of the 22 commits is the same
+    change under a new id. The ids that this file, the changelog and
+    docs/speed.md name for M14 are the branch's: CHANGELOG.md has both ids
+    for each commit. GitHub removed the branch, and the pull request's page
+    keeps its commits. What the bullets above, and "M14 as built" below, say
+    about `main` at `ba25427` and about a merge that waits was true before
+    the merge. Auto-fix was for that pull request, and is over. M14 changed
+    neither the cycle's workflow nor its scripts nor the chart list.
+    Claude's reading, which is not his words: he decided the merge, and
+    nothing else. The publish on crates.io and the tag still wait until the
+    first cycle run that sees edition 100 has been read, and a changed sheet
+    is still corrected first, because 0.1.0 freezes the boundaries into a
+    released program. Each push, the page, the publish, the tag and the
+    "About" box are asked for apart, as before.
   - The benchmark is made again on the Mac as it is, with five runs. The
     repo's "About" box gets a text at the release.
   - Each of these is asked for apart, when it comes: each push, turning
@@ -549,14 +567,16 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     example's third line was run on the Mac, on the chart file that was
     already there. The `curl` and `unzip` lines were not run, because
     fetching the zip is a download.
-  - Still to ask for, each apart, when it comes: the merge of the pull
-    request (step 2 of docs/release.md), each push (steps 4 and 11), turning
-    GitHub Pages on and each run of the page's workflow, `cargo publish` for
+  - Still to ask for, each apart, when it comes: each push (steps 4 and 11
+    of docs/release.md), turning GitHub Pages on and each run of the page's
+    workflow, `cargo publish` for
     the nine crates, which cannot be undone and makes `vigeo-format-pmtiles`
     and `vigeo-faa-charts` new names on crates.io, the tag `v0.1.0` with its
     GitHub release, the "About" box, and the push of a boundary if a sheet
     of edition 100 changed. No download to the Mac is planned, and one needs
-    a go first. The crates.io token is never Claude's to handle.
+    a go first. The crates.io token is never Claude's to handle. The merge
+    of the pull request stood first in this list until the owner made it, on
+    2026-12-22.
 
 ## Commands
 

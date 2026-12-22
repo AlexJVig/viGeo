@@ -38,6 +38,51 @@ and it does not merge. [CLAUDE.md](CLAUDE.md) has the rest. The paragraph above
 is as it was true on 2026-12-21: it says "not pushed", and that nothing in the
 entry has run on GitHub.
 
+Added on 2026-12-22, after the merge. The owner merged pull request 1 himself
+on GitHub, at 13:24 UTC, with "Rebase and merge". That was before the first run
+of the chart cycle that sees edition 100, which
+[docs/release.md](docs/release.md) has as step 1, ahead of the merge. Since
+then `main` holds M14, at `dcde0a3`, and the chart cycle builds viGeo from it.
+M14 changed neither the cycle's workflow nor its scripts nor the chart list.
+The files on `main` are those of the branch at `994e624`. Each of the 22
+commits is the same change under a new id: `git patch-id --stable` gives the
+same value for both commits of each pair. This entry, [CLAUDE.md](CLAUDE.md)
+and [docs/speed.md](docs/speed.md) name the commits by the ids that they had
+on the branch. GitHub removed the branch, and the pull request's page keeps
+those commits. The table gives each commit's id on `main`. Auto-fix was for
+that pull request, and is over. Claude's reading, which is not the owner's
+words: he decided the merge, and nothing else. The publish on crates.io and
+the tag still wait for that run to be read, and every later step is asked for
+apart, as before. CI ran on `main` at `dcde0a3` when this was written, at
+13:34 UTC: 12 of its 13 jobs had passed, the eight comparisons with GDAL among
+them (seven charts and the pair), and the iOS build was still waiting for a
+machine.
+
+| On the branch | On `main` | The commit |
+|---|---|---|
+| `2a2a576` | `5cc396f` | Record in the working rules what the owner decided for M14 |
+| `8c4e22a` | `829c6d9` | Give the notices of what a built program holds besides the ported code |
+| `f00750f` | `ab6ae41` | Add the public page, the script that puts it together and its workflow |
+| `cf73341` | `7a4ba20` | Link the sample chart and the notices from the tiling page |
+| `da9596d` | `9055fd5` | Refuse a latitude of origin beyond the poles |
+| `2dfb36f` | `4e585d6` | Say when a chart's file is not the sheet its boundary was measured on |
+| `ba53e9b` | `037c649` | Add --version, name it and --help in the help text, refuse threads in wasm |
+| `de60c92` | `8c7d554` | Make the nine crates ready for crates.io at 0.1.0 |
+| `6998251` | `70c6e3f` | Bring the crates' READMEs up to what crates.io will show for 0.1.0 |
+| `008170d` | `f59ac66` | Say on vigeo-format-geotiff's front page what the reader takes since M10 |
+| `b726944` | `a1f20cc` | Say in the program's description what the program does |
+| `cff4d3b` | `fea9ce7` | Print every single run of the benchmark on the error stream |
+| `868451a` | `ac415f1` | Make the benchmark against GDAL again, after M13, with five runs |
+| `c55a06c` | `1c88a84` | Write the README again, for a stranger who wants to tile a chart |
+| `0254fb2` | `f9f8864` | Add the stranger's workflow, which runs the README's own commands |
+| `a55f028` | `1011b87` | Add docs/release.md: how release 0.1 is made, and what cannot be undone |
+| `fa99fa0` | `a89507e` | Name the linker on the program's page for crates.io |
+| `2a7453e` | `e5bdbba` | Write M14 into the changelog, the working rules and the docs |
+| `7b0995a` | `ad47c13` | Record the run of the tiling page from the site's folder |
+| `2d09932` | `4635178` | Make the benchmark a second time, and take its numbers for the README |
+| `65f0993` | `20ce219` | Record the pull request that the owner asked for |
+| `994e624` | `dcde0a3` | Record CI's result on the pull request, and that Auto-fix is on |
+
 The owner accepted the plan on 2026-12-21 ("Alright, I approve"). The plan put
 seventeen decisions to him, each with a recommendation. He gave no answer by
 number. Claude took his answer as the recommended option for each, and told
