@@ -63,7 +63,7 @@ const HASH_PIECE = 1 << 20;
 const READ_AHEAD = 1 << 20;
 
 // SHA-256, a piece at a time. The browser's own crypto.subtle.digest takes a
-// whole file in memory, and an output may be 244 MB.
+// whole file in memory, and an output may be hundreds of MB.
 //
 //     const sha = new Sha256();
 //     sha.update(bytes);   // as often as there are bytes

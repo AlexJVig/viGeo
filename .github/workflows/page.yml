@@ -14,7 +14,7 @@ name: Public page
 # compares them: scripts/compare.sh washington. If the comparison fails, the
 # job fails and nothing is deployed. Then it builds the program for the
 # browser, puts the site together in out/page/ (scripts/page.sh) and keeps it
-# as the artifact that Pages takes. The site is about 0.47 GB. Pages takes
+# as the artifact that Pages takes. The site is about 0.38 GB. Pages takes
 # 1 GB, and a deploy must end within 10 minutes.
 on:
   workflow_dispatch:
