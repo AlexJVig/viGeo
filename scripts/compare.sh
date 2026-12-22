@@ -10,7 +10,7 @@
 # It has viGeo write its PMTiles file and GDAL cut its reference tiles into
 # the git-ignored out/compare/<chart>/, then runs the comparison tests: position,
 # structure, pixels, the crop boundary, the snapshot, the memory ceiling,
-# and the one-pixel offsets that must fail.
+# the two tile sizes, and the one-pixel offsets that must fail.
 # docs/comparison.md says how both sides are set up. CI runs this same
 # script.
 #
@@ -25,9 +25,9 @@
 # scripts/cycle-chart.sh fills testdata/current/ with the edition the FAA
 # serves now, and runs this script so. GDAL then makes the reference
 # positions fresh as well, and both sides go to out/<that folder>/<chart>/.
-# The snapshot and the pictures belong to the pinned edition and are
-# passed over. A description and an attribution in the chart's
-# edition.json go into viGeo's file.
+# The snapshot, the pictures and the check of the two tile sizes belong to
+# the pinned edition and are passed over. A description and an attribution
+# in the chart's edition.json go into viGeo's file.
 #
 # Usage: scripts/compare.sh [<chart>]
 # Needs: bash, cargo, a running Docker, and the chart from
@@ -97,17 +97,18 @@ fi
 out="${root}/out/${edition:-compare}/${name}"
 
 # Both tile sets are made fresh every time.
-rm -rf "${out}/vigeo.pmtiles" "${out}/vigeo.txt" "${out}/vigeo" "${out}/gdal" \
-  "${out}/positions.txt"
+rm -rf "${out}/vigeo.pmtiles" "${out}/vigeo-256.pmtiles" "${out}/vigeo.txt" "${out}/vigeo" \
+  "${out}/gdal" "${out}/positions.txt"
 for part in "${parts[@]}"; do
   rm -f "${out}/vigeo-${part}.pmtiles"
 done
 mkdir -p "${out}"
 
 # viGeo writes one PMTiles file. Its last line of output names the zooms it
-# chose, and GDAL is given the same ones. It works with 16 threads here,
-# whatever the machine has: that is the most it takes by itself, and where
-# it holds the most memory. The file is the same bytes with any number.
+# chose, and GDAL is given the same ones. It works with 8 threads here,
+# whatever the machine has: that is the most it takes by itself with tiles of
+# 512 pixels, and where it holds the most memory within its budget. The file
+# is the same bytes with any number.
 # Another edition's file says what it is, if its stamp has the words.
 about=()
 stamp="$(dirname "${charts[0]}")/edition.json"
@@ -119,7 +120,7 @@ if [[ -n "${edition}" && -f "${stamp}" ]]; then
     fi
   done
 fi
-summary="$(target/release/vigeo tile "${charts[@]}" "${out}/vigeo.pmtiles" --threads 16 \
+summary="$(target/release/vigeo tile "${charts[@]}" "${out}/vigeo.pmtiles" --threads 8 \
   ${about[@]+"${about[@]}"})"
 echo "${summary}"
 # The line is kept for the memory ceiling test, which reads from it how much
@@ -144,6 +145,15 @@ if [[ ${#parts[@]} -gt 1 ]]; then
   for index in "${!parts[@]}"; do
     target/release/vigeo tile "${charts[index]}" "${out}/vigeo-${parts[index]}.pmtiles"
   done
+fi
+
+# The same chart or charts again in tiles of 256 pixels, which the program
+# still makes on request. GDAL is not given them: the test holds this set
+# against the one above, each tile of which must be four of these laid two
+# by two. They belong to the pinned edition, as the snapshot does.
+if [[ -z "${edition}" ]]; then
+  echo "256-pixel tiles, for the check of the two tile sizes:"
+  target/release/vigeo tile "${charts[@]}" "${out}/vigeo-256.pmtiles" --tile-size 256
 fi
 
 # viGeo crops a chart it knows to its boundary, and reports that boundary as
