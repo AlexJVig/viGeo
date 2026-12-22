@@ -13,11 +13,25 @@
 #
 # - The whole sheet. viGeo tiles a copy of the chart under a name it does
 #   not know, so it does not crop it. GDAL runs one "gdal raster pipeline"
-#   that expands the palette and tiles, with the zooms viGeo chose, nearest
-#   neighbor, "average" for the lower zooms, and blank tiles left out. GDAL
-#   writes a folder of tiles. viGeo is timed writing a folder too, and
-#   writing one PMTiles file.
+#   that expands the palette and tiles, with the zooms and the tile size
+#   that viGeo chose, nearest neighbor, "average" for the lower zooms, and
+#   blank tiles left out. GDAL writes a folder of tiles. viGeo is timed
+#   writing a folder too, and writing one PMTiles file.
 # - The cropped chart, which only viGeo makes.
+#
+# "All threads" is what each program takes by itself. GDAL takes every core
+# of the container. viGeo takes one for every core as well, but no more than
+# 8 with tiles of 512 pixels, its default (16 with tiles of 256), for its
+# memory budget. So the table's Threads column gives what ran: for viGeo the
+# number in its own last line, and for GDAL the container's cores. The two
+# are the same in a container with 8 cores or fewer.
+#
+# The zoom numbers of the two programs mean something only together with a
+# tile size. viGeo's last line gives both, and GDAL is given exactly those,
+# so that the two make the same tiles: the same zooms, the same tile size
+# and the same ground. A tile of 512 pixels at zoom z has the pixels of a
+# tile of 256 pixels at zoom z + 1. GDAL's own default is 256, and without
+# the tile size it would make a quarter of the pixels at each zoom.
 #
 # The two do not do quite the same work. GDAL projects some positions and
 # fills in the rest, within an eighth of a pixel. viGeo projects every one.
@@ -38,6 +52,11 @@
 # load is the one that "uptime" gives. Each line of the table has the
 # numbers of the fastest of its runs. To keep both:
 #   scripts/benchmark.sh 5 > table.md 2> runs.txt; grep '^# ' runs.txt
+# In the container, a line that starts with "wrote: " follows each line of
+# the table. It says what the last run of that line wrote: the number of
+# tiles, the zooms and the tile size. The two programs must say the same
+# zooms and the same tile size. The numbers of tiles can differ a little,
+# because the two do not do quite the same work (see above).
 #
 # Usage: scripts/benchmark.sh [<runs>]
 # Needs: bash, cargo with Rust's Linux target for this machine's processor
@@ -90,44 +109,68 @@ cp "/data/Washington SEC.tif" "/tmp/Washington SEC.tif"
 cp "/data/Washington SEC.tif" /tmp/whole.tif
 cores="$(nproc)"
 
+# What the last run of a line wrote, as "<tiles> tiles, zooms <lowest> to
+# <highest>, <size> pixels". viGeo says so in its own last line. For GDAL's
+# folder it is counted: the folders of the zooms, the tiles in them, and the
+# size of the first tile found, which gdalinfo reads.
+wrote() {
+  if grep -q '^zooms ' /tmp/stdout.txt; then
+    sed -n 's/^zooms \([0-9]*\) to \([0-9]*\), \([0-9]*\)-pixel tiles: \([0-9]*\) written,.*/\4 tiles, zooms \1 to \2, \3 pixels/p' /tmp/stdout.txt
+  else
+    first="$(find /tmp/out -name '*.png' | head -n 1)"
+    side="$(gdalinfo "${first}" | sed -n 's/^Size is \([0-9]*\), .*/\1/p')"
+    echo "$(find /tmp/out -name '*.png' | wc -l | tr -d ' ') tiles, zooms $(ls /tmp/out | sort -n | head -n 1) to $(ls /tmp/out | sort -n | tail -n 1), ${side} pixels"
+  fi
+}
+
 # Runs a command RUNS times and prints the fastest run as a line of the
 # table: its seconds, the most memory the system saw, and viGeo's own count
 # if the command printed one. Every run also gets a line on the error
-# stream, which starts with "# ".
+# stream, which starts with "# ", and the last run of the line gets one
+# that starts with "wrote: ". The threads are the ones that viGeo says it
+# used in its own last line. GDAL says none, and its line keeps the number
+# that it was asked for.
 run() {
   program="$1"; work="$2"; threads="$3"; shift 3
-  best=""; memory=""; counted=""
+  best=""; memory=""; counted=""; used=""
   for n in $(seq "${RUNS}"); do
     rm -rf /tmp/out /tmp/out.pmtiles
     /usr/bin/time -f '%e %M' -o /tmp/time.txt "$@" > /tmp/stdout.txt 2> /tmp/stderr.txt ||
       { cat /tmp/stderr.txt >&2; exit 1; }
     read -r seconds kilobytes < /tmp/time.txt
     own="$(sed -n 's/.*, \([0-9.]*\) MB of memory at most$/\1 MB/p' /tmp/stdout.txt)"
-    echo "# ${program} | ${work} | ${threads} | run ${n} | ${seconds} s | ${kilobytes} kB | ${own} | at $(date '+%H:%M:%S %Z'), load $(cut -d' ' -f1-3 /proc/loadavg)" >&2
+    ran="$(sed -n 's/.*, [0-9.]* s on \([0-9]*\) thread.*/\1/p' /tmp/stdout.txt)"
+    ran="${ran:-${threads}}"
+    echo "# ${program} | ${work} | ${ran} | run ${n} | ${seconds} s | ${kilobytes} kB | ${own} | at $(date '+%H:%M:%S %Z'), load $(cut -d' ' -f1-3 /proc/loadavg)" >&2
     if [ -z "${best}" ] || awk -v a="${seconds}" -v b="${best}" 'BEGIN { exit !(a < b) }'; then
       best="${seconds}"
+      used="${ran}"
       memory="$(awk -v k="${kilobytes}" 'BEGIN { printf "%.0f MB", k / 1000 }')"
       counted="${own}"
     fi
   done
-  echo "| ${program} | ${work} | ${threads} | ${best} s | ${memory} | ${counted} |"
+  echo "wrote: ${program} | ${work} | ${used} | $(wrote)" >&2
+  echo "| ${program} | ${work} | ${used} | ${best} s | ${memory} | ${counted} |"
 }
 
-# The zooms viGeo chooses, for GDAL to be given the same ones.
-zooms="$(/vigeo/vigeo tile /tmp/whole.tif /tmp/zooms.pmtiles 2> /dev/null |
-  sed -n 's/^zooms \([0-9]*\) to \([0-9]*\),.*/\1 \2/p')"
+# The zooms and the tile size that viGeo chooses, for GDAL to be given the
+# same ones. The tile size is viGeo's default, whatever it is.
+shape="$(/vigeo/vigeo tile /tmp/whole.tif /tmp/zooms.pmtiles 2> /dev/null |
+  sed -n 's/^zooms \([0-9]*\) to \([0-9]*\), \([0-9]*\)-pixel tiles:.*/\1 \2 \3/p')"
 rm -f /tmp/zooms.pmtiles
-if [ -z "${zooms}" ]; then
-  echo "error: vigeo did not say which zooms it chose" >&2
+if [ -z "${shape}" ]; then
+  echo "error: vigeo did not say which zooms and which tile size it chose" >&2
   exit 1
 fi
+set -- ${shape}
+min_zoom="$1"; max_zoom="$2"; tile_size="$3"
 
 # GDAL's command, as a small script that "time" can start. Its one argument
 # is the number of threads.
 cat > /tmp/gdal-tiles.sh <<EOF
 #!/bin/sh
 exec gdal raster pipeline read /tmp/whole.tif ! color-map --add-alpha ! \
-  tile --min-zoom ${zooms% *} --max-zoom ${zooms#* } --resampling nearest \
+  tile --min-zoom ${min_zoom} --max-zoom ${max_zoom} --tile-size ${tile_size} --resampling nearest \
   --overview-resampling average --skip-blank --webviewer none \
   --num-threads "\$1" /tmp/out
 EOF
