@@ -316,12 +316,24 @@ mod tests {
         fn pixels(&self, tile: Address) -> Vec<u8> {
             let tiles = self.tiles.borrow();
             let (_, file) = tiles.iter().find(|(at, _)| *at == tile).unwrap();
-            let mut reader = png::Decoder::new(std::io::Cursor::new(file))
-                .read_info()
-                .unwrap();
+            let mut decoder = png::Decoder::new(std::io::Cursor::new(file));
+            // A palette comes back as the colors it stands for, with the
+            // alpha of its transparency chunk where it has one.
+            decoder.set_transformations(png::Transformations::EXPAND);
+            let mut reader = decoder.read_info().unwrap();
             let mut pixels = vec![0u8; reader.output_buffer_size().unwrap()];
-            reader.next_frame(&mut pixels).unwrap();
-            pixels
+            let info = reader.next_frame(&mut pixels).unwrap();
+            pixels.truncate(info.buffer_size());
+            match info.color_type {
+                png::ColorType::Rgba => pixels,
+                png::ColorType::Rgb => pixels
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
+                    .flat_map(|&[red, green, blue]| [red, green, blue, 255])
+                    .collect(),
+                other => panic!("a tile is {other:?}, not a palette or full color"),
+            }
         }
     }
 
