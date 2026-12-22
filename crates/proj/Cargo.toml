@@ -3,9 +3,13 @@ name = "vigeo-proj"
 description = "viGeo: projection math."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
+keywords = ["projection", "lambert", "mercator", "web-mercator", "gis"]
+categories = ["science::geo", "mathematics"]
 
 [dependencies]
-vigeo-core = { path = "../core", version = "0.0.2" }
+vigeo-core = { path = "../core", version = "0.1.0" }

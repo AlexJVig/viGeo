@@ -3,13 +3,17 @@ name = "vigeo-format-pmtiles"
 description = "viGeo: writes tiles into a PMTiles file."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
+keywords = ["pmtiles", "tiles", "gis"]
+categories = ["science::geo", "encoding"]
 
 [dependencies]
-vigeo-core = { path = "../core", version = "0.0.2" }
-vigeo-tiles = { path = "../tiles", version = "0.0.2" }
+vigeo-core = { path = "../core", version = "0.1.0" }
+vigeo-tiles = { path = "../tiles", version = "0.1.0" }
 miniz_oxide = "0.9.1"
 
 # For the tests only: an independent reader checks what this crate writes.

@@ -3,10 +3,14 @@ name = "vigeo-format-geotiff"
 description = "viGeo: a small GeoTIFF reader with windowed reads."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
+keywords = ["geotiff", "tiff", "raster", "gis"]
+categories = ["science::geo", "parser-implementations"]
 
 [dependencies]
-vigeo-core = { path = "../core", version = "0.0.2" }
+vigeo-core = { path = "../core", version = "0.1.0" }
 weezl = "0.2.1"
