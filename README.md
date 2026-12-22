@@ -13,7 +13,8 @@ each of a region), terminal area charts (the same, at twice the scale, around a
 large airport) and IFR enroute charts.
 
 viGeo is written in Rust. viGeo and the crates it uses have no C code. It uses
-every core of a machine, up to 16. It is ported in part from GDAL and PROJ, the
+every core of a machine, up to 8 with its default tiles of 512 pixels and up to
+16 with smaller tiles. It is ported in part from GDAL and PROJ, the
 open-source libraries that much map software uses to read geographic files and
 to convert positions between projections. The program uses three crates from
 outside: `weezl` decodes LZW, and `miniz_oxide`, which depends on `adler2`,
@@ -114,8 +115,12 @@ one thread the fastest of three took 32.6 seconds and held 40.6 MB. Other work
 kept the Mac busy during all six.
 [Speed and memory](#speed-and-memory) has the memory, and times for other work.
 
-`washington.pmtiles` has 148,954,035 bytes, and this SHA-256 on every system
-that was tried:
+`washington.pmtiles` has 148,954,035 bytes, and this SHA-256, as made on the
+Mac. The same bytes are expected on every system. Until December 2026 the tiles
+were 256 pixels square, and every tile was written in full color with alpha.
+This README calls that the earlier form. In the earlier form the Mac, Linux on
+x86-64 and on Arm, and the browser's build gave the same bytes as one another.
+CI has not run on the present form yet ([Platforms](#platforms)):
 
 <!-- readme-block:sha256 -->
 ```
@@ -130,6 +135,45 @@ first. It has 58,204,602 bytes, and GitHub lists this SHA-256 for it:
 differs, fetch it again. If your zip is right and the tile file still differs,
 that is a fault in viGeo or in your build: please report it at
 <https://github.com/AlexJVig/viGeo/issues>.
+
+### How big the tile file is
+
+The tiles are 512 pixels square by default, and each tile is written as the
+smallest PNG that keeps every pixel. That made the files smaller, and it did
+not change one pixel. Sizes in MB are millions of bytes, and in GB billions.
+
+| | Earlier | Now |
+|---|---|---|
+| The Washington sectional's PMTiles file | 243.7 MB (243,696,947 bytes) | 148.9 MB (148,954,035 bytes) |
+| The seven sample charts, their tiles | 1,269.5 MB | 784.2 MB |
+| The 56 charts of the cycle, their tiles | 15.38 GB | 9.51 GB |
+
+The last two rows count the PNG bytes of the tiles. They leave out the
+directories and the metadata of the PMTiles files, which are small. The seven
+charts and the 56 were tiled on the Mac, with the earlier program and with the
+program now. The sets on the releases page were made in the earlier form, and
+hold files of that form. A set in the new form is still to be made: it is
+expected to total about 9.5 GB, and its largest file, Great Falls, to have about
+331 MB where the earlier form's largest has 506 MB.
+
+**What made the difference** is the way a tile is written, not the tile size. A
+tile of 256 colors or fewer is written with a palette, at 8 bits a pixel, with
+no filter. Any other tile is written in full color, without the alpha when every
+pixel is opaque, and the program tries two ways of compressing it, with a filter
+and with none, and keeps the smaller. In the earlier form every tile was written
+in full color with alpha. The tile size alone moves the size by 0.2 percent: the
+seven charts' tiles, written the earlier way, are 1,269.5 MB in tiles of 256
+pixels and 1,271.8 MB in tiles of 512.
+
+**No pixel changed.** The 56 charts were tiled with both programs and held
+against each other, tile by tile and pixel by pixel: 109,703 tiles of 512
+pixels, 28,757,983,232 pixels, and none differs. The tiles of 512 pixels are
+also the tiles of 256 pixels regrouped: a tile of 512 at one zoom is the four
+tiles of 256 at the next zoom, laid two by two
+([docs/comparison.md](docs/comparison.md), check 11). Zoom 11 of a
+512-pixel set shows what zoom 12 of a 256-pixel set showed, so a sectional's
+highest zoom is now 11. [docs/zoom-levels.md](docs/zoom-levels.md) has the size
+of each zoom.
 
 ### Another chart
 
@@ -202,9 +246,14 @@ vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
 - **`vigeo info <file>`** prints a GeoTIFF's size, georeferencing and color
   table, and for a chart that viGeo knows, its crop boundary.
 - **`--threads <number>`** sets the number of threads. The file has the same
-  bytes whatever the number. Each thread holds about 12 MB.
-- **`--tile-size <pixels>`** sets the tile size. The tiles are 256 by 256 pixels
-  unless you ask for another size, and only 256 is compared with GDAL.
+  bytes whatever the number. By itself the program takes one thread for each
+  core, but no more than 16 with tiles of 256 pixels, 8 with 512, and half as
+  many for each doubling after that. A thread holds about 11 MB with tiles of
+  256 pixels and about 21 MB with 512. A number above that can take the program
+  over its memory budget ([Speed and memory](#speed-and-memory)).
+- **`--tile-size <pixels>`** sets the tile size. The tiles are 512 by 512 pixels
+  unless you ask for another size, and only 512 is compared with GDAL. Tiles of
+  256 pixels are the same pixels regrouped, and a test holds them to that.
 - **A folder of PNG files** comes out when the output's name does not end in
   `.pmtiles`: `<output>/<zoom>/<column>/<row>.png`. The folder must be new or
   empty. A `.pmtiles` file that exists is not overwritten.
@@ -221,13 +270,14 @@ vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
 
 **What you should see.** The chart of the area around Washington, D.C., from
 79°W to about 71.7°W and from 36°N to about 40.3°N. Washington National Airport
-is at 38.85°N, 77.04°W. The file has the zooms 5 to 12. Outside the chart's body
+is at 38.85°N, 77.04°W. The file has the zooms 5 to 11. Outside the chart's body
 the tiles are transparent, and a tile with nothing in it is not written. The
 program has no command that reads a PMTiles file's header. The last line of
 `vigeo tile` names the zooms, and `vigeo info <chart file>` prints where the
-chart's file lies and its crop limits. Other charts have other zooms: 7 to 13
-for the terminal area chart, and 4 to 11 for the Point Barrow sectional
-([docs/sample-set.md](docs/sample-set.md)).
+chart's file lies and its crop limits. Other charts have other zooms: 7 to 12
+for the terminal area chart, and 4 to 10 for the Point Barrow sectional
+([docs/sample-set.md](docs/sample-set.md)). With `--tile-size 256` each highest
+zoom is one more.
 
 **The public page** at <https://alexjvig.github.io/viGeo/> shows the Washington
 sectional of edition 99 twice, side by side: viGeo's tile file on the left, and
@@ -282,11 +332,12 @@ relies on:
 - The host must answer byte range requests with status 206. A server that does
   not gives the whole file for each request, and `site/index.html` stops with an
   error.
-- The tiles are PNG files of 256 by 256 pixels, on the web map grid. A map
-  library that expects 512-pixel tiles draws them at double size unless you say
-  that they are 256. MapLibre GL JS assumes 512 for a raster source that does
-  not state its tile size. State `tileSize: 256`, as `site/index.html` and
-  `viewer/index.html` do.
+- The tiles are PNG files of 512 by 512 pixels, on the web map grid, unless you
+  made them with `--tile-size`. A PMTiles file does not say how large its tiles
+  are, so tell the map library. MapLibre GL JS assumes 512 for a raster source
+  that does not state its tile size, which is right for the default. It draws
+  tiles of 256 pixels at double size, because it takes each for 512: for those,
+  state `tileSize: 256`. `site/index.html` and `viewer/index.html` state 512.
 - A folder output has the layout `<zoom>/<column>/<row>.png`, with rows counted
   from the north. Most map libraries call that layout XYZ, and `{z}/{x}/{y}.png`
   is its address pattern. A folder has no header: give the library the lowest
@@ -329,8 +380,11 @@ date, as in `charts-2026-10-29-5`, is a later set of the same cycle, made again
 because a chart was added or viGeo changed. Take the newest: the latest date,
 and for one date the highest number. The release holds one PMTiles file for each
 chart, up to 506 MB each, and a `manifest.json` that gives each file's size and
-SHA-256, the FAA file it was made from and the result of its comparison. Find
-the sets on the [releases page](https://github.com/AlexJVig/viGeo/releases).
+SHA-256, the FAA file it was made from and the result of its comparison. The
+sets made so far are in the earlier form, with tiles of 256 pixels. A set
+in the new form will have tiles of 512 pixels, and smaller files: see
+[How big the tile file is](#how-big-the-tile-file-is). Find the sets on the
+[releases page](https://github.com/AlexJVig/viGeo/releases).
 These releases are tile sets, not releases of the program.
 
 Each tile file says in its metadata which chart and edition it is, that it is
@@ -350,13 +404,14 @@ set, and on the Washington and New York sectionals merged: eight comparisons.
 Both programs cut tiles from the same chart file, and the checks compare the
 positions, the set of tiles and every pixel. viGeo's tiles are read back out of
 the PMTiles file by an independent reader, the `pmtiles` crate. These are the
-results, with each chart cropped to its body: both sides hold the same tiles for
-every chart. The farthest position from GDAL's is 3.1e-10 of a chart pixel, and
-no pixel at full detail differs. Below full detail 0.2 to 1.0 percent of the
-pixels differ, by at most 3 of 255. [docs/sample-set.md](docs/sample-set.md) has
-the numbers for each chart. The two sectionals merged are compared with GDAL's
-own merging of them: the same 14,950 tiles, and not one of 723,714,048 pixels at
-full detail differs ([docs/neighbors.md](docs/neighbors.md)).
+results, with each chart cropped to its body and the tiles of 512 pixels: both
+sides hold the same tiles for every chart. The farthest position from GDAL's is
+3.1e-10 of a chart pixel, and no pixel at full detail differs. Below full detail
+0.2 to 1.2 percent of the pixels differ, by at most 3 of 255.
+[docs/sample-set.md](docs/sample-set.md) has the numbers for each chart. The two
+sectionals merged are compared with GDAL's own merging of them: the same 3,907
+tiles, and not one of 749,469,696 pixels at full detail differs
+([docs/neighbors.md](docs/neighbors.md)).
 
 **The thresholds.** Positions must agree with GDAL's within a millionth of a
 chart pixel. At full detail no pixel may differ, but for a proved tie: a pixel
@@ -366,29 +421,40 @@ pixels of a chart may be ties. Below full detail, a value may lie above GDAL's b
 most one for each zoom below the highest, never below it, and no alpha value may
 differ. [docs/comparison.md](docs/comparison.md) has the setup and the reasons.
 
-**What "GDAL" means here.** It is GDAL 3.13.3 with PROJ 9.8.1, from the container
-image `ghcr.io/osgeo/gdal:alpine-small-3.13.3`, set to do what viGeo does: exact
-positions, nearest neighbor resampling at full detail and averaging below it, no
-datum shift, and the same crop. It is not GDAL with its default settings, which
-accept an error of up to an eighth of a pixel in positions. With GDAL's own
-positions and datum handling and nearest neighbor resampling, 0.38 percent of
-the pixels of the uncropped Washington sectional at zoom 12 differed from
-viGeo's ([docs/comparison.md](docs/comparison.md), "How GDAL is set up").
+**What "GDAL" means here.** It is GDAL 3.13.3 with PROJ 9.8.1, from the
+container image `ghcr.io/osgeo/gdal:alpine-small-3.13.3`, set to do what viGeo
+does: exact positions, nearest neighbor resampling at full detail and averaging
+below it, no datum shift, the same crop and the same tile size. It is not GDAL
+with its default settings, which accept an error of up to an eighth of a pixel
+in positions. With GDAL's own positions and datum handling and nearest neighbor
+resampling, 0.38 percent of the pixels of the uncropped Washington sectional at
+full detail (zoom 12 then, with tiles of 256 pixels) differed from viGeo's
+([docs/comparison.md](docs/comparison.md), "How GDAL is set up").
 
 To run the comparison yourself, clone the repo with
 `git clone https://github.com/AlexJVig/viGeo`, and in the clone run
 `scripts/fetch-sample.sh washington` and `scripts/compare.sh washington`. That
 needs cargo, Docker, curl and unzip. Docker fetches GDAL's image at the first
-run. The scripts take one to two and a half minutes on a recent Mac.
+run. On a Mac with eight cores that other work kept busy, the scripts took 3 min
+16 s for Washington, and 1 min 26 s to 4 min 5 s for each of the seven charts.
 
 ## Speed and memory
 
 The memory budget is 256 MB for a sectional, by the program's own count, on any
 machine. The program counts every request it makes for memory, and its last
-line gives the most it held. It takes at most 16 threads by itself, because each
-thread holds about 12 MB. Over the seven sample charts, on 16 threads, the most
-held was 135 to 197 MB. A test requires each comparison run to stay under the
-budget.
+line gives the most it held. A thread holds about 11 MB with tiles of 256 pixels
+and about 21 MB with tiles of 512. So by itself the program takes at most 16
+threads with tiles of 256 pixels, and 8 with 512, the default: half as many for
+each doubling of the tile size. Over the seven sample charts, on 8 threads, the
+most held was 168.9 to 195.4 MB, and 198.6 MB for the two sectionals merged. A
+test requires each comparison run to stay under the budget.
+
+The budget is promised for tiles of 256 and of 512 pixels only. With `--threads`
+above what the program takes by itself it does not hold: the Washington
+sectional held 335.4 MB on 16 threads with tiles of 512. Larger tiles hold more:
+315.9 MB with tiles of 1,024 pixels on 4 threads, and 702.6 MB with tiles of
+2,048 on 2 threads (453.2 MB on 1). With one thread and tiles of 512 it held
+40.6 MB.
 
 `scripts/benchmark.sh` times viGeo against GDAL on the Washington sectional,
 with both inside GDAL's container so that they share the machine. For the whole
@@ -413,12 +479,15 @@ the whole table, the runs behind each line, and where the time goes.
 
 ## Platforms
 
+Apart from the Mac's, the rows below are results from the earlier form, with
+tiles of 256 pixels. CI has not run on the present form yet.
+
 | System | What was tried | Result |
 |---|---|---|
-| macOS on Arm, a Mac | All tests. The eight comparisons with GDAL. All 56 charts of the cycle's set, tiled again | The same bytes as the published files, 56 of 56 |
-| Linux on x86-64, GitHub's `ubuntu-latest` | All tests and the eight comparisons, on every change | They pass |
-| Linux on Arm, GitHub's `ubuntu-24.04-arm` | All tests, and Washington tiled and held against the snapshot, on every change. Also 56 charts tiled in a container, with musl | They pass. Washington took 12.2 s on 4 threads and held 56.9 MB. 56 of 56 the same bytes |
-| A web browser: the program built for `wasm32-wasip1`, run by a bare page | Washington in Chrome 159, Safari 27.3 and Firefox 140 on a Mac. Washington in Node 24.24.0 on GitHub | The same SHA-256 as the desktop. One thread: 53.0 to 69.6 s in the browsers, 103.0 s in Node |
+| macOS on Arm, a Mac | All tests. The eight comparisons with GDAL. All 56 charts of the cycle's set, tiled again | In the earlier form, the same bytes as the published files, 56 of 56. Now, the same pixels as the earlier form, 56 of 56 |
+| Linux on x86-64, GitHub's `ubuntu-latest` | All tests and the eight comparisons, on every change | They passed in the earlier form |
+| Linux on Arm, GitHub's `ubuntu-24.04-arm` | All tests, and Washington tiled and held against the snapshot, on every change. Also 56 charts tiled in a container, with musl | They passed in the earlier form. Then Washington took 12.2 s on 4 threads and held 56.9 MB. 56 of 56 the same bytes |
+| A web browser: the program built for `wasm32-wasip1`, run by a bare page | Washington in Chrome 159, Safari 27.3 and Firefox 140 on a Mac. Washington in Node 24.24.0 on GitHub | In the earlier form, the same SHA-256 as the desktop. One thread: 53.0 to 69.6 s in the browsers, 103.0 s in Node |
 | Android and iOS | The program is built and linked in CI | Nothing runs there |
 
 Not tried:
