@@ -446,6 +446,24 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     it as a merge commit, not squashed and not rebased, because the docs and
     the changelog name the commits by their ids, and a squash or a rebase
     would give them new ids or none.
+  - Auto-fix for the pull request, decided by the owner on 2026-12-22, just
+    after midnight US Eastern time. Claude asked: "Do you want me to turn
+    Auto-fix on for pull request 1 of AlexJVig/viGeo?", after saying what it
+    means: the app wakes Claude when a CI check fails, and Claude repairs it
+    and pushes the repair to this branch without asking each time. He
+    answered: "Turn Auto-fix on". It covers a failing CI check, a merge
+    conflict with `main` (resolved by merging `main` into the branch, never
+    by a rebase or a forced push), and a review comment on the pull request.
+    For those, Claude repairs, checks, commits and pushes to the branch
+    `claude/m14-release-0.1` without asking first. This is the one exception
+    to working rule 5 ("Ask me before each push"), and it holds for this
+    pull request only. It does not merge: the merge still needs his go, and
+    still waits for the first cycle run that sees edition 100. Every other
+    push, each publish, the tag, the page and the "About" box are asked for
+    apart, as before. Claude's own limit, which is Claude's choice and not
+    his words: a repair that would change a threshold of the comparison, a
+    chart's boundary, what a test checks, a snapshot's checksum, or any
+    decision of the owner's is not made. Claude stops and asks him.
   - The benchmark is made again on the Mac as it is, with five runs. The
     repo's "About" box gets a text at the release.
   - Each of these is asked for apart, when it comes: each push, turning
@@ -455,9 +473,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   not reviewed them yet. The milestone is not finished. The work is on GitHub
   since 2026-12-22, on the branch `claude/m14-release-0.1`, in a pull request
   into `main` that is not merged: 17 commits, `2a2a576` to `fa99fa0`, and
-  the commits of docs that follow them, the first of them `2a7453e`. CI runs
-  on the pull request, and its result is not read yet.
-  CHANGELOG.md has the entry, with what was checked and what was not.
+  the commits of docs that follow them, the first of them `2a7453e`. CI passed
+  on the pull request, at commit `65f0993`, with all 13 checks. CHANGELOG.md
+  has the entry, with what was checked and what was not.
   - The stranger's workflow (`.github/workflows/stranger.yml`) installs the
     program from the commit of the run by default, with `cargo install --git
     <repo> --rev <commit> --locked vigeo`, and from crates.io when its input
