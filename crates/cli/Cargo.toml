@@ -1,6 +1,6 @@
 [package]
 name = "vigeo"
-description = "viGeo: the tiler program."
+description = "viGeo: turns FAA raster charts (GeoTIFF) into PMTiles map tiles. Not for navigation."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
