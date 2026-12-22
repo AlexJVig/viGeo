@@ -681,10 +681,13 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
   and other PNG bytes. CI has not run on it. So it is not shown that
   Washington, tiled on GitHub's Arm machine and in wasm under Node, gives the
   new snapshot's bytes, which are the file in that table. The times and
-  the memory of this page were not made again either. One number is known:
-  natively on the Mac, on one thread, the program's own count for Washington
-  is 40.6 MB with tiles of 512 pixels and 17.4 MB with 256. So the wasm figure
-  of 19.5 MB, which is of the 256 form, is not the figure for the new form.
+  the memory of this page were not made again either. One run was made, on
+  the Mac on 2026-12-22: the program built for `wasm32-wasip1`, run by Bun
+  with `browser/run.mjs`, tiled Washington into the same file as the native
+  program, 148,954,035 bytes with the SHA-256 of that table. It took 34.6 s
+  on its one thread and held 40.7 MB by its own count, where the native
+  program holds 40.6 MB on one thread. No browser and no Node ran the new
+  form.
 - **An older Node.** Only Node v24.24.0 ran `browser/run.mjs`, on GitHub.
   The plan had read that the image would have Node 22.23.5, and the code said
   "Node 22 or later". The image was Ubuntu 26.04 and not 24.04, so Node 22 was
