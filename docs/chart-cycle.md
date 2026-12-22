@@ -556,6 +556,19 @@ publish an edition that nobody had looked at.
 Edition 98 of the Washington sectional passes it: the file is 16708 by
 12341 pixels with its corners where edition 99's are.
 
+Since 2026-12-21 `vigeo tile` also measures the file it is given, the same
+way and to the same 0.00001 degrees, and prints a notice on its error stream
+when the file is not the sheet its chart's boundary was measured on. It tiles
+all the same, with status 0, so it keeps nothing from being published: the
+check above does. A file with an unknown name, and a chart with no `sheet`
+line, get no notice. The words are in `crates/cli/src/sheet.rs`, and
+[comparison.md](comparison.md) has them. `scripts/compare.sh` keeps only the
+program's standard output, and `scripts/cycle-chart.sh` does not redirect
+the error stream of `scripts/compare.sh`, so by the scripts' text the notice
+would show in a run's log. That was not seen: the cycle has not run with
+this program, which is not pushed. None of the 66 chart files on the Mac gave
+the notice.
+
 **It is a sign and no proof.** A sheet of the same size and in the same
 place can still have an inset in another place, or a legend that has
 grown. Nothing in the cycle looks at what is drawn.

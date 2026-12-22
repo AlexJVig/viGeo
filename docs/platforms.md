@@ -315,6 +315,12 @@ The script builds the program with
 to `browser/vigeo.wasm`. Git ignores that file. It is 949,506 bytes. The
 program builds for this target with no change to its Rust code.
 
+(Dated note, 2026-12-21: the size above is of the build of 2026-12-18. The
+build of 2026-12-21, after the changes of M14, is 953,471 bytes. The import
+sections of the two files, read for this note, name the same 18 functions.
+The new build was run under Bun with the terminal area chart and gave the
+desktop's SHA-256.)
+
 With arguments, the script runs the program in Node:
 `scripts/browser.sh tile testdata/<chart>.tif out/<name>.pmtiles`. That needs
 Node. The Mac has no Node, so that form was not run there: Bun 1.4.4 ran
@@ -393,7 +399,10 @@ that Node 24 ran it and that an older Node was not tried.
   earlier visit left is offered again. If a scratch file is still there, the
   earlier run did not end, and the tile file is not whole, so both are removed.
   The page gives the program no option. It has no map: `viewer/` shows maps.
-  It says that the tiles are not for navigation.
+  It says that the tiles are not for navigation. (Dated note, 2026-12-21: the
+  page now also has a paragraph with a link to the sample chart's zip file,
+  edition 99, and one to `../notices/`, which `scripts/page.sh` puts in the
+  public site's folder, beside `browser/`.)
 - **`browser/package.json`** is one line, `{ "private": true, "type":
   "module" }`, so that Node loads the `.js` files as modules.
 - **`scripts/browser.sh`** builds the wasm file, as above.
@@ -615,7 +624,11 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
 - **The iPhone 13 Pro Max** was not timed. An iPhone needs the page on https,
   and a public page needs the owner's go. The owner did not answer the
   question about a public page on https. It is open: it is proposed for M14,
-  and it is not decided.
+  and it is not decided. (Dated note, 2026-12-21: the owner accepted the plan
+  of M14, which puts the tiling page on the repo's GitHub Pages, for this
+  timing. That page is not public yet: nothing is pushed, GitHub Pages is not
+  turned on, and the workflow that deploys it has not run. Each of those
+  steps still needs his go. No phone has been timed.)
 - **The Raspberry Pi** was not timed. GitHub's Arm machine stood in for it,
   and gave these numbers for Washington on 4 threads: 12.2 s and 56.9 MB at
   most, by the program's own count. That machine is not a Pi, and the numbers

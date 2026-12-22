@@ -128,8 +128,8 @@ The steps are in this order. Each has its check. Rules behind the order:
    was published: `gh release create v0.1.0 --target <commit> --latest`, with
    the title and the notes file. Check: the label is on the new release (see
    "The Latest label" below), and the next scheduled run of the cycle passes.
-10. **The page once more,** from the tagged commit, and the text of the "About"
-    box, each with the owner's go.
+10. **The page once more,** started from `main`, when `main` is at the tagged
+    commit, and the text of the "About" box, each with the owner's go.
 11. **Closing.** What the runs showed goes into the changelog and into
     `CLAUDE.md`, and is pushed with the owner's go.
 

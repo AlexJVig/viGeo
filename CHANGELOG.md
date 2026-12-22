@@ -5,6 +5,351 @@ been released yet.
 
 ## Unreleased
 
+### M14 Release 0.1
+
+The milestone is built on the Mac and is not finished. Its "done when" is not
+met. What is built is committed and not pushed: 17 commits, `2a2a576` to
+`fa99fa0`, all made on 2026-12-21 on top of `ba25427`, which is `origin/main`
+on the Mac. The commit of docs that holds this entry follows them. The entry
+stands here before the milestone is finished, so that what is built, and what
+was checked and what was not, is on record. The brief's "done when" is that a
+stranger can install viGeo and tile a chart from the README alone. That needs
+the push, a run of the stranger's workflow on the pushed commit, the public
+page, the publish on crates.io, a second run of the same workflow with the
+README's own install line, and the tag. Nothing is pushed before the first
+run of the chart cycle that sees edition 100, dated 12/24/2026, has been
+read. Each of these steps waits for the owner's go, one at a time.
+[docs/release.md](docs/release.md) has the order and says which steps cannot
+be undone. Nothing in this entry has run on GitHub or on crates.io.
+
+The owner accepted the plan on 2026-12-21 ("Alright, I approve"). The plan put
+seventeen decisions to him, each with a recommendation. He gave no answer by
+number. Claude took his answer as the recommended option for each, and told
+him so. [CLAUDE.md](CLAUDE.md) has the decisions and, under "M14 as built",
+what was built beyond them. Steps 1 to 6 of the plan are built: the program's
+small changes, the notices, the crates, the benchmark, the public page, and
+the README with the stranger's workflow. Every later step needs a push or a
+publish.
+
+Added
+
+- `vigeo --version`. It prints `vigeo 0.1.0`, and `version` and `-V` do the
+  same. The help text names `--help` and `--version`, and ends with "The
+  output is not certified for navigation." (`crates/cli/src/main.rs` and
+  `crates/cli/tests/help.rs`.)
+- `crates/cli/src/sheet.rs`, a notice for a file that is not the sheet its
+  chart's boundary was measured on. A boundary is measured on one edition's
+  file, and `vigeo tile` found it by the file's name and never looked at the
+  file. Now it measures the file the way the comparison's sheet check does.
+  If the size differs, or a corner lies more than 0.00001 degrees from its
+  place in the chart's `sheet` line, it prints one line on the error stream
+  that says what differs, and tiles all the same, with status 0. A file with
+  a name that the program does not know gets no notice.
+- A refusal of `--threads` above 1 in WebAssembly, in `crates/cli/src/main.rs`.
+  It is made before any file is, with one line, "vigeo: the program runs on
+  one thread in WebAssembly, so --threads cannot be above 1", and status 2.
+  Before it, the program failed with a panic, "failed to spawn thread" (see
+  M13). A new step of the `browser` job in `.github/workflows/ci.yml` runs
+  the command in Node, and fails unless the program refuses.
+- The public page: `site/index.html`, `scripts/page.sh` and
+  `.github/workflows/page.yml`. The page shows the Washington sectional of
+  edition 99 twice, in two maps that move together: viGeo's tile file on the
+  left, and GDAL's reference tiles on the right. It loads MapLibre GL JS
+  5.24.1 and pmtiles.js 4.5.0 from unpkg, each with an integrity hash.
+  `scripts/page.sh` puts the site together in `out/page/`, which git
+  ignores: the page, viGeo's file and GDAL's tiles from `scripts/compare.sh
+  washington`, the tiling page of `browser/` with a program for the browser,
+  and the notices. It deploys nothing. The workflow runs by hand, and only
+  from `main`. It makes the comparison first, so that a failed comparison
+  deploys nothing, and then deploys to GitHub Pages. `browser/index.html` has
+  a paragraph with links to the sample chart's zip file and to the notices.
+- The stranger: `.github/workflows/stranger.yml` and
+  `scripts/readme-block.sh`. The workflow runs by hand on fresh GitHub
+  machines: Linux on x86-64, Linux on Arm and macOS on Arm, where a failure
+  fails the run, and Windows once, which may fail without failing the run. On
+  each it gets Rust with the README's own line, `rustup update stable`, and
+  installs viGeo from the commit of the run by default, or from crates.io
+  when asked (input `source`). Another input, `rust`, takes "stable" by
+  default, or a version such as 1.100.1; the plan did not have it. All Rust
+  commands run in an empty folder outside the checkout, so that
+  `rust-toolchain.toml`, which names Rust 1.100.1, does not choose the Rust,
+  as it would not for a stranger. The workflow runs the README's first
+  example in an empty folder. It holds the tile file's SHA-256 and the zip
+  file's SHA-256 against the README's, and the tile file's length against the
+  snapshot's. It also holds the README's SHA-256 against the one that
+  `docs/platforms.md` records. `scripts/readme-block.sh [install|tile|sha256]`
+  cuts those blocks out of `README.md`, so the workflow runs the text that a
+  stranger copies.
+- `docs/release.md`, 334 lines: what 0.1 holds, why it has no built programs,
+  the steps in order, what to do if the upload stops, what cannot be undone,
+  GitHub's "Latest" label, the hosts that were looked at for the public page,
+  and what was tried and what was not.
+- A second part of `THIRD-PARTY-NOTICES.md`, "What a built program holds
+  besides". The file grows from 420 to 1,559 lines. It gives the license
+  texts, word for word from the files, of the three crates from outside
+  (`weezl` 0.2.1, `miniz_oxide` 0.9.1 and `adler2` 2.0.1), of Rust's standard
+  library 1.100.1 with its `compiler_builtins` 0.1.160, and, for the program
+  built for the browser, of the parts of wasi-libc that the program holds:
+  wasi-libc's own code, musl, cloudlibc and dlmalloc. The `libm` section now
+  gives the crate's `LICENSE.txt` whole, 258 lines, where it gave the MIT
+  part and said that the Apache text is not repeated. A program built for
+  another system is not covered, and the file says so.
+
+Changed
+
+- `LambertConformalConic::new` (`crates/proj/src/lcc.rs`) refuses a latitude of
+  origin of more than 90 degrees in size, and a not-a-number. It checked the
+  two standard parallels and never this one: 95 degrees gave positions that
+  were not-a-number, and 360 degrees gave finite positions that were wrong,
+  with no error.
+- The nine crates go from 0.0.2 to 0.1.0 together: in the workspace, and in
+  the 14 lines where a crate names another. `Cargo.lock` changes in the nine
+  version lines of the workspace's own packages and nowhere else. The crates
+  name `rust-version = "1.100"`, the one version that was used, and the
+  homepage `https://alexjvig.github.io/viGeo/`. Each has keywords and
+  categories. `vigeo-faa-charts` loses `publish = false`; the program depends
+  on it. The program's description says what the program does.
+- The crates' READMEs. None says "0.0.x", "early work" or "not on crates.io
+  yet", and every link has a full address, because crates.io keeps a README as
+  it is at the publish and reads a link without one from the crate's own
+  folder. The program's README has the install line and the first example. The
+  examples of `vigeo-format-pmtiles` and `vigeo-format-png` are whole
+  programs, built and run in scratch. `vigeo-faa-charts`'s README no longer
+  lists the sectionals by name. `vigeo-format-geotiff`'s front page says what
+  the reader takes since M10: tiles, full color, a transformation matrix that
+  may turn the raster, and what it refuses.
+- The README is written again, for a stranger. It was 395 lines, and is 501.
+  It starts with what viGeo is, how to install it and one whole example, the
+  Washington sectional of edition 99 from the repo's release file, with the
+  tile file's length and SHA-256. Then come how to look at the tiles, how to
+  use them in a map of your own, what of an FAA chart is left out, the
+  ready-made tiles, the comparison with GDAL, speed and memory, the
+  platforms, the crates, and the license and notices. The old headings
+  "Status", "Layout", "Building", "In the browser", "Sample charts" and "The
+  chart cycle" are not headings of the new README.
+- The benchmark against GDAL is made again, after M13, with five runs for each
+  line. `docs/speed.md` has the new table, the five runs behind each line and
+  the state of the Mac, and keeps the table of 2026-12-01 as the earlier run.
+  `scripts/benchmark.sh` now prints one line for each single run on the error
+  stream, with the time, the memory, the clock time and the load, and the
+  table on the standard output is as before.
+- `docs/platforms.md` has the new refusal in "The limits". `docs/comparison.md`
+  and `docs/chart-cycle.md` say that `vigeo tile` also holds a file against its
+  sheet. `docs/platforms.md` got dated notes where a sentence of M13 is no
+  longer so. `CLAUDE.md` has the two new scripts in "Commands", and "M14 as
+  built".
+
+Accepted, by the owner on 2026-12-21
+
+- The plan, as above. In short: 0.1 is installed with `cargo install vigeo
+  --locked` from crates.io, with no built programs. The public page is the
+  repo's GitHub Pages, and shows the Washington sectional of edition 99 beside
+  GDAL's reference tiles, with the tiling page of M13 on the same site for the
+  iPhone's timing. The stranger is a workflow on fresh machines, and a helper
+  that reads only the README. Windows is tried once. The tile size and the
+  tile format, a real Raspberry Pi, an older Node and built programs are left
+  for after 0.1. Each push, turning Pages on, each run that deploys the page,
+  the publish, the tag with its GitHub release and the "About" box are asked
+  for apart, when each comes.
+
+Verified, on the Mac, on 2026-12-21. The steps of the plan ran on the working
+tree before each commit. The comparison of the two wasm files, below, was made
+afterward, on the committed tree.
+
+- The new tests of the latitude of origin, of `--version`, of the help text
+  and of the notice were put into a copy of the old code. Four failed there:
+  the one of the latitude ("90.000001 gave Ok"), two of `tests/help.rs`, and
+  the one of the notice in `tests/tile.rs`. The third test of `tests/help.rs`
+  passed there, because the behavior it holds did not change. All pass on the
+  new code. The unit tests of the new module and of the thread refusal have no
+  old side: the code they test is new. `--threads 2` in Bun, which stands in
+  for Node here, ended with status 2 and that line, and left no file and no
+  scratch file, also for a folder output. The body of the new CI step ended
+  with exit 0 with `--threads 2`, and a copy of it with `--threads 1` ended
+  with exit 1, because the program tiled.
+- 66 chart files were tiled by the old program and by the new one: 8 files of
+  the sample folders and the 58 in `testdata/current/`. All 66 pairs have the
+  same SHA-256, the same exit status 0 and the same error stream, so no file
+  gave the sheet notice or a refusal. Edition 98 of the Washington sectional
+  gives no notice either, and the same file as the old program gives. This is
+  what "No tile byte moves" rests on.
+- The eight comparisons with GDAL that CI runs pass: `scripts/compare.sh` for
+  the seven charts of the sample set and for the merged pair, each with 52
+  tests run and 52 passed, the snapshot test among them. They ran while the
+  66-file check ran on the same Mac.
+- `cargo fmt --all --check` and `cargo clippy --workspace --all-targets
+  --locked -- -D warnings` are clean, and `cargo test --workspace --locked`
+  passes: 289 tests, none failed, 29 ignored, against 277 before. Twelve are
+  new: one in `lcc.rs`, two in `main.rs`, five in `sheet.rs`, three in
+  `tests/help.rs` and one in `tests/tile.rs`. These are the numbers of the
+  runs in steps 1 and 3 of the plan. The same three commands were run again on
+  the committed tree at `fa99fa0`, the last commit, on 2026-12-21: `cargo fmt
+  --all --check` exit 0, `cargo clippy --workspace --all-targets --locked --
+  -D warnings` exit 0 with no warning, and `cargo test --workspace --locked`
+  exit 0 with 289 passed, 0 failed, 29 ignored.
+- The program for the browser, built again, is a file of 953,471 bytes, where
+  it was 949,506. It asks its host for the same 18 calls, read from the file's
+  import section. Its function names have the same 124 C-level names and the
+  same crate names as the build of 2026-12-18. Under Bun it tiled the
+  Baltimore-Washington terminal area chart into the desktop's bytes, SHA-256
+  `0ef2a70ab960a34b4ccbf91dd3410b7f83d9e1a1e5730aade0b2126e889c9473`.
+- Each of 13 texts in `THIRD-PARTY-NOTICES.md` was held against its source
+  file with `diff`, and the diff is empty: the license files of `libm`,
+  `weezl`, `miniz_oxide`, `adler2` and `compiler_builtins`, two files of
+  Rust's, and six texts of wasi-libc, musl, cloudlibc and dlmalloc. The script
+  that does it fails on a copy with one letter changed. The wasi-libc texts
+  are from the commit that wasi-sdk 34's tag names, and Rust's own `libc.a` for
+  the target holds paths of wasi-sdk 34 and of no other version.
+- The nine crates: `cargo publish --workspace --dry-run --locked
+  --allow-dirty`, with a made-up token, ended with exit 0, twice, in step 3.
+  It packed and built nine crates and uploaded nothing. The same command
+  without `--allow-dirty`, also with a made-up token, was run twice on
+  committed trees: at `008170d`, and at `fa99fa0`, the last commit that
+  changes a crate (what was not yet committed then was CHANGELOG.md,
+  CLAUDE.md and three docs, and no package holds them). Both ended with exit
+  0, packed and built nine crates and uploaded nothing. The largest package is the
+  program's, 1.1 MiB compressed and 2.7 MiB unpacked, and each is below the
+  limit of 10 MB that the notes of that step name. Each package holds
+  `LICENSE` and `README.md`, and the six crates that have ported code also
+  hold `THIRD-PARTY-NOTICES.md`. A package's `LICENSE` and
+  `THIRD-PARTY-NOTICES.md` equal the root files, and its `README.md` equals
+  the crate's.
+  `cargo doc` with warnings denied has no warning. No README has a link
+  without a full address. The program built from this tree prints
+  `vigeo 0.1.0` and tiled the Washington sectional into the snapshot's bytes,
+  243,696,947 bytes with SHA-256
+  `ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a`. So the
+  version number does not reach the tiles.
+- `scripts/page.sh` ran, with and without `--libs`. It made a site of 6,877
+  files and 464 MB, or 6,880 files and 465 MB with `--libs`, whose tile file
+  has the SHA-256 above. It refuses a missing folder, a wasm file that is not
+  one, a library whose hash is not the page's, and an unknown option. Ruby's
+  web server served the site on the Mac: a request for 16 bytes of the tile
+  file gave 206, and a tile of GDAL's gave 200. The SHA-384 of the three
+  libraries that unpkg serves equals the hashes in the page. In the Claude
+  app's browser pane both maps drew, a `jumpTo` on one map moved the other to
+  the same center and zoom, and at 375 by 812 pixels the maps stack. The
+  workflow's text parses as YAML.
+- The benchmark. `scripts/benchmark.sh 5` ran for 2,811 s, from 20:50 to
+  21:37 US Eastern time. The fastest of five, for the whole sheet into a
+  folder of tiles with all cores: viGeo 24.1 s and 95 MB, GDAL 22.9 s and
+  150 MB. With one thread: viGeo 67.0 s and 19 MB, GDAL 66.9 s and 456 MB.
+  Each memory figure of the system is within 4 MB of the old one. The two
+  lines that are the same work as M13's own runs, the cropped chart into one
+  PMTiles file on the Mac, lie inside the spread of those runs: 7.5 s on 8
+  threads against 7.2 s, and 39.7 s on one against 36.0 s, each the smallest
+  of its runs. A test of the new output of the script, with one run for each
+  line, passed: the table has the same twelve lines, and each run line has
+  the time and memory of its table line.
+- The README. `scripts/readme-block.sh install`, `tile` and `sha256` print the
+  README's three marked blocks. On scratch copies of the README, each of
+  these made it stop with a message: a missing, doubled or misplaced marker,
+  an empty block, and a hash that is not a SHA-256. The program was installed
+  from the working tree with `cargo install --path crates/cli --locked`:
+  17.48 s with the crates already on the disk, and `vigeo --version` printed
+  `vigeo 0.1.0`. The example's third line, `vigeo tile "Washington/Washington
+  SEC.tif" washington.pmtiles`, was run on the chart file that was already on
+  the Mac, the one that `scripts/fetch-sample.sh` pins. It gave 243,696,947
+  bytes with the README's SHA-256. A refusal of an existing output, the file
+  name rule, the notice with another chart's file standing in for Washington's,
+  and Ruby's range answers (206, where Python's `http.server` answers 200 with
+  the whole file) were run to put real text into the README. All 41 relative
+  links of the README name files that exist.
+- The stranger's workflow parses as YAML. The eight scripts of its first
+  draft passed `bash -n`, and two of its steps were run by hand with a stub
+  for `cargo` and `vigeo`. The step that holds the files against the README,
+  as it is in the commit, was run by hand with a stub `vigeo`, a 36-byte
+  stand-in for the zip and a link to the real tile file. It passed when the
+  README held the stand-in's SHA-256 and failed when it held another, on both
+  `sha256sum` and `shasum -a 256`. The step that holds the README against
+  what the workflow assumes was run by hand and gave exit 0. The workflow
+  itself has never run.
+
+Found
+
+- A reader who had only the README, and who knows a shell and no Rust, listed
+  29 doubts. Among them: Rust needs a linker, and a C compiler brings one;
+  cargo comes with rustup; how to tell that the install ended well; which
+  numbers of the last line must be the same on every machine; what a right
+  result looks like; and how to get another chart from the FAA. The README
+  answers them.
+- PROJ 9.8.1, run in the pinned container, refuses a latitude of origin of
+  more than 90 degrees in size with `Invalid value for lat_0: |lat_0| should
+  be <= 90°`, and accepts 90 and -90. The check is in PROJ's `src/init.cpp`
+  at the tag 9.8.1, lines 650 to 657: `if (fabs(PIN->phi0) > M_HALFPI)`. It was
+  read afterward with `gh api`. PROJ's command line reads the texts `nan`,
+  `NaN`, `inf` and `-inf` as 0 and accepts them, and refuses `1e999`, which
+  is infinity. So PROJ's reply to a real not-a-number was not seen. By that
+  test a not-a-number is not refused, and viGeo refuses it by its own choice.
+  No chart file on the Mac has a latitude of origin that is refused.
+- The benchmark's Mac was busy with other work: the load average was 88.95 on
+  eight cores before the start, 31.16 just before it and 12.55 at the end. The
+  five runs of one line are up to 3.70 times apart (65.27 to 241.76 s for the
+  whole sheet on one thread). GDAL's own two lines are 9.05 s and 17.32 s
+  slower than on 2026-12-01, though GDAL did not change, and viGeo's two lines
+  for a folder did not get faster where its lines for one PMTiles file did. So
+  this run does not tell which program is faster in time, and the README says
+  so. The memory is steady.
+- Ruby's web server answers a request for a part of a file with 206, and
+  Python's `http.server` answers with 200 and the whole file, so the README
+  names Ruby's for the viewer. GitHub's file server for release files answers a
+  range request with 206 and sends no `Access-Control-Allow-Origin` header, so
+  a web page cannot read a release file in place.
+- The plan's research read these with `gh` on 2026-12-21, and this step did
+  not read them again: GitHub's "Latest" label is on the sample release
+  `sample-chart-washington-99`, GitHub Pages is off for the repo, and the
+  repo's "About" box has no description, no homepage and no topics.
+
+Not checked
+
+- Anything on GitHub: CI on these commits, the new step of the `browser` job
+  in Node (it ran in Bun only), and the two workflows `page.yml` and
+  `stranger.yml`, which have never run. Whether the deploy job is skipped when
+  the build job is, is not known: `page.yml` has the same condition on both.
+- Whether a newer stable Rust than 1.100.1 gives the same bytes. Only 1.100.1
+  built viGeo. The lowest Rust that builds it is 1.88 by reading, and no older
+  Rust was run. `rust-version = "1.100"` was not tried against an older Rust,
+  and the words of Cargo's refusal were not seen. Whether `cargo install --git`
+  keeps the machine's Rust, in place of the repo's `rust-toolchain.toml`, was
+  not verified. The stranger's first run shows these.
+- Anything on Windows. An install on a machine without a C compiler.
+- The `curl` and `unzip` lines of the README's example on the Mac: fetching the
+  zip is a download. The zip's SHA-256 in the README is GitHub's own record of
+  the release file, and no download was held against it.
+- The public page on the web: whether a file of 244 MB in a site of 0.47 GB
+  deploys to GitHub Pages within 10 minutes; byte ranges from Pages in Safari
+  and in Firefox; a drag, a wheel zoom, the + and − buttons and a touch screen
+  (the pane was hidden, and animations do not run in it); the tiling page from
+  the new site's folder with a real chart. Two links of the page were written
+  from memory and not opened: pmtiles.js's license file, and the FAA's page of
+  the VFR charts (a plain request to the FAA's page gave 200 later, in the
+  README's check). The page's two libraries, MapLibre GL JS and pmtiles.js,
+  are not in `THIRD-PARTY-NOTICES.md`: the page links to their licenses.
+- The iPhone's time and memory. Whether an iPhone's Safari gives a page about
+  490 MB of private storage is not known.
+- The benchmark on a quiet Mac. The rule for a repeat, set before any second
+  run, was that all three load averages be below 4. They never were: the
+  lowest one-minute load noted was 10.98, at 21:42, and the test of the
+  script's new output ran at 31 to 40. So no repeat was made.
+- Whether docs.rs builds the eight libraries with its newer compiler. What
+  crates.io shows for a crate: its pages answer a plain `curl` with 403, and
+  its rendering was read in its source.
+- `scripts/page.sh` and `scripts/readme-block.sh` on Linux. Both ran on the
+  Mac's Bash 3.2 and BSD `awk` only.
+- In the notices: the part of `mul.rs` after its first 40 lines and of musl's
+  `log10.c` after its first 40 lines were not read for further notices; the
+  headers of wasi-libc's own files were not read; the lists of what the
+  program holds come from function names, so a part that gave only data would
+  not show; and that the wasi-libc source is exactly the commit that the tag
+  names rests on the tag and on strings in the library, not on a build. The
+  names were compared again for the build of 2026-12-21, and not the lists'
+  texts.
+- The dry run at the commit that is pushed, which may not be `fa99fa0`.
+  `docs/release.md` has it again at the pushed commit, before the publish.
+- Edition 100, and whether all 56 charts' sheets and boundaries hold on it.
+  The sheet notice was seen only with another chart's file in place of the
+  right one, and with a scratch copy whose `sheet` line had a corner changed.
+
 ### M13 Other platforms
 
 The program builds for a web browser and runs there, and its projections now
