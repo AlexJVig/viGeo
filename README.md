@@ -395,20 +395,20 @@ sheet, cut into a folder of tiles, on a Mac with eight cores:
 
 | | All cores | One thread | Memory, all cores | Memory, one thread |
 |---|---|---|---|---|
-| viGeo | 24.1 s | 67.0 s | 95 MB | 19 MB |
-| GDAL 3.13.3 | 22.9 s | 66.9 s | 150 MB | 456 MB |
+| viGeo | 10.7 s | 47.2 s | 99 MB | 19 MB |
+| GDAL 3.13.3 | 12.5 s | 46.2 s | 147 MB | 459 MB |
 
 These times are not those of "Tile a chart": there the cropped chart goes into
 one PMTiles file on the Mac itself, and here the whole sheet goes into a folder
 of tiles inside GDAL's container.
 
-Each number is the fastest of five runs, made on 2026-12-21 on a machine that
-other programs were using heavily, so take them as rough: viGeo's five runs with
-all cores took 24.1 to 40.0 s. They do not tell which program is faster in time.
-viGeo holds less memory. GDAL interpolates most positions, and viGeo projects
-every one. [docs/speed.md](docs/speed.md) has the whole table, the five runs
-behind each line, how the work is shared between the threads, and where the time
-goes.
+Each number is the fastest of five runs of 2026-12-21, on a busy Mac (load
+average 19): take them as rough. With all cores viGeo's five runs took 10.7 to
+11.7 s and GDAL's 12.5 to 15.9 s: in this run viGeo was faster by 1.8 s (fastest
+runs). With one thread the runs overlap (47.2 to 66.1 s and 46.2 to 52.8 s), so
+they do not tell which is faster. viGeo holds less memory. GDAL interpolates
+most positions, and viGeo projects every one. [docs/speed.md](docs/speed.md) has
+the whole table, the runs behind each line, and where the time goes.
 
 ## Platforms
 

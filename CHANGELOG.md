@@ -128,12 +128,13 @@ Changed
   platforms, the crates, and the license and notices. The old headings
   "Status", "Layout", "Building", "In the browser", "Sample charts" and "The
   chart cycle" are not headings of the new README.
-- The benchmark against GDAL is made again, after M13, with five runs for each
-  line. `docs/speed.md` has the new table, the five runs behind each line and
-  the state of the Mac, and keeps the table of 2026-12-01 as the earlier run.
-  `scripts/benchmark.sh` now prints one line for each single run on the error
-  stream, with the time, the memory, the clock time and the load, and the
-  table on the standard output is as before.
+- The benchmark against GDAL is made again, after M13, twice on 2026-12-21,
+  with five runs for each line. The README has the numbers of the second run.
+  `docs/speed.md` has the table of that run, the five runs behind each line
+  and the state of the Mac, and keeps the first run of the day and the table
+  of 2026-12-01 as earlier runs. `scripts/benchmark.sh` now prints one line
+  for each single run on the error stream, with the time, the memory, the
+  clock time and the load, and the table on the standard output is as before.
 - `docs/platforms.md` has the new refusal in "The limits". `docs/comparison.md`
   and `docs/chart-cycle.md` say that `vigeo tile` also holds a file against its
   sheet. `docs/platforms.md` got dated notes where a sentence of M13 is no
@@ -254,17 +255,28 @@ the tiling page, below, were made afterward, on the committed tree.
   site's `THIRD-PARTY-NOTICES.txt` equals the repo's `THIRD-PARTY-NOTICES.md`
   (`cmp`). The save link was not clicked, and the page was not opened in
   Safari, Firefox or Chrome itself, nor from GitHub Pages.
-- The benchmark. `scripts/benchmark.sh 5` ran for 2,811 s, from 20:50 to
-  21:37 US Eastern time. The fastest of five, for the whole sheet into a
-  folder of tiles with all cores: viGeo 24.1 s and 95 MB, GDAL 22.9 s and
-  150 MB. With one thread: viGeo 67.0 s and 19 MB, GDAL 66.9 s and 456 MB.
-  Each memory figure of the system is within 4 MB of the old one. The two
-  lines that are the same work as M13's own runs, the cropped chart into one
-  PMTiles file on the Mac, lie inside the spread of those runs: 7.5 s on 8
-  threads against 7.2 s, and 39.7 s on one against 36.0 s, each the smallest
-  of its runs. A test of the new output of the script, with one run for each
-  line, passed: the table has the same twelve lines, and each run line has
-  the time and memory of its table line.
+- The benchmark. `scripts/benchmark.sh 5` was run twice on 2026-12-21. The
+  first run took 2,811 s, from 20:50 to 21:37 US Eastern time, with a copy of
+  the script. The fastest of five, for the whole sheet into a folder of tiles
+  with all cores: viGeo 24.1 s and 95 MB, GDAL 22.9 s and 150 MB. With one
+  thread: viGeo 67.0 s and 19 MB, GDAL 66.9 s and 456 MB. The second run took
+  1,938 s, from 23:04 to 23:37, with the repo's own script at commit
+  `7b0995a`, and ended with exit status 0. With all cores: viGeo 10.7 s and
+  99 MB, GDAL 12.5 s and 147 MB. With one thread: viGeo 47.2 s and 19 MB,
+  GDAL 46.2 s and 459 MB. In it, each of the twelve table lines is the
+  fastest of its five run lines, with the memory of that run. With all cores
+  the five runs of viGeo, 10.66 to 11.65 s, and of GDAL, 12.46 to 15.90 s, do
+  not overlap. With one thread they do: 47.16 to 66.07 s and 46.21 to
+  52.84 s. In both runs each memory figure of the system is within 4 MB of
+  the one of 2026-12-01. The two lines that are the same work as M13's own
+  runs, the cropped chart into one PMTiles file on the Mac, are, in the
+  second run, 37.0 s on one thread against 36.0 s, which is inside the spread
+  of M13's three runs, and 7.0 s on 8 threads against 7.2 s, which is 0.2 s
+  under their lowest, so a little outside it, each the smallest of five runs.
+  In the first run they were 39.7 s and 7.5 s, both inside. A test of the new
+  output of the script, with one run for each line, passed: the table has the
+  same twelve lines, and each run line has the time and memory of its table
+  line.
 - The README. `scripts/readme-block.sh install`, `tile` and `sha256` print the
   README's three marked blocks. On scratch copies of the README, each of
   these made it stop with a message: a missing, doubled or misplaced marker,
@@ -306,14 +318,27 @@ Found
   is infinity. So PROJ's reply to a real not-a-number was not seen. By that
   test a not-a-number is not refused, and viGeo refuses it by its own choice.
   No chart file on the Mac has a latitude of origin that is refused.
-- The benchmark's Mac was busy with other work: the load average was 88.95 on
-  eight cores before the start, 31.16 just before it and 12.55 at the end. The
-  five runs of one line are up to 3.70 times apart (65.27 to 241.76 s for the
-  whole sheet on one thread). GDAL's own two lines are 9.05 s and 17.32 s
-  slower than on 2026-12-01, though GDAL did not change, and viGeo's two lines
-  for a folder did not get faster where its lines for one PMTiles file did. So
-  this run does not tell which program is faster in time, and the README says
-  so. The memory is steady.
+- The benchmark's Mac was busy with other work in both runs. In the first the
+  load average was 88.95 on eight cores before the start, 31.16 just before
+  it and 12.55 at the end. The five runs of one line are up to 3.70 times
+  apart (65.27 to 241.76 s for the whole sheet on one thread). GDAL's own two
+  lines are 9.05 s and 17.32 s slower than on 2026-12-01, though GDAL did not
+  change, and viGeo's two lines for a folder did not get faster where its
+  lines for one PMTiles file did. So the first run does not tell which
+  program is faster in time. In the second the load average was 19.41 at the
+  launch and 7.60 at the end, and the five runs of one line are up to 2.26
+  times apart (16.22 to 36.62 s for the whole sheet into one PMTiles file on
+  8 threads). GDAL's two lines are 1.43 s and 3.35 s faster than on
+  2026-12-01, and 10.48 s and 20.67 s faster than in the first run, with the
+  same program. What moved them is not known. The second run shows viGeo
+  faster with all cores, 10.66 s against 12.46, with no overlap of the five
+  runs. The two sets of five were made one after the other, and what the Mac
+  did between them is not known. With one thread the runs overlap, and the
+  run does not tell which is faster. viGeo's line for one PMTiles file on 8
+  threads is 1.71 s slower than in the first run, and why is not known. The
+  README holds the second run, by the rule that Claude set before any second
+  run: take the run that started at the lower one-minute load, which is
+  19.41 against 29.98. The memory is steady.
 - Ruby's web server answers a request for a part of a file with 206, and
   Python's `http.server` answers with 200 and the whole file, so the README
   names Ruby's for the viewer. GitHub's file server for release files answers a
@@ -353,9 +378,14 @@ Not checked
 - The iPhone's time and memory. Whether an iPhone's Safari gives a page about
   490 MB of private storage is not known.
 - The benchmark on a quiet Mac. The rule for a repeat, set before any second
-  run, was that all three load averages be below 4. They never were: the
-  lowest one-minute load noted was 10.98, at 21:42, and the test of the
-  script's new output ran at 31 to 40. So no repeat was made.
+  run, was that all three load averages be below 4. They never were: after the
+  first run the lowest one-minute load noted was 10.98, at 21:42, and the test
+  of the script's new output ran at 31 to 40. The owner said "Yes, run it
+  again". At 23:00 the load averages were 20.02, 29.63 and 37.26, so the run
+  was not started, and he was told. He said "run it now", so the second run
+  was made at the load there was. In it the lowest one-minute load noted was
+  6.45, at 23:32, and the lowest five- and fifteen-minute figures were 9.73
+  and 14.22. So no benchmark has been made on a quiet Mac.
 - Whether docs.rs builds the eight libraries with its newer compiler. What
   crates.io shows for a crate: its pages answer a plain `curl` with 403, and
   its rendering was read in its source.
