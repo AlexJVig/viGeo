@@ -4,7 +4,8 @@
 //! into map tiles, from its full-detail zoom down to the zoom where it fits
 //! in one tile, as one PMTiles file or as a folder. `tile` also merges
 //! several GeoTIFFs into one set of tiles. `charts` lists the FAA charts
-//! the program knows, for scripts that fetch them.
+//! the program knows, for scripts that fetch them. `--help` tells how to use
+//! the program, and `--version` which one it is.
 
 mod block;
 mod charts;
@@ -27,6 +28,8 @@ Usage: vigeo info <file>
        vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
                   [--description <text>] [--attribution <text>]
        vigeo charts
+       vigeo --help
+       vigeo --version
 
 Commands:
   info <file>            Print a GeoTIFF's size, georeferencing and color table,
@@ -46,6 +49,9 @@ Commands:
                          line, with tabs between the parts: a short name,
                          the chart file's name, its zip file's name, and the
                          address that asks the FAA for the edition in effect
+  --help                 Print this text. The words help and -h do the same
+  --version              Print the program's name and version. The words
+                         version and -V do the same
 
 Options for tile:
   --tile-size <pixels>   The width and height of a tile. The default is 256
@@ -57,6 +63,8 @@ Options for tile:
                          metadata
   --attribution <text>   Whose work the tiles show, kept in the same
                          metadata. A map viewer shows it on the map
+
+The output is not certified for navigation.
 ";
 
 /// The program counts the memory it asks for, to report the most it held.
@@ -82,6 +90,11 @@ fn main() -> ExitCode {
             let Some((files, output, options)) = tile_arguments(arguments) else {
                 return usage_error();
             };
+            // Before any output is made.
+            if let Some(why) = threads_refused(options.threads, ONE_THREAD_ONLY) {
+                eprintln!("vigeo: {why}");
+                return ExitCode::from(2);
+            }
             let paths: Vec<&Path> = files.iter().map(Path::new).collect();
             // The texts for the metadata, under the keys the PMTiles
             // specification names.
@@ -106,6 +119,10 @@ fn main() -> ExitCode {
         ["charts"] => (None, charts::run()),
         ["help" | "--help" | "-h"] => {
             print!("{USAGE}");
+            return ExitCode::SUCCESS;
+        }
+        ["version" | "--version" | "-V"] => {
+            println!("vigeo {}", env!("CARGO_PKG_VERSION"));
             return ExitCode::SUCCESS;
         }
         _ => return usage_error(),
@@ -174,6 +191,19 @@ fn tile_options<'a>(options: &[&'a str]) -> Option<TileOptions<'a>> {
     Some(read)
 }
 
+/// Whether this build cannot start a thread. A WebAssembly program has one
+/// thread only: starting a second one stops it with a panic, in the middle
+/// of the work. This holds for every `wasm` target, which the program is
+/// built for as `wasm32-wasip1`.
+const ONE_THREAD_ONLY: bool = cfg!(target_family = "wasm");
+
+/// What to say when the number of threads asked for cannot be had, if that
+/// is so. One thread is always there, and so is the default.
+fn threads_refused(threads: Option<usize>, one_thread_only: bool) -> Option<&'static str> {
+    (one_thread_only && threads.is_some_and(|number| number > 1))
+        .then_some("the program runs on one thread in WebAssembly, so --threads cannot be above 1")
+}
+
 fn usage_error() -> ExitCode {
     eprint!("{USAGE}");
     ExitCode::from(2)
@@ -181,7 +211,7 @@ fn usage_error() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::{TileOptions, tile_arguments, tile_options};
+    use super::{TileOptions, USAGE, threads_refused, tile_arguments, tile_options};
 
     #[test]
     fn the_last_name_given_to_tile_is_the_output() {
@@ -272,5 +302,27 @@ mod tests {
         ] {
             assert_eq!(tile_options(options), None, "{options:?}");
         }
+    }
+
+    #[test]
+    fn more_than_one_thread_is_refused_where_there_is_one_only() {
+        let said = "the program runs on one thread in WebAssembly, so --threads cannot be above 1";
+        assert_eq!(threads_refused(Some(2), true), Some(said));
+        assert_eq!(threads_refused(Some(16), true), Some(said));
+        // One thread, and the default, are there.
+        assert_eq!(threads_refused(Some(1), true), None);
+        assert_eq!(threads_refused(None, true), None);
+        // Where threads start, any number is left to the program.
+        for threads in [None, Some(1), Some(2), Some(64)] {
+            assert_eq!(threads_refused(threads, false), None);
+        }
+    }
+
+    #[test]
+    fn the_help_names_its_two_options_and_says_it_is_not_for_navigation() {
+        assert!(USAGE.contains("--help"));
+        assert!(USAGE.contains("--version"));
+        assert!(USAGE.contains("The output is not certified for navigation.\n"));
+        assert!(USAGE.starts_with("Usage:"));
     }
 }

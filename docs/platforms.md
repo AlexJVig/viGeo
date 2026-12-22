@@ -420,10 +420,15 @@ from the same files. No other web server was tried.
 
 ### The limits
 
-- **One thread.** `--threads` above 1 fails in wasm with a panic, "failed to
-  spawn thread". A wasm program stops at a panic, so the scratch file stays
-  then. The page gives no option, and threads in the browser are not part of
-  M13.
+- **One thread.** `--threads` above 1 is refused in wasm, before any file is
+  made. The program prints one line, "vigeo: the program runs on one thread
+  in WebAssembly, so --threads cannot be above 1", and ends with status 2, as
+  it does for other bad arguments. With no `--threads`, and with `--threads
+  1`, it works as before. (Run under Bun on 2026-12-21. The `browser` job of
+  CI runs the same command in Node, and fails unless the program refuses.)
+  Before that the program started a thread and stopped at a panic, "failed to
+  spawn thread", and the scratch file stayed. The page gives no option, and
+  threads in the browser are not part of M13.
 - **No folder of tiles.** The host answers `fd_readdir` and
   `path_create_directory` with "not supported". An output with a name that
   does not end in `.pmtiles` fails, and the program reports os error 58. In
