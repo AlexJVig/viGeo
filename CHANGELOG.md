@@ -5,6 +5,310 @@ been released yet.
 
 ## Unreleased
 
+### M15 Tile size and tile format
+
+The milestone is built on the Mac and is not finished. Its "done when" has
+three parts. The README gives the sizes before and after: that part is met.
+The whole sample set passes the comparison in CI in the new form, and the
+published set is in the new form: those two need a push, CI, and two runs of
+the chart cycle by hand, and each waits for the owner's go. What is built is
+committed and not pushed: 16 commits, `8498e03` to `b8216f8`, all made on
+2026-12-22 on the branch `claude/m15-tile-size-format`, on top of `21f30c8`,
+which is `main`. The commit that wrote this entry follows them. `main` stays
+as M14 left it, because the chart cycle builds viGeo from `main`, and 0.1.0 is
+to be published from M14's files. Nothing in this entry has run on GitHub.
+
+The owner chose this milestone on 2026-12-22 and accepted its plan that day
+("As recommended"), with eight decisions, each as recommended. The plan's
+line was that nothing of it is built before M14 is closed, unless the owner
+says otherwise. He said the same day "Start building M15 now", with M14 still
+open. M14's own steps are as they were: its publish and its tag still wait
+for the first run of the chart cycle that sees edition 100.
+[CLAUDE.md](CLAUDE.md) has the decisions and, under "M15 as built", what was
+built beyond them. Steps 1 to 8 of the plan are built. Every later step needs
+a push, a run of the cycle or a publish.
+
+| Commit | What it does |
+|---|---|
+| `8498e03` | Record that the owner said to start building M15, and where it is built |
+| `06c11aa` | Let the tests' PNG readers take a palette and full color without alpha |
+| `4bed7ec` | Write each image as the smallest of three kinds of PNG |
+| `ca20344` | Give GDAL's side the tile size that viGeo chose |
+| `9289b6a` | Size a block and the most threads by the tile size |
+| `86c9ad4` | Make tiles of 512 pixels the default |
+| `c3b2716` | Check that tiles of 256 pixels are the default tiles regrouped |
+| `93339c4` | Compare with GDAL at the default tile size, 512 pixels |
+| `99402c8` | Remake the pictures of the docs from the tiles of 512 pixels |
+| `867f190` | Give the sample chart's new tile file in the README |
+| `bddd23c` | Give GDAL viGeo's tile size in the benchmark, and say the threads that ran |
+| `824ba24` | Move the pages to tiles of 512 pixels |
+| `00899a5` | Give the sizes before and after in the README, and the rule for threads |
+| `d222edf` | Move the docs of the comparison and the sample set to tiles of 512 pixels |
+| `30de8c2` | Record M15's memory and sizes, and mark what is of the earlier form |
+| `b8216f8` | Make the benchmark against GDAL again, with tiles of 512 pixels |
+
+Added
+
+- Two more kinds of PNG in `crates/format-png`, written from the PNG
+  specification. `encode_rgba8` keeps its name and takes the same pixels. It
+  now writes the smallest of what it can write that keeps every pixel. An
+  image of 256 colors or fewer gets a palette, at 8 bits a pixel, with no
+  filter: its colors in the order in which they first appear, the ones that
+  are not opaque moved to the front, and a transparency chunk for those
+  only. Any other image is written in full color, without the alpha when
+  every pixel is opaque. It is compressed twice, with the filter rule of M4
+  and with no filter, and the smaller is kept. The colors are counted with a
+  small table of the crate's own. There is no new dependency, no `unsafe`
+  code and no ported code, so `THIRD-PARTY-NOTICES.md` does not change.
+- The rule for a block and for the most threads, in `crates/cli/src/block.rs`
+  and `tile.rs`. A block is as many tiles as fit in 2,048 pixels a side, and
+  at most 8 by 8: 8 by 8 tiles of 256 pixels, as before, and 4 by 4 of 512.
+  By itself the program takes at most 16 threads with tiles of 256 pixels or
+  fewer, 8 with 512, and half as many for each doubling after that. The plan
+  fixed both numbers for 256 and for 512. The rule between and beyond them is
+  Claude's.
+- A check that the two tile sizes hold the same pixels:
+  `crates/cli/tests/common/regroup.rs`. A tile of 512 pixels at zoom z must
+  be the four tiles of 256 pixels at zoom z + 1, laid two by two, where a
+  tile that is not there is a tile with nothing in it. A test that runs with
+  the plain `cargo test` tiles a small chart at both sizes and holds the sets
+  against each other, and shows that the check can fail in four ways. For the
+  sample charts it is check 11 of the comparison: `scripts/compare.sh` also
+  tiles the pinned edition with `--tile-size 256`, and two new tests hold
+  that set against the default one, as it is and one tile too far east,
+  which must fail. Only tiles of 512 pixels are compared with GDAL, and this
+  keeps the other size honest. The check is passed over for another edition,
+  as the snapshot is.
+- A test that tiles of 2,048 pixels are a block each, and come out the same
+  on any number of threads (`crates/cli/tests/tile.rs`).
+- "How big the tile file is" in the README: the sizes in the earlier form and
+  now, what made the difference, and that no pixel changed.
+- "Tile size and memory" in [docs/speed.md](docs/speed.md), and the run of
+  the benchmark of 2026-12-22.
+- In `scripts/benchmark.sh`, a line on the error stream after each line of
+  the table that is made in the container. It starts with "wrote: " and
+  gives the tiles, the zooms and the tile size of the line's last run, so
+  that a run shows that both programs did the same work.
+
+Changed
+
+- **Tiles are 512 pixels by default.** `--tile-size 256` stays. A sectional's
+  full detail is zoom 11 where it was 12, and every chart's highest zoom is
+  one lower. The lowest zoom keeps its rule and its number, 5 for a
+  sectional. Its tile is 512 pixels now, so the picture of a whole chart in
+  256 pixels is gone. No pixel changed: the tiles of 512 pixels are the
+  tiles of 256 regrouped.
+- **Every tile's bytes.** A tile was a full-color PNG with alpha. Now it is
+  the smallest PNG that keeps every pixel (see "Added"). Of the Washington
+  sectional's 1,827 tiles, 1,334 have a palette and 493 are in full color.
+- **Threads and memory.** With the default tiles the program takes at most 8
+  threads by itself, where it took 16, and makes the top zoom in blocks of 4
+  by 4 tiles. A thread holds about 21 MB with tiles of 512 pixels and about
+  11 MB with tiles of 256. The budget stays 256 MB. The help text says the
+  default tile size and the rule for the threads.
+- `scripts/gdal-tiles.sh` takes the tile size as an argument, after the two
+  zooms, and has no default for it. `scripts/compare.sh` reads the size from
+  viGeo's last line and passes it on, and runs viGeo on 8 threads where it
+  named 16.
+- The comparison's tests read their tiles as 512 pixels and are made on 8
+  threads. The thresholds are as they were, with the highest zoom read as 11
+  for a sectional. Three things in the tests are Claude's choices and not
+  thresholds. The memory check's floor is 1 MB, a tile's own pixels, where
+  it was a quarter. A picture stays 512 pixels wide whatever the tile size.
+  The zoom of a chart's whole picture is chosen by blocks of 256 pixels, so
+  that each picture stays the one it was. In `crates/cli/tests/tile.rs` the
+  chart across the 180° meridian is looked at in rows 674 and 675 of zoom
+  11, with other shares of chart in them than the two rows of zoom 12 had.
+- The eight snapshots in `crates/cli/tests/reference/` are made again, as
+  the plan had it. The 14 pictures under `docs/` hold the same pixels and
+  have new bytes, because the tests write them with the same PNG writer. The
+  three pictures of the zoom levels are named by the zoom they show now:
+  `washington-zoom-11`, `-10` and `-9`.
+- The tests' own PNG readers take a palette and full color without alpha.
+- The pages. `viewer/index.html` takes tiles as 512 pixels and a folder's
+  highest zoom as 11 unless it is told otherwise. `site/index.html` draws
+  both sides as tiles of 512 pixels, and its text has the Washington
+  comparison in the new form. The tiling page says that the Washington
+  sectional needs about 300 MB of the browser's storage while the program
+  runs: the tile file and its scratch file together, worked out from their
+  sizes and not measured as a peak.
+- `scripts/benchmark.sh` gives GDAL the tile size that viGeo chose, with the
+  zooms. Without it GDAL would have cut tiles of 256 pixels at viGeo's
+  zooms, a quarter of the pixels. The table's Threads column gives the
+  threads that ran: viGeo's from its own last line.
+- The README, the program's README and the docs are moved to the new form.
+  Where a number was measured in the earlier form on a machine that is not
+  here (GitHub's machines, the browsers, the published sets), it is kept and
+  named as such. No number was made up for the new form.
+- Two comments in `.github/workflows/page.yml` and `stranger.yml` name the
+  new sizes. No workflow's steps changed.
+- Not changed: the crates `core`, `warp`, `proj`, `format-geotiff`,
+  `format-pmtiles` and `faa-charts`, the chart list, the cycle's workflow and
+  its scripts, and the crates' version, which is still 0.1.0.
+
+Found
+
+- **A slip in the plan.** It gave 783.9 MB for the seven sample charts in the
+  new form. That is the size with small palettes packed into 1, 2 or 4 bits
+  a pixel. The rule that the owner accepted is 8 bits always, and that is
+  what is built: 784.2 MB of tiles (784,165,342 bytes).
+- **The budget beyond 512 pixels.** The rule for the threads keeps the
+  budget for tiles of 256 and 512 pixels. With tiles of 1,024 pixels the
+  Washington sectional held 315.9 MB on the 4 threads that the program takes
+  by itself, and with 2,048 pixels 702.6 MB on 2 threads and 453.2 MB on
+  one. With 512 pixels on 16 threads, asked for with `--threads 16`, it held
+  335.4 MB. The README, the program's README and the docs say that the
+  budget is promised for 256 and 512 only.
+- **With the blocks of before, 512 pixels do not fit.** On 8 threads with
+  blocks of 8 by 8 tiles of 512 pixels the program held 265.2 MB. The plan
+  had measured the same, and the blocks of 4 by 4 are its answer.
+- **Fewer pixels differ from GDAL's below full detail.** For the Washington
+  sectional it was 869,918 with tiles of 256 pixels and is 640,389 with 512.
+  Every one is a mean that ends in exactly one half, which GDAL takes down
+  in some places and viGeo always takes up: check 4 finds no other
+  difference at any zoom. How many GDAL takes down differs between its
+  builds, and, as this shows, with the tile size. The earlier form also had
+  one zoom more below full detail. No cause was looked for in GDAL.
+- **Two stale cells.** The row of positions in
+  [docs/sample-set.md](docs/sample-set.md) gave 1.9e-10 of a chart pixel for
+  Point Barrow and 1.0e-10 for L-34. The runs print 1.699e-10 and 1.389e-10,
+  and the cells have been stale since M13 changed the projection math. They
+  are corrected. The positions do not depend on the tile size.
+- **A reason that no longer holds.** `scripts/cycle-publish.sh` says in its
+  comment that the tile files together are more than the 14 GB of disk that
+  a runner is sure to have. In the new form the 56 files are about 9.5 GB.
+  The script is right as it is, and it was not changed.
+- GDAL held 519 MB on one thread and 188 MB on eight, in the benchmark. It
+  was 459 MB and 147 MB with tiles of 256 pixels. No cause was looked for.
+
+Verified, on the Mac, on 2026-12-22
+
+- `cargo fmt --all --check` and `cargo clippy --workspace --all-targets
+  --locked -- -D warnings` are clean. `cargo test --workspace --locked`: 310
+  tests pass and 31 are passed over, the ones that need the real chart.
+  `cargo test --release --workspace --locked -- --include-ignored`, with the
+  Washington comparison's folder in place: 341 pass, and none fails.
+- **The same pixels, the sample set.** The seven sample charts and the
+  merged pair were tiled at 256 and at 512 pixels with the program of `main`
+  and with the new one, and every tile was decoded and compared: 72,682
+  tiles, and none differs. A changed pixel and a removed tile, planted on
+  purpose, were both caught.
+- **The same pixels, all 56 charts.** Every chart of the published set (54
+  of edition 99, the terminal area chart and L-34 of edition 6, all dated
+  10/29/2026) was tiled with the program of `main` at 256 pixels and with
+  the new one at 512, and the new tiles were held against the old ones,
+  regrouped: 28,757,983,232 pixels in 109,703 tiles, and none differs, with
+  no tile on one side only. The 142 tiles of the old lowest zooms have no
+  partner and were left out. Seven faults planted on purpose were all
+  caught.
+- **The sizes.** The seven sample charts: 1,269,462,634 bytes of tiles
+  before and 784,165,342 now, which is 61.8 percent. With the new writer at
+  256 pixels they are 779,938,153, and with the old writer at 512 pixels
+  1,271,766,723: the tile size moves the size by 0.2 percent. The 56 charts:
+  15,384,251,341 bytes in 420,148 tiles before, and 9,510,950,203 in 109,703
+  tiles now, 61.8 percent, from 57.2 percent (Anchorage) to 67.1 (Juneau)
+  for one chart. The Washington sectional's file: 243,696,947 bytes before
+  and 148,954,035 now.
+- **The same bytes whatever the block and the threads.** The seven charts
+  and the pair came out byte for byte the same with blocks of 4 by 4 as with
+  blocks of 8 by 8, at 512 pixels on 8 threads and on one (15,150 tiles
+  each) and at 256 pixels on 16 threads (57,532 tiles). The Washington
+  sectional's file is the same on 1, 2, 8 and 16 threads, with SHA-256
+  `9bb644fe9a448f29ea00f76603fa91bc26bd4f554c64c68127ae9df03c10662a`.
+- **The same bytes from the browser's build.** The program built for
+  `wasm32-wasip1`, run by Bun with `browser/run.mjs`, gave that same file
+  for Washington, in 34.6 s on its one thread, holding 40.7 MB.
+- **Memory.** On 8 threads with the default tiles: 168.9 to 198.6 MB over
+  the eight comparison runs, and 159.3 to 200.7 MB over the 56 charts
+  (Bethel the most). The merged pair held up to 207.9 MB in other runs. At
+  256 pixels on 16 threads the eight sets held 130.0 to 190.8 MB. On one
+  thread the Washington sectional holds 40.6 MB at 512 pixels and 17.4 MB
+  at 256.
+- **GDAL's side at 256 pixels is as it was.** With 256 as its new argument,
+  `scripts/gdal-tiles.sh` gave the tiles of `main`'s script byte for byte,
+  for all eight sets.
+- **The eight comparisons with GDAL, at 512 pixels.** `scripts/compare.sh`
+  for each of the seven charts and for the pair: 54 tests each, and all
+  pass. No pixel differs at the highest zoom, and none is a tie. Below it
+  the largest difference by zoom is 1, 2, 2, 2, 2, 2 (Point Barrow 1, 2, 2,
+  2, 3, 2), never below GDAL's and never in the alpha. No chart pixel lies
+  outside a boundary. The merged pair and the chart across the 180° meridian
+  had not been compared at 512 pixels when the plan was accepted, and both
+  pass. Every check that must fail does: with viGeo's side one pixel east,
+  68,472,742 of 344,569,344 pixels differ at Washington's zoom 11, and with
+  the 256 set one tile too far east, 245,319,978 of 488,374,272. The
+  Washington comparison was run twice, by a helper and again by Claude.
+- **The pictures.** Each of the 14 remade pictures was decoded and held
+  against the picture it replaces: the same pixels.
+- **The README's values.** Its SHA-256, the snapshot's length and the values
+  in the program's README and in [docs/platforms.md](docs/platforms.md)
+  agree, as the stranger's workflow holds them (checked with a scratch
+  script that makes the same comparisons). The README's sample line is one
+  that the Mac printed: the fastest of three runs took 7.8 s on 8 threads,
+  and 32.6 s on one.
+- **The pages, in the browser pane of the Claude app.** The viewer showed
+  the new file at "zoom 11, full detail" with no tile size given, with the
+  marker on Washington National Airport, and the 256 set at "zoom 12, full
+  detail" with `size=256`. The public page, put together by
+  `scripts/page.sh` with local copies of its two libraries, drew viGeo's
+  and GDAL's maps side by side and said "The tile file has zooms 5 to 11".
+  Its `facts.json` gives 148,954,035 bytes and the SHA-256 above. The site
+  is 376,611,578 bytes.
+- **The benchmark,** five runs of each line, from 17:13 to 17:34 US Eastern
+  time, with the script at `824ba24`. For the whole sheet into a folder,
+  both programs wrote the same 2,235 tiles of 512 pixels at zooms 5 to 11.
+  viGeo took 8.46 to 12.54 s on 8 threads and GDAL 15.52 to 16.72 s. On one
+  thread viGeo took 32.46 to 35.09 s and GDAL 39.87 to 42.91 s. The runs of
+  the two do not overlap in either case. By the system's figure viGeo held
+  176 MB on 8 threads and 39 MB on one, and GDAL 188 MB and 519 MB. The
+  Mac's load averages were 4.71, 7.37 and 14.37 before the start.
+  [docs/speed.md](docs/speed.md) has every run.
+
+Not checked
+
+- **Anything on GitHub.** CI has not run on the new form: the eight
+  comparisons on Linux on x86-64, with GDAL's other build, the Arm machine,
+  the browser's build under Node, and the builds for Android and iOS. That
+  the new form has the same bytes on every platform is shown for the Mac
+  only, natively and in wasm under Bun. The `browser` and `pi` jobs hold
+  Washington against the snapshot, so the first run of CI shows it.
+- **The other 49 charts against GDAL at 512 pixels.** They were held against
+  the old program's pixels, and not against GDAL. A run of the chart cycle
+  by hand that does not publish shows it, with the owner's go. That
+  includes the Kansas City sectional's one tie.
+- **The cycle in the new form.** `scripts/cycle-chart.sh`,
+  `cycle-manifest.sh` and `cycle-publish.sh` were read and not run. They
+  read the zooms, the tile size and the number of tiles from the program's
+  last line. No set is published in the new form, so the 9.51 GB is a sum
+  of tiles made on the Mac and not the size of a release.
+- **The crates' version.** It is 0.1.0 on this branch. The plan ends M15
+  with 0.2.0, as its step 12, and 0.1.0 is not published yet.
+- **The tiling page in a browser, and an iPhone,** in the new form. Only
+  Bun ran the browser's build. The 300 MB of storage is worked out.
+- **The new file on pmtiles.io.** The owner drops it there.
+- **Tile sizes other than 256 and 512** against GDAL, and the budget beyond
+  512 pixels, which does not hold (see "Found").
+- **What the two compressions of a full-color tile cost in time.** No sample
+  of the program's time was taken. The benchmark does not say whether M15
+  made viGeo faster or slower: no run of the earlier program was made
+  beside it, and the runs of 2026-12-21 are of other tiles and of a Mac
+  under more load.
+- **The benchmark on a quiet Mac.** The load averages were above 4 at the
+  start.
+- `shellcheck` on the changed scripts. It is not on the Mac. `bash -n`
+  passed, and the scripts ran.
+- Edition 100, which takes effect on 12/24/2026.
+
+Not in this milestone
+
+- A tile format other than PNG, and a tile that loses a pixel. The plan has
+  the numbers for WebP and for a palette forced onto the lower zooms.
+- Palettes of fewer than 8 bits a pixel. For the seven sample charts they
+  would save 0.3 MB of 784.2 MB.
+- A rule for the threads that keeps the budget for tiles above 512 pixels.
+- The new form on `main`, the published set in the new form, and 0.2.0:
+  each is a later step of the plan, with the owner's go.
+
 ### M14 Release 0.1
 
 The milestone is built on the Mac and is not finished. Its "done when" is not

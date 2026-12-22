@@ -66,6 +66,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   only, until M8 and M12 settle attribution.
 - Full detail is the first zoom at least as fine as the raster everywhere:
   12 for a sectional with 256-pixel tiles. The tile size is still open.
+  (Since M15 the tiles are 512 pixels by default, and full detail is zoom 11
+  for a sectional: see below.)
 - Zoom levels (M7): each lower zoom is made from the one above with GDAL's
   `average`, down to the zoom at which the whole chart fits in one tile (5
   for a sectional). There is no option for the zoom range. On their way to
@@ -77,6 +79,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   but for means ending in exactly one half.
 - The file's size is accepted for now: the lower zooms weigh as much as the
   top one. A smaller tile format is to be taken up with the tile size.
+  (Taken up in M15: see below.)
 - Cropping (M8): a chart's boundary is limits and cut-outs, as longitudes
   and latitudes, in `crates/faa-charts/charts.txt`. A chart is found by its
   file's name, and a file with an unknown name is tiled whole, with a
@@ -100,13 +103,17 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   blocks of 8 by 8 tiles: a thread makes a whole block, down to the block's
   own tile three zooms out, and one thread takes the blocks in order. The
   output is the same bytes whatever the number of threads. `--threads` sets
-  the number.
+  the number. (Since M15 a block is as many tiles as fit in 2,048 pixels a
+  side: 4 by 4 of the default tiles, down to the block's own tile two zooms
+  out. See below.)
 - The memory budget, set by the owner on 2026-12-01: 256 MB for a sectional,
   by the program's own count, on any machine. For that the program takes at
   most 16 threads by itself, at about 12 MB each. The program counts its
   memory with a counting allocator, the only `unsafe` code outside tests,
   and prints the peak. The ceiling test reads it from the comparison's run,
-  which is made on 16 threads.
+  which is made on 16 threads. (Since M15, with the default tiles of 512
+  pixels: at most 8 threads, at about 21 MB each, and the comparison's run
+  is made on 8. See below.)
 - The benchmark (`scripts/benchmark.sh`) runs viGeo and GDAL inside GDAL's
   container, on the whole sheet, with all threads and with one. It needs
   Rust's Linux target, which the owner allowed to be downloaded.
@@ -622,7 +629,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     beyond the seven samples. The size of the published set in the new form,
     about 9.5 GB in place of 15.39 GB, is an estimate.
   - What this file says elsewhere about 256-pixel tiles, zoom 12 and 16
-    threads is the program as built. Those lines change when M15 is built.
+    threads was the program as built when the plan was accepted. Since M15
+    was built, on 2026-12-22, each of those lines has a note that says what
+    M15 changed.
   - The start, decided by the owner on 2026-12-22 ("Start building M15
     now"), on the day he accepted the plan, and with M14 still open. The
     plan's line is that nothing of M15 is built before M14 is closed, unless
@@ -638,6 +647,77 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     `main` would put the set of edition 100 into the new form by the
     schedule, before the two runs by hand that the plan has. And 0.1.0 is
     to be published from M14's files.
+- M15 as built, on 2026-12-22. These are Claude's choices, and the owner has
+  not reviewed them yet. The milestone is not finished. Steps 1 to 8 of the
+  plan are built, in 16 commits, `8498e03` to `b8216f8`, and the commit of
+  the records after them, on the branch `claude/m15-tile-size-format`.
+  Nothing is pushed, and nothing has run on GitHub. CHANGELOG.md has the
+  entry, with what was checked and what was not.
+  - The rule for a block: as many tiles as fit in 2,048 pixels a side, and
+    at most 8 by 8. The rule for the most threads: 16 with tiles of 256
+    pixels or fewer, 8 with 512, and half as many for each doubling after
+    that. The plan fixed both for 256 and for 512 only. Beyond 512 the rule
+    does not keep the budget: the Washington sectional held 315.9 MB with
+    tiles of 1,024 pixels on 4 threads, and 702.6 MB with 2,048 on 2. The
+    README and the docs say that the budget is promised for tiles of 256 and
+    512 pixels only. The help text gives about 11 MB a thread at 256 and
+    about 21 MB at 512, as measured.
+  - `scripts/gdal-tiles.sh` takes the tile size as an argument after the two
+    zooms, with no default. `scripts/compare.sh` reads it from viGeo's last
+    line.
+  - The check of the two tile sizes is check 11 of the comparison. It is
+    passed over under `VIGEO_EDITION`, because `scripts/compare.sh` makes
+    the set of 256 pixels for the pinned edition only. So a cycle run does
+    not make it.
+  - In the comparison's tests, three things changed that are not
+    thresholds. The memory check's floor is 1 MB, where it was a quarter.
+    A picture is 512 pixels wide whatever the tile size. The zoom of a
+    chart's whole picture is chosen by blocks of 256 pixels, so that every
+    picture keeps its pixels. In `crates/cli/tests/tile.rs`, the test of the
+    chart across the 180° meridian looks at rows 674 and 675 of zoom 11,
+    and asks for other shares of chart in them than the rows of zoom 12
+    had.
+  - The plan's figure of 783.9 MB for the seven sample charts was a slip:
+    it packed small palettes into fewer than 8 bits a pixel, which the
+    accepted rule does not do. The figure as built is 784.2 MB of tiles.
+  - The README and the program's README do not name the milestone. They
+    say "the earlier form" for tiles of 256 pixels in full color with
+    alpha, and define it by its date, "until December 2026". They name no
+    version number for either form. The README's sample line is one that
+    the Mac printed. Its SHA-256 is said to be "as made on the Mac", with
+    the same bytes "expected on every system", until CI has run.
+  - Numbers that were measured in the earlier form on GitHub's machines or
+    in the browsers are kept in the docs, and named as such. None was made
+    up for the new form.
+  - Two cells of the row of positions in docs/sample-set.md were stale
+    since M13, and are corrected: Point Barrow 1.7e-10 and L-34 1.4e-10 of
+    a chart pixel. The owner had accepted that table.
+  - `scripts/benchmark.sh` gives GDAL viGeo's tile size, takes viGeo's
+    threads from its own last line, and prints a line that starts with
+    "wrote: " for each line made in the container. The benchmark was made
+    once, with five runs, from 17:13 to 17:34 US Eastern time, at load
+    averages of 4.71, 7.37 and 14.37. The rule of M14 for a quiet Mac, all
+    three below 4, was not met. The README has that run. It does not say
+    whether M15 made viGeo faster: no run of the earlier program was made
+    beside it.
+  - The tiling page says that the Washington sectional needs about 300 MB
+    of the browser's storage. That is worked out from the two files' sizes.
+  - The crates' version is still 0.1.0 on the branch. The change to 0.2.0
+    is not made. When it is made is open: the plan has 0.2.0 as its step
+    12, and 0.1.0 is not published yet.
+  - The work was built by helpers and checked by Claude, as the owner asked
+    on 2026-12-04. Claude ran the checks again itself before each commit:
+    the format check, the lints, all tests, the Washington comparison, the
+    benchmark, the browser's build under Bun, and the pages in the browser
+    pane.
+  - Still to ask for, each apart, when it comes: the push of the branch
+    (CI runs on a pull request and on `main` only, so a pull request is
+    what makes CI run), a run of the cycle by hand from the branch that
+    does not publish, M15 on `main`, the run of the cycle that publishes,
+    the change to 0.2.0 with `cargo publish`, the tag and the page.
+    Claude's advice, not yet his decision: M15 stays off `main` until the
+    first cycle run that sees edition 100 has been read, and until the run
+    that does not publish has passed.
 
 ## Commands
 
@@ -675,7 +755,8 @@ own text.
    256 MB for a sectional, set in M9.
 3. Pure Rust by default: no C code, so it builds for wasm32 and phones.
 4. Parallel by default: all cores, no flags. (Since M9: up to 16 of them,
-   for the memory budget.)
+   for the memory budget. Since M15: up to 8 with the default tiles of 512
+   pixels.)
 5. Deterministic: the same input and settings give identical bytes.
    (Since M13 also from one platform to the next, on those that were tried:
    the Mac, Linux on x86-64 and on Arm, and wasm.)
