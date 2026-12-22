@@ -10,7 +10,9 @@
 # - the one no-shift operation that scripts/gdal-no-shift.sh describes,
 # - a palette expanded to full color with transparency, and a chart that is
 #   in full color already given transparency,
-# - the zooms given here, in 256-pixel tiles,
+# - the zooms given here, in tiles of the size given here: a zoom number
+#   means something only together with a tile size, and a tile of 512 pixels
+#   at zoom z has the pixels of a tile of 256 pixels at zoom z + 1,
 # - each zoom below the highest made from the zoom above it by averaging,
 # - blank tiles not written,
 # - cropped to a boundary, if one is given: a pixel of the highest zoom is
@@ -44,8 +46,10 @@
 # well-known text, as "vigeo info" prints them for a chart it knows. A "+"
 # starts another chart, with its own boundary after it.
 #
-# Usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <folder> [<polygon>...]
-#            [+ <chart.tif> [<polygon>...]]...
+# Usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <tile size> <folder>
+#            [<polygon>...] [+ <chart.tif> [<polygon>...]]...
+# The zooms and the tile size are the ones "vigeo tile" prints in its last
+# line. The tile size is in pixels, and has no default.
 # Needs: bash and a running Docker. The folder must be new or empty.
 
 set -euo pipefail
@@ -54,21 +58,23 @@ image="ghcr.io/osgeo/gdal:alpine-small-3.13.3"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 usage() {
-  echo "usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <folder> [<polygon>...]" >&2
-  echo "           [+ <chart.tif> [<polygon>...]]..." >&2
+  echo "usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <tile size> <folder>" >&2
+  echo "           [<polygon>...] [+ <chart.tif> [<polygon>...]]..." >&2
   exit 2
 }
-if [[ $# -lt 4 || ! -f "$1" || ! "$2" =~ ^[0-9]+$ || ! "$3" =~ ^[0-9]+$ || "$2" -gt "$3" ]]; then
+if [[ $# -lt 5 || ! -f "$1" || ! "$2" =~ ^[0-9]+$ || ! "$3" =~ ^[0-9]+$ || "$2" -gt "$3" ||
+  ! "$4" =~ ^[1-9][0-9]*$ ]]; then
   usage
 fi
 
 min_zoom="$2"
 zoom="$3"
-folder="$4"
+tile_size="$4"
+folder="$5"
 # The charts, and each one's boundary: its polygons, one to a line.
 charts=("$1")
 boundaries=("")
-shift 4
+shift 5
 while [[ $# -gt 0 ]]; do
   if [[ "$1" == "+" ]]; then
     if [[ $# -lt 2 || ! -f "$2" ]]; then
@@ -106,6 +112,7 @@ done
 # The tiles belong to whoever runs this, not to the container's root.
 docker run --rm -i --network none --user "$(id -u):$(id -g)" \
   --env CHARTS="${#charts[@]}" --env ZOOM="${zoom}" --env MIN_ZOOM="${min_zoom}" \
+  --env TILE_SIZE="${tile_size}" \
   "${given[@]}" \
   --volume "${root}/scripts:/scripts:ro" \
   --volume "${out}:/out" \
@@ -131,13 +138,15 @@ while [ "${number}" -le "${CHARTS}" ]; do
 
   # The whole tiles that hold the chart. GDAL takes every pixel corner of the
   # chart's outline to the web map grid, and the box around them is widened to
-  # tile lines. The answer is the box, then its size in pixels.
+  # tile lines. A tile covers the same ground at a zoom whatever its size in
+  # pixels, so only the box's size in pixels depends on the tile size. The
+  # answer is the box, then its size in pixels.
   box="$(awk -v w="${width}" -v h="${height}" 'BEGIN {
       for (i = 0; i <= w; i++) { print i, 0; print i, h }
       for (j = 0; j <= h; j++) { print 0, j; print w, j }
     }' |
     gdaltransform -output_xy -t_srs EPSG:3857 -ct "${operation}" "${CHART}" |
-    awk -v zoom="${ZOOM}" '
+    awk -v zoom="${ZOOM}" -v tile_size="${TILE_SIZE}" '
       # Half the equator, as GDAL has it: 6378137 times pi.
       BEGIN { half = 6378137 * atan2(0, -1) }
       NR == 1 { minx = maxx = $1; miny = maxy = $2
@@ -160,7 +169,7 @@ while [ "${number}" -le "${CHARTS}" ]; do
         y0 = int((half - maxy) / tile); y1 = int((half - miny) / tile)
         printf "%.17g,%.17g,%.17g,%.17g %d,%d\n",
           x0 * tile - half, half - (y1 + 1) * tile, (x1 + 1) * tile - half, half - y0 * tile,
-          (x1 - x0 + 1) * 256, (y1 - y0 + 1) * 256
+          (x1 - x0 + 1) * tile_size, (y1 - y0 + 1) * tile_size
       }')"
   if [ -z "${box}" ]; then
     echo "error: GDAL could not place the chart's outline on the web map grid" >&2
@@ -228,13 +237,13 @@ done
 if [ "${CHARTS}" -eq 1 ]; then
   mv /tmp/reference-1.tif /tmp/reference.tif
 else
-  merged="$(printf '%s\n' ${boxes} | awk -F, -v zoom="${ZOOM}" '
+  merged="$(printf '%s\n' ${boxes} | awk -F, -v zoom="${ZOOM}" -v tile_size="${TILE_SIZE}" '
     NR == 1 { minx = $1; miny = $2; maxx = $3; maxy = $4 }
     { if ($1 < minx) minx = $1; if ($2 < miny) miny = $2
       if ($3 > maxx) maxx = $3; if ($4 > maxy) maxy = $4 }
     END {
       half = 6378137 * atan2(0, -1)
-      pixel = 2 * half / 2 ^ zoom / 256
+      pixel = 2 * half / 2 ^ zoom / tile_size
       printf "%.17g,%.17g,%.17g,%.17g %.17g,%.17g\n", minx, miny, maxx, maxy, pixel, pixel
     }')"
   gdal raster mosaic -q --bbox "${merged% *}" --resolution "${merged#* }" \
@@ -247,18 +256,19 @@ fi
 if [ -z "${crossing}" ]; then
   gdal raster tile /tmp/reference.tif /out --resampling nearest \
     --overview-resampling average \
-    --min-zoom "${MIN_ZOOM}" --max-zoom "${ZOOM}" --tile-size 256 \
+    --min-zoom "${MIN_ZOOM}" --max-zoom "${ZOOM}" --tile-size "${TILE_SIZE}" \
     --skip-blank --webviewer none >&2
 else
   # The raster is cut at the web map's east edge, which is a tile line at
   # every zoom. The part west of it keeps its place. The part east of it is
   # given its true place, one web map's width to the west. The numbers: the
   # columns of each part, then the east part's upper left and lower right.
-  cut="$(awk -v box="${crossing% *}" -v size="${crossing#* }" -v zoom="${ZOOM}" 'BEGIN {
+  cut="$(awk -v box="${crossing% *}" -v size="${crossing#* }" -v zoom="${ZOOM}" \
+    -v tile_size="${TILE_SIZE}" 'BEGIN {
       split(box, b, ","); split(size, n, ",")
       half = 6378137 * atan2(0, -1)
       tile = 2 * half / 2 ^ zoom
-      west = (2 ^ zoom - int((b[1] + half) / tile + 0.5)) * 256
+      west = (2 ^ zoom - int((b[1] + half) / tile + 0.5)) * tile_size
       printf "%d %d %d %.17g %.17g %.17g %.17g\n", west, n[1] - west, n[2],
         -half, b[4], b[3] - 2 * half, b[2]
     }')"
@@ -273,7 +283,7 @@ else
   tile_part() {
     gdal raster tile "$1" /out --resampling nearest \
       --overview-resampling average \
-      --min-zoom "${MIN_ZOOM}" --max-zoom "${ZOOM}" --tile-size 256 \
+      --min-zoom "${MIN_ZOOM}" --max-zoom "${ZOOM}" --tile-size "${TILE_SIZE}" \
       --skip-blank --webviewer none >&2
   }
   # Every tile in the folder, one to a line: its checksum and its name, in
