@@ -457,25 +457,28 @@ sectional held 335.4 MB on 16 threads with tiles of 512. Larger tiles hold more:
 40.6 MB.
 
 `scripts/benchmark.sh` times viGeo against GDAL on the Washington sectional,
-with both inside GDAL's container so that they share the machine. For the whole
-sheet, cut into a folder of tiles, on a Mac with eight cores:
+with both inside GDAL's container so that they share the machine. GDAL cuts
+the same tiles as viGeo: 512 pixels, at the same zooms. For the whole sheet,
+cut into a folder of tiles, on a Mac with eight cores:
 
 | | All cores | One thread | Memory, all cores | Memory, one thread |
 |---|---|---|---|---|
-| viGeo | 10.7 s | 47.2 s | 99 MB | 19 MB |
-| GDAL 3.13.3 | 12.5 s | 46.2 s | 147 MB | 459 MB |
+| viGeo | 8.5 s | 32.5 s | 176 MB | 39 MB |
+| GDAL 3.13.3 | 15.5 s | 39.9 s | 188 MB | 519 MB |
 
 These times are not those of "Tile a chart": there the cropped chart goes into
 one PMTiles file on the Mac itself, and here the whole sheet goes into a folder
 of tiles inside GDAL's container.
 
-Each number is the fastest of five runs of 2026-12-21, on a busy Mac (load
-average 19): take them as rough. With all cores viGeo's five runs took 10.7 to
-11.7 s and GDAL's 12.5 to 15.9 s: in this run viGeo was faster by 1.8 s (fastest
-runs). With one thread the runs overlap (47.2 to 66.1 s and 46.2 to 52.8 s), so
-they do not tell which is faster. viGeo holds less memory. GDAL interpolates
-most positions, and viGeo projects every one. [docs/speed.md](docs/speed.md) has
-the whole table, the runs behind each line, and where the time goes.
+Each number is the fastest of five runs of 2026-12-22, on a Mac that other work
+kept busy (load average 4.7 at the start): take them as rough. With all cores
+viGeo's five runs took 8.5 to 12.5 s and GDAL's 15.5 to 16.7 s. With one thread
+they took 32.5 to 35.1 s and 39.9 to 42.9 s. The runs of the two do not overlap,
+so viGeo was faster in each. Both wrote the same 2,235 tiles. With one thread
+viGeo holds far less memory. With all cores the two are close, because viGeo
+holds about 21 MB for each thread. GDAL interpolates most positions, and viGeo
+projects every one. [docs/speed.md](docs/speed.md) has the whole table, the runs
+behind each line, and where the time goes.
 
 ## Platforms
 
@@ -487,7 +490,7 @@ tiles of 256 pixels. CI has not run on the present form yet.
 | macOS on Arm, a Mac | All tests. The eight comparisons with GDAL. All 56 charts of the cycle's set, tiled again | In the earlier form, the same bytes as the published files, 56 of 56. Now, the same pixels as the earlier form, 56 of 56 |
 | Linux on x86-64, GitHub's `ubuntu-latest` | All tests and the eight comparisons, on every change | They passed in the earlier form |
 | Linux on Arm, GitHub's `ubuntu-24.04-arm` | All tests, and Washington tiled and held against the snapshot, on every change. Also 56 charts tiled in a container, with musl | They passed in the earlier form. Then Washington took 12.2 s on 4 threads and held 56.9 MB. 56 of 56 the same bytes |
-| A web browser: the program built for `wasm32-wasip1`, run by a bare page | Washington in Chrome 159, Safari 27.3 and Firefox 140 on a Mac. Washington in Node 24.24.0 on GitHub | In the earlier form, the same SHA-256 as the desktop. One thread: 53.0 to 69.6 s in the browsers, 103.0 s in Node |
+| A web browser: the program built for `wasm32-wasip1`, run by a bare page | Washington in Chrome 159, Safari 27.3 and Firefox 140 on a Mac. Washington in Node 24.24.0 on GitHub | In the earlier form, the same SHA-256 as the desktop. One thread: 53.0 to 69.6 s in the browsers, 103.0 s in Node. In the present form only Bun ran it, on the Mac: the same SHA-256 as the desktop |
 | Android and iOS | The program is built and linked in CI | Nothing runs there |
 
 Not tried:

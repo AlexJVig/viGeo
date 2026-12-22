@@ -203,8 +203,86 @@ stream. It starts with "# " and has the time of the run, its memory, the
 clock time and the load.
 
 Since M15 `scripts/benchmark.sh` gives GDAL the tile size that viGeo uses, so
-both cut tiles of 512 pixels. Every run on this page was made before that,
-with tiles of 256 pixels.
+both cut tiles of 512 pixels at the same zooms. The run of 2026-12-22 is the
+first that was made so, and the README has its numbers. It is first below.
+The runs of 2026-12-21 and of 2026-12-01 follow it. They were made with tiles
+of 256 pixels, and their times are not set against the new ones: the tiles
+differ, and so did the load on the Mac.
+
+**The run of 2026-12-22, with tiles of 512 pixels.** This is the table of
+`scripts/benchmark.sh 5`, five runs for each line. It ran from 17:13 to
+17:34, US Eastern time (exit status 0), on the same Mac, with eight cores,
+four fast and four slow, and 16 GB of memory, with GDAL 3.13.3. It was made
+with the repo's own script, at commit `824ba24`. The program is that of the
+same commit.
+
+| Program | Work | Threads | Time | Memory, by the system | Memory, by viGeo's count |
+|---|---|---|---|---|---|
+| viGeo, in the container | whole sheet, one PMTiles file | 8 | 6.27 s | 169 MB | 181.0 MB |
+| viGeo, in the container | whole sheet, one PMTiles file | 1 | 32.65 s | 39 MB | 40.7 MB |
+| viGeo, in the container | whole sheet, a folder of tiles | 8 | 8.46 s | 176 MB | 185.3 MB |
+| viGeo, in the container | whole sheet, a folder of tiles | 1 | 32.46 s | 39 MB | 40.6 MB |
+| GDAL, in the container | whole sheet, a folder of tiles | 8 | 15.52 s | 188 MB |  |
+| GDAL, in the container | whole sheet, a folder of tiles | 1 | 39.87 s | 519 MB |  |
+| viGeo, in the container | cropped chart, one PMTiles file | 8 | 5.72 s | 172 MB | 185.7 MB |
+| viGeo, in the container | cropped chart, one PMTiles file | 1 | 28.80 s | 39 MB | 40.6 MB |
+| viGeo, on this machine | whole sheet, one PMTiles file | 8 | 6.1 s | | 183.9 MB |
+| viGeo, on this machine | whole sheet, one PMTiles file | 1 | 30.1 s | | 40.7 MB |
+| viGeo, on this machine | cropped chart, one PMTiles file | 8 | 5.3 s | | 180.5 MB |
+| viGeo, on this machine | cropped chart, one PMTiles file | 1 | 25.9 s | | 40.6 MB |
+
+After each line of the container, the script said what the line's last run
+wrote. For the whole sheet both programs wrote 2,235 tiles of 512 pixels, at
+zooms 5 to 11. For the cropped chart viGeo wrote 1,827.
+
+**The machine was not quiet.** Other work kept the Mac busy that day. Its
+load averages were 4.71, 7.37 and 14.37 just before the start, and 4.47, 7.16
+and 10.22 at the end. What ran during the runs was not looked at. At the end
+of each of the 20 runs on the Mac itself the load, the figure for one minute,
+was 4.47 to 16.21. In the container's virtual machine, at the end of each of
+the 40 runs there, it was 1.07 to 5.16. The container's clock is UTC, so the
+lines of its runs say 22:13 to 22:28. The runs on the Mac itself came after,
+from 17:28 to 17:34.
+
+**The five runs behind each line.** The times are in seconds, in the order
+the runs were made. The last column is the load, the figure for one minute,
+at the end of each of the five runs: the virtual machine's for the lines in
+the container, the Mac's for the others.
+
+| Program | Work | Threads | The five runs | Smallest | Largest | Load, one minute, at the ends of the five runs |
+|---|---|---|---|---|---|---|
+| viGeo, in the container | whole sheet, one PMTiles file | 8 | 6.60, 6.27, 6.27, 6.29, 6.42 | 6.27 | 6.60 | 1.43 to 3.40 |
+| viGeo, in the container | whole sheet, one PMTiles file | 1 | 32.65, 32.65, 35.07, 45.84, 38.60 | 32.65 | 45.84 | 1.15 to 2.33 |
+| viGeo, in the container | whole sheet, a folder of tiles | 8 | 9.58, 12.54, 10.93, 9.25, 8.46 | 8.46 | 12.54 | 2.27 to 5.16 |
+| viGeo, in the container | whole sheet, a folder of tiles | 1 | 35.09, 34.00, 32.50, 32.46, 34.76 | 32.46 | 35.09 | 1.26 to 3.32 |
+| GDAL, in the container | whole sheet, a folder of tiles | 8 | 15.76, 16.72, 16.69, 16.04, 15.52 | 15.52 | 16.72 | 1.75 to 2.93 |
+| GDAL, in the container | whole sheet, a folder of tiles | 1 | 42.91, 41.58, 40.48, 39.87, 40.82 | 39.87 | 42.91 | 1.07 to 2.13 |
+| viGeo, in the container | cropped chart, one PMTiles file | 8 | 5.95, 5.72, 5.89, 6.07, 6.02 | 5.72 | 6.07 | 1.70 to 4.17 |
+| viGeo, in the container | cropped chart, one PMTiles file | 1 | 30.64, 28.90, 28.80, 29.74, 30.75 | 28.80 | 30.75 | 1.26 to 2.92 |
+| viGeo, on this machine | whole sheet, one PMTiles file | 8 | 7.2, 6.9, 7.2, 6.1, 6.6 | 6.1 | 7.2 | 5.54 to 16.21 |
+| viGeo, on this machine | whole sheet, one PMTiles file | 1 | 30.5, 30.1, 31.6, 31.7, 34.3 | 30.1 | 34.3 | 6.71 to 12.29 |
+| viGeo, on this machine | cropped chart, one PMTiles file | 8 | 5.5, 5.9, 6.3, 8.0, 5.3 | 5.3 | 8.0 | 7.22 to 10.26 |
+| viGeo, on this machine | cropped chart, one PMTiles file | 1 | 26.2, 27.2, 29.7, 25.9, 25.9 | 25.9 | 29.7 | 4.47 to 7.11 |
+
+On one thread, viGeo's own count was 40.6 or 40.7 MB in every run. On eight
+threads it was 179.9 to 190.5 MB over all the lines, and the system's figure
+for viGeo in the container was 161.8 to 175.9 MB. GDAL's system figure was
+188.5 to 189.8 MB on eight threads and 516.2 to 519.7 MB on one.
+
+What they say, for the same work, the whole sheet into a folder of tiles:
+
+- **viGeo was faster in every run, with all cores and with one thread.**
+  With eight threads viGeo took 8.46 to 12.54 seconds and GDAL 15.52 to 16.72.
+  With one thread viGeo took 32.46 to 35.09 seconds and GDAL 39.87 to 42.91.
+  The runs of the two do not overlap in either case. On 2026-12-21, with
+  tiles of 256 pixels, the runs with one thread overlapped.
+- **viGeo held less memory with one thread,** 39 MB against 519 MB by the
+  system's figure. **With eight threads the two are close:** 176 MB against
+  188 MB. viGeo holds about 21 MB for each thread with tiles of 512 pixels,
+  where it held about 11 MB with tiles of 256.
+- **It does not say that M15 made viGeo faster.** The times of 2026-12-21 are
+  of other tiles and of a Mac under more load. No run of the earlier program
+  was made beside this one.
 
 **Two runs on 2026-12-21.** The benchmark was made twice that day, each time
 with `scripts/benchmark.sh 5`, after M13. The first ran from 20:50 to 21:37,
@@ -217,8 +295,9 @@ processor was 0.17 percent idle, so the run was not started. He was told
 that, and said "run it now". So the second run was made at the load there
 was. It ran from 23:04 to 23:37. Its one-minute load at the launch was
 19.41, and the first run's was 29.98. By the rule, the second run is the
-main one: it is first below, and the README has its numbers. The first run
-is kept after it.
+main one: it comes first of the two, and the README had its numbers until
+2026-12-22, when it took those of the run above. The first run is kept
+after it.
 
 **The second run.** This is the table of `scripts/benchmark.sh 5`, five runs
 for each line. It ran from 23:04 to 23:37, US Eastern time (1,938 s, exit
@@ -433,7 +512,8 @@ What they said, for the same work, the whole sheet into a folder of tiles:
 Before M9 viGeo took 90 seconds for the whole sheet, on one thread. On this
 Mac it took 11.6 seconds on eight cores and 58.2 on one at the end of M9,
 and 9.2 and 42.6 in the second run of 2026-12-21 (9.6 and 45.0 in the
-first).
+first). Those are all with tiles of 256 pixels. With tiles of 512 pixels it
+took 6.1 and 30.1 seconds in the run of 2026-12-22.
 
 ## Where the time goes now
 
