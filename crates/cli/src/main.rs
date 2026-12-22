@@ -23,6 +23,8 @@ mod tile;
 use std::path::Path;
 use std::process::ExitCode;
 
+use vigeo_tiles::TileGrid;
+
 const USAGE: &str = "\
 Usage: vigeo info <file>
        vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
@@ -54,11 +56,13 @@ Commands:
                          version and -V do the same
 
 Options for tile:
-  --tile-size <pixels>   The width and height of a tile. The default is 256
+  --tile-size <pixels>   The width and height of a tile. The default is 512
   --threads <number>     The number of threads to work with. The default is
-                         one for every core, and no more than 16. Each
-                         thread holds about 12 MB. The output is the same
-                         bytes whatever the number
+                         one for every core, and no more than 16 with tiles
+                         of 256 pixels or fewer, 8 with 512, and half as many
+                         for each doubling after that. A thread holds about
+                         11 MB with tiles of 256 pixels and about 21 MB with
+                         512. The output is the same bytes whatever the number
   --description <text>   A text about the tiles, kept in a PMTiles file's
                          metadata
   --attribution <text>   Whose work the tiles show, kept in the same
@@ -110,7 +114,7 @@ fn main() -> ExitCode {
                 tile::run(
                     &paths,
                     Path::new(output),
-                    options.tile_size.unwrap_or(256),
+                    options.tile_size.unwrap_or(TileGrid::DEFAULT_TILE_SIZE),
                     options.threads,
                     &about,
                 ),

@@ -14,7 +14,7 @@ use vigeo_tiles::{TileGrid, finest_pixel_size, full_detail_zoom};
 
 #[test]
 #[ignore = "needs the Washington chart: run scripts/fetch-sample.sh"]
-fn a_sectional_reaches_full_detail_at_zoom_12() {
+fn a_sectional_reaches_full_detail_at_zoom_11_in_the_default_tiles() {
     let chart = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../testdata/Washington/Washington SEC.tif");
     assert!(
@@ -52,9 +52,14 @@ fn a_sectional_reaches_full_detail_at_zoom_12() {
     // The chart's own pixels are 42.3 m. Web Mercator stretches them by
     // about 1.23 at the chart's south edge and 1.31 at its north edge.
     assert!((50.0..56.0).contains(&finest), "{finest}");
-    assert_eq!(full_detail_zoom(&TileGrid::default(), finest), Ok(12));
+    assert_eq!(full_detail_zoom(&TileGrid::default(), finest), Ok(11));
     assert_eq!(
         full_detail_zoom(&TileGrid::new(512).unwrap(), finest),
         Ok(11)
+    );
+    // Tiles of 256 pixels reach it one zoom later.
+    assert_eq!(
+        full_detail_zoom(&TileGrid::new(256).unwrap(), finest),
+        Ok(12)
     );
 }
