@@ -38,7 +38,7 @@ The New York sectional's body ends at two printed border lines, on 40°N and
 on 77°W. The Washington sectional has no border on its north side. It runs
 on to the edge of its sheet, which lies between 40.20°N and 40.28°N. So the
 two overlap in a strip 25 to 30 km high, from 77°W to the east edge of the
-Washington sheet. At zoom 12 they have 15.5 million pixels in common.
+Washington sheet. At full detail they have 15.5 million pixels in common.
 
 The two sheets are not the same picture there. Each is drawn by itself, and
 its names, numbers and symbols are set where they fit on that sheet. In 58
@@ -86,8 +86,11 @@ of the block at a time. A chart that does not reach a block holds nothing
 while that block is made.
 
 Without this the two sectionals held 259 MB on 16 threads, over the budget
-of 256 MB. With it they hold 204 to 217 MB, and 110 MB on 8 threads. One
-chart tiled alone comes out as before, to the byte.
+of 256 MB. With it they held 204 to 217 MB, and 110 MB on 8 threads. One
+chart tiled alone comes out as before, to the byte. Those numbers are of
+M11, with tiles of 256 pixels. With tiles of 512 pixels, which M15 made the
+default, the comparison's run of the two sectionals held 198.6 MB at most, on
+8 threads, and three other runs held 200.5 to 206.2 MB.
 
 ## Compared with GDAL
 
@@ -98,27 +101,28 @@ scripts/compare.sh washington+new-york
 
 GDAL's side is made as for one chart, chart by chart:
 [comparison.md](comparison.md) has the setup. Each chart is reprojected to
-zoom 12's pixel grid and cropped to its own boundary. `gdal raster mosaic`
-then lays the two rasters over one another on that same grid, with New York
-named last. The merged raster is 33,024 by 33,792 pixels. `gdal raster
-tile` cuts it.
+the pixel grid of the full-detail zoom, which is zoom 11 with tiles of 512
+pixels, and cropped to its own boundary. `gdal raster mosaic` then lays the
+two rasters over one another on that same grid, with New York named last.
+The merged raster is 33,280 by 33,792 pixels. `gdal raster tile` cuts it.
 
 viGeo also tiles each chart by itself in this run, for the first check
 below.
 
 | Check | Result |
 |---|---|
-| Structure | the same 14,950 tiles on both sides, over zooms 5 to 12 |
-| Pixels at full detail | 0 of 723,714,048 differ from GDAL's |
-| Pixels below full detail | 0.5 % differ, by at most 3 of 255, at zoom 6, where the threshold is 6 |
+| Structure | the same 3,907 tiles on both sides, over zooms 5 to 11 |
+| Pixels at full detail | 0 of 749,469,696 differ from GDAL's |
+| Pixels below full detail | 0.6 % differ, by at most 2 of 255, from zoom 9 down, where the thresholds are 2 to 6 |
 | Averaging | GDAL's lower zooms are viGeo's average of GDAL's zoom above, but for means ending in one half |
-| Merging | 0 of 723,714,048 pixels are anything but New York's own tile laid over Washington's own |
+| Merging | 0 of 749,469,696 pixels are anything but New York's own tile laid over Washington's own |
 | Merging, the other way | laid over the other way, 8,976,581 pixels would differ, so the order is checked too |
-| Seam tiles | 66 tiles of zoom 12 show both charts, and none differs from GDAL's |
+| Seam tiles | 34 tiles of zoom 11 show both charts, and none differs from GDAL's |
 | No gap | of 19,639,101 pixels in a box along the seam, none is empty |
 | No gap, checked | in a box beyond both charts, all 2,202,994 pixels are empty |
 | Snapshot | every tile's bytes, and the file's |
-| Memory | 208 MB on 16 threads, of a budget of 256 MB |
+| Tile sizes | each of the 3,907 tiles of 512 pixels is the four tiles of 256 pixels one zoom finer, laid two by two. The 256 set has 14,950 tiles: 14,947 of them lie in the 3,907, and the 3 at its lowest zoom lie in none and are left out |
+| Memory | 198.6 MB on 8 threads, of a budget of 256 MB |
 
 The thresholds are the ones set for one chart. The checks of a chart's
 positions and of its boundary are passed over for the merged tiles: each
@@ -131,9 +135,15 @@ Washington sheet and west of New York's border.
 
 ## Numbers
 
-The two sectionals give 14,950 tiles over zooms 5 to 12, 11,043 of them at
-zoom 12, in a file of 622 MB. Tiled alone they give 6,866 and 8,531. On a
-Mac with eight cores the merged run takes about 25 seconds.
+The two sectionals give 3,907 tiles over zooms 5 to 11, 2,859 of them at
+zoom 11, in a file of 388 MB (388,322,583 bytes). Tiled alone they give 1,827
+and 2,230. On a Mac with eight cores that other work kept busy, the merged
+run took 24.6 to 29.7 seconds in three runs, and 42.7 seconds in the
+comparison's own run.
+
+Before M15, with tiles of 256 pixels, the two gave 14,950 tiles over zooms 5
+to 12, 11,043 of them at zoom 12, in a file of 622 MB. Tiled alone they gave
+6,866 and 8,531.
 
 ## Not covered yet
 

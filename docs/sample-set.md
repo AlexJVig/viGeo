@@ -32,24 +32,33 @@ chart cropped to its body:
 
 | | Washington | Point Barrow | Hawaiian Islands | Terminal area | IFR low L-34 | New York | Western Aleutian Islands East |
 |---|---|---|---|---|---|---|---|
-| Full-detail zoom | 12 | 11 | 12 | 13 | 12 | 12 | 12 |
-| Zooms | 5 to 12 | 4 to 11 | 5 to 12 | 7 to 13 | 5 to 12 | 5 to 12 | 5 to 12 |
-| Tiles | 6,866 | 9,650 | 2,863 | 3,886 | 4,661 | 8,531 | 6,125 |
-| PMTiles file | 244 MB | 326 MB | 59 MB | 147 MB | 59 MB | 393 MB | 42 MB |
-| Farthest position from GDAL's, in chart pixels | 2.6e-10 | 1.9e-10 | 1.5e-10 | 3.1e-10 | 1.0e-10 | 2.5e-10 | 1.7e-10 |
-| Pixels at full detail | 330,235,904 | 468,647,936 | 135,921,664 | 186,384,384 | 222,560,256 | 412,942,336 | 297,140,224 |
+| Full-detail zoom | 11 | 10 | 11 | 12 | 11 | 11 | 11 |
+| Zooms | 5 to 11 | 4 to 10 | 5 to 11 | 7 to 12 | 5 to 11 | 5 to 11 | 5 to 11 |
+| Tiles | 1,827 | 2,499 | 789 | 1,042 | 1,265 | 2,230 | 1,591 |
+| PMTiles file | 149 MB | 200 MB | 35 MB | 89 MB | 37 MB | 248 MB | 27 MB |
+| Farthest position from GDAL's, in chart pixels | 2.6e-10 | 1.7e-10 | 1.5e-10 | 3.1e-10 | 1.4e-10 | 2.5e-10 | 1.7e-10 |
+| Pixels at full detail | 345,243,648 | 482,344,960 | 144,703,488 | 198,443,008 | 235,405,312 | 429,391,872 | 304,087,040 |
 | of which differ from GDAL's | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Pixels below that differ | 0.7 % | 0.8 % | 0.5 % | 1.0 % | 0.8 % | 0.7 % | 0.2 % |
+| Pixels below that differ | 0.5 % | 1.1 % | 0.5 % | 1.2 % | 0.9 % | 0.8 % | 0.2 % |
 | by at most | 2 | 3 | 2 | 2 | 2 | 2 | 2 |
 | Chart pixels outside the boundary | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Memory on 16 threads | 197 MB | 174 MB | 167 MB | 158 MB | 161 MB | 175 MB | 135 MB |
+| Memory on 8 threads | 185.5 MB | 170.5 MB | 180.3 MB | 168.9 MB | 195.4 MB | 181.3 MB | 169.2 MB |
 
-Both sides hold the same tiles for every chart. The thresholds are the ones
-set for the Washington chart, unchanged. The largest difference below full
-detail, 3 of 255, is at Point Barrow's zoom 6, five zooms below its top one,
-where the threshold is 5. The memory is from one run of each. It moves by a
-few megabytes from run to run, with the order in which the threads finish:
-the IFR chart has held between 153 and 165 MB.
+The tiles are those of M15's form: 512 pixels, and each tile the smallest PNG
+that keeps every pixel. The positions do not depend on the tile size, and the
+row of positions gives the values of M15's runs on the Mac. Both sides hold the
+same tiles for every chart. The thresholds are the ones set for the Washington
+chart, unchanged, with "the highest zoom" read as the zoom of full detail. The
+largest difference below full detail, 3 of 255, is at Point Barrow's zoom 5,
+five zooms below its top one, where the threshold is 5. The memory is from one
+run of each. It moves by about 10 MB from run to run, with the order in which
+the threads finish: the Washington sectional held 179.3 to 190.7 MB in the runs
+made while M15 was built.
+
+The pixels at full detail are counted in whole tiles, so a tile of 512
+pixels counts in full where a quarter of it is empty. That is why the counts
+are larger than before M15, when the Washington sectional had 330,235,904
+pixels at zoom 12, in tiles of 256. The chart's pixels are the same.
 
 ## The charts
 
@@ -83,8 +92,8 @@ Virginia to New England, and the file's rows run along it, to the
 north-east, about 50° off east. Its body has a black frame, with strips of
 scale bars above and below it. At the north-east end the frame steps in
 around an inset of the Boston area, which has a frame of its own and is
-left out. The chart is mostly white paper, so its tiles are small: 4,661 of
-them take as much room as the Hawaiian chart's 2,863.
+left out. The chart is mostly white paper, so its tiles are small: 1,265 of
+them take about as much room as the Hawaiian chart's 789.
 
 ![The New York sectional, cropped](sample-set/new-york.png)
 

@@ -168,6 +168,10 @@ the warper directly.
 | PMTiles file | 276 MB | 244 MB |
 | Time, one thread | 90 s | 70 s |
 
+This table is of M8, with tiles of 256 pixels. Since M15 the cropped chart has
+1,827 tiles over zooms 5 to 11, 1,317 of them at zoom 11, in a file of
+148,954,035 bytes. The whole sheet was not tiled again.
+
 ## Other charts
 
 The other six charts of the sample set have a boundary as well.
