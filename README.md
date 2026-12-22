@@ -79,8 +79,8 @@ not tried on macOS on Intel or on Windows. [Platforms](#platforms) has the rest.
 
 This fetches the FAA's own zip file of the Washington sectional, edition 99
 (kept unaltered as a release file of this repo), unpacks it and tiles it. Run it
-in a new folder. It needs `curl` and `unzip`, and about 360 MB of disk: the zip,
-the chart in it and the tile file are 58.2 MB, 60.0 MB and 243.7 MB. (`curl -fLO`
+in a new folder. It needs `curl` and `unzip`, and about 270 MB of disk: the zip,
+the chart in it and the tile file are 58.2 MB, 60.0 MB and 148.9 MB. (`curl -fLO`
 follows GitHub's redirect, fails on an HTTP error and keeps the file's name.)
 
 <!-- readme-block:tile -->
@@ -100,25 +100,26 @@ vigeo: Washington/Washington SEC.tif: the file washington.pmtiles exists: choose
 
 The program prints `cropped to the boundary of the chart Washington SEC`, a
 line with the chart file's size, a line for each zoom from the highest down, and
-last a line like this one, as GitHub's four-core Arm Linux machine printed it:
+last a line like this one, as a Mac with eight cores printed it:
 
 ```
-zooms 5 to 12, 256-pixel tiles: 6866 written, 253 empty and skipped, 243.7 MB, 12.2 s on 4 threads, 56.9 MB of memory at most
+zooms 5 to 11, 512-pixel tiles: 1827 written, 59 empty and skipped, 148.9 MB, 7.8 s on 8 threads, 190.7 MB of memory at most
 ```
 
-On your machine the zooms (5 to 12), the tile counts (6866 written, 253 empty
-and skipped) and the size (243.7 MB) are the same. The seconds, the threads and
+On your machine the zooms (5 to 11), the tile counts (1827 written, 59 empty
+and skipped) and the size (148.9 MB) are the same. The seconds, the threads and
 the memory depend on the machine. The program works on one thread for each core,
-up to 16. On a Mac with eight cores this took 7.2 seconds, and with one thread
-36.0 seconds (the smallest of three runs each, with browsers open on the Mac).
+up to 8 with tiles of 512 pixels. That line is the fastest of three runs. With
+one thread the fastest of three took 32.6 seconds and held 40.6 MB. Other work
+kept the Mac busy during all six.
 [Speed and memory](#speed-and-memory) has the memory, and times for other work.
 
-`washington.pmtiles` has 243,696,947 bytes, and this SHA-256 on every system
+`washington.pmtiles` has 148,954,035 bytes, and this SHA-256 on every system
 that was tried:
 
 <!-- readme-block:sha256 -->
 ```
-ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a  washington.pmtiles
+9bb644fe9a448f29ea00f76603fa91bc26bd4f554c64c68127ae9df03c10662a  washington.pmtiles
 ```
 <!-- /readme-block:sha256 -->
 

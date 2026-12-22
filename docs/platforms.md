@@ -462,7 +462,7 @@ Both files are made on the Mac by the normal program, with no options.
 | Chart | Bytes | SHA-256 |
 |---|---|---|
 | Baltimore-Washington terminal area chart | 146,537,309 | `0ef2a70ab960a34b4ccbf91dd3410b7f83d9e1a1e5730aade0b2126e889c9473` |
-| Washington sectional | 243,696,947 | `ff2cbfe2822bd4937c916e4fc75d08516c14281bca9a3ad2352bb6d55e142a9a` |
+| Washington sectional | 148,954,035 | `9bb644fe9a448f29ea00f76603fa91bc26bd4f554c64c68127ae9df03c10662a` |
 
 With the `--description` and `--attribution` of the published set, the
 terminal area chart in wasm gave the published file's SHA-256 as well:
