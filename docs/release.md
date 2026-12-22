@@ -7,12 +7,15 @@ the release. A step that has not happened when this is read is marked "at the
 release".
 
 Every step that leaves this machine needs the owner's go, each one apart: each
-push, turning on GitHub Pages, each run of the workflow that deploys the page,
-the publish on crates.io, the tag with its GitHub release, and the text of the
-repo's "About" box. Nothing is pushed or published before the first cycle run
-that sees edition 100 of the FAA's charts, dated 12/24/2026, has been read. A
-sheet that changed is corrected first
-([chart-cycle.md](chart-cycle.md)).
+push, the merge of the pull request, turning on GitHub Pages, each run of the
+workflow that deploys the page, the publish on crates.io, the tag with its
+GitHub release, and the text of the repo's "About" box. Nothing is merged into
+`main` or published before the first cycle run that sees edition 100 of the
+FAA's charts, dated 12/24/2026, has been read. A sheet that changed is
+corrected first ([chart-cycle.md](chart-cycle.md)). The commits of M14 are on
+GitHub since 2026-12-22, on the branch `claude/m14-release-0.1`, in a pull
+request into `main` that is not merged. The chart cycle builds viGeo from
+`main`, so it does not run this program until the merge.
 
 ## What release 0.1 holds
 
@@ -83,7 +86,8 @@ The steps are in this order. Each has its check. Rules behind the order:
 1. **Read edition 100's run.** The first cycle run that sees edition 100 is read
    to the end. Check: it passed, or the sheet that changed was corrected and the
    run passed again.
-2. **Push the commits** that make the release, with the owner's go. Check: CI
+2. **Merge the pull request** that holds the commits of the release, with the
+   owner's go. CLAUDE.md has Claude's advice on the kind of merge. Check: CI
    passes, all jobs.
 3. **Put the page on the web.** With the owner's go, set the source of GitHub
    Pages to "GitHub Actions" in the repo's settings. Then, with the owner's go,
@@ -171,7 +175,7 @@ midway here.
 | `cargo publish`: nine crates at 0.1.0 | **No.** A version can be yanked, which hides it from new projects and removes nothing. The two new names stay ours for good once the program depends on them: a crate that another crate depends on cannot be deleted. A single version cannot be deleted. The rule for that, RFC 4015, was accepted on 2026-11-30 and is not built (issue 15353 is open). |
 | The docs on docs.rs | No. docs.rs builds them from the publish by itself. |
 | The tag `v0.1.0` and its release | In practice no. Nothing on GitHub stops a delete or a move here, but git's own manual says not to move a tag that others may have. The release's text can be edited at any time. Immutable releases are off for this repo, and stay off: a deleted immutable release gives up its tag's name for good. |
-| Each push | No. The history is public, and it is not rewritten. A later commit can correct it. |
+| Each push, and the merge of the pull request | No. The merge is a push to `main` too. The history is public, and it is not rewritten. A later commit can correct it. |
 | The public page and the file on it | It can be taken down. Copies that others or search engines made stay. |
 | The repo's "About" box, the Pages setting | Yes, both. |
 

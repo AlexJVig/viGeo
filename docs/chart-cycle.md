@@ -566,8 +566,8 @@ line, get no notice. The words are in `crates/cli/src/sheet.rs`, and
 program's standard output, and `scripts/cycle-chart.sh` does not redirect
 the error stream of `scripts/compare.sh`, so by the scripts' text the notice
 would show in a run's log. That was not seen: the cycle has not run with
-this program, which is not pushed. None of the 66 chart files on the Mac gave
-the notice.
+this program, which is not on `main`. None of the 66 chart files on the Mac
+gave the notice.
 
 **It is a sign and no proof.** A sheet of the same size and in the same
 place can still have an inset in another place, or a legend that has

@@ -435,16 +435,28 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     Raspberry Pi, an older Node, built programs on the release.
   - M14 pushes nothing and publishes nothing before the first cycle run
     that sees edition 100 has been read. A changed sheet is corrected
-    first.
+    first. On 2026-12-21, just before midnight US Eastern time, the owner
+    asked for a pull request, with the app's "Create PR". That is his
+    request for this push. The commits are on GitHub since 2026-12-22, on
+    the branch `claude/m14-release-0.1`, in a pull request into `main`.
+    `main` there stays at `ba25427`, and the chart cycle builds viGeo from
+    `main`, so the wait holds as before, and what waits for the first cycle
+    run that sees edition 100 is the merge of the pull request. The merge
+    needs his go, like a push. Claude's advice, not yet his decision: merge
+    it as a merge commit, not squashed and not rebased, because the docs and
+    the changelog name the commits by their ids, and a squash or a rebase
+    would give them new ids or none.
   - The benchmark is made again on the Mac as it is, with five runs. The
     repo's "About" box gets a text at the release.
   - Each of these is asked for apart, when it comes: each push, turning
     GitHub Pages on, each run that deploys the page, the publish on
     crates.io, the tag with its GitHub release, and the "About" box.
 - M14 as built, on 2026-12-21. These are Claude's choices, and the owner has
-  not reviewed them yet. The milestone is not finished. The work is committed
-  on the Mac and nothing is pushed: 17 commits, `2a2a576` to `fa99fa0`, and
-  the commits of docs that follow them, the first of them `2a7453e`.
+  not reviewed them yet. The milestone is not finished. The work is on GitHub
+  since 2026-12-22, on the branch `claude/m14-release-0.1`, in a pull request
+  into `main` that is not merged: 17 commits, `2a2a576` to `fa99fa0`, and
+  the commits of docs that follow them, the first of them `2a7453e`. CI runs
+  on the pull request, and its result is not read yet.
   CHANGELOG.md has the entry, with what was checked and what was not.
   - The stranger's workflow (`.github/workflows/stranger.yml`) installs the
     program from the commit of the run by default, with `cargo install --git
@@ -519,14 +531,14 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     example's third line was run on the Mac, on the chart file that was
     already there. The `curl` and `unzip` lines were not run, because
     fetching the zip is a download.
-  - Still to ask for, each apart, when it comes: each push (steps 2, 4 and
-    11 of docs/release.md), turning GitHub Pages on and each run of the page's
-    workflow, `cargo publish` for the nine crates, which cannot be undone and
-    makes `vigeo-format-pmtiles` and `vigeo-faa-charts` new names on
-    crates.io, the tag `v0.1.0` with its GitHub release, the "About" box, and
-    the push of a boundary if a sheet of edition 100 changed. No download to
-    the Mac is planned, and one needs a go first. The crates.io token is
-    never Claude's to handle.
+  - Still to ask for, each apart, when it comes: the merge of the pull
+    request (step 2 of docs/release.md), each push (steps 4 and 11), turning
+    GitHub Pages on and each run of the page's workflow, `cargo publish` for
+    the nine crates, which cannot be undone and makes `vigeo-format-pmtiles`
+    and `vigeo-faa-charts` new names on crates.io, the tag `v0.1.0` with its
+    GitHub release, the "About" box, and the push of a boundary if a sheet
+    of edition 100 changed. No download to the Mac is planned, and one needs
+    a go first. The crates.io token is never Claude's to handle.
 
 ## Commands
 
