@@ -110,10 +110,143 @@ the standard output. A line for each single run is printed on the error
 stream. It starts with "# " and has the time of the run, its memory, the
 clock time and the load.
 
-**The run of 2026-12-21.** This is the table of `scripts/benchmark.sh 5`,
-five runs for each line, made after M13. It ran from 20:50 to 21:37, US
-Eastern time, on a Mac with eight cores, four fast and four slow, and 16 GB
-of memory, with GDAL 3.13.3. The program is that of commit 008170d.
+**Two runs on 2026-12-21.** The benchmark was made twice that day, each time
+with `scripts/benchmark.sh 5`, after M13. The first ran from 20:50 to 21:37,
+US Eastern time, on a Mac that other work kept busy, and its times were
+rough. A rule was set then, before any second run: repeat when all three
+load averages of the Mac are below 4, and take the run that started at the
+lower one-minute load. The Mac did not get quiet. The owner said "Yes, run
+it again". At 23:00 the load averages were 20.02, 29.63 and 37.26, and the
+processor was 0.17 percent idle, so the run was not started. He was told
+that, and said "run it now". So the second run was made at the load there
+was. It ran from 23:04 to 23:37. Its one-minute load at the launch was
+19.41, and the first run's was 29.98. By the rule, the second run is the
+main one: it is first below, and the README has its numbers. The first run
+is kept after it.
+
+**The second run.** This is the table of `scripts/benchmark.sh 5`, five runs
+for each line. It ran from 23:04 to 23:37, US Eastern time (1,938 s, exit
+status 0), on a Mac with eight cores, four fast and four slow, and 16 GB of
+memory, with GDAL 3.13.3. It was made with the repo's own script, at commit
+7b0995a. The program is that of the same commit.
+
+| Program | Work | Threads | Time | Memory, by the system | Memory, by viGeo's count |
+|---|---|---|---|---|---|
+| viGeo, in the container | whole sheet, one PMTiles file | 8 | 16.22 s | 97 MB | 104.1 MB |
+| viGeo, in the container | whole sheet, one PMTiles file | 1 | 49.88 s | 19 MB | 19.6 MB |
+| viGeo, in the container | whole sheet, a folder of tiles | 8 | 10.66 s | 99 MB | 103.7 MB |
+| viGeo, in the container | whole sheet, a folder of tiles | 1 | 47.16 s | 19 MB | 19.2 MB |
+| GDAL, in the container | whole sheet, a folder of tiles | 8 | 12.46 s | 147 MB |  |
+| GDAL, in the container | whole sheet, a folder of tiles | 1 | 46.21 s | 459 MB |  |
+| viGeo, in the container | cropped chart, one PMTiles file | 8 | 7.36 s | 94 MB | 100.2 MB |
+| viGeo, in the container | cropped chart, one PMTiles file | 1 | 39.15 s | 19 MB | 19.6 MB |
+| viGeo, on this machine | whole sheet, one PMTiles file | 8 | 9.2 s | | 105.3 MB |
+| viGeo, on this machine | whole sheet, one PMTiles file | 1 | 42.6 s | | 19.6 MB |
+| viGeo, on this machine | cropped chart, one PMTiles file | 8 | 7.0 s | | 107.0 MB |
+| viGeo, on this machine | cropped chart, one PMTiles file | 1 | 37.0 s | | 19.6 MB |
+
+**The machine was not quiet.** Before the start, the system's kernel, the
+window server, browsers, programs run by script runtimes and the virtual
+machine in which Docker runs its containers were using the processor, and
+none of that is part of this benchmark. What ran during the runs was not
+looked at, so it is not known. The Mac's load average (the figure for one
+minute, on eight cores) was 19.09 at 23:04:16 and 19.41 at the launch, and
+7.60 at the end. In five samples of the processor just before the start, the
+idle share was 0.52 to 20.4 percent. Three containers of other work were
+running before the start and one after the end. When the other two went is
+not known. At the end of each of the 20 runs on the Mac itself the load was
+6.45 to 30.18. In the container's virtual machine, at the end of each of the
+40 runs there, it was 1.05 to 9.54. The container's clock is UTC, so the
+lines of its runs say 04:05 to 04:27, which is 23:05 to 23:27 US Eastern
+time. The runs on the Mac itself came after, from 23:27 to 23:37.
+
+**The five runs behind each line.** The table has the fastest run of each
+line, and the script's lines for the single runs have all five. The times
+are in seconds, in the order the runs were made. The last column is the
+load, the figure for one minute, at the end of each of the five runs: the
+virtual machine's for the lines in the container, the Mac's for the others.
+
+| Program | Work | Threads | The five runs | Smallest | Largest | Load, one minute, at the ends of the five runs |
+|---|---|---|---|---|---|---|
+| viGeo, in the container | whole sheet, one PMTiles file | 8 | 22.26, 36.62, 16.22, 18.41, 16.74 | 16.22 | 36.62 | 5.07 to 9.54 |
+| viGeo, in the container | whole sheet, one PMTiles file | 1 | 59.38, 73.11, 74.29, 60.68, 49.88 | 49.88 | 74.29 | 1.59 to 4.24 |
+| viGeo, in the container | whole sheet, a folder of tiles | 8 | 11.61, 10.66, 11.20, 11.65, 11.49 | 10.66 | 11.65 | 2.97 to 5.91 |
+| viGeo, in the container | whole sheet, a folder of tiles | 1 | 52.48, 60.77, 65.29, 66.07, 47.16 | 47.16 | 66.07 | 1.09 to 3.42 |
+| GDAL, in the container | whole sheet, a folder of tiles | 8 | 13.69, 12.46, 13.53, 15.90, 14.36 | 12.46 | 15.90 | 2.09 to 4.23 |
+| GDAL, in the container | whole sheet, a folder of tiles | 1 | 52.84, 48.77, 48.89, 46.92, 46.21 | 46.21 | 52.84 | 1.05 to 2.39 |
+| viGeo, in the container | cropped chart, one PMTiles file | 8 | 7.92, 7.36, 7.83, 11.42, 8.10 | 7.36 | 11.42 | 1.69 to 4.41 |
+| viGeo, in the container | cropped chart, one PMTiles file | 1 | 41.47, 39.81, 39.15, 40.53, 52.03 | 39.15 | 52.03 | 1.10 to 2.61 |
+| viGeo, on this machine | whole sheet, one PMTiles file | 8 | 17.3, 9.3, 9.2, 16.9, 15.4 | 9.2 | 17.3 | 10.20 to 30.18 |
+| viGeo, on this machine | whole sheet, one PMTiles file | 1 | 43.8, 43.7, 55.0, 42.6, 43.9 | 42.6 | 55.0 | 6.45 to 16.36 |
+| viGeo, on this machine | cropped chart, one PMTiles file | 8 | 8.2, 9.2, 9.6, 7.0, 7.2 | 7.0 | 9.6 | 8.17 to 17.10 |
+| viGeo, on this machine | cropped chart, one PMTiles file | 1 | 37.0, 41.1, 65.0, 38.0, 41.1 | 37.0 | 65.0 | 7.60 to 16.48 |
+
+The memory moves less than the time. On one thread, viGeo's own count was
+the same in all five runs of every line. On eight threads it was 99.4 to
+110.7 MB over all the lines, and the system's figure for viGeo in the
+container was 92.5 to 101.7 MB. GDAL's system figure was 146.8 to 156.2 MB on
+eight threads and 452.1 to 460.5 MB on one. Each system figure of the table
+is within 4 MB of the same line on 2026-12-01, and within 5 MB of the first
+run of this day.
+
+What they say, for the same work, the whole sheet into a folder of tiles:
+
+- **With all cores viGeo was faster in this run.** viGeo took 10.66 seconds
+  and GDAL 12.46. The five runs of viGeo's line range from 10.66 to 11.65 s,
+  and GDAL's from 12.46 to 15.90. The two ranges do not overlap: viGeo's
+  slowest run was 0.81 s faster than GDAL's fastest, and the two fastest are
+  1.80 s apart, which is 14 percent of GDAL's time. The two sets of five were
+  made one after the other, not mixed: viGeo's from 23:12 to 23:13 and
+  GDAL's from 23:18 to 23:19 US Eastern time. What the Mac did between them
+  is not known. On 2026-12-01 the two took about the same time.
+- **On one thread this run does not tell which is faster.** viGeo took
+  47.16 seconds and GDAL 46.21. The five runs of viGeo's line range from
+  47.16 to 66.07 s, and GDAL's from 46.21 to 52.84, so the ranges overlap,
+  and the two fastest are 0.95 s apart. viGeo's five runs are further apart
+  (66.07 over 47.16, 1.40 times) than GDAL's (1.14 times). On 2026-12-01
+  GDAL was faster, 49.6 seconds against 67.7.
+- **viGeo holds less memory**: 99 MB against 147 MB on eight threads, and
+  19 MB against 459 MB on one.
+
+The same program moves with the machine. GDAL's program did not change
+between the three days. Its line on eight threads took 13.89 s on
+2026-12-01, 22.94 s in the first run of 2026-12-21 and 12.46 s in the second,
+and its line on one thread 49.56, 66.88 and 46.21 s. What moved it is not
+known.
+
+Against the other two tables, line by line:
+
+- **The first run of 2026-12-21.** Eleven of the twelve lines are faster in
+  the second run, by 0.40 to 20.67 s. The one that is not is viGeo's whole
+  sheet into one PMTiles file on eight threads in the container: 16.22 s
+  against 14.51, which is 1.71 s more. Its five runs, 16.22 to 36.62 s, are
+  the widest apart of this run (2.26 times), and the load in the virtual
+  machine at those five runs went up to 9.54, where at the other lines in
+  the container it went up to 5.91 at most. Why that line did not follow the
+  others is not known.
+- **2026-12-01.** Every line is faster. The least change is viGeo's whole
+  sheet into one PMTiles file on eight threads in the container: 16.35 s
+  then and 16.22 s now. The others are 1.43 to 38.20 s faster. GDAL's two
+  lines, whose program did not change, are 1.43 s and 3.35 s faster too. How
+  much of the change in viGeo's lines is M13's and how much is the machine's
+  is not known. M13's own runs, made on one day, are the measure of M13:
+  see [the part for M13](#since-m13-the-projection-math).
+
+The two do not do quite the same work. GDAL projects some positions and
+fills in the rest, within an eighth of a pixel, and viGeo projects every
+one. GDAL's tiles here are not the ones the comparison checks viGeo
+against: those are made with exact positions, in several passes, and take
+longer.
+
+**The first run of 2026-12-21.** It is kept, with its table and its five
+runs, for three reasons. The changelog and the part for M13 name its
+numbers. It was the first of the two. And with the second it shows how far
+one line moves between two runs of the same program on the same day. It ran
+from 20:50 to 21:37, US Eastern time (2,811 s), with the program of commit
+008170d, and the one-minute load at its launch was 29.98. It was made with a
+copy of the script that printed the lines of the single runs before they
+were in the repo. The copy was the same in all else but for how the lines
+are written. The second run was made with the repo's own script.
 
 | Program | Work | Threads | Time | Memory, by the system | Memory, by viGeo's count |
 |---|---|---|---|---|---|
@@ -130,22 +263,14 @@ of memory, with GDAL 3.13.3. The program is that of commit 008170d.
 | viGeo, on this machine | cropped chart, one PMTiles file | 8 | 7.5 s | | 110.9 MB |
 | viGeo, on this machine | cropped chart, one PMTiles file | 1 | 39.7 s | | 19.6 MB |
 
-**The machine was not quiet.** Before the start, browsers, programs run by
-Node and the virtual machine in which Docker runs its containers, which
-held other work as well, were using the processor, and none of that is part
-of this benchmark. What ran during the runs was not looked at, so it is not
-known. The Mac's load average (the figure for one minute, on eight cores)
-was 88.95 at 20:41, 31.16 just before the start and 12.55 at the end.
-In 19 samples of the processor between 20:42 and 20:49, the idle share was
-0.0 to 70.46 percent, and under 2 percent in 10 of them. At the end of each
-of the 20 runs on the Mac itself the load was 11.89 to 28.46. In the
-container's virtual machine, at the end of each run, it was 2.41 to 11.93.
-
-**The five runs behind each line.** The table has the fastest run of each
-line, and the script's lines for the single runs have all five. The run of
-2026-12-21 was made with a copy of the script that had those lines before
-they were in the repo, the same in all else but for how the lines are
-written. The times are in seconds, in the order the runs were made.
+The Mac was not quiet then either. The load average, the figure for one
+minute, was 88.95 at 20:41, 31.16 just before the start, 29.98 at the launch
+and 12.55 at the end. In 19 samples of the processor between 20:42 and 20:49,
+the idle share was 0.0 to 70.46 percent, and under 2 percent in 10 of them.
+At the end of each of the 20 runs on the Mac itself the load was 11.89 to
+28.46. In the container's virtual machine, at the end of each run, it was
+2.41 to 11.93. What ran during the runs was not looked at, so it is not
+known. The times are in seconds, in the order the runs were made.
 
 | Program | Work | Threads | The five runs | Smallest | Largest |
 |---|---|---|---|---|---|
@@ -162,34 +287,17 @@ written. The times are in seconds, in the order the runs were made.
 | viGeo, on this machine | cropped chart, one PMTiles file | 8 | 9.0, 8.0, 7.5, 9.2, 8.0 | 7.5 | 9.2 |
 | viGeo, on this machine | cropped chart, one PMTiles file | 1 | 41.8, 39.7, 62.0, 42.1, 52.5 | 39.7 | 62.0 |
 
-The memory moves less than the time. On one thread, viGeo's own count was
-the same in all five runs of every line. On eight threads it was 99.2 to
-110.9 MB over all the lines, and the system's figure for viGeo in the
-container was 93 to 105 MB. GDAL's system figure was 145 to 152 MB on eight
-threads and 443 to 456 MB on one. Each system figure of the table is within
-4 MB of the same line on 2026-12-01.
+The memory moved less than the time: on one thread viGeo's own count was the
+same in all five runs of every line, and on eight threads it was 99.2 to
+110.9 MB over all the lines. Each system figure of the table was within 4 MB
+of the same line on 2026-12-01.
 
-What they say, for the same work, the whole sheet into a folder of tiles:
-
-- **With all cores the two are close, and this run does not tell which is
-  faster.** viGeo took 24.1 seconds and GDAL 22.9. The five runs of viGeo's
-  line range from 24.10 to 40.02 s, and GDAL's from 22.94 to 39.24, and the
-  two sets of five were made at different times of the run. viGeo's own line
-  for one PMTiles file, which is more work than a folder, took 14.51
-  seconds, and on 2026-12-01 the folder was the faster of the two. How much
-  of that is the machine's and how much is the programs' is not known.
-- **On one thread the two took the same time**: 67.0 seconds for viGeo
-  and 66.9 for GDAL. On 2026-12-01 GDAL was faster, 49.6 seconds against
-  67.7. GDAL's program did not change between the two days, and its line is
-  17.3 seconds slower now. Why is not known.
-- **viGeo holds less memory**: 95 MB against 150 MB on eight threads, and
-  19 MB against 456 MB on one.
-
-The two do not do quite the same work. GDAL projects some positions and
-fills in the rest, within an eighth of a pixel, and viGeo projects every
-one. GDAL's tiles here are not the ones the comparison checks viGeo
-against: those are made with exact positions, in several passes, and take
-longer.
+What it said, for the whole sheet into a folder of tiles: with all cores,
+viGeo took 24.10 seconds and GDAL 22.94. The ranges of the five runs,
+24.10 to 40.02 s and 22.94 to 39.24, overlap, so that run did not tell which
+was faster. On one thread the two took 67.04 and 66.88 s, and their ranges,
+67.04 to 122.43 s and 66.88 to 116.36, overlap too. viGeo held less memory:
+95 MB against 150 on eight threads, and 19 MB against 456 on one.
 
 **The earlier run, of 2026-12-01.** It is kept here because the
 [M13 part](#since-m13-the-projection-math) holds numbers against it, and
@@ -228,7 +336,8 @@ What they said, for the same work, the whole sheet into a folder of tiles:
 
 Before M9 viGeo took 90 seconds for the whole sheet, on one thread. On this
 Mac it took 11.6 seconds on eight cores and 58.2 on one at the end of M9,
-and 9.6 and 45.0 on 2026-12-21.
+and 9.2 and 42.6 in the second run of 2026-12-21 (9.6 and 45.0 in the
+first).
 
 ## Where the time goes now
 
@@ -262,7 +371,7 @@ shares are not known for today's program.
 ## Since M13: the projection math
 
 (Added on 2026-12-18. The text above stays as it was in M9, except the part
-"Compared with GDAL", which was made again on 2026-12-21.)
+"Compared with GDAL", which was made again on 2026-12-21, in two runs.)
 
 M13 changed the first of the two kinds of work that were left. GDAL's kind
 of shortcut, which is to project some positions and fill in the rest, is
@@ -308,20 +417,23 @@ smallest of three is in bold.
   table of 2026-12-01 has for the cropped chart. On 8 threads they, 12.3 s at
   the least, are faster than its 14.0 s. The Mac was in use on both days.
 - **The table "Compared with GDAL" was made again on 2026-12-21**, after
-  M13, with `scripts/benchmark.sh 5`. The table of 2026-12-01 is kept there,
-  as the earlier run. Two of the new table's lines are the same work as the
-  table here: the cropped chart into one PMTiles file, "on this machine".
-  They are 39.7 s on one thread and 7.5 s on 8, the smallest of five runs
-  each (41.8, 39.7, 62.0, 42.1 and 52.5 s, and 9.0, 8.0, 7.5, 9.2 and
-  8.0 s). Against the smallest of three above, 36.0 s and 7.2 s, that is
-  3.7 s more on one thread and 0.3 s more on 8. Both lie inside the spread
-  of the three runs above, 36.0 to 41.4 s and 7.2 to 10.5 s. The two tables
-  differ in more than the day: the program is that of commit 008170d and not
-  that of step 1 of M13, the time there is the program's own figure and here
-  it is `/usr/bin/time`'s, and the load on the Mac there was 11.89 to 28.46
-  (here it was not noted, and browsers were open). The lines "in the
-  container" are not held against this table: they run on Linux in a virtual
-  machine, and their time is `/usr/bin/time`'s.
+  M13, with `scripts/benchmark.sh 5`, twice. The table of 2026-12-01 is kept
+  there, as the earlier run. Two of the new tables' lines are the same work
+  as the table here: the cropped chart into one PMTiles file, "on this
+  machine". In the second run, the main one, they are 37.0 s on one thread
+  and 7.0 s on 8, the smallest of five runs each (37.0, 41.1, 65.0, 38.0 and
+  41.1 s, and 8.2, 9.2, 9.6, 7.0 and 7.2 s). Against the smallest of three
+  above, 36.0 s and 7.2 s, that is 1.0 s more on one thread and 0.2 s less on
+  8. On one thread 37.0 s lies inside the spread of the three runs above,
+  36.0 to 41.4 s. On 8 threads 7.0 s lies outside it, 0.2 s under its lowest
+  run, which is 7.2 to 10.5 s. The first run of the day had 39.7 s and 7.5 s,
+  both inside. The tables differ in more than the day: the program is that of
+  commit 7b0995a (008170d in the first run) and not that of step 1 of M13, the
+  time there is the program's own figure and here it is `/usr/bin/time`'s,
+  and the load on the Mac at the end of the runs there was 6.45 to 30.18 (11.89
+  to 28.46 in the first run), where here it was not noted, and browsers were
+  open. The lines "in the container" are not held against this table: they
+  run on Linux in a virtual machine, and their time is `/usr/bin/time`'s.
 - **Not timed on Linux, before and after.** The row-wise change was timed on
   the Mac only. The numbers from GitHub below are of the program after the
   change, and there is no run from before it on Linux to hold them against.

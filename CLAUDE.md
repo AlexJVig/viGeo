@@ -496,13 +496,24 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     program for the browser as built on 2026-12-18. The build of 2026-12-21
     has the same C-level names and the same crate names, and its list was not
     made again. A program built for another system is not covered.
-  - The benchmark of 2026-12-21 ran on a Mac that other work kept busy, with
-    a load average of 89 before the start. Its times are rough, and the
-    README says that they do not tell which program is faster in time. The
-    memory figures are steady. Claude's rule for a repeat, set before any
-    second run: run again when all three load averages are below 4, and take
-    the run that started at the lower load. No sample came near it, so no
-    repeat was made. A repeat on a quiet Mac is for the owner to ask for.
+  - The benchmark of 2026-12-21 was made twice, and the second run is the
+    owner's decision. The first ran on a Mac that other work kept busy, with
+    a load average of 89 before the start and 29.98 at the launch. Its times
+    were rough. Claude's rule for a repeat, set before any second run: run
+    again when all three load averages are below 4, and take the run that
+    started at the lower one-minute load. The Mac did not get quiet. The
+    owner said "Yes, run it again". At 23:00 the load averages were 20.02,
+    29.63 and 37.26, so Claude did not start, and told him. He said "run it
+    now" (2026-12-21, about 23:00 US Eastern time). So the second run was
+    made at the load there was, with the repo's own script at commit
+    `7b0995a`, from 23:04 to 23:37, at 19.41 at the launch. By the rule the
+    README takes the second run. In it, with all cores, viGeo took 10.7 s
+    and GDAL 12.5 s for the whole sheet into a folder, and the five runs of
+    each do not overlap. With one thread they overlap, and the run does not
+    tell which is faster. The README says so. The memory figures are steady.
+    `docs/speed.md` keeps both runs and the run of 2026-12-01. No benchmark
+    has been made on a quiet Mac. A repeat on one is for the owner to ask
+    for.
   - The README is 501 lines. A reader who had only the README listed 29
     doubts, and the README answers them. It gives one way to install. Its
     example's third line was run on the Mac, on the chart file that was
