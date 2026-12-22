@@ -12,11 +12,17 @@
 //!
 //! One chart lies across the 180 degree meridian, with the projection of the
 //! Western Aleutian Islands' east sheet.
+//!
+//! One test tiles a chart at both tile sizes the program makes, and holds
+//! the set of 256 pixels against the default one with the check that
+//! `against_gdal.rs` makes on the real charts.
 
+#[path = "common/regroup.rs"]
+mod regrouping;
 #[path = "../../format-geotiff/tests/common/mod.rs"]
 mod tiff;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -607,6 +613,87 @@ fn tiles_in(folder: &Path) -> Vec<(u8, u32, u32)> {
             (zoom, column, row)
         })
         .collect()
+}
+
+#[test]
+fn the_tiles_of_256_pixels_are_the_default_tiles_regrouped() {
+    let folder = folder("regrouped");
+    let chart = chart(&folder, "little.tif", 1150, 380);
+    let (large, small) = (folder.join("large"), folder.join("small"));
+    let summary = tile(&chart, &large, &["--threads", "2"]);
+    assert!(summary.contains(", 512-pixel tiles:"), "{summary}");
+    let summary = tile(&chart, &small, &["--tile-size", "256", "--threads", "2"]);
+    assert!(summary.contains(", 256-pixel tiles:"), "{summary}");
+
+    let addresses =
+        |folder: &Path| -> BTreeSet<(u8, u32, u32)> { tiles_in(folder).into_iter().collect() };
+    let (large_tiles, small_tiles) = (addresses(&large), addresses(&small));
+    let (large_files, small_files) = (files_in(&large), files_in(&small));
+    let pixels_of = |files: &BTreeMap<PathBuf, Vec<u8>>, (z, x, y): (u8, u32, u32), size: usize| {
+        let pixels = decode(&files[&PathBuf::from(format!("{z}/{x}/{y}.png"))]);
+        assert_eq!(pixels.len(), size * size * 4, "{z}/{x}/{y}");
+        pixels
+    };
+    let held = |large_tiles: &BTreeSet<(u8, u32, u32)>,
+                small_tiles: &BTreeSet<(u8, u32, u32)>,
+                east: u32,
+                changed: Option<(u8, u32, u32)>| {
+        regrouping::regroup(
+            large_tiles,
+            small_tiles,
+            512,
+            east,
+            |tile| pixels_of(&large_files, tile, 512),
+            |tile| {
+                let mut pixels = pixels_of(&small_files, tile, 256);
+                if Some(tile) == changed {
+                    pixels[0] = pixels[0].wrapping_add(1);
+                }
+                pixels
+            },
+        )
+    };
+
+    // The smaller set has one zoom more, at its fine end. Its lowest zoom is
+    // the one that has no larger tile, and is left out.
+    let zooms = |tiles: &BTreeSet<(u8, u32, u32)>| {
+        let zoom = |pick: fn(u8, u8) -> u8| tiles.iter().map(|tile| tile.0).reduce(pick).unwrap();
+        (zoom(u8::min), zoom(u8::max))
+    };
+    let (lowest, highest) = zooms(&large_tiles);
+    assert_eq!(zooms(&small_tiles), (lowest, highest + 1));
+
+    let found = held(&large_tiles, &small_tiles, 0, None);
+    assert!(found.holds(), "{found:?}");
+    assert_eq!(found.tiles, large_tiles.len());
+    let at_lowest = small_tiles.iter().filter(|tile| tile.0 == lowest).count();
+    assert!(at_lowest > 0);
+    assert_eq!(found.left_out.len(), at_lowest);
+    assert_eq!(found.small_tiles, small_tiles.len() - at_lowest);
+    // Some tile at the edge of the chart has a tile of its four missing, so
+    // that a tile that is not there was counted as empty.
+    assert!(found.partly_empty > 0, "{found:?}");
+
+    // The check can fail. The smaller tiles held one tile too far east, a
+    // pixel changed in one of them, a smaller tile gone and a larger tile
+    // gone are each noticed.
+    let east = held(&large_tiles, &small_tiles, 1, None);
+    assert!(!east.holds() && east.different > 0, "{east:?}");
+    let top = *small_tiles
+        .iter()
+        .find(|tile| tile.0 == highest + 1)
+        .unwrap();
+    let changed = held(&large_tiles, &small_tiles, 0, Some(top));
+    assert_eq!(changed.different, 1, "{changed:?}");
+    assert_eq!(changed.tiles_that_differ.len(), 1);
+    let mut fewer = small_tiles.clone();
+    fewer.remove(&top);
+    let gone = held(&large_tiles, &fewer, 0, None);
+    assert!(!gone.holds() && gone.different > 0, "{gone:?}");
+    let mut fewer = large_tiles.clone();
+    fewer.remove(&(highest, top.1 / 2, top.2 / 2));
+    let gone = held(&fewer, &small_tiles, 0, None);
+    assert!(!gone.holds() && gone.different > 0, "{gone:?}");
 }
 
 #[test]
