@@ -130,6 +130,13 @@ if [[ -z "${zooms}" ]]; then
   echo "error: vigeo did not say which zooms it chose" >&2
   exit 1
 fi
+# The same line names the tile size, which GDAL is given as well: a zoom
+# means something only together with a tile size.
+tile_size="$(printf '%s\n' "${summary}" | sed -n 's/^zooms [0-9]* to [0-9]*, \([0-9]*\)-pixel tiles:.*/\1/p')"
+if [[ -z "${tile_size}" ]]; then
+  echo "error: vigeo did not say which tile size it chose" >&2
+  exit 1
+fi
 
 # Merged charts are also tiled each by itself: the merged tiles must be
 # those tiles laid over one another.
@@ -159,7 +166,7 @@ for index in "${!charts[@]}"; do
   fi
   given+=("${boundary[@]}")
 done
-scripts/gdal-tiles.sh "${charts[0]}" "${zooms% *}" "${zooms#* }" "${out}/gdal" "${given[@]}"
+scripts/gdal-tiles.sh "${charts[0]}" "${zooms% *}" "${zooms#* }" "${tile_size}" "${out}/gdal" "${given[@]}"
 
 # Another edition has no saved reference positions, so GDAL makes them now.
 if [[ -n "${edition}" ]]; then
