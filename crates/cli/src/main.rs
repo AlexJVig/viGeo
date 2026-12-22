@@ -15,6 +15,7 @@ mod info;
 mod memory;
 mod ordered;
 mod pyramid;
+mod sheet;
 mod spool;
 mod tile;
 
