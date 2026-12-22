@@ -10,17 +10,18 @@ been released yet.
 The milestone is built on the Mac and is not finished. Its "done when" is not
 met. What is built is committed and not pushed: 17 commits, `2a2a576` to
 `fa99fa0`, all made on 2026-12-21 on top of `ba25427`, which is `origin/main`
-on the Mac. The commit of docs that holds this entry follows them. The entry
-stands here before the milestone is finished, so that what is built, and what
-was checked and what was not, is on record. The brief's "done when" is that a
-stranger can install viGeo and tile a chart from the README alone. That needs
-the push, a run of the stranger's workflow on the pushed commit, the public
-page, the publish on crates.io, a second run of the same workflow with the
-README's own install line, and the tag. Nothing is pushed before the first
-run of the chart cycle that sees edition 100, dated 12/24/2026, has been
-read. Each of these steps waits for the owner's go, one at a time.
-[docs/release.md](docs/release.md) has the order and says which steps cannot
-be undone. Nothing in this entry has run on GitHub or on crates.io.
+on the Mac. Commits of docs follow them, the first of them `2a7453e`, which
+wrote this entry. The entry stands here before the milestone is finished, so
+that what is built, and what was checked and what was not, is on record. The
+brief's "done when" is that a stranger can install viGeo and tile a chart from
+the README alone. That needs the push, a run of the stranger's workflow on
+the pushed commit, the public page, the publish on crates.io, a second run of
+the same workflow with the README's own install line, and the tag. Nothing is
+pushed before the first run of the chart cycle that sees edition 100, dated
+12/24/2026, has been read. Each of these steps waits for the owner's go, one
+at a time. [docs/release.md](docs/release.md) has the order and says which
+steps cannot be undone. Nothing in this entry has run on GitHub or on
+crates.io.
 
 The owner accepted the plan on 2026-12-21 ("Alright, I approve"). The plan put
 seventeen decisions to him, each with a recommendation. He gave no answer by
@@ -153,8 +154,8 @@ Accepted, by the owner on 2026-12-21
   for apart, when each comes.
 
 Verified, on the Mac, on 2026-12-21. The steps of the plan ran on the working
-tree before each commit. The comparison of the two wasm files, below, was made
-afterward, on the committed tree.
+tree before each commit. The comparison of the two wasm files and the run of
+the tiling page, below, were made afterward, on the committed tree.
 
 - The new tests of the latitude of origin, of `--version`, of the help text
   and of the notice were put into a copy of the old code. Four failed there:
@@ -207,9 +208,9 @@ afterward, on the committed tree.
   committed trees: at `008170d`, and at `fa99fa0`, the last commit that
   changes a crate (what was not yet committed then was CHANGELOG.md,
   CLAUDE.md and three docs, and no package holds them). Both ended with exit
-  0, packed and built nine crates and uploaded nothing. The largest package is the
-  program's, 1.1 MiB compressed and 2.7 MiB unpacked, and each is below the
-  limit of 10 MB that the notes of that step name. Each package holds
+  0, packed and built nine crates and uploaded nothing. The largest package
+  is the program's, 1.1 MiB compressed and 2.7 MiB unpacked, and each is
+  below the limit of 10 MB that the notes of that step name. Each package holds
   `LICENSE` and `README.md`, and the six crates that have ported code also
   hold `THIRD-PARTY-NOTICES.md`. A package's `LICENSE` and
   `THIRD-PARTY-NOTICES.md` equal the root files, and its `README.md` equals
@@ -230,6 +231,29 @@ afterward, on the committed tree.
   app's browser pane both maps drew, a `jumpTo` on one map moved the other to
   the same center and zoom, and at 375 by 812 pixels the maps stack. The
   workflow's text parses as YAML.
+- The tiling page, in the site that `scripts/page.sh` made again after commit
+  `2a7453e`, with a kept copy of the comparison's output and `--wasm
+  browser/vigeo.wasm`: 6,877 files and 464 MB, the tile file with the SHA-256
+  above, and `out/page/browser/vigeo.wasm` equal (`cmp`) to
+  `browser/vigeo.wasm`, 953,471 bytes, the program of 0.1.0. Ruby's web server
+  served the repo's root on localhost, and the Claude app's browser pane
+  opened `out/page/browser/index.html`. The page said that the browser offers
+  it about 2,631 MB of storage. The pane takes no upload of that size, so a
+  script gave the Baltimore-Washington terminal area chart (33,445,102 bytes)
+  to the page's file input, as in M13. The page ended with "Done.": 146,537,309
+  bytes, SHA-256
+  `0ef2a70ab960a34b4ccbf91dd3410b7f83d9e1a1e5730aade0b2126e889c9473`, which is
+  the desktop's, 56.0 s on one thread, and "The program's memory grew to 18.7
+  MB." The program's last line said "zooms 7 to 13, 256-pixel tiles: 3886
+  written, 36 empty and skipped, 146.5 MB, 56.0 s on 1 thread, 16.9 MB of
+  memory at most". A SHA-256 computed in the page from the stored file equals
+  the one the page shows. The save link names the file "Baltimore-Washington
+  TAC.pmtiles". The button "Remove the file from this browser" left the page's
+  storage empty. The link `../notices/` and the two files there, `LICENSE.txt`
+  and `THIRD-PARTY-NOTICES.txt`, answered 200 from the site's folder, and the
+  site's `THIRD-PARTY-NOTICES.txt` equals the repo's `THIRD-PARTY-NOTICES.md`
+  (`cmp`). The save link was not clicked, and the page was not opened in
+  Safari, Firefox or Chrome itself, nor from GitHub Pages.
 - The benchmark. `scripts/benchmark.sh 5` ran for 2,811 s, from 20:50 to
   21:37 US Eastern time. The fastest of five, for the whole sheet into a
   folder of tiles with all cores: viGeo 24.1 s and 95 MB, GDAL 22.9 s and
@@ -319,8 +343,9 @@ Not checked
 - The public page on the web: whether a file of 244 MB in a site of 0.47 GB
   deploys to GitHub Pages within 10 minutes; byte ranges from Pages in Safari
   and in Firefox; a drag, a wheel zoom, the + and − buttons and a touch screen
-  (the pane was hidden, and animations do not run in it); the tiling page from
-  the new site's folder with a real chart. Two links of the page were written
+  (the pane was hidden, and animations do not run in it); the tiling page of
+  the site in Safari, Firefox or Chrome itself and from GitHub Pages, and its
+  save link, which was not clicked. Two links of the page were written
   from memory and not opened: pmtiles.js's license file, and the FAA's page of
   the VFR charts (a plain request to the FAA's page gave 200 later, in the
   README's check). The page's two libraries, MapLibre GL JS and pmtiles.js,

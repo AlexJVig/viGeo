@@ -444,8 +444,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
 - M14 as built, on 2026-12-21. These are Claude's choices, and the owner has
   not reviewed them yet. The milestone is not finished. The work is committed
   on the Mac and nothing is pushed: 17 commits, `2a2a576` to `fa99fa0`, and
-  the docs commit that follows them. CHANGELOG.md has the entry, with what
-  was checked and what was not.
+  the commits of docs that follow them, the first of them `2a7453e`.
+  CHANGELOG.md has the entry, with what was checked and what was not.
   - The stranger's workflow (`.github/workflows/stranger.yml`) installs the
     program from the commit of the run by default, with `cargo install --git
     <repo> --rev <commit> --locked vigeo`, and from crates.io when its input
