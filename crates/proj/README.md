@@ -12,12 +12,21 @@ functions are the crate's own code, copied from the `libm` crate (0.2.16), so
 the results are the same bits on every platform that was tried: macOS, Linux
 on x86-64 and on Arm, and wasm.
 
+## How it fits
+
+Both projections implement the `Projection` interface of `vigeo-core`.
+`projection_for` builds the one that a `Crs` of `vigeo-core` describes, such
+as the one `vigeo-format-geotiff` reads from a chart. `vigeo-warp` uses the
+projections to reproject rasters.
+
 ## Status
 
-Early work. This is version 0.0.x, and the interfaces will change.
+The interfaces may change before version 1.0.
 
 ## License
 
-MIT. See `LICENSE`. Some files are ported from other projects and start with
-the original copyright notice. `THIRD-PARTY-NOTICES.md` lists those projects
-with their license texts.
+MIT. See [`LICENSE`](https://github.com/AlexJVig/viGeo/blob/main/LICENSE).
+Some files are ported from other projects and start with the original
+copyright notice.
+[`THIRD-PARTY-NOTICES.md`](https://github.com/AlexJVig/viGeo/blob/main/THIRD-PARTY-NOTICES.md)
+lists those projects with their license texts.

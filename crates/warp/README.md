@@ -36,18 +36,21 @@ Raster reprojection and resampling in pure Rust. Part of [viGeo](https://github.
   window go to the source as before, so holding never changes a pixel.
 
 The warp works on any raster source and any pair of projections, through
-the interfaces in `vigeo-core`. The two projections are taken to be on the
-same datum. The sampling rules are ported from GDAL 3.13.3's warp kernel,
-and the averaging rules from its overview code.
+the interfaces in `vigeo-core`. In viGeo they are `vigeo-format-geotiff` and
+`vigeo-proj`. The two projections are taken to be on the same datum. The
+sampling rules are ported from GDAL 3.13.3's warp kernel, and the averaging
+rules from its overview code.
 
 No dependency besides `vigeo-core`.
 
 ## Status
 
-Early work. This is version 0.0.x, and the interfaces will change.
+The interfaces may change before version 1.0.
 
 ## License
 
-MIT. See `LICENSE`. Some files are ported from other projects and start with
-the original copyright notice. `THIRD-PARTY-NOTICES.md` lists those projects
-with their license texts.
+MIT. See [`LICENSE`](https://github.com/AlexJVig/viGeo/blob/main/LICENSE).
+Some files are ported from other projects and start with the original
+copyright notice.
+[`THIRD-PARTY-NOTICES.md`](https://github.com/AlexJVig/viGeo/blob/main/THIRD-PARTY-NOTICES.md)
+lists those projects with their license texts.
