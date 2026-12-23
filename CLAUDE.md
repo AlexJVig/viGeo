@@ -1134,9 +1134,10 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     on the tiles above the holes. That goes to him with the chart's page.
   - The test of the terminal area charts holds a list of corner counts for
     each chart's cut-outs, where it held one number.
-  - Still open in M16: his review of the five groups, on the pages. The
-    changelog's entry, the version, each push, a real run of the lookup,
-    and the cycle's workflow with 89 charts.
+  - CHANGELOG.md has the entry for M16, with what was checked and what
+    was not. Still open in M16: his review of the five groups, on the
+    pages, the version, each push, a real run of the lookup, and the
+    cycle's workflow with 89 charts.
 
 ## Commands
 

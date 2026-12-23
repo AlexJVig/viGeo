@@ -5,6 +5,105 @@ been released yet.
 
 ## Unreleased
 
+### M16 Terminal area charts
+
+The milestone is built on the Mac and is not finished. Its "done when" has
+two parts. Every terminal area chart passes the comparison with GDAL: that
+is met on the Mac, from the files of edition 7, for the 33 new charts, and
+the Baltimore-Washington chart passes as a chart of the sample set. A run of
+the cycle on the schedule publishes a set that holds them all: that needs
+the owner's review of the five groups, a push, and a run of the cycle, and
+each waits for his go. What is built is committed and not pushed: 19
+commits, `019e0ca` to `36decd0`, made on 2026-12-22 on the branch
+`claude/m16-terminal-area-charts`, on top of `f1f768b`, which is `main` on
+the Mac. The commit that wrote this entry follows them. Nothing in this
+entry has run on GitHub.
+
+What was built:
+
+- **The chart list has 89 charts, where it had 56.** The 33 new ones are
+  every terminal area chart of the FAA's 30 terminal area zip files but the
+  Baltimore-Washington chart, which was in the list. Four zip files hold two
+  charts each. Each chart has a `served` line, a `sheet` line, a `body`
+  polygon and places that must be gone or must be there. Two have cut-outs:
+  Miami, for its Florida Keys inset, and Puerto Rico-VI, for its Isla Mona
+  inset and its three route diagrams with their text panels.
+- **A body is the chart's black frame**, cut down the middle of the line.
+  [docs/cropping.md](docs/cropping.md) has how a frame is measured, under
+  "The terminal area charts", and a part for each group.
+- **The lookup builds an address that the FAA's service does not give**
+  (`ec4b5e8`). The service gave none for ten of the thirty zip files on
+  2026-12-23 UTC. `scripts/cycle-look-test.sh` holds the lookup against
+  saved answers, and CI runs it.
+
+| Group | Charts | Commit |
+|---|---|---|
+| 1 | Boston, New York, Philadelphia, Pittsburgh, Charlotte, Atlanta | `caeca6f` |
+| 2 | Cleveland, Detroit, Cincinnati, Chicago, St Louis, Kansas City, Minneapolis-St Paul, Memphis, New Orleans | `399aaa5` |
+| 3, and two of 5 | Dallas-Ft Worth, Houston, Tampa, Orlando, Miami, Anchorage, Fairbanks | `0190386` |
+| 4 | Denver, Colorado Springs, Salt Lake City, Las Vegas, Phoenix, Los Angeles, San Diego, San Francisco, Seattle, Portland | `db3b3e0` |
+| 5, its third chart | Puerto Rico-VI | `d701b75` |
+
+What the owner decided on the way, on 2026-12-22: the white boxes with the
+key of ground tints are kept ("Keep the boxes"), and each route diagram of
+Puerto Rico-VI is cut out with its text panel as one piece ("Way C1").
+
+What the sheets showed, which the owner has not reviewed yet.
+[docs/cropping.md](docs/cropping.md) has each with its numbers:
+
+- The south side of Seattle's frame is a curve, along the parallel of
+  46°45'N. The body follows it, in 12 straight pieces. That is new in how a
+  sheet is measured.
+- The east and west sides of Colorado Springs's frame run along meridians
+  and slant by 85 pixels in the file. Cincinnati's and Anchorage's frames
+  are not rectangles in the file either.
+- A frame's line is not everywhere as straight as the line fitted to it. On
+  fourteen stretches it lies 0.61 to 1.00 of a pixel off, and the body
+  stays the fitted straight line. That is Claude's choice.
+- On 17 of the 136 sides a row of pixels at one edge of the line is dark at
+  one reading and not at the other, which moves the line's middle by half a
+  pixel. The body uses the reading that the accepted Baltimore-Washington
+  boundary was held against.
+- Print of the chart lies over a frame's line in places, and some reaches
+  into the margin. The cut runs straight through.
+- Charlotte's box of ground tints has a thin black line on three sides.
+  The owner said "Keep the boxes" on Claude's words that no box has one,
+  and it is kept.
+- Miami's inset was measured twice: a check of every pixel of the first
+  cut-out's sides found it a pixel off on two sides.
+- On Puerto Rico-VI the cut runs six pixels outside the white of a text
+  panel, which has no black line. The six is Claude's choice. The names of
+  the three diagrams are printed outside the cut-outs, and stay.
+
+What was checked, on the Mac:
+
+- For each of the 33 charts, `VIGEO_EDITION=tac-edition-7
+  scripts/compare.sh <chart>`: every check passed, and no pixel differs
+  from GDAL's at full detail, which is zoom 12 for 31 charts and zoom 11
+  for Anchorage and Fairbanks. No pixel is a tie. A helper made each run,
+  and Claude made each again.
+- The format check, the lints and all tests on each commit of charts. On
+  the last one 311 tests passed and 31 were ignored.
+- `scripts/compare.sh baltimore-washington-tac` after each group: the
+  sample chart's snapshot did not change.
+- Each frame, with programs that share no code with the measuring: every
+  column and row of every side, the body's corners turned into longitudes
+  and latitudes again, and the body as the program applies it.
+- The 33 tile files are 1,487,330,871 bytes together. The most memory of a
+  run was 193.7 MB, of the budget of 256.
+
+What was not checked:
+
+- Any of it on GitHub's machines. CI has not run on the branch.
+- `scripts/cycle-chart.sh` for a new chart, a real run of the lookup with
+  89 charts, and the cycle's workflow with 89 charts.
+- Any edition but the seventh, which takes effect on 12/24/2026.
+- The review pages are in `.scratch/`, out of the repo, and the owner has
+  not read them yet.
+
+Still to come in M16, each with the owner's go: the push of each group,
+which puts its charts into the cycle, and a version on crates.io.
+
 ### M15 Tile size and tile format
 
 The milestone is built on the Mac and is not finished. Its "done when" has
