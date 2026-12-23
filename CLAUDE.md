@@ -997,6 +997,31 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     six pixels outside it. Where it is the edge of a panel's white, how
     far outside the cut runs is Claude's choice, and goes to him with
     the chart's page.
+  - The second group is in the chart list too, on the branch, in commit
+    `399aaa5`: Cleveland, Detroit, Cincinnati, Chicago, St Louis, Kansas
+    City, Minneapolis-St Paul, Memphis and New Orleans. The list has 71
+    charts. Each of the nine was tiled from its file of edition 7 and
+    compared with GDAL on the Mac, by a helper and again by Claude: every
+    check passed, with no pixel that differs at zoom 12, and the sample
+    chart's snapshot did not change. `docs/cropping.md` has the group, under
+    "The second group". The same is not checked as for the first group.
+    Nothing is pushed.
+  - What the second group's sheets showed, which the owner has not seen
+    yet. Cincinnati's frame is not a rectangle in the file: its north side
+    slants by 31.21 pixels and its south side by 3.03 the other way, and
+    each side is a straight line. Print of the chart lies over the frame's
+    line in places, and some of it reaches past the line into the margin:
+    a symbol on Detroit's south side and one on Memphis's west side. The
+    cut runs straight through, and the part outside is left out, as with a
+    label that hangs over a sectional's border line. That is Claude's
+    reading of the plan's rule.
+  - A fault in what Claude wrote for the first group, corrected with the
+    second: `docs/cropping.md` said that the lines of two sides meet at a
+    corner and stop there. On Baltimore-Washington, Boston, Detroit,
+    Cincinnati and Kansas City the west line goes on below the south-west
+    corner, as the west edge of the first box of the scale bars. A picture
+    of each of the five corners shows the chart ending at the measured
+    south side. No boundary changed.
   - Still to ask for, each apart, when it comes: the push of each group,
     which waits for his review of it and for the first cycle run that sees
     edition 100, any run of the cycle by hand, any other download,
