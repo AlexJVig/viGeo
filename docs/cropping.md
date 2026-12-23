@@ -1641,10 +1641,13 @@ other, or the share within three quarters of a pixel falls by 0.05 or
 more: 17 of the 136 sides. The row is at the outer edge on ten of them. It
 is at the inner edge on seven: Detroit's north side, Kansas City's east
 side, the north and west sides of Dallas-Ft Worth, Houston's north side,
-Orlando's west side and Las Vegas's west side. On six sides the share
-falls below 0.83 at 90. On the other eleven it is 0.925 or more: half a
-pixel is within three quarters. The quarter and the 0.05 are Claude's
-choice.
+Orlando's west side and Las Vegas's west side. Four of the ten have such
+pixels at the inner edge as well, at a part of their places: Detroit's
+south side at 3,709 of 7,152, San Francisco's west side at 1,547 of 6,076,
+its north side at 1,334 of 7,195, and Memphis's south side at 904 of 7,229.
+On six sides the share falls below 0.83 at 90. On the other eleven it is
+0.925 or more: half a pixel is within three quarters. The quarter and the
+0.05 are Claude's choice.
 
 | Side | Columns or rows | The median moves by | Within three quarters, at 110 | At 90 |
 |---|---|---|---|---|
