@@ -854,6 +854,46 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - Not in the milestone: the flyway charts, helicopter charts, the Grand
     Canyon chart, the Caribbean charts, the IFR charts, a file for a
     region, and a host for the tiles.
+- M16's survey, made on 2026-12-22, after the download. These are Claude's
+  findings and choices, and the owner has not reviewed them yet. Nothing is
+  measured, tiled or compared. `.scratch/m16/NOTES.md` has the survey, with
+  a table that has a row for each chart.
+  - The 30 zip files came whole, 851.4 MB, each with the size the server's
+    headers gave. They hold 34 terminal area charts, not 33: four zip files
+    hold two each. Anchorage-Fairbanks holds Anchorage and Fairbanks,
+    Denver holds Denver and Colorado Springs, Seattle holds Seattle and
+    Portland, and Tampa-Orlando holds Tampa and Orlando. So 33 charts are
+    new, and the cycle would have 89. They also hold 21 flyway charts, and
+    two pictures with no position, which are not charts to tile.
+  - All 34 are of the kind the reader takes: 8-bit with a palette, Lambert
+    Conformal Conic, about 21.17 m a pixel.
+  - Every body has a black frame on all four sides. That is from a count of
+    dark pixels along rows and columns, and from pictures where the count
+    did not make out a side. 33 frames are rectangles on the sheet. A side
+    may slant in the file, by up to about 30 pixels along its length. The
+    frame of Colorado Springs runs along meridians and parallels at whole
+    minutes: 105°31'W, 103°29'W, 39°16'N and 37°48'N.
+  - Maps inside the body: the Florida Keys inset on Miami, with a stepped
+    outline, and on Puerto Rico-VI the Isla Mona inset, three route diagrams
+    with text panels beside them and a box of ground tints. Small boxes
+    were seen on Tampa, Orlando, Phoenix and Los Angeles, and are still to
+    look at.
+  - By arithmetic, and not by a run: full detail is zoom 11 for Anchorage
+    and Fairbanks, and zoom 12 for the other 32.
+  - The groups, which are Claude's choice: 1, Boston, New York,
+    Philadelphia, Pittsburgh, Charlotte and Atlanta. 2, Cleveland, Detroit,
+    Cincinnati, Chicago, St Louis, Kansas City, Minneapolis-St Paul, Memphis
+    and New Orleans. 3, Dallas-Ft Worth, Houston, Tampa, Orlando and Miami.
+    4, Denver, Colorado Springs, Salt Lake City, Las Vegas, Phoenix, Los
+    Angeles, San Diego, San Francisco, Seattle and Portland. 5, Anchorage,
+    Fairbanks and Puerto Rico-VI.
+  - Claude's choice for Colorado Springs: four limits at those whole
+    minutes, as a sectional's border lines have, in place of a `body`
+    polygon, checked against the lines. It goes to the owner with group 4.
+  - Puerto Rico-VI goes to the owner with pictures before it is measured:
+    the text panels beside its route diagrams have no black line of their
+    own that Claude could see, so the plan's rule does not say where to cut
+    them.
 
 ## Commands
 
