@@ -216,16 +216,18 @@ M16 Terminal area charts
   Done when: every terminal area chart passes the comparison with GDAL. A
   run of the cycle on the schedule publishes a set that holds them all.
 
-M17 The set on a host, and a first region
-  Build: the chart cycle's publishing job uploads each set to a storage
-  bucket that a web page can read, beside the GitHub release: a folder for
-  each set, and the newest set's manifest at one fixed address. Each
-  chart's entry in the manifest gives the chart's kind and the day it
-  expires. Then the sectionals of the lower 48 states as one tile file in
-  the set, merged in an order that is written in the chart list.
-  Done when: after a run of the cycle the set is in the bucket. A request
-  from another origin for a part of a tile file is answered with that part
-  and with the headers a web page needs. The manifest at the fixed address
-  names the new set, and no field that the manifest had before is renamed
-  or removed. The set holds one tile file for the lower 48 states, which
-  passed its checks within the memory budget, and the manifest names it.
+M17 The lower 48 states as one map, in parts
+  Build: each chart's entry in the manifest gives the chart's kind, and
+  the days on which its edition takes effect and expires. Then the
+  sectionals of the lower 48 states as one map in parts: an overview file
+  in the set, with the charts merged at the zooms up to 7, and the charts'
+  own tile files for the zooms above it, laid over one another in an order
+  that is written in the chart list and in the manifest. A set is the
+  GitHub release, as before: viGeo uploads to no host.
+  Done when: no field that the manifest had before is renamed or removed.
+  The set holds the overview file, which passed its checks within the
+  memory budget, and the manifest names it and the charts' order. At full
+  detail the charts' own files, laid over one another in that order, are
+  the merged map pixel for pixel. At the zooms between, no pixel at a seam
+  is more than 5 % see-through. The owner has moved over the lower 48 on a
+  map page that reads the parts.

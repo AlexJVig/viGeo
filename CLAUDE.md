@@ -1213,9 +1213,14 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   37 sectionals on the Mac. No chart file was downloaded for it. It put ten
   decisions to him, each with a recommendation. Claude asked: "Do you
   accept the plan with the recommended option for each of the ten
-  decisions?" He answered: "As recommended". The plan is
-  `.scratch/m17/PLAN.md`, and the helpers' results are beside it.
-  - The brief has an entry for M17, with the plan's text.
+  decisions?" He answered: "As recommended". That plan is
+  `.scratch/m17/PLAN-first.md`, and the helpers' results are beside it.
+  (He changed it the same day: see the next bullet. The lines below are
+  the first plan as he accepted it. Of them, the upload, the folder for a
+  set and the fixed address, the two sets that are kept, the three steps
+  of turning the upload on and the one file for the region are gone.)
+  - The brief has an entry for M17, with the plan's text. (Since the
+    second plan it has that plan's text.)
   - It goes in two blocks: first the set on the host, then the sectionals of
     the lower 48 states as one tile file. He reviews block 1 before block 2
     starts.
@@ -1279,6 +1284,87 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - This record and the brief's entry are one commit on the branch
     `claude/m16-terminal-area-charts`, where the work tree stood. It
     changes no code. Where M17 is built is settled when he says to start.
+- M17 changed: no upload, and the lower 48 in parts. All of it on
+  2026-12-23, after the owner had accepted the first plan. Claude had
+  restated block 1 and named "an S3 tool" for the upload. He said: "What
+  do you mean by S3 tool? And why do you need access from viGeo to the
+  bucket? It's not up to you to serve it. viGeo is just a public tool that
+  is used by other sessions." Claude told him that it takes those words as
+  his decision: the upload is out of viGeo. Claude also told him that a
+  GitHub release file may be at most 2 GiB, so that viGeo has no place to
+  publish one file of 6.45 GB. He asked: "Is the merged map really
+  essential, to us?" Claude answered that it is not. He said: "What a
+  dilemma... I guess for maximum utility, a user WOULD want to zoom out
+  seamlessly and then zoom in again in another end of the country. But
+  then, even if we keep the merged continental map, having the user
+  download 6 gigs each time... maybe the right approach would be to serve
+  the user on a zoomed out view with a less detailed map?" Claude proposed
+  a small overview file for the zoomed-out view, and the charts' own files
+  for the detail. He said: "In that case, I'm tilting towards saving it in
+  parts. And just plan it so that transitions between parts are seamless."
+  The plan was written again that day, with a measurement of the seams of
+  all 37 sectionals. It put four decisions to him, each with a
+  recommendation. Claude asked: "Do you accept the plan with the
+  recommended option for each of the four decisions?" He answered: "As
+  recommended". The plan is `.scratch/m17/PLAN.md`.
+  - The brief's entry for M17 has the second plan's text, under the name
+    "The lower 48 states as one map, in parts".
+  - Gone from M17: the upload to a bucket, the folder for each set and the
+    fixed address, the removal of old sets, and the three steps of turning
+    the upload on. A set is the GitHub release, as before. Claude's
+    reading, which is not his words: viGeo holds no key and names no
+    bucket and no host, and putting a set on a host is for a session of
+    the project that serves the tiles. Do not plan access to a host into
+    viGeo again.
+  - The parts (decision 1): an overview file,
+    `lower-48-overview.pmtiles`, which holds the 37 sectionals merged, at
+    the zooms up to the overview's top zoom, and the charts' own tile
+    files, unchanged, for the zooms above it. There is no merged file
+    with every zoom. The way he did not take: the merged map cut into
+    files by area, each with every zoom.
+  - The overview's top zoom is 7 (decision 2). Measured from edition 99:
+    zooms 2 to 7 are 118 MB. With zoom 8 it would be 418 MB.
+  - What a set is held to, in each run that publishes (decision 3). The
+    overview must be the charts' own tile files, laid over one another in
+    the order at full detail and averaged down by the test's own code,
+    pixel for pixel. At zooms 8 to 10, where the merged map is opaque, no
+    pixel of the charts' own files laid over one another may be more than
+    5 % see-through. The one line of pixels along a seam, which has
+    another color mix than a merged map at those zooms, is accepted. The
+    5 % is Claude's choice.
+  - `vigeo tile` gets the option `--max-zoom` (decision 4): the zooms
+    above it are made as before, for the averaging, and are not written.
+    That changes M7's line that there is no option for the zoom range.
+  - Carried over from the first plan, as he accepted it: two blocks, and
+    his review of block 1 before block 2 starts. `kind`, `effectiveDate`
+    and `expiryDate` for each chart, with no field renamed or removed, and
+    a run that fails when the FAA gives no date of the next edition. The
+    lower 48 first. One order for the charts, in the chart list, held by a
+    test. The memory budget of 256 MB, and what does not fit comes back to
+    him. What is new for these: the order goes into the manifest too, in
+    `regions[]`, with the overview's entry. And his review of the seams,
+    before the region is published, is on a map page on the Mac that reads
+    the parts as a reader would, and on pictures.
+  - Measured for the second plan on the Mac, from the files of edition 99,
+    with a scratch program that lays tiles over one another as a map
+    library does (`.scratch/m17/seam/`): the 37 charts' own tiles, in the
+    best order that was found, against the 37 merged in that order. At
+    zoom 11 all 12,143,721,735 pixels are the same. At zooms 5 to 10,
+    16,309 to 221,732 pixels a zoom differ, along the seams, by up to 102
+    of 255 in a color. Four pixels in all are see-through where the merged
+    map is not, by 1.6 % at most. That merge held 339.5 MB, which is over
+    the budget.
+  - Each of these is asked for apart, when it comes: the start of the
+    building, each push, any run of the cycle by hand, any download, and
+    the version. Nothing of M17 is pushed before M16 is on `main` and a
+    set of 89 charts has been published as a release. No key, no bucket
+    and no host setting is needed from him.
+  - Not known when he accepted: what the FAA answers for the next edition
+    on the day an edition changes, how long the region's job takes on a
+    runner, what grows in memory with the number of charts, and how a map
+    library shows the parts.
+  - Not in the milestone: any host, the app, a merged file with every
+    zoom, a region for Alaska, and a region of terminal area charts.
 
 ## Commands
 
