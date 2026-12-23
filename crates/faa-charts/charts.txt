@@ -2484,9 +2484,11 @@ body -81.18213 26.76143, -81.07871 26.76245, -80.97529 26.76336, -80.87187 26.76
 cutout -79.98948 25.47919, -79.89721 25.47899, -79.80493 25.47871, -79.71266 25.47834, -79.62039 25.47789, -79.52812 25.47735, -79.43585 25.47673, -79.34358 25.47602, -79.34440 25.38855, -79.34522 25.30110, -79.34603 25.21368, -79.34685 25.12629, -79.43938 25.12699, -79.53191 25.12760, -79.62444 25.12812, -79.71698 25.12856, -79.80951 25.12892, -79.90204 25.12919, -79.99458 25.12937, -80.08712 25.12947, -80.17965 25.12948, -80.17972 25.22190, -80.17979 25.31436, -80.17986 25.40684, -80.08473 25.40686, -79.98959 25.40678
 
 # The fifth group of terminal area charts, measured on edition 7, dated
-# 12/24/2026, in the same way as the first: Anchorage and Fairbanks. Its third
-# chart, Puerto Rico-VI, comes later, and the fourth group follows below. The
-# name of each zip file is written as the FAA's lookup service gives it.
+# 12/24/2026, in the same way as the first: Anchorage, Fairbanks and Puerto
+# Rico-VI. Puerto Rico-VI has an inset and three route diagrams besides, which
+# are cut out, and its zip file's name is the one that the FAA's chart server
+# answered to. The fourth group follows below. The name of each other zip file
+# is written as the FAA's lookup service gives it.
 
 chart Anchorage TAC
 served vfr/tac/chart?geoname=Anchorage-Fairbanks ANCHORAGE-FAIRBANKS_TAC anchorage-tac
@@ -2547,6 +2549,96 @@ sheet 11259 6092, -150.772915 65.237997, -145.671860 65.259017, -145.752361 64.1
 # These are its north-west, north-east, south-east and south-west corners, as
 # measured on edition 7, with each side in pieces of 500 pixels at most.
 body -149.36847 65.25065, -149.15330 65.25298, -148.93809 65.25500, -148.72286 65.25672, -148.50760 65.25813, -148.29231 65.25924, -148.07702 65.26003, -147.86171 65.26053, -147.64640 65.26071, -147.43108 65.26059, -147.21577 65.26016, -147.00047 65.25943, -146.78519 65.25838, -146.56992 65.25704, -146.35468 65.25538, -146.13947 65.25342, -145.92429 65.25115, -145.70915 65.24858, -145.71562 65.15832, -145.72205 65.06805, -145.72844 64.97778, -145.73478 64.88750, -145.74108 64.79723, -145.74734 64.70695, -145.75356 64.61668, -145.75974 64.52640, -145.76587 64.43612, -145.77197 64.34584, -145.77802 64.25556, -145.78404 64.16528, -145.99077 64.16772, -146.19753 64.16987, -146.40432 64.17172, -146.61113 64.17327, -146.81797 64.17453, -147.02483 64.17550, -147.23169 64.17617, -147.43857 64.17655, -147.64545 64.17663, -147.85232 64.17642, -148.05919 64.17591, -148.26606 64.17511, -148.47290 64.17401, -148.67973 64.17262, -148.88654 64.17094, -149.09332 64.16896, -149.30006 64.16669, -149.30556 64.25702, -149.31109 64.34736, -149.31666 64.43769, -149.32226 64.52802, -149.32790 64.61836, -149.33358 64.70869, -149.33930 64.79902, -149.34506 64.88935, -149.35085 64.97968, -149.35668 65.07000, -149.36256 65.16032
+
+chart Puerto Rico-VI TAC
+served vfr/tac/chart?geoname=Puerto_Rico-VI Puerto_Rico-VI_TAC
+# The file of edition 7, dated 12/24/2026.
+# The FAA's lookup service gave no address for this chart on 2026-12-23 UTC,
+# and the zip file's name is the one that the FAA's chart server answered to.
+sheet 17871 6195, -67.814673 18.797234, -64.218282 18.796765, -64.227559 17.608420, -67.805736 17.608887
+# The body has a black frame on all four sides. Each side is a straight line
+# on the sheet, and none follows a line of longitude or latitude. The frame's
+# line is two pixels wide in most places, at 0.944 to 0.997 of the places
+# along a side, and wider in some, and the body runs down its middle.
+# Each side was measured at a station every 25 pixels along it: 648 stations
+# on the north side, 235 on the east side, 648 on the south side and 235 on
+# the west side. A straight line was fitted to each side's stations that show
+# one clear run of black, leaving out those more than a pixel from the line.
+# These lines were fitted to 646, 231, 616 and 220 stations, in the same
+# order. No station lies more than 0.500 of a pixel from its line.
+# No side slants in the file by as much as a pixel from end to end. The most
+# is 0.01 of a pixel.
+# A second check looked at every column and row of each side, but for 40
+# pixels at each corner. Of the 16,203 columns along the north side, 16,174
+# have the line's middle within three quarters of a pixel of the fitted line,
+# and so do 5,877 of the 5,897 rows along the east side, 16,096 of the 16,202
+# columns along the south side and 5,729 of the 5,898 rows along the west
+# side.
+# These are its north-west, north-east, south-east and south-west corners, as
+# measured on edition 7, with each side in pieces of 500 pixels at most.
+# A white box with the key of ground tints is printed inside the frame. It is
+# kept, as on the Baltimore-Washington chart. This one has no black line round
+# it, and stands free in the chart.
+body -67.51515 18.78647, -67.41586 18.78701, -67.31657 18.78752, -67.21728 18.78799, -67.11799 18.78842, -67.01870 18.78882, -66.91940 18.78917, -66.82011 18.78949, -66.72082 18.78977, -66.62152 18.79001, -66.52223 18.79021, -66.42294 18.79037, -66.32364 18.79049, -66.22435 18.79058, -66.12506 18.79063, -66.02576 18.79064, -65.92647 18.79061, -65.82717 18.79054, -65.72788 18.79044, -65.62859 18.79029, -65.52929 18.79011, -65.43000 18.78989, -65.33070 18.78963, -65.23141 18.78934, -65.13212 18.78900, -65.03283 18.78863, -64.93353 18.78822, -64.83424 18.78777, -64.73495 18.78728, -64.63566 18.78675, -64.53637 18.78619, -64.43708 18.78558, -64.33779 18.78494, -64.23850 18.78426, -64.23924 18.68878, -64.23998 18.59329, -64.24072 18.49778, -64.24146 18.40225, -64.24220 18.30671, -64.24294 18.21116, -64.24368 18.11559, -64.24442 18.02001, -64.24515 17.92442, -64.24589 17.82881, -64.24662 17.73319, -64.24736 17.63755, -64.34616 17.63823, -64.44497 17.63887, -64.54377 17.63947, -64.64258 17.64004, -64.74138 17.64056, -64.84019 17.64105, -64.93899 17.64150, -65.03780 17.64191, -65.13661 17.64228, -65.23542 17.64261, -65.33422 17.64291, -65.43303 17.64317, -65.53184 17.64339, -65.63065 17.64357, -65.72946 17.64371, -65.82826 17.64382, -65.92707 17.64388, -66.02588 17.64391, -66.12469 17.64390, -66.22350 17.64385, -66.32231 17.64377, -66.42112 17.64364, -66.51992 17.64348, -66.61873 17.64328, -66.71754 17.64304, -66.81635 17.64276, -66.91516 17.64245, -67.01396 17.64209, -67.11277 17.64170, -67.21158 17.64127, -67.31038 17.64080, -67.40919 17.64030, -67.50799 17.63975, -67.50859 17.73539, -67.50918 17.83101, -67.50978 17.92662, -67.51037 18.02221, -67.51097 18.11779, -67.51156 18.21336, -67.51216 18.30892, -67.51276 18.40446, -67.51336 18.49998, -67.51396 18.59549, -67.51455 18.69099
+# Four parts inside the body are cut out: the Isla Mona inset and three route
+# diagrams, each with its text panel. Each has a cutout line below, in the
+# order of this comment. The corners given here are in sheet pixels, counted
+# from the outer corner of the file's first pixel, to one decimal. Each side
+# of a cutout line is in equal pieces of 500 pixels at most.
+# The Isla Mona inset is a map of the island with a black line round it. It is
+# in the west part of the frame, south of its middle. The sheet prints no
+# heading for it. The cut-out runs six pixels outside the line. The outer edge
+# of the line has its corners at column 1583.0 and row 3182.0, column 2504.0
+# and row 3182.0, column 2504.1 and row 4131.0, and column 1582.9 and row
+# 4131.0, in the order from the north-west corner clockwise. The cut-out has
+# its corners at column 1577.0 and row 3176.0, column 2510.0 and row 3176.0,
+# column 2510.1 and row 4137.0, and column 1576.9 and row 4137.0.
+# Three route diagrams are in the north-east part of the frame, near its north
+# side. Each has a white text panel, below it or beside it. The panel has no
+# black line round it. Each diagram is cut out with its text panel as one
+# piece. The strip of chart between the two goes with it. Along a diagram's
+# black line the cut runs six pixels outside the line. Along the edge of a
+# panel's white it runs six pixels outside the white. The cut-out of a piece
+# is two parts joined. One part is the diagram with the strip, whose side
+# lines run on straight to the edge of the panel's white. The other part is
+# the panel. Where the panel's cut reaches out past the diagram's cut, the
+# step is at the panel's cut, six pixels before the white. Where it lies
+# inside the diagram's cut, the step is at the edge of the white. The boxed
+# notes that are printed on the chart's own ground are kept as chart.
+# The sheet prints a name above each diagram: LOW OFFSHORE ROUTES, KEMMO ROUTE
+# and SUNNY & ECCHO ROUTES, from west to east. ECCHO has two Cs on the sheet.
+# Each name lies outside its cut-out and stays in the chart.
+# LOW OFFSHORE ROUTES has its text panel below the diagram. The cut-out has
+# its corners at column 10373.0 and row 167.2, column 12259.4 and row 169.2,
+# column 12256.8 and row 1233.0, column 12257.0 and row 1233.0, column 12257.0
+# and row 1543.9, column 10376.0 and row 1543.8, column 10376.0 and row
+# 1239.0, and column 10370.7 and row 1239.0, in the order from the north-west
+# corner of the diagram clockwise. At the east end the panel's cut reaches out
+# past the diagram's cut, and the step is at the panel's cut, at row 1233.0.
+# The two corners there are 0.2 of a pixel apart. At the west end the panel's
+# cut lies inside, and the step is at the edge of the white, at row 1239.0.
+# KEMMO ROUTE has its text panel below the diagram. The cut-out has its
+# corners at column 12433.7 and row 157.3, column 14106.5 and row 153.2,
+# column 14110.7 and row 1123.0, column 14115.0 and row 1123.0, column 14115.0
+# and row 1341.0, column 12436.0 and row 1341.0, column 12436.0 and row
+# 1123.0, and column 12437.6 and row 1123.0, in the order from the north-west
+# corner of the diagram clockwise. At both ends the panel's cut reaches out
+# past the diagram's cut, and the step is at the panel's cut, at row 1123.0.
+# SUNNY & ECCHO ROUTES has its text panel east of the diagram. The diagram's
+# black line has six corners, since its south-west part is less tall than the
+# rest. The cut-out has its corners at column 14168.6 and row 352.3, column
+# 15904.8 and row 351.8, column 15905.8 and row 112.9, column 17640.4 and row
+# 120.5, column 17634.9 and row 1360.3, column 15906.4 and row 1361.3, column
+# 15906.4 and row 1365.0, column 14894.6 and row 1365.0, column 14897.3 and
+# row 1104.6, and column 14170.2 and row 1109.8, in the order from the
+# north-west corner of the diagram clockwise. At the north end the panel's cut
+# reaches out past the diagram's cut, and the step is at the panel's west cut
+# line, at column 15904.8. At the south end the panel's cut lies inside, and
+# the step is at the west edge of the white, at column 15906.4.
+cutout -67.49356 18.19025, -67.39992 18.19076, -67.30629 18.19124, -67.30579 18.09906, -67.30529 18.00686, -67.39886 18.00639, -67.49243 18.00588, -67.49299 18.09807
+cutout -65.72723 18.77104, -65.63234 18.77081, -65.53745 18.77054, -65.44255 18.77024, -65.34766 18.76990, -65.34804 18.70194, -65.34841 18.63397, -65.34878 18.56599, -65.34875 18.56599, -65.34893 18.50638, -65.44345 18.50662, -65.53796 18.50683, -65.63248 18.50700, -65.72699 18.50714, -65.72691 18.56559, -65.72797 18.56559, -65.72772 18.63408, -65.72748 18.70256
+cutout -65.31258 18.77209, -65.22843 18.77203, -65.14428 18.77194, -65.06012 18.77182, -64.97597 18.77168, -64.97598 18.67874, -64.97598 18.58579, -64.97512 18.58578, -64.97532 18.54399, -65.05969 18.54433, -65.14407 18.54464, -65.22845 18.54492, -65.31283 18.54518, -65.31270 18.58697, -65.31239 18.58697, -65.31248 18.67954
+cutout -64.96366 18.73347, -64.87634 18.73311, -64.78902 18.73272, -64.70169 18.73230, -64.61437 18.73185, -64.61389 18.77764, -64.52663 18.77677, -64.43938 18.77588, -64.35212 18.77495, -64.26487 18.77399, -64.26584 18.69479, -64.26682 18.61558, -64.26779 18.53636, -64.35465 18.53690, -64.44151 18.53741, -64.52837 18.53789, -64.61523 18.53834, -64.61524 18.53763, -64.68303 18.53800, -64.75082 18.53835, -64.81862 18.53868, -64.81783 18.58860, -64.89092 18.58844, -64.96401 18.58826, -64.96383 18.66087
 
 # The fourth group of terminal area charts, measured on edition 7, dated
 # 12/24/2026, in the same way as the first: Denver, Colorado Springs, Salt

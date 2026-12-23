@@ -1926,6 +1926,141 @@ kept -147.53874 65.26002 the chart inside the frame's north side
 kept -147.54201 64.17729 the chart inside the frame's south side
 kept -147.54041 64.71868 the middle of the body
 
+chart Puerto Rico-VI TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -65.87682 18.79125 the margin north of the frame
+gone -64.24224 18.21115 the margin east of the frame
+gone -65.87767 17.64318 the margin south of the frame
+gone -67.51227 18.21336 the margin west of the frame
+gone -67.66091 18.21247 the blank paper between the legend and the title west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -67.51086 18.21337 the chart inside the frame's west side
+kept -64.24364 18.21116 the chart inside the frame's east side
+kept -65.87682 18.78991 the chart inside the frame's north side
+kept -65.87767 17.64453 the chart inside the frame's south side
+kept -65.87725 18.21747 the middle of the body
+kept -67.48127 18.72523 the key of ground tints
+# The places of the Isla Mona inset and of the three route pieces. The cut-out
+# of an inset or a diagram runs six chart pixels outside its black line, and
+# that of a text panel runs six outside its white. The points that must be
+# gone are the middle of each inset, diagram and text panel, a point on the
+# strip between a diagram and its panel, points on the outermost pixel of each
+# black line (the middle of each side and the corners), and points three and a
+# half chart pixels outside each line and each edge of the white, which lie
+# inside the cut-out. The points that must be there lie thirteen and a half
+# chart pixels outside the line or the white, which is seven and a half beyond
+# the cut-out, at the middle of each side and on each side of the strip.
+# The Isla Mona inset.
+gone -67.39939 18.09858 the middle of the Isla Mona inset
+gone -67.39992 18.18952 the north side of the Isla Mona inset's frame
+gone -67.30710 18.09905 the east side of the Isla Mona inset's frame
+gone -67.39887 18.00763 the south side of the Isla Mona inset's frame
+gone -67.49168 18.09808 the west side of the Isla Mona inset's frame
+gone -67.49244 18.18901 the north-west corner of the Isla Mona inset's frame
+gone -67.30739 18.18999 the north-east corner of the Isla Mona inset's frame
+gone -67.30641 18.00810 the south-east corner of the Isla Mona inset's frame
+gone -67.49132 18.00713 the south-west corner of the Isla Mona inset's frame
+gone -67.39992 18.19028 the chart just outside the north side of the Isla Mona inset's frame
+gone -67.30630 18.09905 the chart just outside the east side of the Isla Mona inset's frame
+gone -67.39886 18.00687 the chart just outside the south side of the Isla Mona inset's frame
+gone -67.49249 18.09807 the chart just outside the west side of the Isla Mona inset's frame
+kept -67.39993 18.19220 the chart north of the Isla Mona inset
+kept -67.30429 18.09906 the chart east of the Isla Mona inset
+kept -67.39885 18.00495 the chart south of the Isla Mona inset
+kept -67.49449 18.09806 the chart west of the Isla Mona inset
+# The LOW OFFSHORE ROUTES piece.
+gone -65.53801 18.66928 the middle of the Low Offshore Routes diagram
+gone -65.53738 18.76933 the north side of the Low Offshore Routes diagram's frame
+gone -65.34955 18.66865 the east side of the Low Offshore Routes diagram's frame
+gone -65.53843 18.56941 the south side of the Low Offshore Routes diagram's frame
+gone -65.72626 18.66978 the west side of the Low Offshore Routes diagram's frame
+gone -65.72613 18.76983 the north-west corner of the Low Offshore Routes diagram's frame
+gone -65.34885 18.76870 the north-east corner of the Low Offshore Routes diagram's frame
+gone -65.35005 18.56858 the south-east corner of the Low Offshore Routes diagram's frame
+gone -65.72680 18.56971 the south-west corner of the Low Offshore Routes diagram's frame
+gone -65.53738 18.77010 the chart just outside the north side of the Low Offshore Routes diagram's frame
+gone -65.34875 18.66673 the chart just outside the east side of the Low Offshore Routes diagram's frame
+gone -65.72707 18.66767 the chart just outside the west side of the Low Offshore Routes diagram's frame
+gone -65.53709 18.53739 the Low Offshore Routes text panel
+gone -65.53843 18.56711 the strip between the Low Offshore Routes diagram and its panel
+gone -65.34934 18.53617 the chart just outside the east edge of the Low Offshore Routes text panel
+gone -65.53796 18.50728 the chart just outside the south edge of the Low Offshore Routes text panel
+gone -65.72645 18.53693 the chart just outside the west edge of the Low Offshore Routes text panel
+kept -65.53738 18.77202 the chart north of the Low Offshore Routes diagram
+kept -65.34674 18.66672 the chart east of the Low Offshore Routes diagram
+kept -65.72908 18.66768 the chart west of the Low Offshore Routes diagram
+kept -65.34733 18.53617 the chart east of the Low Offshore Routes text panel
+kept -65.53796 18.50537 the chart south of the Low Offshore Routes text panel
+kept -65.72846 18.53693 the chart west of the Low Offshore Routes text panel
+kept -65.34724 18.56665 the chart east of the strip between the Low Offshore Routes diagram and its panel
+kept -65.72942 18.56741 the chart west of the strip between the Low Offshore Routes diagram and its panel
+# The KEMMO ROUTE piece.
+gone -65.14415 18.67989 the middle of the Kemmo Route diagram
+gone -65.14420 18.77074 the north side of the Kemmo Route diagram's frame
+gone -64.97721 18.67963 the east side of the Kemmo Route diagram's frame
+gone -65.14410 18.58902 the south side of the Kemmo Route diagram's frame
+gone -65.31110 18.68004 the west side of the Kemmo Route diagram's frame
+gone -65.31141 18.77089 the north-west corner of the Kemmo Route diagram's frame
+gone -64.97719 18.77048 the north-east corner of the Kemmo Route diagram's frame
+gone -64.97722 18.58876 the south-east corner of the Kemmo Route diagram's frame
+gone -65.31118 18.58898 the south-west corner of the Kemmo Route diagram's frame
+gone -65.14420 18.77151 the chart just outside the north side of the Kemmo Route diagram's frame
+gone -64.97641 18.67752 the chart just outside the east side of the Kemmo Route diagram's frame
+gone -65.31191 18.67832 the chart just outside the west side of the Kemmo Route diagram's frame
+gone -65.14399 18.56544 the Kemmo Route text panel
+gone -65.14411 18.58691 the strip between the Kemmo Route diagram and its panel
+gone -64.97572 18.56479 the chart just outside the east edge of the Kemmo Route text panel
+gone -65.14407 18.54512 the chart just outside the south edge of the Kemmo Route text panel
+gone -65.31226 18.56598 the chart just outside the west edge of the Kemmo Route text panel
+kept -65.14419 18.77343 the chart north of the Kemmo Route diagram
+kept -64.97440 18.67751 the chart east of the Kemmo Route diagram
+kept -65.31392 18.67832 the chart west of the Kemmo Route diagram
+kept -64.97371 18.56478 the chart east of the Kemmo Route text panel
+kept -65.14408 18.54320 the chart south of the Kemmo Route text panel
+kept -65.31427 18.56599 the chart west of the Kemmo Route text panel
+kept -64.97442 18.58626 the chart east of the strip between the Kemmo Route diagram and its panel
+kept -65.31380 18.58746 the chart west of the strip between the Kemmo Route diagram and its panel
+# The SUNNY & ECCHO ROUTES piece.
+gone -64.78229 18.64462 the middle of the Sunny & Eccho Routes diagram
+gone -64.79389 18.73151 the north side of the Sunny & Eccho Routes diagram's frame
+gone -64.62588 18.63479 the east side of the Sunny & Eccho Routes diagram's frame
+gone -64.72175 18.53945 the south side of the right part of the Sunny & Eccho Routes diagram's frame
+gone -64.81690 18.56485 the step of the Sunny & Eccho Routes diagram's frame
+gone -64.88975 18.58973 the south side of the left part of the Sunny & Eccho Routes diagram's frame
+gone -64.96261 18.66078 the west side of the Sunny & Eccho Routes diagram's frame
+gone -64.96248 18.73228 the north-west corner of the Sunny & Eccho Routes diagram's frame
+gone -64.62530 18.73082 the north-east corner of the Sunny & Eccho Routes diagram's frame
+gone -64.62627 18.53894 the south-east corner of the Sunny & Eccho Routes diagram's frame
+gone -64.81743 18.53992 the south-east corner of the step of the Sunny & Eccho Routes diagram's frame
+gone -64.81657 18.58977 the north-west corner of the step of the Sunny & Eccho Routes diagram's frame
+gone -64.96274 18.58947 the south-west corner of the Sunny & Eccho Routes diagram's frame
+gone -64.78845 18.73225 the chart just outside the north side of the Sunny & Eccho Routes diagram's frame
+gone -64.71633 18.53865 the chart just outside the south side of the right part of the Sunny & Eccho Routes diagram's frame
+gone -64.81770 18.56485 the chart just outside the step of the Sunny & Eccho Routes diagram's frame
+gone -64.88976 18.58896 the chart just outside the south side of the left part of the Sunny & Eccho Routes diagram's frame
+gone -64.96342 18.66079 the chart just outside the west side of the Sunny & Eccho Routes diagram's frame
+gone -64.44092 18.65670 the Sunny & Eccho Routes text panel
+gone -64.61985 18.63476 the strip between the Sunny & Eccho Routes diagram and its panel
+gone -64.43930 18.77534 the chart just outside the north edge of the Sunny & Eccho Routes text panel
+gone -64.26676 18.65517 the chart just outside the east edge of the Sunny & Eccho Routes text panel
+gone -64.44214 18.53785 the chart just outside the south edge of the Sunny & Eccho Routes text panel
+gone -64.61369 18.75414 the chart just outside the west edge of the Sunny & Eccho Routes text panel
+kept -64.78844 18.73417 the chart north of the Sunny & Eccho Routes diagram
+kept -64.71634 18.53673 the chart south of the right part of the Sunny & Eccho Routes diagram
+kept -64.81971 18.56486 the chart west of the step of the Sunny & Eccho Routes diagram
+kept -64.88977 18.58704 the chart south of the left part of the Sunny & Eccho Routes diagram
+kept -64.96543 18.66080 the chart west of the Sunny & Eccho Routes diagram
+kept -64.43928 18.77726 the chart north of the Sunny & Eccho Routes text panel
+kept -64.26475 18.65516 the chart east of the Sunny & Eccho Routes text panel
+kept -64.44215 18.53593 the chart south of the Sunny & Eccho Routes text panel
+kept -64.61570 18.75415 the chart west of the Sunny & Eccho Routes text panel
+kept -64.61925 18.73328 the chart north of the strip between the Sunny & Eccho Routes diagram and its panel
+kept -64.62046 18.53622 the chart south of the strip between the Sunny & Eccho Routes diagram and its panel
+
 chart Denver TAC
 # Measured on edition 7. The margin points are three and a half chart pixels
 # outside the middle of the frame's line, at the middle of each side. The last

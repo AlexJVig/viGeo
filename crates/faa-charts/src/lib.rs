@@ -480,7 +480,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 88);
+        assert_eq!(charts().len(), 89);
     }
 
     #[test]
@@ -647,111 +647,103 @@ mod tests {
         // The terminal area charts beyond the sample chart. Each has a body of
         // its own, which is its black frame, and nothing else, as the
         // Baltimore-Washington chart has, but for the Florida Keys inset on
-        // Miami, which is cut out. The numbers are those of the entries in
-        // charts.txt, which were measured on edition 7 of each chart: the
-        // body's corners, the corners of its cut-out if it has one, the
-        // sheet's size in pixels, and the name of the FAA's zip file, written
-        // as the FAA's lookup service gives it.
-        for (name, corners, cutout, size, zip) in [
-            ("Boston TAC", 70, None, (12478, 8969), "Boston_TAC"),
-            ("New York TAC", 58, None, (12027, 6222), "New_York_TAC"),
+        // Miami, which is cut out, and the inset and three route diagrams on
+        // Puerto Rico-VI, which are cut out too. The numbers are those of the
+        // entries in charts.txt, which were measured on edition 7 of each
+        // chart: the body's corners, the corners of each cut-out it has, in
+        // the order of the entry, the sheet's size in pixels, and the name of
+        // the FAA's zip file, written as the FAA's lookup service gives it.
+        type Row = (
+            &'static str,
+            usize,
+            &'static [usize],
+            (u32, u32),
+            &'static str,
+        );
+        let table: &[Row] = &[
+            ("Boston TAC", 70, &[], (12478, 8969), "Boston_TAC"),
+            ("New York TAC", 58, &[], (12027, 6222), "New_York_TAC"),
             (
                 "Philadelphia TAC",
                 48,
-                None,
+                &[],
                 (10203, 8515),
                 "PHILADELPHIA_TAC",
             ),
-            ("Pittsburgh TAC", 46, None, (9554, 6136), "PITTSBURGH_TAC"),
-            ("Charlotte TAC", 58, None, (9019, 7544), "CHARLOTTE_TAC"),
-            ("Atlanta TAC", 58, None, (9035, 7641), "ATLANTA_TAC"),
-            ("Cleveland TAC", 46, None, (9605, 6234), "CLEVELAND_TAC"),
-            ("Detroit TAC", 56, None, (10503, 7502), "Detroit_TAC"),
-            ("Cincinnati TAC", 64, None, (9019, 8784), "CINCINNATI_TAC"),
-            ("Chicago TAC", 46, None, (9015, 6068), "Chicago_TAC"),
-            ("St Louis TAC", 46, None, (9141, 6329), "St_Louis_TAC"),
-            (
-                "Kansas City TAC",
-                58,
-                None,
-                (11054, 7662),
-                "Kansas_City_TAC",
-            ),
+            ("Pittsburgh TAC", 46, &[], (9554, 6136), "PITTSBURGH_TAC"),
+            ("Charlotte TAC", 58, &[], (9019, 7544), "CHARLOTTE_TAC"),
+            ("Atlanta TAC", 58, &[], (9035, 7641), "ATLANTA_TAC"),
+            ("Cleveland TAC", 46, &[], (9605, 6234), "CLEVELAND_TAC"),
+            ("Detroit TAC", 56, &[], (10503, 7502), "Detroit_TAC"),
+            ("Cincinnati TAC", 64, &[], (9019, 8784), "CINCINNATI_TAC"),
+            ("Chicago TAC", 46, &[], (9015, 6068), "Chicago_TAC"),
+            ("St Louis TAC", 46, &[], (9141, 6329), "St_Louis_TAC"),
+            ("Kansas City TAC", 58, &[], (11054, 7662), "Kansas_City_TAC"),
             (
                 "Minneapolis-St Paul TAC",
                 46,
-                None,
+                &[],
                 (10696, 6151),
                 "Minneapolis-St_Paul_TAC",
             ),
-            ("Memphis TAC", 58, None, (11132, 7597), "MEMPHIS_TAC"),
-            (
-                "New Orleans TAC",
-                52,
-                None,
-                (10513, 6098),
-                "New_Orleans_TAC",
-            ),
+            ("Memphis TAC", 58, &[], (11132, 7597), "MEMPHIS_TAC"),
+            ("New Orleans TAC", 52, &[], (10513, 6098), "New_Orleans_TAC"),
             (
                 "Dallas-Ft Worth TAC",
                 76,
-                None,
+                &[],
                 (12011, 8738),
                 "Dallas-Ft_Worth_TAC",
             ),
-            ("Houston TAC", 60, None, (9067, 8140), "Houston_TAC"),
-            ("Tampa TAC", 52, None, (8995, 7747), "TAMPA-ORLANDO_TAC"),
-            ("Orlando TAC", 66, None, (11839, 7806), "TAMPA-ORLANDO_TAC"),
-            ("Miami TAC", 72, Some(26), (10552, 8984), "MIAMI_TAC"),
+            ("Houston TAC", 60, &[], (9067, 8140), "Houston_TAC"),
+            ("Tampa TAC", 52, &[], (8995, 7747), "TAMPA-ORLANDO_TAC"),
+            ("Orlando TAC", 66, &[], (11839, 7806), "TAMPA-ORLANDO_TAC"),
+            ("Miami TAC", 72, &[26], (10552, 8984), "MIAMI_TAC"),
             (
                 "Anchorage TAC",
                 60,
-                None,
+                &[],
                 (13546, 6067),
                 "ANCHORAGE-FAIRBANKS_TAC",
             ),
             (
                 "Fairbanks TAC",
                 58,
-                None,
+                &[],
                 (11259, 6092),
                 "ANCHORAGE-FAIRBANKS_TAC",
             ),
-            ("Denver TAC", 58, None, (9027, 8704), "DENVER_TAC"),
             (
-                "Colorado Springs TAC",
-                66,
-                None,
-                (11710, 8603),
-                "DENVER_TAC",
+                "Puerto Rico-VI TAC",
+                90,
+                &[8, 18, 16, 25],
+                (17871, 6195),
+                "Puerto_Rico-VI_TAC",
             ),
+            ("Denver TAC", 58, &[], (9027, 8704), "DENVER_TAC"),
+            ("Colorado Springs TAC", 66, &[], (11710, 8603), "DENVER_TAC"),
             (
                 "Salt Lake City TAC",
                 58,
-                None,
+                &[],
                 (10489, 7619),
                 "Salt_Lake_City_TAC",
             ),
-            ("Las Vegas TAC", 52, None, (10565, 6251), "Las_Vegas_TAC"),
-            ("Phoenix TAC", 58, None, (10518, 7548), "PHOENIX_TAC"),
-            (
-                "Los Angeles TAC",
-                66,
-                None,
-                (16501, 6040),
-                "Los_Angeles_TAC",
-            ),
-            ("San Diego TAC", 54, None, (12103, 6175), "San_Diego_TAC"),
+            ("Las Vegas TAC", 52, &[], (10565, 6251), "Las_Vegas_TAC"),
+            ("Phoenix TAC", 58, &[], (10518, 7548), "PHOENIX_TAC"),
+            ("Los Angeles TAC", 66, &[], (16501, 6040), "Los_Angeles_TAC"),
+            ("San Diego TAC", 54, &[], (12103, 6175), "San_Diego_TAC"),
             (
                 "San Francisco TAC",
                 56,
-                None,
+                &[],
                 (10493, 7265),
                 "San_Francisco_TAC",
             ),
-            ("Seattle TAC", 52, None, (9306, 7708), "SEATTLE_TAC"),
-            ("Portland TAC", 36, None, (6056, 7626), "SEATTLE_TAC"),
-        ] {
+            ("Seattle TAC", 52, &[], (9306, 7708), "SEATTLE_TAC"),
+            ("Portland TAC", 36, &[], (6056, 7626), "SEATTLE_TAC"),
+        ];
+        for &(name, corners, cutout, size, zip) in table {
             let chart = chart_named(name).expect("the chart is listed");
             let boundary = &chart.boundary;
             assert_eq!(
@@ -759,13 +751,10 @@ mod tests {
                 Some(corners),
                 "{name}"
             );
-            // No cut-out, or one, and then it has this many corners.
+            // The cut-outs, as many as the entry has, each with this many
+            // corners, in the order of the entry.
             let cutouts: Vec<usize> = boundary.cutouts.iter().map(Vec::len).collect();
-            assert_eq!(
-                cutouts,
-                cutout.into_iter().collect::<Vec<usize>>(),
-                "{name}"
-            );
+            assert_eq!(cutouts, cutout, "{name}");
             assert_eq!(
                 (boundary.west, boundary.south, boundary.east, boundary.north),
                 (None, None, None, None),
@@ -871,6 +860,7 @@ mod tests {
                 "miami-tac",
                 "anchorage-tac",
                 "fairbanks-tac",
+                "puerto-rico-vi-tac",
                 "denver-tac",
                 "colorado-springs-tac",
                 "salt-lake-city-tac",
