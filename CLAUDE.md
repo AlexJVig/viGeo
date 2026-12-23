@@ -824,7 +824,20 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - The start. The download, the survey and the measuring may start when
     the owner says so, with M14 and M15 still open, on a branch. Nothing of
     M16 is pushed before the first cycle run that sees edition 100 has been
-    read. He has not said "start" yet.
+    read.
+  - The start, and the download, decided by the owner on 2026-12-22, the
+    evening he accepted the plan. Claude asked: "Do you want me to start M16
+    now and download the 30 terminal area zip files of edition 7 (851 MB)
+    from the FAA into the git-ignored testdata folder?" He answered: "Yes,
+    start". So M16 is built with M14 and M15 still open, which is an
+    exception to working rule 2 for M16 only, and it changes nothing of
+    M14 or M15. That go is for that download only: ask again before any
+    other download.
+  - Where M16 is built, which is Claude's choice: on the branch
+    `claude/m16-terminal-area-charts`, cut from `main` on the Mac at
+    `f1f768b`. The chart cycle builds viGeo from `main`, so a chart reaches
+    the cycle only when its group goes to `main`, with his go. The zip
+    files are in `testdata/tac-edition-7/`, one folder for each zip file.
   - Each of these is asked for apart, when it comes: the download of the
     30 zip files of edition 7, which are 851.4 MB together, each push, any
     run of the cycle by hand, `cargo publish` and the tag, any other
