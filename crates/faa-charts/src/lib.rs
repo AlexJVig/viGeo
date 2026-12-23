@@ -480,7 +480,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 71);
+        assert_eq!(charts().len(), 78);
     }
 
     #[test]
@@ -646,32 +646,77 @@ mod tests {
     fn the_built_in_list_has_the_terminal_area_charts() {
         // The terminal area charts beyond the sample chart. Each has a body of
         // its own, which is its black frame, and nothing else, as the
-        // Baltimore-Washington chart has. The numbers are those
-        // of the entries in charts.txt, which were measured on edition 7 of
-        // each chart: the body's corners, the sheet's size in pixels, and the
-        // name of the FAA's zip file, written as the FAA's lookup service
-        // gives it.
-        for (name, corners, size, zip) in [
-            ("Boston TAC", 70, (12478, 8969), "Boston_TAC"),
-            ("New York TAC", 58, (12027, 6222), "New_York_TAC"),
-            ("Philadelphia TAC", 48, (10203, 8515), "PHILADELPHIA_TAC"),
-            ("Pittsburgh TAC", 46, (9554, 6136), "PITTSBURGH_TAC"),
-            ("Charlotte TAC", 58, (9019, 7544), "CHARLOTTE_TAC"),
-            ("Atlanta TAC", 58, (9035, 7641), "ATLANTA_TAC"),
-            ("Cleveland TAC", 46, (9605, 6234), "CLEVELAND_TAC"),
-            ("Detroit TAC", 56, (10503, 7502), "Detroit_TAC"),
-            ("Cincinnati TAC", 64, (9019, 8784), "CINCINNATI_TAC"),
-            ("Chicago TAC", 46, (9015, 6068), "Chicago_TAC"),
-            ("St Louis TAC", 46, (9141, 6329), "St_Louis_TAC"),
-            ("Kansas City TAC", 58, (11054, 7662), "Kansas_City_TAC"),
+        // Baltimore-Washington chart has, but for the Florida Keys inset on
+        // Miami, which is cut out. The numbers are those of the entries in
+        // charts.txt, which were measured on edition 7 of each chart: the
+        // body's corners, the corners of its cut-out if it has one, the
+        // sheet's size in pixels, and the name of the FAA's zip file, written
+        // as the FAA's lookup service gives it.
+        for (name, corners, cutout, size, zip) in [
+            ("Boston TAC", 70, None, (12478, 8969), "Boston_TAC"),
+            ("New York TAC", 58, None, (12027, 6222), "New_York_TAC"),
+            (
+                "Philadelphia TAC",
+                48,
+                None,
+                (10203, 8515),
+                "PHILADELPHIA_TAC",
+            ),
+            ("Pittsburgh TAC", 46, None, (9554, 6136), "PITTSBURGH_TAC"),
+            ("Charlotte TAC", 58, None, (9019, 7544), "CHARLOTTE_TAC"),
+            ("Atlanta TAC", 58, None, (9035, 7641), "ATLANTA_TAC"),
+            ("Cleveland TAC", 46, None, (9605, 6234), "CLEVELAND_TAC"),
+            ("Detroit TAC", 56, None, (10503, 7502), "Detroit_TAC"),
+            ("Cincinnati TAC", 64, None, (9019, 8784), "CINCINNATI_TAC"),
+            ("Chicago TAC", 46, None, (9015, 6068), "Chicago_TAC"),
+            ("St Louis TAC", 46, None, (9141, 6329), "St_Louis_TAC"),
+            (
+                "Kansas City TAC",
+                58,
+                None,
+                (11054, 7662),
+                "Kansas_City_TAC",
+            ),
             (
                 "Minneapolis-St Paul TAC",
                 46,
+                None,
                 (10696, 6151),
                 "Minneapolis-St_Paul_TAC",
             ),
-            ("Memphis TAC", 58, (11132, 7597), "MEMPHIS_TAC"),
-            ("New Orleans TAC", 52, (10513, 6098), "New_Orleans_TAC"),
+            ("Memphis TAC", 58, None, (11132, 7597), "MEMPHIS_TAC"),
+            (
+                "New Orleans TAC",
+                52,
+                None,
+                (10513, 6098),
+                "New_Orleans_TAC",
+            ),
+            (
+                "Dallas-Ft Worth TAC",
+                76,
+                None,
+                (12011, 8738),
+                "Dallas-Ft_Worth_TAC",
+            ),
+            ("Houston TAC", 60, None, (9067, 8140), "Houston_TAC"),
+            ("Tampa TAC", 52, None, (8995, 7747), "TAMPA-ORLANDO_TAC"),
+            ("Orlando TAC", 66, None, (11839, 7806), "TAMPA-ORLANDO_TAC"),
+            ("Miami TAC", 72, Some(26), (10552, 8984), "MIAMI_TAC"),
+            (
+                "Anchorage TAC",
+                60,
+                None,
+                (13546, 6067),
+                "ANCHORAGE-FAIRBANKS_TAC",
+            ),
+            (
+                "Fairbanks TAC",
+                58,
+                None,
+                (11259, 6092),
+                "ANCHORAGE-FAIRBANKS_TAC",
+            ),
         ] {
             let chart = chart_named(name).expect("the chart is listed");
             let boundary = &chart.boundary;
@@ -680,7 +725,13 @@ mod tests {
                 Some(corners),
                 "{name}"
             );
-            assert!(boundary.cutouts.is_empty(), "{name}");
+            // No cut-out, or one, and then it has this many corners.
+            let cutouts: Vec<usize> = boundary.cutouts.iter().map(Vec::len).collect();
+            assert_eq!(
+                cutouts,
+                cutout.into_iter().collect::<Vec<usize>>(),
+                "{name}"
+            );
             assert_eq!(
                 (boundary.west, boundary.south, boundary.east, boundary.north),
                 (None, None, None, None),
@@ -778,7 +829,14 @@ mod tests {
                 "kansas-city-tac",
                 "minneapolis-st-paul-tac",
                 "memphis-tac",
-                "new-orleans-tac"
+                "new-orleans-tac",
+                "dallas-ft-worth-tac",
+                "houston-tac",
+                "tampa-tac",
+                "orlando-tac",
+                "miami-tac",
+                "anchorage-tac",
+                "fairbanks-tac"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();

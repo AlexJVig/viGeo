@@ -1767,3 +1767,161 @@ kept -90.47156 30.58420 the chart inside the frame's north side
 kept -90.46934 29.56230 the chart inside the frame's south side
 kept -90.47044 30.07293 the middle of the body
 kept -89.69248 29.95460 the key of ground tints
+
+chart Dallas-Ft Worth TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -97.05014 33.67363 the margin north of the frame
+gone -95.88729 32.85797 the margin east of the frame
+gone -97.05019 32.05577 the margin south of the frame
+gone -98.21304 32.85779 the margin west of the frame
+gone -98.39374 32.85578 the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -98.21145 32.85781 the chart inside the frame's west side
+kept -95.88887 32.85799 the chart inside the frame's east side
+kept -97.05014 33.67229 the chart inside the frame's north side
+kept -97.05019 32.05711 the chart inside the frame's south side
+kept -97.05016 32.86416 the middle of the body
+kept -98.20576 33.06821 the key of ground tints
+
+chart Houston TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -95.32917 30.51035 the margin north of the frame
+gone -94.51993 29.79702 the margin east of the frame
+gone -95.33072 29.09260 the margin south of the frame
+gone -96.13998 29.79837 the margin west of the frame
+gone -96.30607 29.79708 the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -96.13846 29.79838 the chart inside the frame's west side
+kept -94.52145 29.79703 the chart inside the frame's east side
+kept -95.32917 30.50902 the chart inside the frame's north side
+kept -95.33072 29.09392 the chart inside the frame's south side
+kept -95.32995 29.80084 the middle of the body
+
+chart Tampa TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -82.46242 28.59782 the margin north of the frame
+gone -81.83388 27.94232 the margin east of the frame
+gone -82.46489 27.29387 the margin south of the frame
+gone -83.09348 27.94420 the margin west of the frame
+gone -83.25522 27.94332 the edition's notice west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -83.09199 27.94421 the chart inside the frame's west side
+kept -81.83536 27.94233 the chart inside the frame's east side
+kept -82.46243 28.59650 the chart inside the frame's north side
+kept -82.46489 27.29519 the chart inside the frame's south side
+kept -82.46367 27.94520 the middle of the body
+kept -83.07149 27.62356 the key of ground tints
+
+chart Orlando TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -81.08542 29.19060 the margin north of the frame
+gone -80.14757 28.50838 the margin east of the frame
+gone -81.08342 27.83395 the margin south of the frame
+gone -82.02123 28.50631 the margin west of the frame
+gone -82.34207 28.50248 the blank paper west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -82.01974 28.50633 the chart inside the frame's west side
+kept -80.14906 28.50839 the chart inside the frame's east side
+kept -81.08542 29.18927 the chart inside the frame's north side
+kept -81.08342 27.83527 the chart inside the frame's south side
+kept -81.08441 28.51161 the middle of the body
+kept -80.22054 28.09053 the key of ground tints
+
+chart Miami TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -80.25129 26.76746 the margin north of the frame
+gone -79.32751 25.93920 the margin east of the frame
+gone -80.24853 25.11961 the margin south of the frame
+gone -81.17226 25.93697 the margin west of the frame
+gone -81.33454 25.93503 the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -81.17081 25.93698 the chart inside the frame's west side
+kept -79.32896 25.93921 the chart inside the frame's east side
+kept -80.25128 26.76614 the chart inside the frame's north side
+kept -80.24854 25.12092 the chart inside the frame's south side
+kept -80.24990 25.94232 the middle of the body
+kept -81.12938 26.08710 the key of ground tints
+# The Florida Keys inset's places. The cut-out runs six chart pixels outside
+# the inset's black line. The points that must be gone are the middle of the
+# inset and the middle of its lower-left part, which lie on its tint, and
+# points on the outermost pixel of its black line: the middle of each side,
+# the north side of the lower-left part on its black stretch and on its blue
+# stretch, the west side of the upper part, and the six corners of the line.
+# The points that must be there lie thirteen and a half chart pixels outside
+# the line, which is seven chart pixels or more beyond the cut-out, at the
+# middle of each side, of the lower-left part's north side and of the upper
+# part's west side.
+gone -79.74659 25.29669 the middle of the Florida Keys inset
+gone -80.08345 25.26802 the middle of the Florida Keys inset's lower-left part
+gone -79.66643 25.47684 the north side of the Florida Keys inset's frame
+gone -79.34655 25.30114 the east side of the Florida Keys inset's frame
+gone -79.76313 25.13003 the south side of the Florida Keys inset's frame
+gone -80.17842 25.26800 the west side of the Florida Keys inset's frame
+gone -80.17194 25.40563 the north side of the Florida Keys inset's lower-left part, on its black line
+gone -80.08339 25.40564 the north side of the Florida Keys inset's lower-left part, on its blue line
+gone -79.98820 25.44167 the west side of the Florida Keys inset's upper part
+gone -79.98815 25.47777 the north-west corner of the Florida Keys inset's upper part
+gone -79.34493 25.47488 the north-east corner of the Florida Keys inset's frame
+gone -79.34817 25.12770 the south-east corner of the Florida Keys inset's frame
+gone -80.17832 25.13064 the south-west corner of the Florida Keys inset's frame
+gone -80.17853 25.40563 the north-west corner of the Florida Keys inset's lower-left part
+gone -79.98826 25.40556 the inner corner of the Florida Keys inset's frame, where its two parts meet
+kept -79.66642 25.47946 the chart north of the Florida Keys inset
+kept -79.34368 25.30112 the chart east of the Florida Keys inset
+kept -79.76315 25.12741 the chart south of the Florida Keys inset
+kept -80.18130 25.26800 the chart west of the Florida Keys inset
+kept -80.08339 25.40826 the chart north of the Florida Keys inset's lower-left part
+kept -79.99109 25.44167 the chart west of the Florida Keys inset's upper part
+
+chart Anchorage TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -150.07621 61.67355 the margin north of the frame
+gone -148.33217 61.10378 the margin east of the frame
+gone -150.08599 60.56696 the margin south of the frame
+gone -151.83079 61.11449 the margin west of the frame
+gone -152.44903 61.10707 the blank paper between the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -151.82804 61.11452 the chart inside the frame's west side
+kept -148.33492 61.10382 the chart inside the frame's east side
+kept -150.07623 61.67222 the chart inside the frame's north side
+kept -150.08597 60.56829 the chart inside the frame's south side
+kept -150.08118 61.12033 the middle of the body
+
+chart Fairbanks TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -147.53874 65.26135 the margin north of the frame
+gone -145.74579 64.70693 the margin east of the frame
+gone -147.54201 64.17596 the margin south of the frame
+gone -149.33514 64.70867 the margin west of the frame
+gone -150.02121 64.69889 the blank paper between the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -149.33203 64.70871 the chart inside the frame's west side
+kept -145.74890 64.70697 the chart inside the frame's east side
+kept -147.53874 65.26002 the chart inside the frame's north side
+kept -147.54201 64.17729 the chart inside the frame's south side
+kept -147.54041 64.71868 the middle of the body
