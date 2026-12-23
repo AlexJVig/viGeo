@@ -1569,10 +1569,11 @@ group. The flyway charts that come in the same zip files are not tiled.
 **The body is the black frame.** A first look at all 34 sheets found a black
 frame on all four sides of every one. The body runs down the middle of the
 frame's line, as on the Baltimore-Washington chart. On the charts of the
-first two groups each side is a straight line on the sheet. It follows no
-line of longitude or latitude, and it may slant in the file: Philadelphia's
-south side slants by 9.09 pixels from end to end, and Cincinnati's north
-side by 31.21.
+first three groups, and on Anchorage and Fairbanks, each side is a straight
+line on the sheet. It follows no line of longitude or latitude, and it may
+slant in the file: Philadelphia's south side slants by 9.09 pixels from end
+to end, Anchorage's east side by 19.28, and Cincinnati's north side by
+31.21.
 
 **How a frame is measured.** The sheet is read across each side at a
 station every 25 pixels, from 40 pixels inside one corner to 40 pixels
@@ -1622,6 +1623,46 @@ latitudes with its own call of GDAL, and holds them against the measured
 lines. And it holds the body as the program applies it, with sides that are
 straight on the web map, against the lines measured on the sheet.
 
+**Stretches off the middle.** A frame's line is not everywhere as straight
+as the line fitted to it. In places it steps by a pixel more than its slant
+asks for, and the fitted line does not follow such a step. A third look
+takes each side in stretches of 250 columns or rows and notes, for each,
+the median distance of the line's middle from the fitted line. Where that
+is six tenths of a pixel or more, the stretch is in the table below, with
+the number of its places at which the cut is inside the line's black, and
+at which it is within three quarters of a pixel of the line's middle.
+Stretches next to each other that lie to the same side are one. The table
+has the first three groups, and Anchorage and Fairbanks. The six tenths
+and the 250 are Claude's choice.
+
+| Chart and side | Stretch | From the line's middle, at the median | Places that show the line | With the cut inside the line's black | Within three quarters of a pixel of the middle |
+|---|---|---|---|---|---|
+| Boston, south | columns 9652 to 10401 | 0.75 | 743 of 750 | 741 | 422 |
+| Charlotte, west | rows 5307 to 5806 | 0.77 | 495 of 500 | 495 | 221 |
+| Philadelphia, south | columns 4020 to 4269 | 0.62 | 250 of 250 | 250 | 209 |
+| Philadelphia, west | rows 2177 to 2426 | 0.68 | 248 of 250 | 228 | 244 |
+| Philadelphia, west | rows 2427 to 2676 | 0.64 | 248 of 250 | 55 | 234 |
+| Cincinnati, west | rows 355 to 604 | 0.64 | 249 of 250 | 249 | 248 |
+| Cincinnati, west | rows 2855 to 3354 | 0.73 | 439 of 500 | 439 | 244 |
+| Detroit, north | columns 4619 to 4868 | 0.61 | 250 of 250 | 250 | 243 |
+| Detroit, west | rows 1367 to 1866 | 0.81 | 477 of 500 | 477 | 93 |
+| Dallas-Ft Worth, north | columns 1645 to 2394 | 0.71 | 748 of 750 | 748 | 745 |
+| Dallas-Ft Worth, east | rows 7914 to 8556 | 0.74 | 637 of 643 | 636 | 501 |
+| Anchorage, east | rows 5385 to 5867 | 0.81 | 483 of 483 | 368 | 194 |
+
+On two more stretches print lies against the line, and the look reads
+the two as one: a dark band of the chart under the line on Pittsburgh's
+north side, from column 7158 to column 7407, and the dark blue banner of
+the margin on Tampa's west side, from row 3272 to row 3521. A picture of
+each shows the print. On Philadelphia's west side, from row 2427 to row
+2676, the line is one pixel wide at 180 rows, in column 1731, and the cut
+runs beside its black there, on the chart's side, 0.10 to 0.22 of a pixel
+from it.
+
+The frames are left as the fitted lines. A side is one straight line, and
+the measuring lets a station lie up to a pixel from it: no stretch of the
+table lies farther off than that at the median. That is Claude's choice.
+
 **A wrong line.** The first rough look took a line of the scale bars for
 the south side of two frames, Miami's and Anchorage's, which the measuring
 then found. Three tests guard against that, for every chart and side. The
@@ -1637,7 +1678,16 @@ frame's west line goes on below the south-west corner, down to the first
 line of the scale bars: Baltimore-Washington, Boston, Detroit, Cincinnati
 and Kansas City. It is the west edge of the first box of the scale bars
 there. A picture of each of the five corners shows the chart ending at
-the measured south side, with that box under it.
+the measured south side, with that box under it. On Anchorage and
+Fairbanks the west line goes on in the same way, over all 60 pixels that
+the test looks at. The third group has two more lines within 60 pixels of
+a side, and both are chart. On Houston a black line with ticks runs 50
+pixels inside the north side, along 0.31 of its length. On Miami the south
+line of the Florida Keys inset runs 54 pixels inside the south side, along
+0.46 of its length.
+Miami's south line also goes on west of the south-west corner: a picture
+shows the top line of the first box of the scale bars there, which begins
+west of the frame.
 
 **The places.** Each chart has five places that must be gone and five or
 six that must be there. Gone: three and a half pixels outside the middle of
@@ -1696,6 +1746,13 @@ Two stretches lie off the line's middle and on its black:
   at 77 columns, and the cut runs between row 630.34 and row 630.77. Of the
   361 columns, 325 show the line: the cut is inside the black at 288 of
   them, and within three quarters of a pixel of the middle at 204.
+
+A later look over every side found more such stretches on this group's
+charts. "Stretches off the middle", above, has Boston's, and four more: on
+Charlotte's west side, on Philadelphia's south side and, twice, on
+Philadelphia's west side. Philadelphia's north side is not in that table:
+no stretch of 250 columns of it lies six tenths of a pixel off at the
+median.
 
 Each of the six was tiled from its file of edition 7 and compared with
 GDAL: no pixel differs at zoom 12, none is a tie, the lower zooms are
@@ -1803,6 +1860,9 @@ What the group's sheets showed:
   - New Orleans, the west side, rows 591 to 680: a boxed note printed in
     magenta stands against the line from inside, and its pale surround
     covers the line.
+- **Stretches off the middle.** The group has four, on Cincinnati's west
+  side, twice, and on Detroit's north and west sides: see "Stretches off
+  the middle", above.
 
 Each of the nine was tiled from its file of edition 7 and compared with
 GDAL: no pixel differs at zoom 12, none is a tie, the lower zooms are
@@ -1827,6 +1887,173 @@ on 2026-12-22. Three runs left out tiles that came out empty: Cleveland's
 3, Chicago's 7 and Memphis's 14.
 
 Not checked: these nine on GitHub's machines, and any edition but the
+seventh. The lookup for them was run on saved answers only.
+
+#### The third group
+
+Dallas-Ft Worth, Houston, Tampa, Orlando and Miami. Each body is its
+frame. Miami has a cut-out besides, for its Florida Keys inset. Houston has
+its key of ground tints in the margin. The other four have the box inside
+the frame: against the west side on Miami, and free in the chart on
+Dallas-Ft Worth, Tampa and Orlando. None of the four has a black line round
+it.
+
+| Chart | Sheet, pixels | Corners of the body | Stations, used of all | Largest slant of a side | Lowest share of a side within three quarters of a pixel |
+|---|---|---|---|---|---|
+| Dallas-Ft Worth | 12,011 by 8,738 | 76 | 1,354 of 1,486 | 1.35, south | 0.964, east |
+| Houston | 9,067 by 8,140 | 60 | 1,108 of 1,180 | 0.03, west | 0.986, west |
+| Tampa | 8,995 by 7,747 | 52 | 929 of 1,012 | 0.02, north | 0.966, west |
+| Orlando | 11,839 by 7,806 | 66 | 1,177 of 1,258 | 0.89, south | 0.967, west |
+| Miami | 10,552 by 8,984 | 72 | 1,362 of 1,402 | 1.51, east | 0.989, north |
+
+The shares are those of the second check with a pixel dark at 110 or less.
+With 90 the lowest of the group is 0.948, for Dallas-Ft Worth's north side.
+No station that was used lies a pixel or more from its line: the most is
+0.996, on Miami. As the program applies them, the five bodies lie at most
+0.096 of a pixel from the lines measured on the sheet. The second check's
+own conversion gave the body's corners at most 0.0000050 of a degree from
+the listed ones, which are rounded to five decimals, the sheet's corners at
+most 0.00000047 and the places at most 0.00000001.
+
+What the group's sheets showed:
+
+- **Miami's inset.** The Florida Keys inset is a map at another scale,
+  printed inside the frame in its south-east part, with a black line round
+  it. The line has six corners, since the inset's lower-left part is less
+  tall than the rest. The cut-out runs six pixels outside the line, as
+  round a sectional's inset. On four of the six sides the line's outer
+  edge is in one column or row along the whole side. On the north and
+  south sides it steps by one pixel, at column 8395 and at column 9082. So
+  a straight line was fitted to the outer edge on each of those two sides,
+  as for a panel that lies turned, at every column that shows the line
+  with no print on it: 2,886 columns of the north side and 3,659 of the
+  south side, after 28 and 3 that lay more than a pixel and a half off
+  were dropped. The fitted lines slant by 1.37 and 1.31 pixels over the
+  side. A first measuring had run the cut-out level on those two sides,
+  five pixels outside the line along 1,099 columns of the north side and
+  1,316 of the south side. A check of every pixel of the cut-out's sides
+  found that, and the two sides were measured again. As it is now, that
+  check finds the line 5.5 to 7 pixels inside the cut-out at 0.983 of the
+  north side's places and 0.990 of the south side's, and at 0.984 or more
+  on the east and west sides and the west side of the upper part. Along
+  the north side of the lower-left part the line is black for 62 columns
+  at the west end and printed in blue for the rest, and the cut runs
+  straight on at the row of the black stretch. The inset's line lies 59
+  columns inside the frame's east line and 54 rows inside its south line.
+  The strips of chart between them are outside the cut-out, and are kept.
+- **Print over the line.** Of the 158,584 columns and rows that the second
+  check read on the five charts, 964 show print wider than a line, and at
+  236 more the nearest line lies more than half a pixel from the measured
+  one. The cut runs straight through, as on the second group's charts.
+  Four such places, each looked at on a picture:
+  - Dallas-Ft Worth, the south side, columns 11214 to 11251: a ring with
+    the letter R, printed in magenta, stands on the line from inside, and
+    its pale surround covers the line.
+  - Houston, the west side, rows 3305 to 3325: the pale surround of a
+    symbol printed in blue lies over the line, and the line's black has a
+    gap there.
+  - Orlando, the west side, rows 900 to 949: a ring with the letter R,
+    printed in magenta, lies across the line, most of it in the margin.
+  - Orlando, the west side, rows 6739 to 6794: a large symbol printed in
+    blue lies across the line and reaches into the margin.
+  On Tampa's west side the dark blue banner of the margin lies against
+  the line from outside. It is dark at 110 or less, so the checks read it
+  with the line there.
+- **Ground printed white.** On Orlando the ground round Disney World is
+  printed white, inside a blue ring. It has the chart's roads, lakes and
+  obstructions on it. It is chart, not a panel, and it is kept.
+
+Each of the five was tiled from its file of edition 7 and compared with
+GDAL: no pixel differs at zoom 12, none is a tie, the lower zooms are
+within the thresholds, every place that must be gone is empty and every
+place that must be there shows chart, and a boundary moved by one pixel is
+noticed. For Miami that holds for the inset's cut-out too: the comparison
+has 15 places in the inset that must be gone, and 6 round it that must be
+there.
+
+| Chart | Zooms | Tiles | Tile file | Memory at most | Positions, farthest from GDAL's, in chart pixels |
+|---|---|---|---|---|---|
+| Dallas-Ft Worth | 7 to 12 | 867 | 58,917,430 bytes | 167.6 MB | 3.051e-10 |
+| Houston | 7 to 12 | 514 | 37,909,556 bytes | 165.1 MB | 2.901e-10 |
+| Tampa | 7 to 12 | 371 | 24,786,980 bytes | 152.4 MB | 2.597e-10 |
+| Orlando | 7 to 12 | 612 | 44,440,430 bytes | 171.2 MB | 2.560e-10 |
+| Miami | 7 to 12 | 648 | 37,284,832 bytes | 165.5 MB | 2.615e-10 |
+
+The tiles are 512 pixels, and the runs were made on 8 threads, on the Mac,
+on 2026-12-22. Three runs left out tiles that came out empty: Dallas-Ft
+Worth's 10, Tampa's 10 and Miami's 27.
+
+Not checked: these five on GitHub's machines, and any edition but the
+seventh. The lookup for them was run on saved answers only.
+
+#### The fifth group
+
+Anchorage and Fairbanks, which come in one zip file. The group's third
+chart, Puerto Rico-VI, has cut-outs, and its part follows when it is in
+the chart list. Each of the two bodies is its frame and nothing else: no
+cut-out, no limit. Both have their key of ground tints in the margin.
+
+| Chart | Sheet, pixels | Corners of the body | Stations, used of all | Largest slant of a side | Lowest share of a side within three quarters of a pixel |
+|---|---|---|---|---|---|
+| Anchorage | 13,546 by 6,067 | 60 | 1,074 of 1,163 | 19.28, east | 0.939, east |
+| Fairbanks | 11,259 by 6,092 | 58 | 1,000 of 1,090 | 3.07, north | 0.978, west |
+
+The shares are those of the second check with a pixel dark at 110 or less.
+With 90 the lowest of the two is 0.951, also for Anchorage's east side. No
+station that was used lies a pixel or more from its line: the most is
+0.983, on Fairbanks. As the program applies them, the two bodies lie at
+most 0.219 of a pixel from the lines measured on the sheet, on Fairbanks's
+north side. That is twice what the charts farther south have, and what it
+comes from was not looked into. The second check's own conversion gave the
+body's corners at most 0.0000050 of a degree from the listed ones, the
+sheet's corners at most 0.00000048 and the places at most 0.00000002.
+
+What the two sheets showed:
+
+- **Full detail is zoom 11**, not 12 as for the other terminal area
+  charts. So far north a pixel of the web map covers less ground, and
+  zoom 11 is as fine as the chart everywhere on both sheets.
+- **Anchorage's frame is not a rectangle in the file.** Its east side
+  slants by 19.28 pixels from end to end and its west side by 4.69, the
+  same way. So the frame is 8,888.23 pixels wide along its north side and
+  8,902.81 along its south side. Each side is a straight line all the
+  same. Fairbanks's north side slants by 3.07 pixels, its east side by
+  1.75 and its west side by 2.22.
+- **A step in Anchorage's east line.** The line's middle is at column
+  12057.0 from row 5059 to row 5270, and at column 12059.0 from row 5339
+  to row 5612: two pixels on, where the side's slant asks for one. From
+  row 5385 to the south-east corner the fitted line runs 0.81 of a pixel
+  from the line's middle at the median, on the chart's side: see
+  "Stretches off the middle". At 115 of those 483 rows the cut lies
+  beside the line's black, at most 0.29 of a pixel from it.
+- **The west line goes on below the south-west corner** on both sheets,
+  as the west edge of the boxes of the scale bars: over all 60 pixels that
+  the test looks at. A picture of each corner shows the chart ending at
+  the measured south side, with the boxes under it.
+- **Print over the line.** Of the 56,340 columns and rows that the second
+  check read on the two charts, 350 show print wider than a line, and at
+  70 more the nearest line lies more than half a pixel from the measured
+  one. Two such places, each looked at on a picture: on Anchorage's north
+  side, columns 9794 to 9844, and on Fairbanks's north side, columns 4262
+  to 4312, a ring with the letter R, printed in magenta, lies across the
+  line, half of it in the margin.
+
+Each of the two was tiled from its file of edition 7 and compared with
+GDAL: no pixel differs at zoom 11, none is a tie, the lower zooms are
+within the thresholds, every place that must be gone is empty and every
+place that must be there shows chart, and a boundary moved by one pixel is
+noticed.
+
+| Chart | Zooms | Tiles | Tile file | Memory at most | Positions, farthest from GDAL's, in chart pixels |
+|---|---|---|---|---|---|
+| Anchorage | 6 to 11 | 423 | 51,198,985 bytes | 193.7 MB | 2.301e-10 |
+| Fairbanks | 6 to 11 | 459 | 43,533,658 bytes | 164.3 MB | 1.834e-10 |
+
+The tiles are 512 pixels, and the runs were made on 8 threads, on the Mac,
+on 2026-12-22. Both runs left out tiles that came out empty: Anchorage's 2
+and Fairbanks's 29.
+
+Not checked: these two on GitHub's machines, and any edition but the
 seventh. The lookup for them was run on saved answers only.
 
 ### The cut-outs and the measured cut
