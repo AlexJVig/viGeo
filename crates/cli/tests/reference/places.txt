@@ -1479,3 +1479,116 @@ kept -177.19999 51.00114 the chart north of the south border line
 kept -177.18484 53.20639 the chart south of the frame line
 kept -172.48184 52.04977 the chart's third column from the east edge, where it is printed to the edge
 kept -177.23735 52.10399 the middle of the chart's body
+
+chart Boston TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -70.71741 42.87528 the margin north of the frame
+gone -69.57701 42.05664 the margin east of the frame
+gone -70.72646 41.25507 the margin south of the frame
+gone -71.86709 42.06369 the margin west of the frame
+gone -72.07317 42.06224 the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -71.86529 42.06370 the chart inside the frame's west side
+kept -69.57881 42.05666 the chart inside the frame's east side
+kept -70.71742 42.87395 the chart inside the frame's north side
+kept -70.72645 41.25642 the chart inside the frame's south side
+kept -70.72199 42.06554 the middle of the body
+kept -71.82937 42.44708 the key of ground tints
+
+chart New York TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -73.77229 41.26714 the margin north of the frame
+gone -72.65109 40.73618 the margin east of the frame
+gone -73.77572 40.21985 the margin south of the frame
+gone -74.89701 40.74044 the margin west of the frame
+gone -75.28136 40.73693 the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -74.89525 40.74045 the chart inside the frame's west side
+kept -72.65286 40.73620 the chart inside the frame's east side
+kept -73.77229 41.26580 the chart inside the frame's north side
+kept -73.77572 40.22119 the chart inside the frame's south side
+kept -73.77402 40.74359 the middle of the body
+
+chart Philadelphia TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -75.24619 40.50406 the margin north of the frame
+gone -74.51126 39.93861 the margin east of the frame
+gone -75.24986 39.37878 the margin south of the frame
+gone -75.98483 39.93978 the margin west of the frame
+gone -76.19957 39.93942 the title banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -75.98309 39.93979 the chart inside the frame's west side
+kept -74.51300 39.93862 the chart inside the frame's east side
+kept -75.24619 40.50272 the chart inside the frame's north side
+kept -75.24985 39.38013 the chart inside the frame's south side
+kept -75.24804 39.94149 the middle of the body
+kept -75.94081 39.88714 the key of ground tints
+
+chart Pittsburgh TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -80.22090 41.00369 the margin north of the frame
+gone -79.48034 40.48398 the margin east of the frame
+gone -80.22208 39.96973 the margin south of the frame
+gone -80.96266 40.48498 the margin west of the frame
+gone -81.16479 40.48367 the title banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -80.96090 40.48499 the chart inside the frame's west side
+kept -79.48209 40.48399 the chart inside the frame's east side
+kept -80.22090 41.00235 the chart inside the frame's north side
+kept -80.22207 39.97107 the chart inside the frame's south side
+kept -80.22149 40.48679 the middle of the body
+kept -80.91147 40.68457 the key of ground tints
+
+chart Charlotte TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -80.95722 35.90207 the margin north of the frame
+gone -80.09275 35.23991 the margin east of the frame
+gone -80.95817 34.58607 the margin south of the frame
+gone -81.82266 35.24106 the margin west of the frame
+gone -82.00362 35.23979 the edition's dates west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -81.82103 35.24107 the chart inside the frame's west side
+kept -80.09438 35.23992 the chart inside the frame's east side
+kept -80.95722 35.90073 the chart inside the frame's north side
+kept -80.95817 34.58741 the chart inside the frame's south side
+kept -80.95770 35.24386 the middle of the body
+kept -81.78115 34.95052 the key of ground tints
+
+chart Atlanta TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -84.45019 34.31271 the margin north of the frame
+gone -83.60060 33.64414 the margin east of the frame
+gone -84.44814 32.98102 the margin south of the frame
+gone -85.29770 33.64233 the margin west of the frame
+gone -85.47333 33.64063 the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept. The place inside the west side is on the
+# white of that box too, which stands against the frame there.
+kept -85.29610 33.64235 the key of ground tints inside the frame's west side
+kept -83.60220 33.64415 the chart inside the frame's east side
+kept -84.45019 34.31138 the chart inside the frame's north side
+kept -84.44814 32.98235 the chart inside the frame's south side
+kept -84.44916 33.64655 the middle of the body
+kept -85.25809 33.61564 the key of ground tints

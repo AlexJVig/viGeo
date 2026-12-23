@@ -12,7 +12,10 @@
 #       Where the FAA serves the chart, as two words and, if need be, a
 #       third. The first is the part of the address of the FAA's lookup
 #       service that names the chart. The second is the name of the zip
-#       file the chart comes in, without the ending. The third is the
+#       file the chart comes in, without the ending. When the lookup
+#       service gives no address for a terminal area chart,
+#       scripts/cycle-look.sh builds one from this name, so it is written
+#       in a form that the FAA's server has answered to. The third is the
 #       chart's short name, which names its files: lower case letters,
 #       digits and dashes. Without it the short name is made from the zip
 #       file's name. A zip file may hold more than one chart, and then
@@ -1828,3 +1831,177 @@ south 51
 # corners east of the meridian are written with east longitudes negative, as
 # the sheet's corners are.
 cutout 177.90675 53.12066, 178.09423 53.12765, 178.28176 53.13435, 178.46935 53.14076, 178.65700 53.14687, 178.84469 53.15270, 179.03244 53.15823, 179.22023 53.16348, 179.40807 53.16843, 179.59594 53.17309, 179.78386 53.17745, 179.97181 53.18153, -179.84020 53.18531, -179.65219 53.18880, -179.46414 53.19200, -179.27607 53.19491, -179.08797 53.19752, -178.89986 53.19985, -178.71172 53.20188, -178.52357 53.20361, -178.33540 53.20506, -178.14723 53.20621, -177.95904 53.20707, -177.77085 53.20764, -177.58265 53.20791, -177.39446 53.20790, -177.20626 53.20758, -177.01807 53.20698, -176.82988 53.20609, -176.64171 53.20490, -176.45354 53.20342, -176.26539 53.20165, -176.07726 53.19958, -175.88915 53.19722, -175.70105 53.19457, -175.51298 53.19163, -175.32494 53.18840, -175.13693 53.18487, -174.94895 53.18105, -174.76100 53.17694, -174.57309 53.17254, -174.38522 53.16784, -174.19739 53.16285, -174.00960 53.15758, -173.82186 53.15201, -173.63417 53.14615, -173.44653 53.13999, -173.25895 53.13355, -173.07142 53.12681, -172.88395 53.11979, -172.69654 53.11247, -172.50920 53.10487, -172.32192 53.09697, -172.30980 53.19893, -173.19774 53.23379, -174.08697 53.26212, -174.97722 53.28393, -175.86822 53.29919, -176.75972 53.30790, -177.65144 53.31007, -178.54312 53.30568, -179.43448 53.29474, 179.67474 53.27725, 178.78481 53.25323, 177.89599 53.22268
+
+# The terminal area charts beyond the sample chart. Their boundaries are
+# measured on edition 7, dated 12/24/2026, in groups. This is the first:
+# Boston, New York, Philadelphia, Pittsburgh, Charlotte and Atlanta. The name
+# of each zip file is written as the FAA's lookup service gives it.
+
+chart Boston TAC
+served vfr/tac/chart?geoname=Boston Boston_TAC
+# The file of edition 7, dated 12/24/2026.
+sheet 12478 8969, -72.295482 42.929460, -69.049712 42.918240, -69.101023 41.202360, -72.265557 41.213320
+# The body has a black frame on all four sides. Each side is a straight line
+# on the sheet, and none follows a line of longitude or latitude. The frame's
+# line is two pixels wide, and the body runs down its middle.
+# Each side was measured at a station every 25 pixels along it: 353 stations
+# on the north side, 335 on the east side, 353 on the south side and 335 on
+# the west side. A straight line was fitted to each side's stations that show
+# one clear run of black, leaving out those more than a pixel from the line.
+# These lines were fitted to 329, 334, 311 and 284 stations, in the same
+# order. No station lies more than 0.979 of a pixel from its line.
+# No side slants in the file by as much as a pixel from end to end. The most
+# is 0.40 of a pixel.
+# A second check looked at every column and row of each side, but for 40
+# pixels at each corner. Of the 8,830 columns along the north side, 8,699 have
+# the line's middle within three quarters of a pixel of the fitted line, and
+# so do 8,369 of the 8,379 rows along the east side, 8,252 of the 8,830
+# columns along the south side and 8,156 of the 8,379 rows along the west
+# side.
+# These are its north-west, north-east, south-east and south-west corners, as
+# measured on edition 7, with each side in pieces of 500 pixels at most.
+# A white box with the key of ground tints is printed inside the frame. It is
+# kept, as on the Baltimore-Washington chart.
+body -71.87546 42.87277, -71.74679 42.87351, -71.61812 42.87412, -71.48945 42.87459, -71.36078 42.87493, -71.23211 42.87513, -71.10343 42.87521, -70.97476 42.87514, -70.84609 42.87495, -70.71742 42.87462, -70.58874 42.87415, -70.46008 42.87355, -70.33141 42.87282, -70.20275 42.87195, -70.07409 42.87095, -69.94543 42.86982, -69.81678 42.86855, -69.68814 42.86714, -69.55950 42.86561, -69.56168 42.77048, -69.56387 42.67534, -69.56604 42.58018, -69.56822 42.48502, -69.57038 42.38985, -69.57254 42.29466, -69.57469 42.19946, -69.57684 42.10426, -69.57898 42.00904, -69.58111 41.91381, -69.58324 41.81857, -69.58536 41.72333, -69.58748 41.62807, -69.58959 41.53281, -69.59169 41.43754, -69.59379 41.34226, -69.59588 41.24697, -69.72149 41.24847, -69.84710 41.24984, -69.97271 41.25107, -70.09833 41.25218, -70.22395 41.25315, -70.34957 41.25400, -70.47520 41.25471, -70.60083 41.25529, -70.72646 41.25575, -70.85209 41.25606, -70.97772 41.25625, -71.10336 41.25631, -71.22899 41.25624, -71.35463 41.25603, -71.48026 41.25570, -71.60589 41.25523, -71.73152 41.25463, -71.85715 41.25391, -71.85820 41.34921, -71.85926 41.44450, -71.86031 41.53979, -71.86138 41.63506, -71.86244 41.73033, -71.86351 41.82559, -71.86458 41.92084, -71.86565 42.01608, -71.86673 42.11131, -71.86781 42.20653, -71.86890 42.30174, -71.86998 42.39694, -71.87107 42.49213, -71.87216 42.58731, -71.87326 42.68247, -71.87436 42.77763
+
+chart New York TAC
+served vfr/tac/chart?geoname=New_York New_York_TAC
+# The file of edition 7, dated 12/24/2026.
+sheet 12027 6222, -75.681903 41.363528, -72.624791 41.367415, -72.648313 40.175652, -75.653137 40.171829
+# The body has a black frame on all four sides. Each side is a straight line
+# on the sheet, and none follows a line of longitude or latitude. The frame's
+# line is two pixels wide in most places and three in some, and the body runs
+# down its middle.
+# Each side was measured at a station every 25 pixels along it: 353 stations
+# on the north side, 215 on the east side, 353 on the south side and 215 on
+# the west side. A straight line was fitted to each side's stations that show
+# one clear run of black, leaving out those more than a pixel from the line.
+# These lines were fitted to 301, 213, 307 and 191 stations, in the same
+# order. No station lies more than 0.961 of a pixel from its line.
+# No side slants in the file by as much as a pixel from end to end. The most
+# is 0.09 of a pixel.
+# A second check looked at every column and row of each side, but for 40
+# pixels at each corner. Of the 8,828 columns along the north side, 8,452 have
+# the line's middle within three quarters of a pixel of the fitted line, and
+# so do 5,344 of the 5,379 rows along the east side, 8,619 of the 8,828
+# columns along the south side and 5,153 of the 5,379 rows along the west
+# side.
+# These are its north-west, north-east, south-east and south-west corners, as
+# measured on edition 7, with each side in pieces of 500 pixels at most.
+body -74.90295 41.26330, -74.77733 41.26417, -74.65170 41.26492, -74.52608 41.26553, -74.40045 41.26602, -74.27482 41.26637, -74.14919 41.26659, -74.02355 41.26668, -73.89792 41.26664, -73.77229 41.26647, -73.64666 41.26616, -73.52103 41.26573, -73.39540 41.26516, -73.26978 41.26447, -73.14415 41.26364, -73.01853 41.26268, -72.89292 41.26159, -72.76731 41.26037, -72.64170 41.25902, -72.64358 41.16398, -72.64545 41.06893, -72.64732 40.97387, -72.64919 40.87880, -72.65105 40.78373, -72.65290 40.68865, -72.65475 40.59357, -72.65659 40.49848, -72.65843 40.40339, -72.66026 40.30829, -72.66209 40.21318, -72.78582 40.21451, -72.90954 40.21572, -73.03327 40.21679, -73.15701 40.21774, -73.28075 40.21855, -73.40449 40.21924, -73.52823 40.21980, -73.65197 40.22022, -73.77572 40.22052, -73.89946 40.22069, -74.02321 40.22073, -74.14696 40.22065, -74.27070 40.22043, -74.39445 40.22008, -74.51819 40.21961, -74.64193 40.21900, -74.76567 40.21827, -74.88941 40.21740, -74.89062 40.31251, -74.89184 40.40762, -74.89306 40.50272, -74.89429 40.59781, -74.89551 40.69290, -74.89674 40.78798, -74.89798 40.88306, -74.89922 40.97813, -74.90046 41.07319, -74.90170 41.16825
+
+chart Philadelphia TAC
+served vfr/tac/chart?geoname=Philadelphia PHILADELPHIA_TAC
+# The file of edition 7, dated 12/24/2026.
+sheet 10203 8515, -76.424523 40.621206, -73.858851 40.614214, -73.895856 38.982336, -76.402475 38.989172
+# The body has a black frame on all four sides. Each side is a straight line
+# on the sheet, and none follows a line of longitude or latitude. The frame's
+# line is two pixels wide in most places and one in some, and the body runs
+# down its middle.
+# Each side was measured at a station every 25 pixels along it: 233 stations
+# on the north side, 232 on the east side, 234 on the south side and 231 on
+# the west side. A straight line was fitted to each side's stations that show
+# one clear run of black, leaving out those more than a pixel from the line.
+# These lines were fitted to 176, 199, 200 and 198 stations, in the same
+# order. No station lies more than 0.998 of a pixel from its line.
+# Each side slants in the file from end to end, in pixels: the north side by
+# 7.16, the east side by 1.72, the south side by 9.09 and the west side by
+# 2.92.
+# A second check looked at every column and row of each side, but for 40
+# pixels at each corner. Of the 5,827 columns along the north side, 5,185 have
+# the line's middle within three quarters of a pixel of the fitted line, and
+# so do 5,653 of the 5,782 rows along the east side, 5,480 of the 5,832
+# columns along the south side and 5,542 of the 5,784 rows along the west
+# side.
+# These are its north-west, north-east, south-east and south-west corners, as
+# measured on edition 7, with each side in pieces of 500 pixels at most.
+# A white box with the key of ground tints is printed inside the frame. It is
+# kept, as on the Baltimore-Washington chart.
+body -75.98779 40.50177, -75.86419 40.50236, -75.74059 40.50283, -75.61699 40.50316, -75.49339 40.50337, -75.36979 40.50344, -75.24619 40.50339, -75.12259 40.50322, -74.99899 40.50291, -74.87540 40.50247, -74.75180 40.50191, -74.62821 40.50122, -74.50461 40.50040, -74.50587 40.40678, -74.50713 40.31315, -74.50839 40.21953, -74.50964 40.12589, -74.51088 40.03226, -74.51213 39.93862, -74.51337 39.84497, -74.51461 39.75132, -74.51584 39.65767, -74.51707 39.56401, -74.51830 39.47036, -74.51952 39.37670, -74.64124 39.37747, -74.76296 39.37812, -74.88468 39.37865, -75.00641 39.37904, -75.12813 39.37931, -75.24986 39.37946, -75.37158 39.37947, -75.49331 39.37936, -75.61503 39.37913, -75.73676 39.37876, -75.85848 39.37827, -75.98020 39.37766, -75.98082 39.47135, -75.98145 39.56505, -75.98207 39.65873, -75.98270 39.75242, -75.98333 39.84610, -75.98396 39.93978, -75.98460 40.03346, -75.98523 40.12713, -75.98587 40.22080, -75.98651 40.31446, -75.98715 40.40812
+
+chart Pittsburgh TAC
+served vfr/tac/chart?geoname=Pittsburgh PITTSBURGH_TAC
+# The file of edition 7, dated 12/24/2026.
+sheet 9554 6136, -81.377430 41.102791, -78.958344 41.100130, -78.980892 39.924687, -81.359321 39.927304
+# The body has a black frame on all four sides. Each side is a straight line
+# on the sheet, and none follows a line of longitude or latitude. The frame's
+# line is two pixels wide in most places and three in some, and the body runs
+# down its middle.
+# Each side was measured at a station every 25 pixels along it: 232 stations
+# on the north side, 212 on the east side, 232 on the south side and 212 on
+# the west side. A straight line was fitted to each side's stations that show
+# one clear run of black, leaving out those more than a pixel from the line.
+# These lines were fitted to 157, 183, 191 and 189 stations, in the same
+# order. No station lies more than 0.994 of a pixel from its line.
+# No side slants in the file by as much as a pixel from end to end. The most
+# is 0.27 of a pixel.
+# A second check looked at every column and row of each side, but for 40
+# pixels at each corner. Of the 5,819 columns along the north side, 5,294 have
+# the line's middle within three quarters of a pixel of the fitted line, and
+# so do 5,146 of the 5,308 rows along the east side, 5,555 of the 5,818
+# columns along the south side and 4,969 of the 5,309 rows along the west
+# side.
+# These are its north-west, north-east, south-east and south-west corners, as
+# measured on edition 7, with each side in pieces of 500 pixels at most.
+# A white box with the key of ground tints is printed inside the frame. It is
+# kept, as on the Baltimore-Washington chart.
+body -80.96675 41.00122, -80.84244 41.00184, -80.71814 41.00233, -80.59383 41.00270, -80.46952 41.00293, -80.34521 41.00304, -80.22090 41.00302, -80.09659 41.00287, -79.97229 41.00259, -79.84798 41.00218, -79.72368 41.00164, -79.59937 41.00098, -79.47507 41.00018, -79.47620 40.90634, -79.47732 40.81249, -79.47843 40.71864, -79.47955 40.62478, -79.48066 40.53092, -79.48177 40.43705, -79.48287 40.34317, -79.48398 40.24929, -79.48508 40.15541, -79.48617 40.06152, -79.48727 39.96762, -79.60973 39.96840, -79.73220 39.96906, -79.85466 39.96958, -79.97713 39.96998, -80.09960 39.97025, -80.22207 39.97040, -80.34455 39.97041, -80.46702 39.97031, -80.58949 39.97007, -80.71196 39.96971, -80.83443 39.96922, -80.95689 39.96860, -80.95778 40.06250, -80.95866 40.15639, -80.95955 40.25028, -80.96044 40.34417, -80.96133 40.43805, -80.96223 40.53192, -80.96313 40.62579, -80.96403 40.71966, -80.96493 40.81352, -80.96584 40.90737
+
+chart Charlotte TAC
+served vfr/tac/chart?geoname=Charlotte CHARLOTTE_TAC
+# The file of edition 7, dated 12/24/2026.
+sheet 9019 7544, -82.197018 35.994559, -80.071237 35.996158, -80.090020 34.552252, -82.175006 34.550685
+# The body has a black frame on all four sides. Each side is a straight line
+# on the sheet, and none follows a line of longitude or latitude. The frame's
+# line is two pixels wide in most places, and three or one in some, and the
+# body runs down its middle.
+# Each side was measured at a station every 25 pixels along it: 294 stations
+# on the north side, 272 on the east side, 293 on the south side and 271 on
+# the west side. A straight line was fitted to each side's stations that show
+# one clear run of black, leaving out those more than a pixel from the line.
+# These lines were fitted to 263, 244, 262 and 256 stations, in the same
+# order. No station lies more than 0.961 of a pixel from its line.
+# Each side slants in the file from end to end, in pixels: the north side by
+# 1.54, the east side by 1.62, the south side by 1.49 and the west side by
+# 4.16.
+# A second check looked at every column and row of each side, but for 40
+# pixels at each corner. Of the 7,328 columns along the north side, 6,945 have
+# the line's middle within three quarters of a pixel of the fitted line, and
+# so do 6,638 of the 6,787 rows along the east side, 7,163 of the 7,325
+# columns along the south side and 6,339 of the 6,788 rows along the west
+# side.
+# These are its north-west, north-east, south-east and south-west corners, as
+# measured on edition 7, with each side in pieces of 500 pixels at most.
+# A white box with the key of ground tints is printed inside the frame. It is
+# kept, as on the Baltimore-Washington chart. This one has a thin black line
+# along its north, east and south sides, and stands against the frame on the
+# west.
+body -81.82920 35.89858, -81.71294 35.89935, -81.59668 35.89999, -81.48042 35.90052, -81.36415 35.90093, -81.24789 35.90122, -81.13162 35.90138, -81.01535 35.90143, -80.89908 35.90135, -80.78282 35.90115, -80.66655 35.90083, -80.55029 35.90039, -80.43402 35.89983, -80.31776 35.89915, -80.20150 35.89835, -80.08525 35.89742, -80.08644 35.80347, -80.08764 35.70952, -80.08883 35.61559, -80.09002 35.52166, -80.09120 35.42773, -80.09238 35.33382, -80.09356 35.23991, -80.09474 35.14602, -80.09591 35.05213, -80.09708 34.95825, -80.09825 34.86438, -80.09941 34.77052, -80.10058 34.67667, -80.10173 34.58282, -80.21592 34.58373, -80.33011 34.58452, -80.44430 34.58519, -80.55849 34.58574, -80.67268 34.58617, -80.78688 34.58649, -80.90107 34.58668, -81.01527 34.58676, -81.12946 34.58672, -81.24366 34.58656, -81.35786 34.58628, -81.47205 34.58588, -81.58624 34.58536, -81.70043 34.58473, -81.81462 34.58397, -81.81565 34.67781, -81.81667 34.77166, -81.81770 34.86553, -81.81874 34.95940, -81.81977 35.05328, -81.82081 35.14717, -81.82185 35.24106, -81.82289 35.33497, -81.82394 35.42888, -81.82498 35.52281, -81.82604 35.61674, -81.82709 35.71068, -81.82815 35.80462
+
+chart Atlanta TAC
+served vfr/tac/chart?geoname=Atlanta ATLANTA_TAC
+# The file of edition 7, dated 12/24/2026.
+sheet 9035 7641, -85.663237 34.409985, -83.578474 34.415451, -83.592842 32.955725, -85.637927 32.950373
+# The body has a black frame on all four sides. Each side is a straight line
+# on the sheet, and none follows a line of longitude or latitude. The frame's
+# line is two pixels wide in most places and three in some, and the body runs
+# down its middle.
+# Each side was measured at a station every 25 pixels along it: 293 stations
+# on the north side, 275 on the east side, 293 on the south side and 275 on
+# the west side. A straight line was fitted to each side's stations that show
+# one clear run of black, leaving out those more than a pixel from the line.
+# These lines were fitted to 264, 255, 256 and 249 stations, in the same
+# order. No station lies more than 0.978 of a pixel from its line.
+# No side slants in the file by as much as a pixel from end to end. The most
+# is 0.20 of a pixel.
+# A second check looked at every column and row of each side, but for 40
+# pixels at each corner. Of the 7,342 columns along the north side, 7,071 have
+# the line's middle within three quarters of a pixel of the fitted line, and
+# so do 6,693 of the 6,883 rows along the east side, 7,060 of the 7,342
+# columns along the south side and 6,740 of the 6,882 rows along the west
+# side.
+# These are its north-west, north-east, south-east and south-west corners, as
+# measured on edition 7, with each side in pieces of 500 pixels at most.
+# A white box with the key of ground tints is printed inside the frame. It is
+# kept, as on the Baltimore-Washington chart.
+body -85.30541 34.30779, -85.19139 34.30875, -85.07736 34.30958, -84.96333 34.31030, -84.84930 34.31089, -84.73527 34.31137, -84.62124 34.31173, -84.50721 34.31197, -84.39318 34.31209, -84.27914 34.31209, -84.16511 34.31198, -84.05108 34.31174, -83.93704 34.31139, -83.82301 34.31092, -83.70898 34.31033, -83.59496 34.30962, -83.59588 34.21451, -83.59681 34.11942, -83.59773 34.02434, -83.59865 33.92927, -83.59957 33.83422, -83.60048 33.73917, -83.60140 33.64414, -83.60231 33.54912, -83.60322 33.45412, -83.60412 33.35913, -83.60503 33.26415, -83.60593 33.16918, -83.60683 33.07423, -83.60772 32.97930, -83.71978 32.98000, -83.83183 32.98058, -83.94388 32.98104, -84.05594 32.98139, -84.16800 32.98162, -84.28006 32.98173, -84.39211 32.98173, -84.50417 32.98161, -84.61623 32.98137, -84.72829 32.98102, -84.84034 32.98055, -84.95239 32.97997, -85.06445 32.97927, -85.17650 32.97845, -85.28854 32.97752, -85.28973 33.07245, -85.29092 33.16740, -85.29211 33.26236, -85.29330 33.35733, -85.29450 33.45232, -85.29570 33.54732, -85.29690 33.64234, -85.29811 33.73737, -85.29932 33.83241, -85.30053 33.92746, -85.30174 34.02253, -85.30296 34.11760, -85.30418 34.21269

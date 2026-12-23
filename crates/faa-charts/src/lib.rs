@@ -480,7 +480,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 56);
+        assert_eq!(charts().len(), 62);
     }
 
     #[test]
@@ -643,6 +643,43 @@ mod tests {
     }
 
     #[test]
+    fn the_built_in_list_has_the_terminal_area_charts() {
+        // The terminal area charts beyond the sample chart. Each has a body of
+        // its own, which is its black frame, and nothing else, as the
+        // Baltimore-Washington chart has. The numbers are those
+        // of the entries in charts.txt, which were measured on edition 7 of
+        // each chart: the body's corners, the sheet's size in pixels, and the
+        // name of the FAA's zip file, written as the FAA's lookup service
+        // gives it.
+        for (name, corners, size, zip) in [
+            ("Boston TAC", 70, (12478, 8969), "Boston_TAC"),
+            ("New York TAC", 58, (12027, 6222), "New_York_TAC"),
+            ("Philadelphia TAC", 48, (10203, 8515), "PHILADELPHIA_TAC"),
+            ("Pittsburgh TAC", 46, (9554, 6136), "PITTSBURGH_TAC"),
+            ("Charlotte TAC", 58, (9019, 7544), "CHARLOTTE_TAC"),
+            ("Atlanta TAC", 58, (9035, 7641), "ATLANTA_TAC"),
+        ] {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = &chart.boundary;
+            assert_eq!(
+                boundary.body.as_ref().map(Vec::len),
+                Some(corners),
+                "{name}"
+            );
+            assert!(boundary.cutouts.is_empty(), "{name}");
+            assert_eq!(
+                (boundary.west, boundary.south, boundary.east, boundary.north),
+                (None, None, None, None),
+                "{name}"
+            );
+            let sheet = chart.sheet.as_ref().expect(name);
+            assert_eq!((sheet.width, sheet.height), size, "{name}");
+            let served = chart.served.as_ref().expect(name);
+            assert_eq!(served.zip, zip, "{name}");
+        }
+    }
+
+    #[test]
     fn every_built_in_chart_says_where_the_faa_serves_it() {
         let short_names: Vec<String> = charts()
             .iter()
@@ -652,7 +689,8 @@ mod tests {
             })
             .collect();
         // The names the scripts have for the sample charts, which come
-        // first, and for the sectionals added after them.
+        // first, for the sectionals added after them, and for the terminal
+        // area charts after those.
         assert_eq!(
             short_names,
             [
@@ -711,7 +749,13 @@ mod tests {
                 "cold-bay",
                 "dutch-harbor",
                 "western-aleutian-islands-west",
-                "western-aleutian-islands-east"
+                "western-aleutian-islands-east",
+                "boston-tac",
+                "new-york-tac",
+                "philadelphia-tac",
+                "pittsburgh-tac",
+                "charlotte-tac",
+                "atlanta-tac"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
