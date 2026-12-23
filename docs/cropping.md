@@ -192,7 +192,8 @@ Western Aleutian Islands" further down.
 - **Baltimore-Washington terminal area chart.** The body is a `body`
   polygon: the four corners of its black frame, which is two pixels wide,
   with the body running down the line's middle. The frame was measured at
-  three places on each side.
+  three places on each side. The other terminal area charts are under "The
+  terminal area charts" further down.
 - **IFR enroute low chart L-34.** The sheet lies turned by 62° in the file.
   The body is a `body` polygon of seven corners: its black frame, which is
   nine pixels wide, with the body running down the line's middle. At the
@@ -1556,6 +1557,162 @@ east edge, and the middle of the body.
 The sides along a cut stray from a straight line on the sheet by 0.103 and
 0.011 of a pixel on West's two cut-outs and by 0.106 on East's. The first
 four groups gave less than 0.09, and the fifth 0.021 to 0.228.
+
+### The terminal area charts
+
+The FAA's 30 terminal area zip files hold 34 terminal area charts: four of
+the zip files hold two each. The Baltimore-Washington chart is one of the
+34, and has had its boundary since the sample set. The other 33 are measured
+on edition 7, dated 12/24/2026, in groups, and this part grows with each
+group. The flyway charts that come in the same zip files are not tiled.
+
+**The body is the black frame.** A first look at all 34 sheets found a black
+frame on all four sides of every one. The body runs down the middle of the
+frame's line, as on the Baltimore-Washington chart. On the charts of the
+first group each side is a straight line on the sheet. It follows no line
+of longitude or latitude, and it may slant in the file: Philadelphia's
+south side slants by 9.09 pixels from end to end.
+
+**How a frame is measured.** The sheet is read across each side at a
+station every 25 pixels, from 40 pixels inside one corner to 40 pixels
+inside the other.
+
+- A pixel belongs to the line when its red, green and blue are all 110 or
+  less. A station counts when it shows one run of such pixels, at most 4
+  pixels wide, and its place is the run's middle. A station with no run,
+  with more than one, or with a wider run is passed over: print crosses the
+  line there, or stands on it.
+- The look starts near the middle of a side, within 12 pixels of a rough
+  place for it, and goes both ways, each time within 8 pixels of where the
+  line was last found. A straight line is fitted to what was found, and
+  every station is then read again within 8 pixels of that line.
+- The fit is by least squares. A station more than a pixel from the line is
+  dropped and the fit is made again, until none is dropped.
+- The corners are where the lines of neighboring sides meet.
+- A side is taken when at least half of its stations are used, each fifth
+  of its length has stations, the stations of no fifth lie more than half a
+  pixel from the line at the mean, and the root mean square of all
+  distances is half a pixel or less.
+- The body is the four corners, with each side in equal pieces of 500
+  pixels at most: see "Long sides in pieces".
+
+The look is no wider than 12 and 8 pixels for a reason. Under each frame
+the scale bars hang in boxes, and the boxes' lines lie 30 and 60 pixels
+below the frame's south side. With a look 30 pixels wide the measuring took
+such a line for the frame on the Baltimore-Washington sheet.
+
+The numbers in these rules are Claude's choice.
+
+**Held against the accepted chart.** The Baltimore-Washington chart was
+measured in this way too, on its file of edition 7. Its `sheet` line came
+out as the chart list has it, to the last digit. The 76 corners of its
+accepted body lie at most 0.392 of a pixel from the measured lines, and
+0.100 at the mean.
+
+**A second check.** Another program, written apart from the measuring,
+reads every column of the north and south sides and every row of the east
+and west sides, but for 40 pixels at each corner. At each it takes the run
+of dark pixels nearest the measured line, within 10 pixels, and counts the
+places where that run is at most 6 pixels wide and its middle lies within
+three quarters of a pixel of the measured line. It does that twice, with a
+pixel counted as dark at 110 or less and at 90 or less. It also turns the
+body's corners, the sheet's corners and the places into longitudes and
+latitudes with its own call of GDAL, and holds them against the measured
+lines. And it holds the body as the program applies it, with sides that are
+straight on the web map, against the lines measured on the sheet.
+
+**A wrong line.** The first rough look took a line of the scale bars for
+the south side of two frames, Miami's and Anchorage's, which the measuring
+then found. Three tests guard against that, for every chart and side. The
+place three and a half pixels inside a side must be on chart, and the one
+outside on paper. The lines of two sides must meet at a corner and stop
+there. And every other long dark line within 60 pixels of a side is looked
+at. On the charts of the first group the only such lines are those of the
+scale bars, 30 and 60 pixels outside the south side, and, on Philadelphia
+and Pittsburgh, the inner line of the row of minute marks that is printed
+along the north side, 14 to 17 pixels inside the frame's line. That row is
+chart, and stays.
+
+**The places.** Each chart has five places that must be gone and five or
+six that must be there. Gone: three and a half pixels outside the middle of
+the frame's line at the middle of each side, and a place halfway between
+the sheet's west edge and the frame, named for what is printed there. Kept:
+three and a half pixels inside the line at the middle of each side, the
+middle of the body, and, on a chart that has the box, a place on the white
+of the box with the key of ground tints.
+
+**The key of ground tints.** 23 of the 34 charts print a white box with the
+key of ground tints inside the frame. The other 11 have it in the margin.
+The accepted Baltimore-Washington boundary keeps its box, and the owner
+decided on 2026-12-22 that the boxes are kept on every terminal area chart.
+So no chart has a cut-out for its box. When he decided, the survey said
+that no box has a black line round it. That is not so for Charlotte's: it
+has a thin black line along its north, east and south sides, and stands
+against the frame on the west. The other four boxes of the first group and
+Baltimore-Washington's have none.
+
+#### The first group
+
+Boston, New York, Philadelphia, Pittsburgh, Charlotte and Atlanta. Each
+body is its frame and nothing else: no cut-out, no limit. New York has its
+key of ground tints in the margin. The other five have the box inside the
+frame, against the west side.
+
+| Chart | Sheet, pixels | Corners of the body | Stations, used of all | Largest slant of a side | Lowest share of a side within three quarters of a pixel |
+|---|---|---|---|---|---|
+| Boston | 12,478 by 8,969 | 70 | 1,258 of 1,376 | 0.40, south | 0.935, south |
+| New York | 12,027 by 6,222 | 58 | 1,012 of 1,136 | 0.09, west | 0.957, north |
+| Philadelphia | 10,203 by 8,515 | 48 | 773 of 930 | 9.09, south | 0.890, north |
+| Pittsburgh | 9,554 by 6,136 | 46 | 720 of 888 | 0.27, north | 0.910, north |
+| Charlotte | 9,019 by 7,544 | 58 | 1,025 of 1,130 | 4.16, west | 0.934, west |
+| Atlanta | 9,035 by 7,641 | 58 | 1,024 of 1,136 | 0.20, east | 0.962, south |
+
+The shares are those of the second check with a pixel dark at 110 or less.
+With 90 the lowest of the group is 0.902, also for Philadelphia's north
+side. No station that was used lies a pixel or more from its line. As the
+program applies them, the six bodies and Baltimore-Washington's lie at most
+0.108 of a pixel from the lines measured on the sheet. The second check's
+own conversion gave the body's corners within 0.000005 of a degree of the
+listed ones, which are rounded to five decimals, the sheet's corners within
+0.0000005 and the places within 0.00000001.
+
+Two stretches lie off the line's middle and on its black:
+
+- **Boston, the south side, from column 9600 to the south-east corner.**
+  The frame's line steps up by one pixel there, and the fitted line does
+  not follow the step. Of the 883 columns, 876 show the line. The cut runs
+  three quarters of a pixel below the line's middle at the median, inside
+  the line's black at 874 of the 876, and within three quarters of a pixel
+  of the middle at 503.
+- **Philadelphia, the north side.** The line bends by up to 0.54 of a
+  pixel to each side of a straight line along its length. From column 7240
+  to 7600 the line is rows 630 and 631, with a dark row of chart under it
+  at 77 columns, and the cut runs between row 630.34 and row 630.77. Of the
+  361 columns, 325 show the line: the cut is inside the black at 288 of
+  them, and within three quarters of a pixel of the middle at 204.
+
+Each of the six was tiled from its file of edition 7 and compared with
+GDAL: no pixel differs at zoom 12, none is a tie, the lower zooms are
+within the thresholds, every place that must be gone is empty and every
+place that must be there shows chart, and a boundary moved by one pixel is
+noticed.
+
+| Chart | Zooms | Tiles | Tile file | Memory at most | Positions, farthest from GDAL's, in chart pixels |
+|---|---|---|---|---|---|
+| Boston | 7 to 12 | 941 | 59,927,418 bytes | 162.5 MB | 1.136e-10 |
+| New York | 7 to 12 | 647 | 52,541,161 bytes | 169.4 MB | 3.691e-10 |
+| Philadelphia | 7 to 12 | 446 | 45,321,466 bytes | 175.9 MB | 3.494e-10 |
+| Pittsburgh | 7 to 12 | 427 | 45,245,451 bytes | 166.4 MB | 2.347e-10 |
+| Charlotte | 7 to 12 | 582 | 47,896,152 bytes | 163.3 MB | 1.634e-10 |
+| Atlanta | 7 to 12 | 583 | 64,228,720 bytes | 171.9 MB | 1.515e-10 |
+
+The tiles are 512 pixels, and the runs were made on 8 threads, on the Mac,
+on 2026-12-22. A terminal area chart is at 1:250,000, twice a sectional's
+scale, so its full detail is one zoom higher: 12 here. Charlotte's run left
+out 15 tiles that came out empty.
+
+Not checked: these six on GitHub's machines, and any edition but the
+seventh. The lookup for them was run on saved answers only.
 
 ### The cut-outs and the measured cut
 

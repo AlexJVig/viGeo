@@ -6,13 +6,16 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
-It covers the charts viGeo has a crop boundary for, fifty-six so far, and
-all fifty-six are in the cycle on GitHub: forty-one since 2026-12-05,
+It covers the charts viGeo has a crop boundary for. Fifty-six of them are
+in the cycle on GitHub: forty-one since 2026-12-05,
 thirteen more, the Alaska sectionals of the fifth group, since 2026-12-15,
 when the owner accepted them and they were pushed, and the two Western
 Aleutian Islands charts, West and East, since 2026-12-18. The owner
 accepted those two on 2026-12-16, and they were pushed on 2026-12-18, at
-03:49 UTC, when he said so. Its workflow has had a schedule since
+03:49 UTC, when he said so. Six more charts have a boundary since
+2026-12-22, the first group of the terminal area charts (see "The
+charts"). They are in the chart list and not on GitHub, so the cycle
+there does not have them yet. Its workflow has had a schedule since
 2026-12-02: one run a day, and four a day by the owner's decision of
 2026-12-04. The schedule of one a day started two runs, both on
 2026-12-04, and neither published: they found nothing new. The first run
@@ -65,7 +68,7 @@ all of them. The charts go to `testdata/current/` and everything else to
 
 `vigeo charts` lists the charts of the cycle. A chart is in it when its
 entry in `crates/faa-charts/charts.txt` has a `served` line, which says
-where the FAA serves it. All fifty-six charts with a boundary have one:
+where the FAA serves it. All sixty-two charts with a boundary have one:
 
 | Name in the cycle | Chart | Its file in the FAA's zip |
 |---|---|---|
@@ -125,6 +128,12 @@ where the FAA serves it. All fifty-six charts with a boundary have one:
 | `dutch-harbor` | Dutch Harbor sectional | `Dutch Harbor SEC.tif` |
 | `western-aleutian-islands-west` | Western Aleutian Islands West sectional | `Western Aleutian Islands West SEC.tif` |
 | `western-aleutian-islands-east` | Western Aleutian Islands East sectional | `Western Aleutian Islands East SEC.tif` |
+| `boston-tac` | Boston terminal area chart | `Boston TAC.tif` |
+| `new-york-tac` | New York terminal area chart | `New York TAC.tif` |
+| `philadelphia-tac` | Philadelphia terminal area chart | `Philadelphia TAC.tif` |
+| `pittsburgh-tac` | Pittsburgh terminal area chart | `Pittsburgh TAC.tif` |
+| `charlotte-tac` | Charlotte terminal area chart | `Charlotte TAC.tif` |
+| `atlanta-tac` | Atlanta terminal area chart | `Atlanta TAC.tif` |
 
 A chart's name in the cycle is the name of the FAA's zip file, in small
 letters and with dashes, unless the `served` line has a third word: then
@@ -142,6 +151,17 @@ which is two charts, is the last. One of the two, East, has joined the
 sample set since, which now has seven charts:
 [sample-set.md](sample-set.md). [cropping.md](cropping.md) says how their
 boundaries are measured.
+
+The terminal area charts are a later milestone, M16. The FAA has 30
+terminal area zip files, which hold 34 terminal area charts: four hold
+two each. The Baltimore-Washington chart has been in the cycle since the
+sample set. The other 33 get their boundaries in groups, measured on
+edition 7, dated 12/24/2026. The six from Boston to Atlanta are the first
+group. A group joins the cycle on GitHub when it is pushed, and the
+first is not pushed yet. Each of the six was tiled and compared with GDAL
+on the Mac, from its file of edition 7, which was fetched with the other
+terminal area zip files on 2026-12-22: [cropping.md](cropping.md) has the
+numbers. None has gone through `cycle-chart.sh` or a run of the workflow.
 
 The two Western Aleutian Islands charts are fetched, tiled, compared and
 published one by one, as any two charts are. `cycle-chart.sh` fetches the
