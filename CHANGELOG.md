@@ -16,8 +16,9 @@ the owner's review of the five groups, a push, and a run of the cycle, and
 each waits for his go. What is built is committed and not pushed: 19
 commits, `019e0ca` to `36decd0`, made on 2026-12-22 on the branch
 `claude/m16-terminal-area-charts`, on top of `f1f768b`, which is `main` on
-the Mac. The commit that wrote this entry follows them. Nothing in this
-entry has run on GitHub.
+the Mac. The commit that wrote this entry follows them, and small
+corrections of the documents follow that one. Nothing in this entry has run
+on GitHub.
 
 What was built:
 
@@ -66,6 +67,9 @@ What the sheets showed, which the owner has not reviewed yet.
   boundary was held against.
 - Print of the chart lies over a frame's line in places, and some reaches
   into the margin. The cut runs straight through.
+- On Las Vegas the chart's tints are missing along a strip and a band
+  inside the body, which are white with the chart's print across them.
+  Both are kept as chart. What they come from is not known.
 - Charlotte's box of ground tints has a thin black line on three sides.
   The owner said "Keep the boxes" on Claude's words that no box has one,
   and it is kept.
