@@ -39,8 +39,8 @@ anew, and that the boundary is to be looked at again. A file that does may
 still have an inset in another place. The crate does not read a file: the
 caller gives it the file's size and corners.
 
-This version lists seventy-eight charts: fifty-four sectional charts,
-twenty-three terminal area charts, and the IFR enroute low chart L-34. The
+This version lists eighty-nine charts: fifty-four sectional charts,
+thirty-four terminal area charts, and the IFR enroute low chart L-34. The
 Western Aleutian Islands sectional is two charts, West and East, in one zip
 file, and East lies across the 180° meridian: the list gives its longitudes
 as they are on the sheet, those east of the meridian as west longitudes.
