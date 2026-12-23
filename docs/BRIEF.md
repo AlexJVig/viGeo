@@ -207,3 +207,11 @@ M15 Tile size and tile format
   Done when: the whole sample set passes the comparison in CI in the new
   form, with the thresholds as they are. The published set is in the new
   form. The README gives the sizes before and after.
+
+M16 Terminal area charts
+  Build: a crop boundary for every terminal area chart that the FAA
+  publishes, measured on its sheet and reviewed. Those charts in the chart
+  cycle, each as a tile file of its own. The cycle's lookup made to work for
+  the charts that the FAA's service gives no address for.
+  Done when: every terminal area chart passes the comparison with GDAL. A
+  run of the cycle on the schedule publishes a set that holds them all.

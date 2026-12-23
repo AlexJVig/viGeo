@@ -5,7 +5,7 @@ map tiles. MIT-licensed, ported in part from GDAL and PROJ, and structured so
 other GDAL functions can be added later as separate crates.
 
 `docs/BRIEF.md` is the source of truth: goal, scope, requirements, pipeline,
-crate layout, test strategy and the milestones M0 to M15. Read it before any
+crate layout, test strategy and the milestones M0 to M16. Read it before any
 work. This file holds the working rules and a short form of the brief's
 conventions. Where the two differ, the brief wins. CHANGELOG.md gets an entry
 for each finished milestone, so it shows which one is current.
@@ -779,6 +779,68 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     Claude's advice, not yet his decision: M15 stays off `main` until the
     first cycle run that sees edition 100 has been read, and until the run
     that does not publish has passed.
+- Terminal area charts (M16). The brief ended at M15. On 2026-12-22 the
+  owner asked: "Is there an M16 step to plan? If so, could we start planning
+  here?" Claude put four candidates to him, and he chose this one ("Terminal
+  area charts"). The others were regions with a host that a web page can
+  read, what 0.1 left, and files that are smaller still. The plan was
+  written that evening, from the repo, the FAA's lookup service and the
+  headers of the FAA's chart server. No chart file was downloaded for it.
+  It put nine decisions to him, each with a recommendation. Claude asked:
+  "Do you accept the plan with the recommended option for each of the nine
+  decisions?" He answered: "As recommended". The plan is
+  `.scratch/m16/PLAN.md`, and what the FAA answered is beside it.
+  - The brief has an entry for M16, with the plan's text.
+  - The charts are every terminal area chart in the FAA's 30 terminal area
+    zip files. The flyway charts that come in the same zip files are not
+    tiled.
+  - Each chart gets a tile file of its own, as a sectional does. No
+    terminal area chart is merged with a sectional in this milestone.
+  - A chart's body is its black frame, cut down the line's middle, as on
+    the Baltimore-Washington chart. An inset or a panel inside the frame is
+    cut out six pixels outside its black line, and blank paper inside the
+    frame is cut out. Each chart gets a `sheet` line, and places measured
+    on its sheet. A sheet that fits none of this goes to the owner before
+    it is measured. The charts go in groups, and the owner reviews each
+    group before its push, on pages that stay out of the repo, as for the
+    sectionals. What a group adds to the rules goes into `docs/cropping.md`
+    and to him with the group.
+  - The boundaries are measured on edition 7, dated 12/24/2026. The FAA's
+    server had it for all 30 on 2026-12-23 UTC, before it took effect.
+  - The lookup. On 2026-12-23 UTC the FAA's lookup service gave no address
+    for ten of the thirty: Dallas-Ft Worth, Kansas City, Las Vegas,
+    Minneapolis-St Paul, New Orleans, Puerto Rico-VI, Salt Lake City, San
+    Diego, San Francisco and St Louis. It answered 404, with the edition's
+    number and date and an empty address, and the files were on the chart
+    server. The cause is not known. When the service gives no address,
+    `scripts/cycle-look.sh` is to build it from the edition's date, the
+    kind's folder and the zip file's name. The address counts only once the
+    chart has been fetched from it, as before.
+  - The sample set and CI stay as they are, with the one terminal area
+    chart. A second one is proposed only if a sheet needs code that no
+    sample covers.
+  - M16 ends with a version on crates.io, the next one after M15's, for all
+    nine crates, because the boundaries are part of the program.
+  - The start. The download, the survey and the measuring may start when
+    the owner says so, with M14 and M15 still open, on a branch. Nothing of
+    M16 is pushed before the first cycle run that sees edition 100 has been
+    read. He has not said "start" yet.
+  - Each of these is asked for apart, when it comes: the download of the
+    30 zip files of edition 7, which are 851.4 MB together, each push, any
+    run of the cycle by hand, `cargo publish` and the tag, any other
+    download, and any upload of an FAA file as a release file. A push of a
+    group puts its charts into the cycle, and the schedule publishes a
+    whole new set after it.
+  - Not known when he accepted, because no file was fetched: what each zip
+    holds, and so how many charts there are, whether every chart is of the
+    kind the reader takes, whether every body has a black frame on four
+    sides, each chart's zoom of full detail and memory, and the tiles'
+    size. About 1.6 GB of tiles for the 30 zip files is an estimate from
+    one chart. That three zip files hold two terminal area charts each is
+    from Claude's memory, and was not checked.
+  - Not in the milestone: the flyway charts, helicopter charts, the Grand
+    Canyon chart, the Caribbean charts, the IFR charts, a file for a
+    region, and a host for the tiles.
 
 ## Commands
 
