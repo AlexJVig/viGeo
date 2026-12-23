@@ -1153,8 +1153,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   say that he accepts the groups, and he gave no answer on the items that
   the pages put to him: the straight sides, the two readings of a line,
   Seattle's curve, Charlotte's box, and the six pixels outside the white
-  of Puerto Rico-VI's panels. So no group is recorded as accepted yet, and
-  Claude asked him once more, in one question. Nothing is pushed.
+  of Puerto Rico-VI's panels. So no group was recorded as accepted then,
+  and Claude asked him once more, in one question. He accepted the groups
+  the same day: see below. Nothing is pushed.
   - The lookup with 89 charts, run by Claude that day at about 16:15 UTC,
     from the branch. `scripts/cycle-look.sh` asks the FAA's lookup service
     only, and fetches no chart. It got an edition for each of the 89
@@ -1171,6 +1172,36 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     effect on 12/24/2026. Until then the FAA serves the sixth. A push of a
     group before that day would have the cycle tile the sixth edition's
     files, and the sheet check would hold back any whose sheet differs.
+- The terminal area charts, accepted by the owner on 2026-12-23: the five
+  groups, which are the 33 new charts. Claude asked: "May I record the five
+  groups as accepted, with my choices as the pages show them (straight
+  sides, the reading at 110, Seattle's curve, Charlotte's box kept, six
+  pixels outside the white on Puerto Rico-VI)?" He answered: "Yes,
+  accepted". With the groups he accepted what they added to how a sheet is
+  measured, which is in `docs/cropping.md`, under "The terminal area
+  charts". A frame's side is a straight line fitted to the black line, cut
+  down its middle, and it stays straight on the fourteen stretches where
+  the line lies 0.61 to 1.00 of a pixel off it. Where two readings of a
+  line differ by half a pixel, the boundary uses the reading at 110. A side
+  whose black line is a curve is followed: Seattle's south side.
+  Charlotte's box with the key of ground tints is kept, with the black line
+  it has. On Puerto Rico-VI the cut runs six pixels outside the white of a
+  text panel. The numbers in these rules are Claude's choice.
+  - Claude's reading, which is not his words: he accepted the boundaries of
+    the 33 charts as the pages show them. So the acceptance also holds for
+    what the pages put to him besides the five items of the question:
+    Miami's Florida Keys inset, the strip and the band without tint on Las
+    Vegas, the boxed note on San Francisco, the white ground round Disney
+    World on Orlando, and the names of Puerto Rico-VI's three diagrams,
+    which stay on the tiles above the holes.
+  - What the M16 bullets above say about choices that he has not reviewed,
+    and about things that go to him with a group, was true before that
+    answer.
+  - He accepted the boundaries, and nothing else. Each push, any run of the
+    cycle by hand, the version on crates.io with `cargo publish` and the
+    tag, and any other download are asked for apart, as before. Nothing of
+    M16 is pushed before the first cycle run that sees edition 100 has been
+    read. Nothing is pushed.
 
 ## Commands
 

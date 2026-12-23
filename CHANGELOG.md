@@ -12,9 +12,9 @@ two parts. Every terminal area chart passes the comparison with GDAL: that
 is met on the Mac, from the files of edition 7, for the 33 new charts, and
 the Baltimore-Washington chart passes as a chart of the sample set. A run of
 the cycle on the schedule publishes a set that holds them all: that needs
-the owner's review of the five groups, a push, and a run of the cycle, and
-each waits for his go. What is built is committed and not pushed: 19
-commits, `019e0ca` to `36decd0`, made on 2026-12-22 on the branch
+a push and a run of the cycle, and each waits for the owner's go. He
+accepted the five groups on 2026-12-23. What is built is committed and not
+pushed: 19 commits, `019e0ca` to `36decd0`, made on 2026-12-22 on the branch
 `claude/m16-terminal-area-charts`, on top of `f1f768b`, which is `main` on
 the Mac. The commit that wrote this entry follows them, and small
 corrections of the documents follow that one. Nothing in this entry has run
@@ -49,7 +49,8 @@ What the owner decided on the way, on 2026-12-22: the white boxes with the
 key of ground tints are kept ("Keep the boxes"), and each route diagram of
 Puerto Rico-VI is cut out with its text panel as one piece ("Way C1").
 
-What the sheets showed, which the owner has not reviewed yet.
+What the sheets showed. The owner accepted the five groups with these on
+2026-12-23, as told below.
 [docs/cropping.md](docs/cropping.md) has each with its numbers:
 
 - The south side of Seattle's frame is a curve, along the parallel of
@@ -98,11 +99,18 @@ What was checked, on the Mac:
 
 Added on 2026-12-23. The owner read the review pages. He was asked whether
 he accepts the five groups as the pages show them, and answered: "I
-reviewed everything from your htmls". He named nothing to change. He did
-not say that he accepts them, so no group is recorded as accepted yet. The
-lookup was then run with all 89 charts, at about 16:15 UTC, from the
-branch: `scripts/cycle-look.sh` got an edition for each chart, the sixth of
-10/29/2026 for the 34 terminal area charts, which was the one in effect.
+reviewed everything from your htmls". He named nothing to change, and did
+not say that he accepts them. So he was asked once more: "May I record the
+five groups as accepted, with my choices as the pages show them (straight
+sides, the reading at 110, Seattle's curve, Charlotte's box kept, six
+pixels outside the white on Puerto Rico-VI)?" He answered: "Yes, accepted".
+The five groups are accepted, with what they added to how a sheet is
+measured.
+
+Between his two answers the lookup was run with all 89 charts, at about
+16:15 UTC, from the branch: `scripts/cycle-look.sh` got an edition for each
+chart, the sixth of 10/29/2026 for the 34 terminal area charts, which was
+the one in effect.
 The FAA's service gave no address for ten of them, the same ten as for the
 seventh edition, and the script built each. Each of the ten answered with
 status 200 and a zip file's length, by its headers. No file was fetched.

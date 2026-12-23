@@ -1563,8 +1563,9 @@ four groups gave less than 0.09, and the fifth 0.021 to 0.228.
 The FAA's 30 terminal area zip files hold 34 terminal area charts: four of
 the zip files hold two each. The Baltimore-Washington chart is one of the
 34, and has had its boundary since the sample set. The other 33 are measured
-on edition 7, dated 12/24/2026, in five groups. The flyway charts that come
-in the same zip files are not tiled.
+on edition 7, dated 12/24/2026, in five groups. The owner accepted the five
+groups on 2026-12-23, with what they added to how a sheet is measured. The
+flyway charts that come in the same zip files are not tiled.
 
 **The body is the black frame.** A first look at all 34 sheets found a black
 frame on all four sides of every one. The body runs down the middle of the
@@ -1773,7 +1774,8 @@ So no chart has a cut-out for its box. When he decided, the survey said
 that no box has a black line round it. That is not so for Charlotte's: it
 has a thin black line along its north, east and south sides, and stands
 against the frame on the west. The other four boxes of the first group and
-Baltimore-Washington's have none.
+Baltimore-Washington's have none. On 2026-12-23 he accepted the groups with
+Charlotte's box kept.
 
 #### The first group
 
