@@ -980,6 +980,23 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     ways to cut out its three route diagrams and their text panels, and
     the owner decides. Claude's advice: each diagram with its text panel
     as one piece.
+  - Puerto Rico-VI's route diagrams, decided by the owner on 2026-12-22.
+    The chart has three route diagrams inside its frame. Each has a white
+    text panel beside it, and the panels have no black line. Claude put
+    four ways to him: A, each diagram and each panel cut out by itself.
+    B, the diagrams only, with the panels kept. C1, each diagram with its
+    panel as one piece, and the strip of chart between them too. C2, all
+    three diagrams and panels as one block. Claude recommended C1 and
+    asked: "Which way do you want for the route diagrams and text panels
+    on the Puerto Rico-VI chart: A, B, C1 or C2?" He answered: "Way C1".
+    Claude's reading, which is not his words: the Isla Mona inset is cut
+    out six pixels outside its black line, by the plan's rule. The box
+    with the key of ground tints stays, by his "Keep the boxes". The
+    boxed notes that are printed on the chart's own ground stay, as
+    chart. Where a piece's side is a diagram's black line, the cut runs
+    six pixels outside it. Where it is the edge of a panel's white, how
+    far outside the cut runs is Claude's choice, and goes to him with
+    the chart's page.
   - Still to ask for, each apart, when it comes: the push of each group,
     which waits for his review of it and for the first cycle run that sees
     edition 100, any run of the cycle by hand, any other download,
