@@ -874,10 +874,22 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     frame of Colorado Springs runs along meridians and parallels at whole
     minutes: 105°31'W, 103°29'W, 39°16'N and 37°48'N.
   - Maps inside the body: the Florida Keys inset on Miami, with a stepped
-    outline, and on Puerto Rico-VI the Isla Mona inset, three route diagrams
-    with text panels beside them and a box of ground tints. Small boxes
-    were seen on Tampa, Orlando, Phoenix and Los Angeles, and are still to
-    look at.
+    outline, and on Puerto Rico-VI the Isla Mona inset and three route
+    diagrams with text panels beside them.
+  - A white box with the key of ground tints is printed inside the body of
+    23 of the 34 charts, with no black line around it: Atlanta,
+    Baltimore-Washington, Boston, Charlotte, Cincinnati, Cleveland, Colorado
+    Springs, Dallas-Ft Worth, Denver, Kansas City, Las Vegas, Los Angeles,
+    Memphis, Miami, New Orleans, Orlando, Philadelphia, Phoenix, Pittsburgh,
+    Portland, Puerto Rico-VI, St Louis and Tampa. On the other 11 it is in
+    the margin. The accepted boundary of the Baltimore-Washington chart
+    keeps its box, with no cut-out, and neither the chart list, the docs nor
+    the changelog name it. Bethel,
+    Cold Bay and Seward keep a tint key too, on their strips, as the owner
+    accepted with the fifth group. The plan's rule cuts a panel at its black
+    line, and these boxes have none. Claude's choice, which is not the
+    owner's decision yet: the box is kept on every chart, as on the sample
+    chart. It goes to him with group 1.
   - By arithmetic, and not by a run: full detail is zoom 11 for Anchorage
     and Fairbanks, and zoom 12 for the other 32.
   - The groups, which are Claude's choice: 1, Boston, New York,
