@@ -480,7 +480,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 78);
+        assert_eq!(charts().len(), 88);
     }
 
     #[test]
@@ -717,6 +717,40 @@ mod tests {
                 (11259, 6092),
                 "ANCHORAGE-FAIRBANKS_TAC",
             ),
+            ("Denver TAC", 58, None, (9027, 8704), "DENVER_TAC"),
+            (
+                "Colorado Springs TAC",
+                66,
+                None,
+                (11710, 8603),
+                "DENVER_TAC",
+            ),
+            (
+                "Salt Lake City TAC",
+                58,
+                None,
+                (10489, 7619),
+                "Salt_Lake_City_TAC",
+            ),
+            ("Las Vegas TAC", 52, None, (10565, 6251), "Las_Vegas_TAC"),
+            ("Phoenix TAC", 58, None, (10518, 7548), "PHOENIX_TAC"),
+            (
+                "Los Angeles TAC",
+                66,
+                None,
+                (16501, 6040),
+                "Los_Angeles_TAC",
+            ),
+            ("San Diego TAC", 54, None, (12103, 6175), "San_Diego_TAC"),
+            (
+                "San Francisco TAC",
+                56,
+                None,
+                (10493, 7265),
+                "San_Francisco_TAC",
+            ),
+            ("Seattle TAC", 52, None, (9306, 7708), "SEATTLE_TAC"),
+            ("Portland TAC", 36, None, (6056, 7626), "SEATTLE_TAC"),
         ] {
             let chart = chart_named(name).expect("the chart is listed");
             let boundary = &chart.boundary;
@@ -836,7 +870,17 @@ mod tests {
                 "orlando-tac",
                 "miami-tac",
                 "anchorage-tac",
-                "fairbanks-tac"
+                "fairbanks-tac",
+                "denver-tac",
+                "colorado-springs-tac",
+                "salt-lake-city-tac",
+                "las-vegas-tac",
+                "phoenix-tac",
+                "los-angeles-tac",
+                "san-diego-tac",
+                "san-francisco-tac",
+                "seattle-tac",
+                "portland-tac"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
