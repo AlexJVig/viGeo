@@ -5,7 +5,7 @@ map tiles. MIT-licensed, ported in part from GDAL and PROJ, and structured so
 other GDAL functions can be added later as separate crates.
 
 `docs/BRIEF.md` is the source of truth: goal, scope, requirements, pipeline,
-crate layout, test strategy and the milestones M0 to M16. Read it before any
+crate layout, test strategy and the milestones M0 to M17. Read it before any
 work. This file holds the working rules and a short form of the brief's
 conventions. Where the two differ, the brief wins. CHANGELOG.md gets an entry
 for each finished milestone, so it shows which one is current.
@@ -1202,6 +1202,83 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     tag, and any other download are asked for apart, as before. Nothing of
     M16 is pushed before the first cycle run that sees edition 100 has been
     read. Nothing is pushed.
+- The set on a host, and a first region (M17). The brief ended at M16. On
+  2026-12-23 the owner asked: "Is it pushed? Any next milestone?" Claude
+  put four candidates to him, and he chose this one ("Regions with a
+  host"). The others were what 0.1 left, files that are smaller still, and
+  more kinds of chart. The same day he told what a web app that reads the
+  tiles needs from the set and from its host, and that the host is a
+  Cloudflare R2 bucket. The plan was written that day, from that, from the
+  providers' own pages, from the FAA's lookup service and from a merge of
+  37 sectionals on the Mac. No chart file was downloaded for it. It put ten
+  decisions to him, each with a recommendation. Claude asked: "Do you
+  accept the plan with the recommended option for each of the ten
+  decisions?" He answered: "As recommended". The plan is
+  `.scratch/m17/PLAN.md`, and the helpers' results are beside it.
+  - The brief has an entry for M17, with the plan's text.
+  - It goes in two blocks: first the set on the host, then the sectionals of
+    the lower 48 states as one tile file. He reviews block 1 before block 2
+    starts.
+  - The cycle's publishing job uploads each set to a storage bucket, beside
+    the GitHub release, which stays. The repo names no bucket: the
+    endpoint, the bucket's name and its public address are repository
+    variables, and the access key is a repository secret. The owner makes
+    the key, limited to that bucket, and stores it himself. Claude never
+    handles it. The program itself does not learn cloud storage, which the
+    brief has as not in scope: the upload is the workflow's, with an S3
+    tool.
+  - A set lies in a folder named as its release is without `charts-`. A
+    tile file never changes under its address. `manifest.json` at the
+    bucket's root is the newest set's manifest, with each file's path
+    naming its folder, and is the one fixed address. It is written last,
+    after a check of the set at its public address.
+  - The job keeps the newest two sets in the bucket and removes the others.
+  - Each chart's entry in the manifest gets `kind`, `effectiveDate` and
+    `expiryDate`. The last is the date of the next edition, from the FAA's
+    lookup service. A chart for which the FAA gives none fails the run. No
+    field that the manifest has today is renamed or removed.
+  - The upload is turned on in three steps, each with his go: a run by hand
+    that uploads and does not switch, then a run that switches, then the
+    schedule.
+  - The first region is the lower 48 states: 37 sectionals as one file,
+    beside the charts' own files, named in a new list `regions[]` of the
+    manifest. Alaska and a region of terminal area charts come later.
+  - Where two charts overlap, one order decides, written in the chart list
+    and held by a test. It follows his choice for Washington and New York,
+    the chart whose own ground it is, for every pair that allows it. He
+    reviews the seams on pages before the region is published. If he
+    rejects them, each chart gets the lines of its own ground for merging.
+  - A region is checked against the charts' own tile files, which GDAL has
+    checked in the same run, and each lower zoom against the zoom above.
+    The merged pair stays in CI against GDAL's mosaic.
+  - The memory budget stays 256 MB for a region. What does not fit comes
+    back to him.
+  - Measured for the plan on the Mac, from the files of edition 99: the 37
+    sectionals merged, with the program as it is and in a draft order, are
+    one file of 6,447.8 MB, with zooms 2 to 11, made in 345 s on 8 threads.
+    The program held 345.1 MB at most, which is over the budget. 92 pairs
+    of the 37 overlap, and no order puts the chart whose own ground it is
+    on top everywhere: with the best one found, 35,464 km², 0.34 % of the
+    region, show the other chart. Nine of Alaska's fifteen sectionals that
+    do not cross the 180° meridian have their full detail one zoom lower
+    than the other six, so the program refuses to merge them.
+  - Each of these is asked for apart, when it comes: the start of the
+    building, each push, the run that uploads and does not switch, the run
+    that switches, the schedule taking it over, any download, and the
+    version. Nothing of M17 is pushed before M16 is on `main` and a set of
+    89 charts has been published as a release.
+  - Not known when he accepted: whether the bucket's public address answers
+    a request for a range with the headers a web page needs, how long an
+    upload of 11 GB takes from a runner, which S3 tool a runner has, how
+    much disk a runner really has (the region needs about 15.5 GB at its
+    peak, and 14 GB is guaranteed), what grows in memory with the number of
+    charts, and what the app does with a region file. Everything about the
+    hosts is from reading, and nothing was tried live.
+  - Not in the milestone: a region for Alaska, a region of terminal area
+    charts, the app, a domain for the bucket, and any host but the bucket.
+  - This record and the brief's entry are one commit on the branch
+    `claude/m16-terminal-area-charts`, where the work tree stood. It
+    changes no code. Where M17 is built is settled when he says to start.
 
 ## Commands
 

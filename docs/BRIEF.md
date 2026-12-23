@@ -215,3 +215,17 @@ M16 Terminal area charts
   the charts that the FAA's service gives no address for.
   Done when: every terminal area chart passes the comparison with GDAL. A
   run of the cycle on the schedule publishes a set that holds them all.
+
+M17 The set on a host, and a first region
+  Build: the chart cycle's publishing job uploads each set to a storage
+  bucket that a web page can read, beside the GitHub release: a folder for
+  each set, and the newest set's manifest at one fixed address. Each
+  chart's entry in the manifest gives the chart's kind and the day it
+  expires. Then the sectionals of the lower 48 states as one tile file in
+  the set, merged in an order that is written in the chart list.
+  Done when: after a run of the cycle the set is in the bucket. A request
+  from another origin for a part of a tile file is answered with that part
+  and with the headers a web page needs. The manifest at the fixed address
+  names the new set, and no field that the manifest had before is renamed
+  or removed. The set holds one tile file for the lower 48 states, which
+  passed its checks within the memory budget, and the manifest names it.
