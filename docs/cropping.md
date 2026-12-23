@@ -1696,7 +1696,7 @@ tenths and the 250 are Claude's choice.
 | Dallas-Ft Worth, north | columns 1645 to 2394 | 0.71 | 748 of 750 | 748 | 745 |
 | Dallas-Ft Worth, east | rows 7914 to 8556 | 0.74 | 637 of 643 | 636 | 501 |
 | Colorado Springs, north | columns 3227 to 3476 | 1.00 | 238 of 250 | 51 | 34 |
-| Colorado Springs, east | rows 2346 to 2595 | 0.67 | 250 of 250 | 250 | 144 |
+| Colorado Springs, east | rows 2346 to 2595 | 0.66 | 250 of 250 | 250 | 144 |
 | Anchorage, east | rows 5385 to 5867 | 0.81 | 483 of 483 | 368 | 194 |
 
 On two more stretches print lies against the line, and the look reads
@@ -2131,7 +2131,7 @@ What the group's sheets showed:
     there, as two pictures show, and the curve runs across.
 - **Colorado Springs's frame runs along two meridians.** Its east and west
   sides slant by 85.65 and 85.33 pixels in the file, away from each other:
-  the frame is 8,242.88 pixels wide along its north side and 8,413.86
+  the frame is 8,242.87 pixels wide along its north side and 8,413.86
   along its south side. The west side lies on the meridian of 105°31'W:
   at each of the body's 17 corners along it, its fitted line is within
   0.14 of a pixel of the meridian. The east side runs along a meridian
@@ -2167,12 +2167,21 @@ What the group's sheets showed:
   places of the south side and one of the east side show each line where
   that arithmetic puts it. The frame is the outer line on both sides:
   chart is printed between the two lines, and paper lies outside.
-- **A strip without tint.** On Las Vegas a strip of the chart near column
-  9460 has no ground tint: it is white, with the chart's contour lines and
-  symbols running across it. A count finds it at 999 rows between row 4615
-  and row 5941, where the ground on both sides of it has its tint, and it
-  is 36 or 37 columns wide on most of them. What it comes from is not
-  known. It is chart, and it is kept.
+- **A strip and a band without tint.** On Las Vegas the chart's tints are
+  missing along two lines inside the body: the ground there is white, and
+  so is a lake that the strip crosses, with the chart's contour lines,
+  symbols and print running across. A strip runs down the sheet from row
+  1001 to row 5977, nine rows from the frame's south side. Its west end is
+  at column 9346 at the top and at column 9457 at the bottom, and it is 36
+  or 37 columns wide at 1,148 of the 1,750 rows on which a count finds a
+  white run of 30 to 45 columns. A band runs east from the strip's top end
+  to column 10470, ten columns from the frame's east side. Its top is at
+  row 1003 in the west and at row 976 in the east, and a count finds a
+  white run of 30 to 45 rows at 201 of its 1,088 columns: lines and print
+  break the white on the others. The two are the west and north edges of a
+  block of about 1,134 columns by 4,982 rows, the south-east part of the
+  body. Pictures at four places of the strip and two of the band show them.
+  What they come from is not known. They are chart, and they are kept.
 - **Print over the line.** Of the 267,728 columns and rows that the second
   check read on the ten charts, 2,674 show print wider than a line, and at
   247 more the nearest line lies more than half a pixel from the measured

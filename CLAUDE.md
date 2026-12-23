@@ -1114,10 +1114,15 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     the outer line. A helper's note had the parallel meet the frame.
     Claude's arithmetic and pictures corrected that before it reached a
     document.
-  - Las Vegas has a strip without ground tint inside its body, 36 or 37
-    columns wide on most rows, between row 4615 and row 5941, with the
-    chart's lines across it. It is kept as chart. What it comes from is
-    not known.
+  - Las Vegas has a strip and a band without tint inside its body, with
+    the chart's lines and print across them. The strip is 36 or 37 columns
+    wide and runs down the sheet from row 1001 to nine rows from the
+    frame's south side. The band runs east from the strip's top end to
+    ten columns from the frame's east side. They are the west and north
+    edges of the south-east part of the body, about 1,134 columns by
+    4,982 rows. They are kept as chart. What they come from is not known.
+    Claude's first count, and the review page's first, had found the
+    strip on its last 1,300 rows only.
   - Two readings of a line, on more sides than was said. A count over all
     136 sides finds 17 on which a row of pixels at one edge of the frame's
     line is dark at 110 or less and not at 90 or less, so that the two
