@@ -1116,11 +1116,11 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     document.
   - Las Vegas has a strip and a band without tint inside its body, with
     the chart's lines and print across them. The strip is 36 or 37 columns
-    wide and runs down the sheet from row 1001 to nine rows from the
+    wide and runs down the sheet from row 1037 to nine rows from the
     frame's south side. The band runs east from the strip's top end to
     ten columns from the frame's east side. They are the west and north
-    edges of the south-east part of the body, about 1,134 columns by
-    4,982 rows. They are kept as chart. What they come from is not known.
+    edges of the south-east part of the body, about 1,130 columns by
+    4,980 rows. They are kept as chart. What they come from is not known.
     Claude's first count, and the review page's first, had found the
     strip on its last 1,300 rows only.
   - Two readings of a line, on more sides than was said. A count over all

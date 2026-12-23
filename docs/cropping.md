@@ -2168,20 +2168,21 @@ What the group's sheets showed:
   that arithmetic puts it. The frame is the outer line on both sides:
   chart is printed between the two lines, and paper lies outside.
 - **A strip and a band without tint.** On Las Vegas the chart's tints are
-  missing along two lines inside the body: the ground there is white, and
-  so is a lake that the strip crosses, with the chart's contour lines,
-  symbols and print running across. A strip runs down the sheet from row
-  1001 to row 5977, nine rows from the frame's south side. Its west end is
-  at column 9346 at the top and at column 9457 at the bottom, and it is 36
-  or 37 columns wide at 1,148 of the 1,750 rows on which a count finds a
-  white run of 30 to 45 columns. A band runs east from the strip's top end
-  to column 10470, ten columns from the frame's east side. Its top is at
-  row 1003 in the west and at row 976 in the east, and a count finds a
-  white run of 30 to 45 rows at 201 of its 1,088 columns: lines and print
-  break the white on the others. The two are the west and north edges of a
-  block of about 1,134 columns by 4,982 rows, the south-east part of the
-  body. Pictures at four places of the strip and two of the band show them.
-  What they come from is not known. They are chart, and they are kept.
+  missing along two lines inside the body: the ground there is white, and so
+  is a lake that the strip crosses, with the chart's contour lines, symbols
+  and print running across. A strip runs down the sheet from row 1037 to row
+  5977, nine rows from the frame's south side. Its west end is at column
+  9347 at the top and at column 9457 at the bottom, and it is 36 or 37
+  columns wide at 1,148 of the 1,749 rows on which a count finds a white run
+  of 30 to 45 columns. A band runs east from the strip's top end to column
+  10470, ten columns from the frame's east side. It lies above the strip's
+  first row: its top is at row 1003 in the west and at row 976 in the east,
+  and a count finds a white run of 30 to 45 rows at 201 of its 1,088
+  columns: lines and print break the white on the others. The two are the
+  west and north edges of a block of about 1,130 columns by 4,980 rows, the
+  south-east part of the body. Pictures at four places of the strip and two
+  of the band show them. What they come from is not known. They are chart,
+  and they are kept.
 - **Print over the line.** Of the 267,728 columns and rows that the second
   check read on the ten charts, 2,674 show print wider than a line, and at
   247 more the nearest line lies more than half a pixel from the measured
