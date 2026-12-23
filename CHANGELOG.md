@@ -18,6 +18,15 @@ which is `main`. The commit that wrote this entry follows them. `main` stays
 as M14 left it, because the chart cycle builds viGeo from `main`, and 0.1.0 is
 to be published from M14's files. Nothing in this entry has run on GitHub.
 
+Added on 2026-12-22, at about 19:00 US Eastern time. The owner asked for a
+pull request, with the app's "Create PR", after he had the report of steps 1
+to 8. That is his request for this push: the branch goes to GitHub, in a pull
+request into `main`. `main` stays as it is, so the chart cycle goes on
+building viGeo from M14's files, and nothing that is published changes. The
+paragraph above is as it was true before that: it says "not pushed", and that
+nothing in the entry has run on GitHub. What CI gives on the pull request is
+not in this entry.
+
 The owner chose this milestone on 2026-12-22 and accepted its plan that day
 ("As recommended"), with eight decisions, each as recommended. The plan's
 line was that nothing of it is built before M14 is closed, unless the owner

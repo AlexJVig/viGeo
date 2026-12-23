@@ -647,6 +647,18 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     `main` would put the set of edition 100 into the new form by the
     schedule, before the two runs by hand that the plan has. And 0.1.0 is
     to be published from M14's files.
+  - The pull request, asked for by the owner on 2026-12-22, at about 19:00
+    US Eastern time, with the app's "Create PR", after he had the report of
+    steps 1 to 8. That is his request for this push: the branch
+    `claude/m15-tile-size-format` goes to GitHub, in a pull request into
+    `main`, ready for review and not a draft. `main` stays as M14 left it,
+    and the chart cycle builds viGeo from `main`, so the pull request
+    changes nothing that is published. He asked for the pull request, and
+    for nothing else: the merge needs his go, or he makes it himself, and
+    each later step is asked for apart. Claude's advice stands, and is not
+    his decision: no merge before the first cycle run that sees edition 100
+    has been read, and before a run of the cycle by hand from the branch
+    that does not publish has passed.
 - M15 as built, on 2026-12-22. These are Claude's choices, and the owner has
   not reviewed them yet. The milestone is not finished. Steps 1 to 8 of the
   plan are built, in 16 commits, `8498e03` to `b8216f8`, and the commit of
@@ -712,7 +724,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     pane.
   - Still to ask for, each apart, when it comes: the push of the branch
     (CI runs on a pull request and on `main` only, so a pull request is
-    what makes CI run), a run of the cycle by hand from the branch that
+    what makes CI run; he asked for it the same evening, see above), any
+    later push to the branch, a run of the cycle by hand from the branch that
     does not publish, M15 on `main`, the run of the cycle that publishes,
     the change to 0.2.0 with `cargo publish`, the tag and the page.
     Claude's advice, not yet his decision: M15 stays off `main` until the
