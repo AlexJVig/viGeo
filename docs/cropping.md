@@ -2160,7 +2160,7 @@ What the group's sheets showed:
   the frame's line near column 4500, 19 at the west corner and 36 at the
   east corner, where its label is printed. The meridian of 103°45'W runs
   inside the east side, about 20 pixels from the frame's line at the
-  south-east corner and 108 at the north-east corner. Pictures at three
+  south-east corner and 106 at the north-east corner. Pictures at three
   places of the south side and one of the east side show each line where
   that arithmetic puts it. The frame is the outer line on both sides:
   chart is printed between the two lines, and paper lies outside.

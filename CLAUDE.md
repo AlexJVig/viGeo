@@ -1110,7 +1110,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     250 columns.
   - On Denver the printed parallel of 39°15'N runs inside the south side
     of the frame, 8 to 36 pixels from it, and the printed meridian of
-    103°45'W inside the east side, 20 to 108 pixels from it. The frame is
+    103°45'W inside the east side, 20 to 106 pixels from it. The frame is
     the outer line. A helper's note had the parallel meet the frame.
     Claude's arithmetic and pictures corrected that before it reached a
     document.

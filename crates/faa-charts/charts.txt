@@ -2677,7 +2677,7 @@ sheet 9027 8704, -105.974544 40.626576, -103.704563 40.626378, -103.731502 38.95
 # Two lines of the printed graticule run near the frame, each a thin black
 # line with tick marks: the parallel of 39 15 N inside the south side, about 8
 # to 36 pixels from the frame's line, and the meridian of 103 45 W inside the
-# east side, about 20 to 108 pixels from it. The frame is the outer line on
+# east side, about 20 to 106 pixels from it. The frame is the outer line on
 # both sides.
 # These are its north-west, north-east, south-east and south-west corners, as
 # measured on edition 7, with each side in pieces of 500 pixels at most.
