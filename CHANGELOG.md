@@ -96,14 +96,25 @@ What was checked, on the Mac:
 - The 33 tile files are 1,487,330,871 bytes together. The most memory of a
   run was 193.7 MB, of the budget of 256.
 
+Added on 2026-12-23. The owner read the review pages. He was asked whether
+he accepts the five groups as the pages show them, and answered: "I
+reviewed everything from your htmls". He named nothing to change. He did
+not say that he accepts them, so no group is recorded as accepted yet. The
+lookup was then run with all 89 charts, at about 16:15 UTC, from the
+branch: `scripts/cycle-look.sh` got an edition for each chart, the sixth of
+10/29/2026 for the 34 terminal area charts, which was the one in effect.
+The FAA's service gave no address for ten of them, the same ten as for the
+seventh edition, and the script built each. Each of the ten answered with
+status 200 and a zip file's length, by its headers. No file was fetched.
+
 What was not checked:
 
 - Any of it on GitHub's machines. CI has not run on the branch.
-- `scripts/cycle-chart.sh` for a new chart, a real run of the lookup with
-  89 charts, and the cycle's workflow with 89 charts.
+- `scripts/cycle-chart.sh` for a new chart, and the cycle's workflow with
+  89 charts. Its publishing job took 13 minutes and 34 seconds for the 56
+  charts on 2026-12-18, and its limit is 45.
 - Any edition but the seventh, which takes effect on 12/24/2026.
-- The review pages are in `.scratch/`, out of the repo, and the owner has
-  not read them yet.
+- The review pages are in `.scratch/`, out of the repo.
 
 Still to come in M16, each with the owner's go: the push of each group,
 which puts its charts into the cycle, and a version on crates.io.

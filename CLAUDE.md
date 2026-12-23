@@ -1142,7 +1142,35 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - CHANGELOG.md has the entry for M16, with what was checked and what
     was not. Still open in M16: his review of the five groups, on the
     pages, the version, each push, a real run of the lookup, and the
-    cycle's workflow with 89 charts.
+    cycle's workflow with 89 charts. (His review and the run of the
+    lookup came on 2026-12-23: see below.)
+- M16, the owner's review of the pages, on 2026-12-23. Claude told him
+  that the pages of all five groups were ready, listed what the pages put
+  to him to judge, and asked: "Do you accept the five groups of terminal
+  area charts as the pages show them?" He answered: "I reviewed everything
+  from your htmls". Claude's reading, which is not his words: he has read
+  the pages of the five groups, and he named nothing to change. He did not
+  say that he accepts the groups, and he gave no answer on the items that
+  the pages put to him: the straight sides, the two readings of a line,
+  Seattle's curve, Charlotte's box, and the six pixels outside the white
+  of Puerto Rico-VI's panels. So no group is recorded as accepted yet, and
+  Claude asked him once more, in one question. Nothing is pushed.
+  - The lookup with 89 charts, run by Claude that day at about 16:15 UTC,
+    from the branch. `scripts/cycle-look.sh` asks the FAA's lookup service
+    only, and fetches no chart. It got an edition for each of the 89
+    charts: the sixth, of 10/29/2026, for the 34 terminal area charts,
+    which was the one in effect. The service gave no address for ten of
+    them, the same ten as for the seventh edition, and the script built
+    each. Each of the ten built addresses answered with status 200 and a
+    zip file's length, by its headers. No file was fetched.
+  - The cycle on GitHub, read that day: its runs on the schedule passed,
+    the last one at 11:28 UTC, with no new edition yet. The publishing job
+    took 13 minutes and 34 seconds for the 56 charts on 2026-12-18, and
+    its limit is 45. With 89 charts it has not run.
+  - The boundaries are measured on the seventh edition, which takes
+    effect on 12/24/2026. Until then the FAA serves the sixth. A push of a
+    group before that day would have the cycle tile the sixth edition's
+    files, and the sheet check would hold back any whose sheet differs.
 
 ## Commands
 
