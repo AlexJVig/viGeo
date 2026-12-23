@@ -3,7 +3,7 @@
 use std::process::Command;
 
 #[test]
-fn every_chart_is_listed_with_its_four_parts() {
+fn every_chart_is_listed_with_its_six_parts() {
     let run = Command::new(env!("CARGO_BIN_EXE_vigeo"))
         .arg("charts")
         .output()
@@ -22,12 +22,14 @@ fn every_chart_is_listed_with_its_four_parts() {
             "washington",
             "Washington SEC.tif",
             "Washington",
-            "https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff"
+            "https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff",
+            "sectional",
+            "https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=next&format=tiff"
         ]
     );
     for line in &lines {
-        let [name, file, zip, address] = line[..] else {
-            panic!("{line:?} does not have four parts");
+        let [name, file, zip, address, kind, next] = line[..] else {
+            panic!("{line:?} does not have six parts");
         };
         // The short name is used as a file name and in a command line.
         assert!(
@@ -39,7 +41,19 @@ fn every_chart_is_listed_with_its_four_parts() {
         assert!(!zip.is_empty());
         assert!(address.starts_with("https://external-api.faa.gov/apra/"));
         assert!(address.ends_with("&edition=current&format=tiff"));
+        assert!(
+            ["sectional", "terminal-area", "enroute-low"].contains(&kind),
+            "{kind}"
+        );
+        assert!(next.starts_with("https://external-api.faa.gov/apra/"));
+        assert!(next.ends_with("&edition=next&format=tiff"));
+        // The same question, but for the next edition.
+        assert_eq!(next, address.replace("edition=current", "edition=next"));
     }
+    let count = |kind| lines.iter().filter(|line| line[4] == kind).count();
+    assert_eq!(count("sectional"), 54);
+    assert_eq!(count("terminal-area"), 34);
+    assert_eq!(count("enroute-low"), 1);
     // No two charts share a short name.
     let mut names: Vec<&str> = lines.iter().map(|line| line[0]).collect();
     names.sort_unstable();

@@ -183,15 +183,18 @@ is <https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/vfr/>,
 and each zip file there holds the chart as a `.tif` file. The FAA's lookup
 service, which needs no credentials, gives the address of the zip file of the
 edition in effect. `vigeo charts` lists the charts that viGeo knows, one to a
-line, with tabs between four parts: a short name, the chart file's name, the zip
-file's name and the address that asks the lookup service. This is the line for
-Washington, with the tabs shown as spaces:
+line, with tabs between six parts: a short name, the chart file's name, the zip
+file's name, the address that asks the lookup service for the edition in effect,
+the kind of chart (`sectional`, `terminal-area` or `enroute-low`) and the
+address that asks for the next edition. This is the line for Washington, with
+the tabs shown as spaces:
 
 ```
-washington  Washington SEC.tif  Washington  https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff
+washington  Washington SEC.tif  Washington  https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff  sectional  https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=next&format=tiff
 ```
 
-Send a request to that address, with the header `Accept: application/json`:
+Send a request to the first of the two addresses, with the header
+`Accept: application/json`:
 
 ```sh
 curl -s -H 'Accept: application/json' 'https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff'

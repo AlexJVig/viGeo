@@ -94,9 +94,11 @@ whatever the number of threads. The last line `tile` prints says how long it
 took and how much memory it held at most.
 
 `charts` lists the FAA charts that `vigeo-faa-charts` knows where to fetch,
-one to a line, with tabs between four parts: a short name, the chart file's
-name, the name of the FAA's zip file without its ending, and the address at
-which the FAA's lookup service gives the chart's edition in effect.
+one to a line, with tabs between six parts: a short name, the chart file's
+name, the name of the FAA's zip file without its ending, the address at which
+the FAA's lookup service gives the chart's edition in effect, the kind of chart
+(`sectional`, `terminal-area` or `enroute-low`), and the address at which the
+service gives the next edition.
 
 ## Status
 

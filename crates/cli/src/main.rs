@@ -49,8 +49,10 @@ Commands:
                          folder, filled as <output>/<zoom>/<column>/<row>.png
   charts                 List the FAA charts the program knows, one to a
                          line, with tabs between the parts: a short name,
-                         the chart file's name, its zip file's name, and the
-                         address that asks the FAA for the edition in effect
+                         the chart file's name, its zip file's name, the
+                         address that asks the FAA for the edition in
+                         effect, the kind of chart, and the address that
+                         asks for the next edition
   --help                 Print this text. The words help and -h do the same
   --version              Print the program's name and version. The words
                          version and -V do the same
