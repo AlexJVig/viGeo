@@ -1434,6 +1434,32 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     start of block 2, each push, any run of the cycle by hand, any download,
     and the version. Nothing of M17 is pushed before M16 is on `main` and a
     set of 89 charts has been published as a release.
+- M17's first block, accepted by the owner on 2026-12-23. After the report
+  he asked: "What do you want of the FAA, say again?" Claude told him: the
+  date of the next edition for each chart, and that the lookup is run again
+  once the edition of 12/24/2026 is in effect. He wrote: "You have my
+  approval. The maps aren't relevant yet, because there's no new edition
+  yet". Claude was not sure what that approval covers, recorded nothing,
+  and asked: "Do you accept block 1 of M17 as built, so that I record it as
+  accepted in CLAUDE.md?" He answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted block 1 as the
+    report and the changelog show it. So the acceptance also holds for
+    Claude's choices, which the bullet above lists, and for the files that
+    were changed outside the ones his message named. What that bullet says
+    about choices that he has not reviewed was true before that answer.
+  - He accepted block 1, and nothing else. Block 2 needs his go, and before
+    it is coded its goal, its files and what is to verify are restated to
+    him, by working rule 3. Each push, any run of the cycle by hand, any
+    download and the version are asked for apart, as before. Nothing of M17
+    is pushed before M16 is on `main` and a set of 89 charts has been
+    published as a release. Nothing is pushed.
+  - The verify item is still open. Claude's reading of his second sentence,
+    which is not his words: the question to the FAA waits for the new
+    edition. At 23:06 UTC on 2026-12-23 the FAA's lookup service still gave
+    edition 99 of the Washington sectional as the one in effect, and
+    edition 100, of 12/24/2026, as the next. Only that chart was asked for.
+    Claude runs `scripts/cycle-look.sh` once after the change, and tells him
+    what it answers for all 89 charts.
 
 ## Commands
 

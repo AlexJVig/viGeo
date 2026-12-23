@@ -112,8 +112,22 @@ What was not checked:
 - The 33 new terminal area charts in a manifest: the Mac has no entry of the
   cycle for them.
 
-Still to come in M17: the owner's review of this block, and then the second
-block, with his go.
+Added on 2026-12-23, after the owner had the report. He asked what is wanted
+of the FAA, and was told: the date of the next edition for each chart, asked
+again once the edition of 12/24/2026 is in effect. He wrote: "You have my
+approval. The maps aren't relevant yet, because there's no new edition yet".
+It was not clear what that approval covers, so he was asked: "Do you accept
+block 1 of M17 as built, so that I record it as accepted in CLAUDE.md?" He
+answered: "Yes, accepted". The first block is accepted. By Claude's reading
+that holds for the choices above too, which this entry calls not reviewed.
+He accepted the block, and nothing else. This paragraph and the record are
+one commit more on the branch.
+
+The first item of "What was not checked" is still open. At 23:06 UTC on
+2026-12-23 the FAA's lookup service still gave edition 99 of the Washington
+sectional as the one in effect, and edition 100 as the next.
+
+Still to come in M17: the second block, with the owner's go.
 
 ### M16 Terminal area charts
 
