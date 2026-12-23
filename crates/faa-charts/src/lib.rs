@@ -480,7 +480,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 62);
+        assert_eq!(charts().len(), 71);
     }
 
     #[test]
@@ -658,6 +658,20 @@ mod tests {
             ("Pittsburgh TAC", 46, (9554, 6136), "PITTSBURGH_TAC"),
             ("Charlotte TAC", 58, (9019, 7544), "CHARLOTTE_TAC"),
             ("Atlanta TAC", 58, (9035, 7641), "ATLANTA_TAC"),
+            ("Cleveland TAC", 46, (9605, 6234), "CLEVELAND_TAC"),
+            ("Detroit TAC", 56, (10503, 7502), "Detroit_TAC"),
+            ("Cincinnati TAC", 64, (9019, 8784), "CINCINNATI_TAC"),
+            ("Chicago TAC", 46, (9015, 6068), "Chicago_TAC"),
+            ("St Louis TAC", 46, (9141, 6329), "St_Louis_TAC"),
+            ("Kansas City TAC", 58, (11054, 7662), "Kansas_City_TAC"),
+            (
+                "Minneapolis-St Paul TAC",
+                46,
+                (10696, 6151),
+                "Minneapolis-St_Paul_TAC",
+            ),
+            ("Memphis TAC", 58, (11132, 7597), "MEMPHIS_TAC"),
+            ("New Orleans TAC", 52, (10513, 6098), "New_Orleans_TAC"),
         ] {
             let chart = chart_named(name).expect("the chart is listed");
             let boundary = &chart.boundary;
@@ -755,7 +769,16 @@ mod tests {
                 "philadelphia-tac",
                 "pittsburgh-tac",
                 "charlotte-tac",
-                "atlanta-tac"
+                "atlanta-tac",
+                "cleveland-tac",
+                "detroit-tac",
+                "cincinnati-tac",
+                "chicago-tac",
+                "st-louis-tac",
+                "kansas-city-tac",
+                "minneapolis-st-paul-tac",
+                "memphis-tac",
+                "new-orleans-tac"
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
