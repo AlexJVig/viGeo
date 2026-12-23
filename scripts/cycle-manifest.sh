@@ -6,12 +6,17 @@
 # chart's entry. The set is complete when
 #
 # - every chart of out/current/editions.json is there, in the edition and
-#   from the address named there,
+#   from the address named there, with the kind, the date the edition takes
+#   effect and the date it expires named there,
 # - every tile file has the length and the SHA-256 its entry gives,
 # - and no tile file is there that belongs to no chart.
 #
 # Anything less fails, and nothing is written. A chart whose comparison
 # failed left no files, so one failed comparison fails the whole set.
+#
+# Each chart of editions.json must have a kind, an effectiveDate and an
+# expiryDate, as scripts/cycle-look.sh writes them. If one has not, this
+# stops before it holds any entry against it.
 #
 # For a complete set this writes out/current/tiles/manifest.json: the cycle,
 # a notice, the commit of viGeo that made the tiles, and the charts' entries
@@ -58,11 +63,13 @@ usage() {
 }
 
 # One chart's entry, held against what the FAA's answer says of the chart.
-# The arguments are the chart's name, edition number, edition date and
-# address, and 1 if the tile file is to be held against the entry as well,
-# or 0 if only the entry is. Says what is wrong and returns 1 if something is.
+# The arguments are the chart's name, edition number, edition date, address,
+# kind, effective date and expiry date, and 1 if the tile file is to be held
+# against the entry as well, or 0 if only the entry is. Says what is wrong
+# and returns 1 if something is.
 check_chart() {
-  local name="$1" number="$2" date="$3" url="$4" with_file="$5"
+  local name="$1" number="$2" date="$3" url="$4"
+  local kind="$5" effective="$6" expiry="$7" with_file="$8"
   local entry="${tiles}/${name}.json"
   local file="${tiles}/${name}.pmtiles"
   local bytes
@@ -78,6 +85,12 @@ check_chart() {
     echo "error: the tiles of ${name} are not of edition ${number} (${date}) from ${url}" >&2
     return 1
   fi
+  if ! jq --exit-status --arg kind "${kind}" --arg effective "${effective}" --arg expiry "${expiry}" '
+      .kind == $kind and .effectiveDate == $effective and .expiryDate == $expiry
+    ' "${entry}" >/dev/null; then
+    echo "error: the entry of ${name} does not have the kind and dates of out/current/editions.json: kind ${kind}, effectiveDate ${effective}, expiryDate ${expiry}" >&2
+    return 1
+  fi
   if [[ "${with_file}" -eq 1 ]]; then
     bytes="$(wc -c <"${file}" | tr -d ' ')"
     if [[ "$(jq --raw-output '.tiles.bytes' "${entry}")" != "${bytes}" ||
@@ -88,15 +101,36 @@ check_chart() {
   fi
 }
 
+# What check_chart is given for each chart of editions.json, in jq. The
+# fields are read back as lines with tabs, so none of them may be empty:
+# check_fields sees to that for the last three.
+charts_of='.charts[] | [.name, .editionNumber, .editionDate, .url, .kind, .effectiveDate, .expiryDate]'
+
+# Stops if a chart of editions.json has no kind or no dates.
+check_fields() {
+  local name
+  name="$(jq --raw-output '
+      [ .charts[]
+        | select((.kind // "") == "" or (.effectiveDate // "") == ""
+                 or (.expiryDate // "") == "")
+        | .name ][0] // empty
+    ' "${editions}")"
+  if [[ -n "${name}" ]]; then
+    echo "error: out/current/editions.json has no kind or no dates for ${name}: run scripts/cycle-look.sh again" >&2
+    exit 1
+  fi
+}
+
 # The first way and --entries: every chart of editions.json, held against
 # its entry (and its tile file, if the argument is 1), and no tile file
 # that belongs to no chart. If the set is not complete, this fails.
 check_set() {
   local with_file="$1" missing=0
-  local name number date url file
-  while IFS=$'\t' read -r name number date url; do
-    check_chart "${name}" "${number}" "${date}" "${url}" "${with_file}" || missing=1
-  done < <(jq --raw-output '.charts[] | [.name, .editionNumber, .editionDate, .url] | @tsv' "${editions}")
+  local name number date url kind effective expiry file
+  while IFS=$'\t' read -r name number date url kind effective expiry; do
+    check_chart "${name}" "${number}" "${date}" "${url}" \
+      "${kind}" "${effective}" "${expiry}" "${with_file}" || missing=1
+  done < <(jq --raw-output "${charts_of} | @tsv" "${editions}")
 
   # And nothing that belongs to no chart.
   for file in "${tiles}"/*.pmtiles; do
@@ -115,16 +149,16 @@ check_set() {
 
 # --chart: one chart of editions.json, held against its entry and its file.
 check_one() {
-  local name="$1" line number date url
-  line="$(jq --raw-output --arg name "${name}" '
-      .charts[] | select(.name == $name) | [.name, .editionNumber, .editionDate, .url] | @tsv
-    ' "${editions}")"
+  local name="$1" line number date url kind effective expiry
+  line="$(jq --raw-output --arg name "${name}" \
+    "${charts_of} | select(.[0] == \$name) | @tsv" "${editions}")"
   if [[ -z "${line}" ]]; then
     echo "error: ${name} is not a chart of out/current/editions.json" >&2
     exit 1
   fi
-  IFS=$'\t' read -r name number date url <<<"${line}"
-  check_chart "${name}" "${number}" "${date}" "${url}" 1 || exit 1
+  IFS=$'\t' read -r name number date url kind effective expiry <<<"${line}"
+  check_chart "${name}" "${number}" "${date}" "${url}" \
+    "${kind}" "${effective}" "${expiry}" 1 || exit 1
   echo "${name}: the tiles are of edition ${number} (${date}), and are the file their entry describes"
 }
 
@@ -183,12 +217,18 @@ if [[ ! -f "${editions}" ]]; then
   exit 1
 fi
 
+# An earlier run's manifest and notes must not be taken for this run's.
+# --chart writes and removes nothing.
+if [[ "${mode}" != chart ]]; then
+  rm -f "${manifest}" "${notes}"
+fi
+check_fields
+
 if [[ "${mode}" == chart ]]; then
   check_one "${chart}"
   exit 0
 fi
 
-rm -f "${manifest}" "${notes}"
 if [[ "${mode}" == all ]]; then
   check_set 1
 else
