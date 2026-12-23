@@ -872,7 +872,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     did not make out a side. 33 frames are rectangles on the sheet. A side
     may slant in the file, by up to about 30 pixels along its length. The
     frame of Colorado Springs runs along meridians and parallels at whole
-    minutes: 105°31'W, 103°29'W, 39°16'N and 37°48'N.
+    minutes: 105°31'W, 103°29'W, 39°16'N and 37°48'N. (The measuring found
+    otherwise for Colorado Springs, and found a curved side on Seattle:
+    see "M16's measuring" below.)
   - Maps inside the body: the Florida Keys inset on Miami, with a stepped
     outline, and on Puerto Rico-VI the Isla Mona inset and three route
     diagrams with text panels beside them.
@@ -887,7 +889,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     the changelog name it. Bethel,
     Cold Bay and Seward keep a tint key too, on their strips, as the owner
     accepted with the fifth group. The plan's rule cuts a panel at its black
-    line, and these boxes have none.
+    line, and these boxes have none. (Not so for Charlotte's box: see
+    "M16's measuring" below.)
   - The boxes are kept, decided by the owner on 2026-12-22. Claude asked:
     "Do you want the white boxes with the key of ground tints kept on every
     terminal area chart, as on the Baltimore-Washington chart today?" He
@@ -908,10 +911,79 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - Claude's choice for Colorado Springs: four limits at those whole
     minutes, as a sectional's border lines have, in place of a `body`
     polygon, checked against the lines. It goes to the owner with group 4.
+    (Dropped after the measuring: it gets a `body` polygon. See below.)
   - Puerto Rico-VI goes to the owner with pictures before it is measured:
     the text panels beside its route diagrams have no black line of their
     own that Claude could see, so the plan's rule does not say where to cut
     them.
+
+- M16's measuring, and the first group as built, on 2026-12-22. These are
+  Claude's findings and choices, and the owner has not reviewed them yet.
+  `docs/cropping.md` has how a frame is measured, under "The terminal area
+  charts", and `.scratch/m16/NOTES.md` has the rest.
+  - The first group is in the chart list, on the branch, in two commits,
+    `caeca6f` and `1ed63e0`: Boston, New York, Philadelphia, Pittsburgh,
+    Charlotte and Atlanta. The list has 62 charts. Nothing is pushed, so
+    the cycle on GitHub does not have them. Each of the six was tiled from
+    its file of edition 7 and compared with GDAL on the Mac
+    (`VIGEO_EDITION=tac-edition-7 scripts/compare.sh <chart>`): every check
+    passed, with no pixel that differs at zoom 12, and the sample chart's
+    snapshot did not change. Not checked: the six on GitHub's machines,
+    `scripts/cycle-chart.sh` for them, a real run of the lookup with them,
+    and the cycle's workflow with more than 56 charts.
+  - The frames of the 33 new charts are measured, but for Seattle's south
+    side. Helpers measured them, with a script that follows the black line
+    at a station every 25 pixels and fits a straight line to each side.
+    Claude checked each frame with programs of its own, which share no code
+    with that script. The numbers in the measuring and in the checks are
+    Claude's choice. The script, the checks and the pages for the owner's
+    review are in `.scratch/m16/`, and stay out of the repo.
+  - Charlotte's box of ground tints has a thin black line along its north,
+    east and south sides. The survey had said that no box has one, and the
+    owner said "Keep the boxes" on those words. Claude keeps Charlotte's
+    box, by his decision as he worded it, and tells him. The other 22 boxes
+    have no line on any side, by a count on each sheet.
+  - Colorado Springs gets a `body` polygon like the others, not four
+    limits. Its west side is on 105°31'W, within a fifth of a pixel. Its
+    east side lies 1.4 pixels west of 103°29'W along its whole length. Its
+    north and south sides are straight on the sheet, and the parallels bow
+    23 pixels away from them at the middle.
+  - Seattle's south side is a curve: its black line follows the parallel
+    of 46°45'N. The other three sides are straight. Claude's reading: the
+    plan's rule holds, and the body follows the line. It goes to the owner
+    with group 4, as an addition to how a sheet is measured.
+  - The survey's rough place for a side was wrong three times: Miami's
+    south side and Anchorage's, where it was a line of the scale bars, 30
+    pixels below the frame, and Cincinnati's north side. The measuring has
+    three tests against a wrong line, which are in `docs/cropping.md`.
+  - On six sides two readings of the line differ by half a pixel: Detroit
+    north and south, Memphis north and south, Salt Lake City east and
+    Portland west. The line has a row of gray pixels at one edge, which
+    counts as the line when dark is 110 or less, and not when it is 90 or
+    less. The boundary uses 110, the reading that the accepted
+    Baltimore-Washington boundary was held against.
+  - A `served` line's zip name is written as the FAA's lookup service
+    gives it, and for a chart that the service gives no address for, as
+    the FAA's server answered to, because `scripts/cycle-look.sh` builds
+    the address from that name.
+  - The charts of a two-chart zip file get the third word on their
+    `served` lines, as the two Western Aleutian Islands charts have. For
+    the comparison on the Mac, `testdata/tac-edition-7/` has links for
+    them: `tampa-tac`, `orlando-tac`, `anchorage-tac`, `fairbanks-tac`,
+    `colorado-springs-tac` and `portland-tac`.
+  - Miami's Florida Keys inset is measured: a black line with six corners,
+    cut out six pixels outside it. Along one of its sides the line is
+    black for a short stretch and is printed in blue for the rest, and the
+    cut runs straight on. It goes to the owner with a picture, with
+    group 3.
+  - Puerto Rico-VI is not measured beyond its frame. A page shows four
+    ways to cut out its three route diagrams and their text panels, and
+    the owner decides. Claude's advice: each diagram with its text panel
+    as one piece.
+  - Still to ask for, each apart, when it comes: the push of each group,
+    which waits for his review of it and for the first cycle run that sees
+    edition 100, any run of the cycle by hand, any other download,
+    `cargo publish` and the tag.
 
 ## Commands
 
