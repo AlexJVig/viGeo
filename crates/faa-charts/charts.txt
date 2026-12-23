@@ -20,7 +20,10 @@
 #       digits and dashes. Without it the short name is made from the zip
 #       file's name. A zip file may hold more than one chart, and then
 #       each needs a third word of its own. No two charts may have the
-#       same short name. A chart has one such line at most.
+#       same short name. A chart has one such line at most. The folder at
+#       the start of the first word says what kind of chart it is:
+#       vfr/sectional/ a sectional, vfr/tac/ a terminal area chart, and
+#       enroute/ with seriesType=low an IFR enroute low chart.
 #   sheet
 #       The file the boundary was measured on: its width and its height in
 #       pixels, and then where its four corners lie, the upper left, the

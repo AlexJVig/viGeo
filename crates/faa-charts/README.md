@@ -26,8 +26,12 @@ called. A third word, `Served::short`, gives the chart a short name of its
 own, for a zip file that holds more than one chart. `Served::lookup_address`
 gives the address that answers with the edition in effect, and
 `Served::short_name` a name for the chart made of the third word, or else of
-the zip file's. No two charts may have the same short name. The crate only
-holds these words too. It fetches nothing.
+the zip file's. No two charts may have the same short name.
+`Served::next_lookup_address` gives the address that answers with the edition
+after the one in effect. `Served::kind` says what kind of chart it is, from the
+folder at the start of the first word: a sectional, a terminal area chart or an
+IFR enroute low chart. The crate only holds these words too. It fetches
+nothing.
 
 A chart's `sheet` line says what file its boundary was measured on: the
 file's width and height in pixels, and the longitude and latitude of its

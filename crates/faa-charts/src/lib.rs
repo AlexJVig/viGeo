@@ -5,10 +5,10 @@
 //! and notes around it, and sometimes an inset map printed over it. Only
 //! the chart's main body is georeferenced. A [`Boundary`] says which part
 //! of a file is that body. A [`Served`] says how to ask the FAA for the
-//! chart's edition in effect. The crate asks nothing itself: it has no
-//! network code. A [`Sheet`] says how large the file was that the boundary
-//! was measured on, and where it lay, so that a later edition's file can be
-//! held against it.
+//! chart's edition in effect and for the next one, and what [`Kind`] of
+//! chart it is. The crate asks nothing itself: it has no network code. A
+//! [`Sheet`] says how large the file was that the boundary was measured on,
+//! and where it lay, so that a later edition's file can be held against it.
 //!
 //! The charts are kept in `charts.txt`, which is built into the crate and
 //! explains its own format. [`chart_named`] finds a chart by the name of
@@ -40,7 +40,8 @@ pub struct Chart {
     pub boundary: Boundary,
 }
 
-/// Where the FAA serves a chart.
+/// Where the FAA serves a chart. The folder at the start of the lookup also
+/// says what kind of chart it is.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Served {
     /// The part of the address of the FAA's lookup service that names the
@@ -68,6 +69,35 @@ impl Served {
         )
     }
 
+    /// The address that asks the FAA's lookup service for the edition that
+    /// comes after the one in effect. The answer is JSON, with that
+    /// edition's number and date.
+    pub fn next_lookup_address(&self) -> String {
+        format!("{LOOKUP_SERVICE}/{}&edition=next&format=tiff", self.lookup)
+    }
+
+    /// What kind of chart it is, from the folder at the start of
+    /// [`lookup`](Served::lookup): `vfr/sectional/` for a sectional,
+    /// `vfr/tac/` for a terminal area chart, and `enroute/` with
+    /// `seriesType=low` in the query for an IFR enroute low chart. `None`
+    /// for any other folder, and for an enroute chart of another series.
+    pub fn kind(&self) -> Option<Kind> {
+        let low = || {
+            self.lookup
+                .split_once('?')
+                .is_some_and(|(_, query)| query.split('&').any(|part| part == "seriesType=low"))
+        };
+        if self.lookup.starts_with("vfr/sectional/") {
+            Some(Kind::Sectional)
+        } else if self.lookup.starts_with("vfr/tac/") {
+            Some(Kind::TerminalArea)
+        } else if self.lookup.starts_with("enroute/") && low() {
+            Some(Kind::EnrouteLow)
+        } else {
+            None
+        }
+    }
+
     /// A short name for the chart, fit for a file name or a command line:
     /// the name the list gives, or else the zip file's name in lower case,
     /// with dashes for underscores. For example `baltimore-washington-tac`.
@@ -75,6 +105,29 @@ impl Served {
         match &self.short {
             Some(short) => short.clone(),
             None => self.zip.to_ascii_lowercase().replace('_', "-"),
+        }
+    }
+}
+
+/// What kind of chart a chart is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// A sectional chart.
+    Sectional,
+    /// A terminal area chart.
+    TerminalArea,
+    /// An IFR enroute low chart.
+    EnrouteLow,
+}
+
+impl Kind {
+    /// The kind in one word, fit for a file: `sectional`, `terminal-area`
+    /// or `enroute-low`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::Sectional => "sectional",
+            Kind::TerminalArea => "terminal-area",
+            Kind::EnrouteLow => "enroute-low",
         }
     }
 }
@@ -417,7 +470,7 @@ fn corners(text: &str, what: &str) -> Result<Vec<[f64; 2]>, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Boundary, Chart, Served, Sheet, chart_named, charts, parse};
+    use super::{Boundary, Chart, Kind, Served, Sheet, chart_named, charts, parse};
 
     #[test]
     fn the_built_in_list_has_the_washington_sectional() {
@@ -884,6 +937,86 @@ mod tests {
             "https://external-api.faa.gov/apra/enroute/chart?geoname=US&seriesType=low&edition=current&format=tiff"
         );
         assert_eq!(served.zip, "enr_l34");
+    }
+
+    #[test]
+    fn a_served_line_says_what_kind_of_chart_it_is_by_its_folder() {
+        let kind = |lookup: &str| {
+            let charts = parse(&format!("chart A\nserved {lookup} Z")).unwrap();
+            charts[0].served.as_ref().unwrap().kind()
+        };
+        assert_eq!(
+            kind("vfr/sectional/chart?geoname=One"),
+            Some(Kind::Sectional)
+        );
+        assert_eq!(kind("vfr/tac/chart?geoname=One"), Some(Kind::TerminalArea));
+        // The series may stand anywhere in the query.
+        for lookup in [
+            "enroute/chart?geoname=US&seriesType=low",
+            "enroute/chart?seriesType=low&geoname=US",
+        ] {
+            assert_eq!(kind(lookup), Some(Kind::EnrouteLow), "{lookup}");
+        }
+        // A folder that is not known, a folder that does not come first, and
+        // an enroute chart of another series, or of none. Each is read all
+        // the same.
+        for lookup in [
+            "kind/chart?geoname=One",
+            "a?b",
+            "old/vfr/tac/chart?geoname=One",
+            "vfr/helicopter/chart?geoname=One",
+            "enroute/chart?geoname=US&seriesType=high",
+            "enroute/chart?geoname=US&seriesType=lower",
+            "enroute/chart?geoname=US",
+            "enroute/seriesType=low/chart?geoname=US",
+        ] {
+            assert_eq!(kind(lookup), None, "{lookup}");
+        }
+    }
+
+    #[test]
+    fn each_kind_has_the_word_that_goes_into_files() {
+        assert_eq!(Kind::Sectional.name(), "sectional");
+        assert_eq!(Kind::TerminalArea.name(), "terminal-area");
+        assert_eq!(Kind::EnrouteLow.name(), "enroute-low");
+    }
+
+    #[test]
+    fn every_served_built_in_chart_is_of_the_kind_that_its_name_says() {
+        let mut kinds = Vec::new();
+        for chart in charts() {
+            let Some(served) = &chart.served else {
+                continue;
+            };
+            let kind = if chart.name.ends_with(" SEC") {
+                Kind::Sectional
+            } else if chart.name.ends_with(" TAC") {
+                Kind::TerminalArea
+            } else {
+                assert!(chart.name.starts_with("ENR_L"), "{}", chart.name);
+                Kind::EnrouteLow
+            };
+            assert_eq!(served.kind(), Some(kind), "{}", chart.name);
+            kinds.push(kind);
+        }
+        let count = |kind| kinds.iter().filter(|&&each| each == kind).count();
+        assert_eq!(count(Kind::Sectional), 54);
+        assert_eq!(count(Kind::TerminalArea), 34);
+        assert_eq!(count(Kind::EnrouteLow), 1);
+    }
+
+    #[test]
+    fn the_next_edition_is_asked_for_at_an_address_of_its_own() {
+        let served = chart_named("Washington SEC").unwrap().served.unwrap();
+        assert_eq!(
+            served.next_lookup_address(),
+            "https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=next&format=tiff"
+        );
+        let served = chart_named("ENR_L34").unwrap().served.unwrap();
+        assert_eq!(
+            served.next_lookup_address(),
+            "https://external-api.faa.gov/apra/enroute/chart?geoname=US&seriesType=low&edition=next&format=tiff"
+        );
     }
 
     #[test]
