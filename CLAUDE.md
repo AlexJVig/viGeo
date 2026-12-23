@@ -1026,6 +1026,62 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     which waits for his review of it and for the first cycle run that sees
     edition 100, any run of the cycle by hand, any other download,
     `cargo publish` and the tag.
+- M16's third group, and Anchorage and Fairbanks, as built on 2026-12-22.
+  These are Claude's findings and choices, and the owner has not reviewed
+  them yet. `docs/cropping.md` has them, under "The third group", "The
+  fifth group" and "Stretches off the middle".
+  - Seven more charts are in the chart list, on the branch, in commit
+    `0190386`: Dallas-Ft Worth, Houston, Tampa, Orlando and Miami, which
+    are the third group, and Anchorage and Fairbanks, two of the three
+    charts of the fifth. The list has 78 charts. The documents are commit
+    `7d5e0ba`. Each of the seven was tiled from its file of edition 7 and
+    compared with GDAL on the Mac, by a helper and again by Claude: every
+    check passed, with no pixel that differs at full detail, and the
+    sample chart's snapshot did not change. Full detail is zoom 12 for the
+    five, and zoom 11 for Anchorage and Fairbanks, as the survey's
+    arithmetic had it. The same is not checked as for the first group.
+    Nothing is pushed.
+  - Miami's Florida Keys inset was measured twice. The first measuring ran
+    the cut-out level along the inset's north and south sides. Claude's
+    check of every pixel of the cut-out's sides found that the inset's
+    black line steps by one pixel on each of them, so that the cut ran
+    five pixels outside the line along 1,099 columns of the north side and
+    1,316 of the south side. A straight line was then fitted to the line's
+    outer edge on those two sides, as the accepted rule has it for a panel
+    that lies turned, and the cut-out runs six pixels outside the fitted
+    lines. The first version was never committed. Strips of chart lie
+    between the cut-out and the frame's east and south sides, 53 and 48
+    pixels wide, and are kept.
+  - What the seven sheets showed besides. On Orlando the ground round
+    Disney World is printed white, inside a blue ring, with the chart's
+    roads, lakes and obstructions on it: Claude kept it as chart, by a
+    look at a picture, and it is no panel. Anchorage's frame is not a
+    rectangle in the file: its east side slants by 19.28 pixels and its
+    west side by 4.69, the same way. On Anchorage and Fairbanks the
+    frame's west line goes on below the south-west corner, as the edge of
+    the scale bars' boxes, as on five charts before.
+  - Stretches off the middle. A third look took every side of the charts
+    measured so far in stretches of 250 columns or rows. Colorado Springs
+    and Seattle were not in it yet. On twelve stretches the frame's line
+    lies 0.61 to 0.81 of a pixel from the fitted line at the median: five
+    on the first group's charts (Boston, Charlotte and Philadelphia), four
+    on the second's (Cincinnati and Detroit), two on Dallas-Ft Worth and
+    one on Anchorage, where the east line steps by two pixels and the
+    slant asks for one. On two of them the cut runs beside the line's
+    black at many places: at 193 of 248 rows of Philadelphia's west side,
+    where the line is one pixel wide, and at 115 of 483 rows of
+    Anchorage's east side, at most 0.29 of a pixel from the black.
+    Claude's choice: the frames stay as the fitted straight lines, because
+    the measuring lets a station lie up to a pixel from its line. Nine of
+    the twelve are on charts of groups 1 and 2, which are committed and
+    which he has not reviewed yet. They go to him on the groups' pages.
+  - Puerto Rico-VI's four cut-outs are measured by way C1, and its entry
+    is prepared as text, in `.scratch/m16/group5/puerto-rico/c1/`. Along a
+    diagram's black line the cut runs six pixels outside the line, and
+    along the edge of a panel's white six pixels outside the white. The
+    six for the white is Claude's choice. A piece is the diagram with its
+    strip, joined with the panel, and where the two parts' cuts differ at
+    an end, the cut steps there. It is not in the chart list yet.
 
 ## Commands
 
