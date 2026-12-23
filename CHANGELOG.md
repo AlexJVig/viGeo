@@ -5,6 +5,116 @@ been released yet.
 
 ## Unreleased
 
+### M17 The lower 48 states as one map, in parts
+
+The milestone is not finished. It has two blocks, and the first is built on
+the Mac: the kind of each chart, and the days on which its edition takes
+effect and expires, in the cycle's manifest. The second block, the overview
+file and the charts' order, is not started, and needs the owner's go. The
+owner said on 2026-12-23 to build the first block, with M14, M15 and M16
+still open. It is on the branch `claude/m17-lower-48-in-parts`, cut from
+`claude/m16-terminal-area-charts` at `ddb5c32`: four commits, `522c572` to
+`6e3107a`, and the commit that wrote this entry. Nothing is pushed, and
+nothing in this entry has run on GitHub.
+
+What was built:
+
+- **Three new fields for each chart in the manifest.** `kind` is
+  `sectional`, `terminal-area` or `enroute-low`. `effectiveDate` is the
+  edition's date and `expiryDate` the date of the next edition, both
+  written as `2026-12-24`. No field that the manifest had before is renamed,
+  removed or changed.
+- **The chart list knows each chart's kind.** `Served::kind` in
+  `vigeo-faa-charts` reads it from the folder at the start of the chart's
+  `served` line: `vfr/sectional/`, `vfr/tac/`, or `enroute/` with
+  `seriesType=low`. `Served::next_lookup_address` is the address that asks
+  the FAA's lookup service for the next edition. No entry of `charts.txt`
+  changed.
+- **`vigeo charts` prints six parts for a chart, where it printed four.**
+  The kind is the fifth, and the address for the next edition the sixth.
+  The first four are as they were.
+- **The lookup asks the FAA twice for each chart.** The second question is
+  for the next edition, of which only the date is used. An answer for it may
+  have the status 200 or 404. The date is that of the entry with an address
+  of the chart's zip file, or else that of an answer with one entry and no
+  address. It must be later than the date of the edition in effect. A chart
+  with no such date fails the run, as the owner decided.
+- **`scripts/cycle-chart.sh` and `scripts/cycle-manifest.sh` carry the
+  three fields.** The first copies them into the chart's entry, and stops
+  before it fetches anything if `editions.json` has none. The second holds
+  each entry's three fields against `editions.json`, and writes no manifest
+  if an entry has others or none.
+- **[docs/chart-cycle.md](docs/chart-cycle.md)** tells of the fields, and
+  has a new section, "Copying a set to another host": how a reader finds the
+  newest set, copies every file of it, and checks each tile file with the
+  manifest's checksums. It is text only. viGeo uploads to no host, by the
+  owner's decision of 2026-12-23.
+
+Claude's choices, which the owner has not reviewed:
+
+- A `served` line of no known kind is still read by `parse`. Only the
+  built-in list is held to the three kinds, by a test, and `vigeo charts`
+  fails for a served chart of no kind.
+- An enroute chart counts as `enroute-low` only if its lookup has
+  `seriesType=low`.
+- `vigeo charts` gives the address for the next edition, so that the form
+  of the FAA's addresses stays in `vigeo-faa-charts`.
+- The rule for the next edition's date takes only the forms of answer that
+  the FAA gave on 2026-12-23. The date must be later than the date of the
+  edition in effect: an answer that names the edition in effect as the next
+  one fails the run.
+- `scripts/cycle-look.sh --entry` takes the chart's kind where it took the
+  lookup address, and the kind tells whether an address may be built. The
+  rule for the edition in effect is as it was.
+- The manifest script holds the three fields against `editions.json`, so
+  that no manifest is written from an entry of an earlier form.
+- The release's notes, the texts in a tile file and the cycle's workflow did
+  not change.
+- Outside the files that were named beforehand: `README.md`, the READMEs of
+  `vigeo` and `vigeo-faa-charts`, the program's help text and its test of
+  `charts`, and the comment at the top of `charts.txt`. Each said what
+  `vigeo charts` prints, or what a `served` line means.
+
+What was checked, on the Mac, on 2026-12-23:
+
+- The format check, the lints and all tests: 316 passed and 31 were ignored.
+  Five of them are new, and each of the three kinds is in them.
+- The Washington sectional, tiled by the program as built before the change
+  and after it: the same file, with the README's SHA-256.
+- `scripts/cycle-look-test.sh`, which asks nobody: 33 checks on saved
+  answers, one of them an answer without a date. Broken in nine ways, one at
+  a time, on a copy, the lookup failed the test each time.
+- The lookup itself, at 22:38 UTC: an entry for each of the 89 charts, each
+  with a kind, and with `expiryDate` `2026-12-24`. With the three fields
+  taken away, its result was the one from before the change.
+- A manifest made from the 56 entries that an earlier run had left on the
+  Mac, each with the three fields: with the three fields taken away, its
+  charts were those of the manifest of that earlier run. An entry without
+  the fields, or with others, made the manifest script fail.
+- The last command of `scripts/cycle-chart.sh`, which writes the entry, run
+  by itself on the values of each of those 56 entries.
+- A helper built each part, and Claude read each change and ran each check
+  again.
+
+What the FAA answered. On 2026-12-23, at 22:29 UTC, its lookup service gave
+the date of the next edition, 12/24/2026, for all 89 charts. For ten
+terminal area charts it answered with the status 404 and no address, and
+with the date. The edition of 12/24/2026 was not in effect yet.
+
+What was not checked:
+
+- What the FAA answers for the next edition once the edition of 12/24/2026
+  is in effect, and whether it then gives a date for every chart. If it
+  gives none, each run on the schedule fails until it does.
+- `scripts/cycle-chart.sh` as a whole: it fetches a chart, and was not run.
+- Any of it on GitHub's machines, on Linux, or with a newer bash. No run of
+  the cycle has made a manifest with the three fields.
+- The 33 new terminal area charts in a manifest: the Mac has no entry of the
+  cycle for them.
+
+Still to come in M17: the owner's review of this block, and then the second
+block, with his go.
+
 ### M16 Terminal area charts
 
 The milestone is built on the Mac and is not finished. Its "done when" has

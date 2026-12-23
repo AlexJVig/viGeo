@@ -1365,6 +1365,75 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     library shows the parts.
   - Not in the milestone: any host, the app, a merged file with every
     zoom, a region for Alaska, and a region of terminal area charts.
+- M17's first block: the owner's go, and what was built, on 2026-12-23.
+  He wrote: "Build block 1 of milestone M17 of viGeo, then stop for my
+  review", and "This message is my go to start block 1 now, with M14, M15
+  and M16 still open." His message gave the goal, the files and the checks,
+  as his OK for them by working rule 3. It covers block 1 only: block 2
+  needs his go. So block 1 is an exception to working rule 2 for that
+  block, and it changes nothing of M14, M15 or M16. His limits for the job:
+  no push, no download of a chart file, no run of the cycle on GitHub, no
+  new dependency, and "Nothing about a bucket, a host or a key: that is out
+  of viGeo by my decision." Those last words are his own, where this file
+  had them as Claude's reading before.
+  - Where it is built, by his words: on the branch
+    `claude/m17-lower-48-in-parts`, cut from the branch
+    `claude/m16-terminal-area-charts` at `ddb5c32`. `main` is not touched.
+    Block 1 is four commits, `522c572` to `6e3107a`, and the commit of the
+    changelog and this record after them. Nothing is pushed.
+  - What is built. Each chart's entry in the manifest gets `kind`
+    (`sectional`, `terminal-area` or `enroute-low`), `effectiveDate` and
+    `expiryDate`, the dates written as `2026-12-24`. `vigeo charts` prints
+    six parts, where it printed four: the kind is the fifth, and the address
+    that asks for the next edition the sixth. `scripts/cycle-look.sh` asks
+    the FAA's lookup service twice for each chart. No field that the
+    manifest had before is renamed, removed or changed, and no tile byte
+    changed. `docs/chart-cycle.md` has the fields, and a new section,
+    "Copying a set to another host", as text only. CHANGELOG.md has the
+    entry, with what was checked and what was not.
+  - These are Claude's choices, and the owner has not reviewed them yet. A
+    `served` line of no known kind is still read by `parse`: only the
+    built-in list is held to the three kinds, by a test, and `vigeo charts`
+    fails for a served chart of no kind. An enroute chart is `enroute-low`
+    only if its lookup has `seriesType=low`. The address for the next
+    edition comes from `vigeo-faa-charts`, as `Served::next_lookup_address`,
+    and not from the script. For the next edition an answer with the status
+    200 or 404 is taken, for every kind of chart. Its date is that of the
+    entry with an address of the chart's zip file, or else that of an answer
+    with one entry and no address. The date must be later than the date of
+    the edition in effect. `scripts/cycle-look.sh --entry` takes the kind
+    where it took the lookup address, and the kind tells whether an address
+    may be built. The manifest script holds an entry's three fields against
+    `editions.json`. The release's notes, the texts in a tile file and the
+    cycle's workflow did not change.
+  - Changed outside the files that his message named: `README.md`, the
+    READMEs of `vigeo` and `vigeo-faa-charts`, the help text in
+    `crates/cli/src/main.rs`, `crates/cli/tests/charts.rs`, and the comment
+    at the top of `crates/faa-charts/charts.txt`. Each said what `vigeo
+    charts` prints or what a `served` line means. No entry of `charts.txt`
+    changed.
+  - The verify item. On 2026-12-23, at 22:29 UTC, the FAA's lookup service
+    gave the date of the next edition, 12/24/2026, for all 89 charts. For
+    the ten terminal area charts that get no address it answered 404, with
+    the date. The edition of 12/24/2026 was not in effect then. So what the
+    service answers for `edition=next` once that edition is in effect is
+    not known yet, and neither is whether it then gives a date for every
+    chart. Ask it again after the change: `scripts/cycle-look.sh` asks the
+    lookup service only. If the service gives no date for a chart, or names
+    the edition in effect as the next one, each run on the schedule fails
+    until it gives one, by his decision that such a chart fails the run.
+  - Not checked: `scripts/cycle-chart.sh` as a whole, because it fetches a
+    chart. Its last command was run by itself on saved values. Nothing ran
+    on GitHub, on Linux or with a newer bash. The 33 new terminal area
+    charts were in no manifest, because the Mac has no entry of the cycle
+    for them.
+  - The work was built by three helpers on Sonnet and checked by Claude, as
+    he asked. The helpers' checks, and what the FAA answered, are in
+    `.scratch/m17/block1/`.
+  - Still to ask for, each apart, when it comes: his review of block 1, the
+    start of block 2, each push, any run of the cycle by hand, any download,
+    and the version. Nothing of M17 is pushed before M16 is on `main` and a
+    set of 89 charts has been published as a release.
 
 ## Commands
 
@@ -1376,7 +1445,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/compare.sh <chart> # the same for another chart of the sample set
     scripts/compare.sh washington+new-york    # two charts merged
     scripts/benchmark.sh [<runs>]    # viGeo against GDAL, time and memory
-    scripts/cycle-look.sh      # the editions the FAA has in effect
+    scripts/cycle-look.sh      # the editions in effect, and when each expires
     scripts/cycle-look-test.sh # the lookup on saved answers: asks nobody
     scripts/cycle-chart.sh <chart>    # fetch one, tile it, compare it
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
