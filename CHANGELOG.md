@@ -27,6 +27,56 @@ paragraph above is as it was true before that: it says "not pushed", and that
 nothing in the entry has run on GitHub. What CI gives on the pull request is
 not in this entry.
 
+Added on 2026-12-22, after the merge. The owner merged pull request 2 himself
+on GitHub, at 00:23 UTC on 2026-12-23, which is 19:23 US Eastern time on
+2026-12-22, with "Rebase and merge". At that time 12 of the 13 checks of the
+pull request had passed, at commit `fcf8891`, the eight comparisons with GDAL
+among them (seven charts and the pair), and the iOS build was waiting for a
+machine. Since then `main` holds M15, at `b6db18f`, and the chart cycle builds
+viGeo from it. Of the files that the cycle uses, M15 changed the program, with
+its tile size and its PNG writer, and `scripts/compare.sh` and
+`scripts/gdal-tiles.sh`. It changed neither the cycle's workflow nor the
+cycle's own scripts nor the chart list. So the first run on the schedule that
+finds a new edition makes the set in M15's form and publishes it by itself.
+The plan had two runs by hand before that, one that does not publish and one
+that publishes with the owner's go. Neither has been made. The files on `main`
+are those of the branch at `fcf8891`. Each of the 18 commits is the same
+change under a new id: `git patch-id --stable` gives the same value for both
+commits of each pair. This entry and [CLAUDE.md](CLAUDE.md) name the commits
+by the ids that they had on the branch. GitHub removed the branch, and the
+pull request's page keeps those commits. The table gives each commit's id on
+`main`. One commit of the branch was not on GitHub at the merge, `b020ddb`,
+the record that Auto-fix holds for the pull request. It is on `main` as
+`4e9ef1b`, on the Mac only when this was written. Auto-fix was for that pull
+request, and is over. Claude's reading, which is not the owner's words: he
+decided the merge, and nothing else. Every later step is asked for apart, as
+before. CI ran on `main` at `b6db18f` when this was written, at 00:32 UTC: 12
+of its 13 jobs had passed, the eight comparisons with GDAL among them, and the
+iOS build was still waiting for a machine. So the part of the "done when"
+that the whole sample set passes the comparison in CI in the new form is met.
+The published set is not in the new form yet.
+
+| On the branch | On `main` | The commit |
+|---|---|---|
+| `8498e03` | `2bd255f` | Record that the owner said to start building M15, and where it is built |
+| `06c11aa` | `5c04200` | Let the tests' PNG readers take a palette and full color without alpha |
+| `4bed7ec` | `d987eff` | Write each image as the smallest of three kinds of PNG |
+| `ca20344` | `5f7509d` | Give GDAL's side the tile size that viGeo chose |
+| `9289b6a` | `067e175` | Size a block and the most threads by the tile size |
+| `86c9ad4` | `a8d21a0` | Make tiles of 512 pixels the default |
+| `c3b2716` | `f0d9c84` | Check that tiles of 256 pixels are the default tiles regrouped |
+| `93339c4` | `87e5f16` | Compare with GDAL at the default tile size, 512 pixels |
+| `99402c8` | `2ac88d7` | Remake the pictures of the docs from the tiles of 512 pixels |
+| `867f190` | `82092b8` | Give the sample chart's new tile file in the README |
+| `bddd23c` | `a1d9196` | Give GDAL viGeo's tile size in the benchmark, and say the threads that ran |
+| `824ba24` | `46ebffa` | Move the pages to tiles of 512 pixels |
+| `00899a5` | `33bca24` | Give the sizes before and after in the README, and the rule for threads |
+| `d222edf` | `d74d7ae` | Move the docs of the comparison and the sample set to tiles of 512 pixels |
+| `30de8c2` | `9484758` | Record M15's memory and sizes, and mark what is of the earlier form |
+| `b8216f8` | `d130ccd` | Make the benchmark against GDAL again, with tiles of 512 pixels |
+| `b607f39` | `bfa8c95` | Write M15 into the changelog and the working rules |
+| `fcf8891` | `b6db18f` | Record the pull request that the owner asked for |
+
 The owner chose this milestone on 2026-12-22 and accepted its plan that day
 ("As recommended"), with eight decisions, each as recommended. The plan's
 line was that nothing of it is built before M14 is closed, unless the owner

@@ -682,6 +682,30 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     stops and asks him. That holds above all for the snapshots: if a
     machine on GitHub gives other bytes than the Mac, that is a finding for
     him, and not a snapshot to remake.
+  - The merge, made by the owner on 2026-12-22. He merged pull request 2
+    himself on GitHub, at 00:23 UTC on 2026-12-23 (19:23 US Eastern time on
+    2026-12-22), with "Rebase and merge". Since then `main` holds M15, at
+    `b6db18f`, and the chart cycle builds viGeo from it. The files are those
+    of the branch at `fcf8891`, and each of the 18 commits is the same
+    change under a new id. The ids that this file and the changelog name
+    for M15 are the branch's: CHANGELOG.md has both ids for each commit.
+    GitHub removed the branch, and the pull request's page keeps its
+    commits. What the bullets above, and "M15 as built" below, say about
+    `main` as M14 left it, about work that is not pushed and about a merge
+    that waits was true before the merge. Auto-fix was for that pull
+    request, and is over. The first run of the cycle on the schedule that
+    finds a new edition, which is due with edition 100 on 12/24/2026, makes
+    the set in M15's form and publishes it by itself. The plan's two runs by
+    hand, one that does not publish and one that publishes with his go, have
+    not been made. CI ran on `main` at `b6db18f`: 12 of its 13 jobs had
+    passed by 00:32 UTC, all eight comparisons with GDAL among them, and the
+    iOS build was waiting for a machine. Claude's reading, which is not his
+    words: he decided the merge, and nothing else. A run of the cycle by
+    hand, the change to 0.2.0 with `cargo publish`, the tag and the page are
+    asked for apart, as before, and so are M14's publish and tag. 0.1.0 was
+    to be published from M14's files. Those are `main` at `21f30c8`, the
+    last commit before M15's. How that is done now is open, and it is his
+    to decide.
 - M15 as built, on 2026-12-22. These are Claude's choices, and the owner has
   not reviewed them yet. The milestone is not finished. Steps 1 to 8 of the
   plan are built, in 16 commits, `8498e03` to `b8216f8`, and the commit of
