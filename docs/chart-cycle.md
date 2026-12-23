@@ -12,8 +12,8 @@ thirteen more, the Alaska sectionals of the fifth group, since 2026-12-15,
 when the owner accepted them and they were pushed, and the two Western
 Aleutian Islands charts, West and East, since 2026-12-18. The owner
 accepted those two on 2026-12-16, and they were pushed on 2026-12-18, at
-03:49 UTC, when he said so. Six more charts have a boundary since
-2026-12-22, the first group of the terminal area charts (see "The
+03:49 UTC, when he said so. Fifteen more charts have a boundary since
+2026-12-22, the first two groups of the terminal area charts (see "The
 charts"). They are in the chart list and not on GitHub, so the cycle
 there does not have them yet. Its workflow has had a schedule since
 2026-12-02: one run a day, and four a day by the owner's decision of
@@ -68,7 +68,7 @@ all of them. The charts go to `testdata/current/` and everything else to
 
 `vigeo charts` lists the charts of the cycle. A chart is in it when its
 entry in `crates/faa-charts/charts.txt` has a `served` line, which says
-where the FAA serves it. All sixty-two charts with a boundary have one:
+where the FAA serves it. All seventy-one charts with a boundary have one:
 
 | Name in the cycle | Chart | Its file in the FAA's zip |
 |---|---|---|
@@ -134,6 +134,15 @@ where the FAA serves it. All sixty-two charts with a boundary have one:
 | `pittsburgh-tac` | Pittsburgh terminal area chart | `Pittsburgh TAC.tif` |
 | `charlotte-tac` | Charlotte terminal area chart | `Charlotte TAC.tif` |
 | `atlanta-tac` | Atlanta terminal area chart | `Atlanta TAC.tif` |
+| `cleveland-tac` | Cleveland terminal area chart | `Cleveland TAC.tif` |
+| `detroit-tac` | Detroit terminal area chart | `Detroit TAC.tif` |
+| `cincinnati-tac` | Cincinnati terminal area chart | `Cincinnati TAC.tif` |
+| `chicago-tac` | Chicago terminal area chart | `Chicago TAC.tif` |
+| `st-louis-tac` | St Louis terminal area chart | `St Louis TAC.tif` |
+| `kansas-city-tac` | Kansas City terminal area chart | `Kansas City TAC.tif` |
+| `minneapolis-st-paul-tac` | Minneapolis-St Paul terminal area chart | `Minneapolis-St Paul TAC.tif` |
+| `memphis-tac` | Memphis terminal area chart | `Memphis TAC.tif` |
+| `new-orleans-tac` | New Orleans terminal area chart | `New Orleans TAC.tif` |
 
 A chart's name in the cycle is the name of the FAA's zip file, in small
 letters and with dashes, unless the `served` line has a third word: then
@@ -157,11 +166,12 @@ terminal area zip files, which hold 34 terminal area charts: four hold
 two each. The Baltimore-Washington chart has been in the cycle since the
 sample set. The other 33 get their boundaries in groups, measured on
 edition 7, dated 12/24/2026. The six from Boston to Atlanta are the first
-group. A group joins the cycle on GitHub when it is pushed, and the
-first is not pushed yet. Each of the six was tiled and compared with GDAL
-on the Mac, from its file of edition 7, which was fetched with the other
-terminal area zip files on 2026-12-22: [cropping.md](cropping.md) has the
-numbers. None has gone through `cycle-chart.sh` or a run of the workflow.
+group, and the nine from Cleveland to New Orleans the second. A group
+joins the cycle on GitHub when it is pushed, and neither is pushed yet.
+Each of the fifteen was tiled and compared with GDAL on the Mac, from its
+file of edition 7, which was fetched with the other terminal area zip
+files on 2026-12-22: [cropping.md](cropping.md) has the numbers. None has
+gone through `cycle-chart.sh` or a run of the workflow.
 
 The two Western Aleutian Islands charts are fetched, tiled, compared and
 published one by one, as any two charts are. `cycle-chart.sh` fetches the

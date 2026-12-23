@@ -1569,9 +1569,10 @@ group. The flyway charts that come in the same zip files are not tiled.
 **The body is the black frame.** A first look at all 34 sheets found a black
 frame on all four sides of every one. The body runs down the middle of the
 frame's line, as on the Baltimore-Washington chart. On the charts of the
-first group each side is a straight line on the sheet. It follows no line
-of longitude or latitude, and it may slant in the file: Philadelphia's
-south side slants by 9.09 pixels from end to end.
+first two groups each side is a straight line on the sheet. It follows no
+line of longitude or latitude, and it may slant in the file: Philadelphia's
+south side slants by 9.09 pixels from end to end, and Cincinnati's north
+side by 31.21.
 
 **How a frame is measured.** The sheet is read across each side at a
 station every 25 pixels, from 40 pixels inside one corner to 40 pixels
@@ -1625,13 +1626,18 @@ straight on the web map, against the lines measured on the sheet.
 the south side of two frames, Miami's and Anchorage's, which the measuring
 then found. Three tests guard against that, for every chart and side. The
 place three and a half pixels inside a side must be on chart, and the one
-outside on paper. The lines of two sides must meet at a corner and stop
-there. And every other long dark line within 60 pixels of a side is looked
-at. On the charts of the first group the only such lines are those of the
-scale bars, 30 and 60 pixels outside the south side, and, on Philadelphia
-and Pittsburgh, the inner line of the row of minute marks that is printed
-along the north side, 14 to 17 pixels inside the frame's line. That row is
-chart, and stays.
+outside on paper. The lines of two sides must meet at a corner, and what
+lies beyond the corner is looked at. And every other long dark line within
+60 pixels of a side is looked at. On the charts of the first two groups the
+only such lines are those of the scale bars, 30 and 60 pixels outside the
+south side, and, on Philadelphia and Pittsburgh, the inner line of the row
+of minute marks that is printed along the north side, 14 to 17 pixels
+inside the frame's line. That row is chart, and stays. On five charts the
+frame's west line goes on below the south-west corner, down to the first
+line of the scale bars: Baltimore-Washington, Boston, Detroit, Cincinnati
+and Kansas City. It is the west edge of the first box of the scale bars
+there. A picture of each of the five corners shows the chart ending at
+the measured south side, with that box under it.
 
 **The places.** Each chart has five places that must be gone and five or
 six that must be there. Gone: three and a half pixels outside the middle of
@@ -1712,6 +1718,115 @@ scale, so its full detail is one zoom higher: 12 here. Charlotte's run left
 out 15 tiles that came out empty.
 
 Not checked: these six on GitHub's machines, and any edition but the
+seventh. The lookup for them was run on saved answers only.
+
+#### The second group
+
+Cleveland, Detroit, Cincinnati, Chicago, St Louis, Kansas City,
+Minneapolis-St Paul, Memphis and New Orleans. Each body is its frame and
+nothing else: no cut-out, no limit. Detroit, Chicago and Minneapolis-St
+Paul have their key of ground tints in the margin. The other six have the
+box inside the frame: against the west side on Cincinnati, St Louis and
+Memphis, against the east side on New Orleans, and free in the chart on
+Cleveland and Kansas City. None of the six has a black line round it.
+
+| Chart | Sheet, pixels | Corners of the body | Stations, used of all | Largest slant of a side | Lowest share of a side within three quarters of a pixel |
+|---|---|---|---|---|---|
+| Cleveland | 9,605 by 6,234 | 46 | 781 of 890 | 1.37, east | 0.939, west |
+| Detroit | 10,503 by 7,502 | 56 | 993 of 1,088 | 3.80, south | 0.925, west |
+| Cincinnati | 9,019 by 8,784 | 64 | 1,154 of 1,248 | 31.21, north | 0.949, west |
+| Chicago | 9,015 by 6,068 | 46 | 816 of 888 | 1.12, west | 0.939, west |
+| St Louis | 9,141 by 6,329 | 46 | 827 of 892 | 7.60, south | 0.943, west |
+| Kansas City | 11,054 by 7,662 | 58 | 1,022 of 1,104 | 0.02, south | 0.968, south |
+| Minneapolis-St Paul | 10,696 by 6,151 | 46 | 828 of 890 | 1.53, south | 0.954, west |
+| Memphis | 11,132 by 7,597 | 58 | 1,049 of 1,126 | 1.46, south | 0.951, west |
+| New Orleans | 10,513 by 6,098 | 52 | 917 of 1,011 | 1.15, north | 0.935, west |
+
+The shares are those of the second check with a pixel dark at 110 or less.
+No station that was used lies a pixel or more from its line. As the program
+applies them, the nine bodies lie at most 0.112 of a pixel from the lines
+measured on the sheet. The second check's own conversion gave the body's
+corners at most 0.0000050 of a degree from the listed ones, which are
+rounded to five decimals, the sheet's corners at most 0.00000050 and the
+places at most 0.00000001.
+
+What the group's sheets showed:
+
+- **A frame need not be a rectangle in the file.** Cincinnati's north side
+  slants by 31.21 pixels from end to end and its south side by 3.03, the
+  other way, so the frame is 34.24 pixels taller at its east end than at
+  its west end. Each side is a straight line all the same: no station that
+  was used lies more than 0.903 of a pixel from its line. The rough place
+  of the north side was given by hand, row 300. The first rough place,
+  row 313, lies 13.5 pixels from the line at the side's middle, which is
+  more than the 12 pixels of the first look. The west side lies up to 0.63
+  of a pixel from its fitted line at the mean of a tenth of its length,
+  and the fitted line is on the line's black at 0.998 of the rows.
+- **Two readings of a line.** On the north and south sides of Detroit and
+  of Memphis the frame's line has a row of gray pixels at one edge of its
+  black, most of them (104, 104, 104). The measuring counts a pixel as dark
+  at 110 or less, so it takes the gray row as part of the line. A reading
+  at 90 or less leaves the row out, and puts the line's middle half a pixel
+  away where the row is. The boundary uses the reading at 110, the one that
+  the accepted Baltimore-Washington boundary was held against. The table
+  gives the columns whose line has its middle within three quarters of a
+  pixel of the measured line, at both readings, and the share of columns at
+  which the measured line is on the black as read at 90. At the rest it
+  lies within half a pixel of that black, but for 1 column of Detroit's
+  north side, 49 of its south side, most of them under the name Bono (see
+  below), and 2 of Memphis's south side.
+
+  | Side | Columns | Within three quarters, at 110 | At 90 | On the black, at 90 |
+  |---|---|---|---|---|
+  | Detroit, north | 7,265 | 6,807 (0.937) | 5,630 (0.775) | 0.870 |
+  | Detroit, south | 7,267 | 7,004 (0.964) | 6,017 (0.828) | 0.960 |
+  | Memphis, north | 7,364 | 7,272 (0.988) | 5,733 (0.779) | 1.000 |
+  | Memphis, south | 7,365 | 7,203 (0.978) | 5,920 (0.804) | 0.987 |
+
+- **Print over the line.** In places print lies over the frame's line, or
+  its pale surround covers the line: a place name, a symbol, a boxed
+  note, the banner of the west margin. The line cannot be read there. Of
+  the 228,587 columns and rows that the second check read on the nine
+  charts, 2,969 show print wider than a line, and at 438 more the nearest
+  line lies more than half a pixel from the measured one. The measuring
+  passes such a place over, and the cut runs straight through it, along
+  the line fitted to the rest of the side. Where the print reaches past
+  the frame, its part outside is left out, as with a label that hangs
+  over a sectional's border line. Four such places, each looked at on a
+  picture:
+  - Detroit, the south side, columns 6942 to 7001: the name Bono is
+    printed just above the line, and its pale surround covers the line.
+  - Detroit, the south side, columns 8708 to 8739: a symbol printed in
+    magenta lies across the line and reaches into the margin below it.
+  - Memphis, the west side, rows 5105 to 5158: a symbol printed in magenta
+    lies across the line and reaches into the margin west of it.
+  - New Orleans, the west side, rows 591 to 680: a boxed note printed in
+    magenta stands against the line from inside, and its pale surround
+    covers the line.
+
+Each of the nine was tiled from its file of edition 7 and compared with
+GDAL: no pixel differs at zoom 12, none is a tie, the lower zooms are
+within the thresholds, every place that must be gone is empty and every
+place that must be there shows chart, and a boundary moved by one pixel is
+noticed.
+
+| Chart | Zooms | Tiles | Tile file | Memory at most | Positions, farthest from GDAL's, in chart pixels |
+|---|---|---|---|---|---|
+| Cleveland | 7 to 12 | 425 | 28,055,250 bytes | 153.9 MB | 3.033e-10 |
+| Detroit | 7 to 12 | 622 | 40,562,859 bytes | 157.7 MB | 1.705e-10 |
+| Cincinnati | 7 to 12 | 757 | 59,112,870 bytes | 170.6 MB | 1.025e-10 |
+| Chicago | 7 to 12 | 442 | 26,663,792 bytes | 161.8 MB | 1.050e-10 |
+| St Louis | 7 to 12 | 415 | 35,250,912 bytes | 167.1 MB | 1.481e-10 |
+| Kansas City | 7 to 12 | 615 | 41,220,063 bytes | 168.1 MB | 3.029e-10 |
+| Minneapolis-St Paul | 7 to 12 | 460 | 34,193,117 bytes | 154.2 MB | 2.214e-10 |
+| Memphis | 7 to 12 | 536 | 31,851,752 bytes | 153.9 MB | 3.232e-10 |
+| New Orleans | 7 to 12 | 366 | 31,921,453 bytes | 164.8 MB | 2.319e-10 |
+
+The tiles are 512 pixels, and the runs were made on 8 threads, on the Mac,
+on 2026-12-22. Three runs left out tiles that came out empty: Cleveland's
+3, Chicago's 7 and Memphis's 14.
+
+Not checked: these nine on GitHub's machines, and any edition but the
 seventh. The lookup for them was run on saved answers only.
 
 ### The cut-outs and the measured cut

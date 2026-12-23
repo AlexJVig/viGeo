@@ -370,7 +370,7 @@ file that you make yourself says nothing of this unless you give
 
 A GitHub workflow of this repo, the chart cycle, makes tiles of every FAA chart
 that viGeo has a boundary for, and publishes them. This version of viGeo has a
-boundary for 62 charts: `vigeo charts` lists them. The workflow asks the FAA for
+boundary for 71 charts: `vigeo charts` lists them. The workflow asks the FAA for
 each chart's edition in effect, tiles the chart, compares the tiles with GDAL's,
 and publishes a set only if every chart passes.
 
