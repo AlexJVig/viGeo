@@ -42,7 +42,7 @@ with the six charts there were then.
 
 | Step | Made by | What it does |
 |---|---|---|
-| Look | `scripts/cycle-look.sh` | asks the FAA for each chart's edition in effect |
+| Look | `scripts/cycle-look.sh` | asks the FAA for each chart's edition in effect, and for the date of the next edition |
 | New? | `scripts/cycle-new.sh` | holds the answers against the set that was published last |
 | Chart | `scripts/cycle-chart.sh <chart>` | fetches one chart, tiles it and compares the tiles with GDAL's |
 | Manifest | `scripts/cycle-manifest.sh` | checks that the set is complete, and writes its manifest |
@@ -221,9 +221,11 @@ with the number and the date of the edition in effect, and with the address
 of the chart's zip file on `aeronav.faa.gov`. The date is part of that
 address, so every edition has an address of its own.
 
-`cycle-look.sh` asks once for each chart and writes
-`out/current/editions.json`. The cycle is named after the newest edition's
-date, as year-month-day: `2026-10-29` now.
+`cycle-look.sh` asks twice for each chart and writes
+`out/current/editions.json`. The first question is for the edition in
+effect. The second, which came with M17, is for the next edition: see below.
+The cycle is named after the newest date among the editions in effect, as
+year-month-day: `2026-10-29` now.
 
 Found while building:
 
@@ -259,6 +261,66 @@ Found while building:
 - On 2026-12-02 all six addresses it gave were there, and each file had the
   length of the copy kept on this repo.
 - The script takes only addresses on `https://aeronav.faa.gov/`.
+
+**The next edition.** The second question is the first with `edition=next` in
+place of `edition=current`. Only the date of the next edition is used. The
+script takes it for each chart like this:
+
+- The answer's status must be 200 or 404. An edition that is not out yet may
+  have no address, and only the date is needed.
+- If an entry of the answer has an address that ends with the name of the
+  chart's zip file, that entry is the chart's, as for the edition in effect,
+  and its date is taken.
+- Otherwise, if the answer has exactly one entry and that entry has no
+  address, its date is taken.
+- Otherwise there is no date, and the script fails.
+
+The next edition's date must be later than the date of the edition in effect.
+If it is not, the script fails in the same way. When the script fails, so
+does the run: nothing is tiled and nothing is published. The owner decided on
+2026-12-23 that a chart for which the FAA gives no next date fails the run.
+
+For each chart `out/current/editions.json` holds `name`, `file`, `zip`,
+`kind`, `editionNumber`, `editionDate`, `effectiveDate`, `expiryDate` and
+`url`. "The manifest" says what `kind`, `effectiveDate` and `expiryDate` are.
+
+On 2026-12-23, at 22:22 UTC, the service was asked four questions with
+`edition=next`. The next edition was then the one of 12/24/2026, which was to
+take effect the day after.
+
+- For the Washington sectional it answered with the status 200, the number
+  100, the date 12/24/2026 and an address with that date in it.
+- For the Boston terminal area chart it answered with the status 200, the
+  number 7, the date 12/24/2026 and an address.
+- For the Dallas-Ft Worth terminal area chart, one of the ten that get no
+  address, it answered with the status 404, the number 7, the date 12/24/2026
+  and an empty address. That is the same form as for the edition in effect.
+- For the IFR enroute low charts it answered with the status 200 and a list
+  with every zip file of the series, each with the number 7 and the date
+  12/24/2026.
+
+The same day, at 22:29 UTC, the service was asked for the next edition of
+all 89 charts, one question a chart. It gave the date 12/24/2026 for every
+one of them:
+
+| Charts | Status | Entries | Number | Address |
+|---|---|---|---|---|
+| The 54 sectionals | 200 | one | 100 | of the chart's zip file |
+| 24 terminal area charts | 200 | one | 7 | of the chart's zip file |
+| The other 10 terminal area charts | 404 | one | 7 | empty |
+| The enroute chart | 200 | 36, the chart's own among them | 7 | one for each zip file |
+
+The ten are the ten that get no address for the edition in effect. At 22:38
+UTC `cycle-look.sh` itself ran, with both questions for each chart. It made
+an entry for each of the 89, each with the `expiryDate` `2026-12-24`, and it
+built the ten addresses. It took 52 seconds.
+
+Not known: what the service answers for `edition=next` right after an edition
+has changed, and whether it gives a date for every chart then. The edition
+of 12/24/2026 was not in effect yet when this was written. If the service
+gives no date for a chart, or names the edition in effect as the next one,
+each run on the schedule fails, four times a day, until it gives one. Nothing
+is published meanwhile.
 
 ## One chart
 
@@ -326,6 +388,8 @@ complete when
 
 - every chart of `editions.json` has its tile file and its entry, in the
   edition and from the address named there,
+- every entry gives the chart's `kind`, `effectiveDate` and `expiryDate` as
+  `editions.json` has them,
 - every tile file has the length and the SHA-256 its entry gives,
 - and no tile file is there that belongs to no chart.
 
@@ -347,6 +411,10 @@ whole set.
   job does: see "Publishing". Each file was held with `--chart` while it was
   there. An entry holds its file's length and SHA-256, so the manifest still
   says what each file was. A tile file that belongs to no chart still fails.
+
+All three ways hold an entry's `kind`, `effectiveDate` and `expiryDate`
+against `editions.json`. An entry that has other values, or none, fails, and
+no manifest is written.
 
 `manifest.json` holds the cycle, a notice, the commit of viGeo that made
 the tiles, and an entry for each chart:
@@ -402,6 +470,31 @@ chart would have `tileSize` 512, the zooms 5 to 11, 789 tiles, and a memory
 line that names 8 threads. Its file's size and SHA-256 are not known, because
 no set has been made in the new form.
 
+Since M17 an entry has three more fields, which the example does not have:
+
+- `kind` is the kind of chart: `"sectional"`, `"terminal-area"` or
+  `"enroute-low"`. It comes from the chart list, from the folder at the start
+  of the chart's `served` line in `crates/faa-charts/charts.txt`:
+  `vfr/sectional/`, `vfr/tac/`, or `enroute/` with `seriesType=low`.
+  `vigeo charts` prints it as the fifth of the six parts of a chart's line.
+  The sixth is the address that asks the lookup service for the next edition.
+- `effectiveDate` is the edition's date, as year-month-day. It is the same
+  day as `editionDate`, which stays in the FAA's form, such as `10/29/2026`.
+- `expiryDate` is the date of the next edition, as year-month-day. The
+  edition is in effect until the next one takes effect. The date comes from
+  the lookup service: see "Asking the FAA".
+
+For the example's chart and edition they would be `"kind": "sectional"`,
+`"effectiveDate": "2026-10-29"` and `"expiryDate": "2026-12-24"`. `kind`
+stands after `chart`, and the two dates stand after `editionDate`.
+`cycle-chart.sh` copies the three from `editions.json` into the chart's
+entry. If `editions.json` has none for the chart, the script stops before it
+fetches anything.
+
+No field that the manifest had before is renamed, removed or changed. A
+reader that does not know the new fields can pass them over. No set with
+these fields has been published.
+
 ## Publishing
 
 A set is published as one GitHub release, named after the cycle:
@@ -447,7 +540,8 @@ is 506 MB, in the third, fourth and fifth sets. GitHub's file server
 answers requests for a part of a file, which is how a PMTiles file is
 read. But it does not send the header a web page on another site needs to
 read from it. So the files are for download, and for apps. A map page in a
-browser needs another host, which is M14's question.
+browser needs another host, which is M14's question. "Copying a set to
+another host", below, says how a set is copied.
 
 These sets are in the form from before M15, with tiles of 256 pixels. M15
 made the files smaller. Tiled again on the Mac in the new form, the 56 charts
@@ -460,6 +554,63 @@ apart.
 
 There is no merged file yet: each chart has its own. Which chart lies on
 top where two overlap needs a rule first, and that is for later.
+
+## Copying a set to another host
+
+viGeo uploads a set to no host: the owner decided that on 2026-12-23. A set
+is the GitHub release, and whoever serves the tiles copies a set to a host of
+their own. viGeo has no script for that. This section says how a set is
+found, copied and checked.
+
+**What a set is.** A set is one release of the repo `AlexJVig/viGeo` whose
+tag starts with `charts-`. The repo has other releases too: the sample charts,
+with tags that start with `sample-chart-`, and it is to get the program's
+own versions. Do not take the release that GitHub calls the latest: the
+workflow publishes every set with `--latest=false`. On 2026-12-23 GitHub
+called `sample-chart-washington-99` the latest release, and the newest set
+was `charts-2026-10-29-5`.
+
+**The newest set** is the newest published release whose tag starts with
+`charts-`, by the time it was published. That is how the cycle's workflow
+finds the set that was published last: the first command below is its own
+line, with `--repo AlexJVig/viGeo` added. The README says it in other words:
+the latest date, and for one date the highest number.
+
+A release is made as a draft, and is published only when every file is in it.
+So a published set is whole. The workflow does not change a set after
+it has published it. A set that is made again is a new release with a new
+tag.
+
+**Copy every file of the release.** It holds `manifest.json` and one
+`<name>.pmtiles` for each chart.
+
+**Check the copy.** The manifest tells whether a file came whole. For each
+chart, `tiles.file` is the file's name, `tiles.bytes` its length and
+`tiles.sha256` its SHA-256. Check every tile file against them after the
+copy, at the place it was copied to if that can be done. Do that before
+readers are sent to the new set. The manifest holds no checksum of itself.
+
+The three commands find the newest set, copy it into a folder named after its
+tag, and check the SHA-256 of every tile file. On macOS,
+`shasum -a 256 --check` takes the place of `sha256sum --check`. The check
+prints a line for each file, and fails if one file is not the file that the
+manifest describes.
+
+Tried on the Mac on 2026-12-23: the first command, which gave
+`charts-2026-10-29-5`, and the third, with `shasum`, on the 56 tile files and
+the manifest that an earlier run of the cycle's scripts had left there. All
+56 passed, in about a minute, and a file that was not whole failed. The
+second command was not tried: it fetches a whole set, which is 15.39 GB for
+the newest one. The workflow runs it with `--pattern manifest.json` in every
+run, for the manifest alone.
+
+```sh
+tag="$(gh release list --repo AlexJVig/viGeo --limit 100 --exclude-drafts --json tagName,publishedAt \
+  --jq '[.[] | select(.tagName | startswith("charts-"))] | sort_by(.publishedAt) | last | .tagName // empty')"
+gh release download "${tag}" --repo AlexJVig/viGeo --dir "${tag}"
+jq --raw-output '.charts[] | "\(.tiles.sha256)  \(.tiles.file)"' "${tag}/manifest.json" |
+  (cd "${tag}" && sha256sum --check)
+```
 
 ## The workflow
 
@@ -1269,6 +1420,61 @@ of disk that a runner guarantees, as the fifty-four were, and the
 publishing job takes one tile file at a time. That was not tried on GitHub
 then. It was tried there on 2026-12-18: see "On GitHub".
 
+### The kind and the two dates in the manifest
+
+On 2026-12-23, for the first block of M17. Nothing ran on GitHub, and no
+chart was fetched.
+
+**The lookup.** `scripts/cycle-look-test.sh` makes 33 checks on saved
+answers, and all pass. To see that it can fail, the script was broken in
+nine ways, one at a time, each on a copy: no check of the order of the two
+dates, a next date that may be the same day, a next answer of any status, a
+next answer with the status 404 not taken, the first entry of a next answer
+whatever its address, no date from a next answer without an address, the
+dates compared as the FAA writes them, no `expiryDate` written, and any
+kind taken. The test failed each time. The part of the script that asks the
+service was run with a stand-in for `curl`: a missing next date, a next date
+that is not later, a missing edition in effect and a question with no answer
+each stopped it, and it showed the answer or the answers concerned.
+
+Then the script itself ran, at 22:38 UTC: see "Asking the FAA". With `kind`,
+`effectiveDate` and `expiryDate` taken away, its `editions.json` was the one
+that the script had written before the change, earlier that day, for all 89
+charts. `cycle-new.sh` read the new file, and named the 33 new terminal area
+charts as not published, against the Mac's manifest of 56 charts.
+
+**A chart's entry.** `cycle-chart.sh` was not run, because it fetches a
+chart. Its last command, which writes the entry, was taken out of the
+script's own text and run by itself, with the values of the entry and the
+tile file that an earlier run had left on the Mac, for each of the 56 charts
+that have them. With the three fields taken away, each new entry was the
+saved one. The lines that read `editions.json` were run in the same way: an
+entry of `editions.json` without one of the three fields stopped them, at a
+line of the script that stands before the one that removes old tiles and
+before the fetch.
+
+**The manifest.** In a scratch tree, with a copy of `cycle-manifest.sh`:
+the 56 saved entries, each with the three fields of the real
+`editions.json`, and that file cut down to those 56 charts. `--entries`
+wrote a manifest of 56 charts: 54 with the kind `sectional`, one
+`terminal-area` and one `enroute-low`, each with `effectiveDate`
+`2026-10-29` and `expiryDate` `2026-12-24`. With the three fields taken
+away, its 56 charts were those of the manifest that an earlier run had left
+on the Mac, written on 2026-12-17 at 04:08 UTC, and the cycle, the notice
+and the repository were the same. An
+entry without the fields, one with another `expiryDate`, one with another
+`effectiveDate`, one with another `kind`, an `editions.json` without a
+chart's `expiryDate` and a missing entry each made `--entries` fail and
+leave no manifest, with an error that named the chart. `--chart` passed for
+a good entry with its tile file, and failed for one with another
+`expiryDate`. The 33 new terminal area charts were not in this: the Mac has
+no entry of the cycle for them.
+
+**The tiles.** The Washington sectional, tiled by the program as built
+before the change and after it, gave the same file both times, with the
+SHA-256 that the README gives. The first four parts of each of the 89 lines
+of `vigeo charts` were as before.
+
 ## On GitHub
 
 The runs by hand below had the first six charts, and so had the two runs on
@@ -1945,6 +2151,17 @@ machines, under "GDAL's two builds, and viGeo on two platforms".
   12/24/2026. On 2026-12-02 the lookup service named it as the next one and
   its files were not on the server yet. Whether the service changes over on
   that date, and at what hour, is to be seen then.
+- **`edition=next` right after an edition has changed.** What the service
+  answers then is not known, nor whether it gives a date for every chart. If
+  it gives none for a chart, the run fails, and nothing is published. It was
+  asked on 2026-12-23 only, the day before the edition of 12/24/2026 took
+  effect. It is to be asked again once that edition is in effect.
+- **The kind and the two dates in the manifest.** Not checked:
+  `cycle-chart.sh` as a whole with them, any run of the cycle on GitHub
+  with them, the scripts on Linux and with a newer bash, and a published set
+  with them. The look job asks 178 questions where it asked 89. It took 52
+  seconds on the Mac, and its limit on GitHub is 15 minutes. How long it
+  takes there is not known.
 - **Whether a boundary holds on edition 100**, for every chart of the
   cycle. The sheet check will say whether each file has the size and the
   place of the edition its boundary was measured on, and no more than
