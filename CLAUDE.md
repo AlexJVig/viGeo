@@ -659,6 +659,29 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     his decision: no merge before the first cycle run that sees edition 100
     has been read, and before a run of the cycle by hand from the branch
     that does not publish has passed.
+  - Auto-fix for pull request 2, decided by the owner on 2026-12-22, at
+    about 19:05 US Eastern time. The app showed Auto-fix as on for the pull
+    request when it was opened. Claude had not turned it on, and his
+    decision for pull request 1 was for that one only. So Claude asked: "Do
+    you want Auto-fix to hold for pull request 2 of AlexJVig/viGeo, so that
+    I push repairs to the branch claude/m15-tile-size-format without asking
+    each time?" He answered: "Yes, Auto-fix holds". It is the same as for
+    pull request 1. It covers a failing CI check, a merge conflict with
+    `main` (resolved by merging `main` into the branch, never by a rebase
+    or a forced push), and a review comment on the pull request. For those,
+    Claude repairs, checks, commits and pushes to the branch
+    `claude/m15-tile-size-format` without asking first. This is an
+    exception to working rule 5 ("Ask me before each push"), and it holds
+    for this pull request only. It does not merge: the merge still needs
+    his go. A push to the branch that is not such a repair, every push
+    elsewhere, each run of the cycle by hand, each publish, the tag and the
+    page are asked for apart, as before. Claude's own limit, which is
+    Claude's choice and not his words: a repair that would change a
+    threshold of the comparison, a chart's boundary, what a test checks, a
+    snapshot's checksum, or any decision of the owner's is not made. Claude
+    stops and asks him. That holds above all for the snapshots: if a
+    machine on GitHub gives other bytes than the Mac, that is a finding for
+    him, and not a snapshot to remake.
 - M15 as built, on 2026-12-22. These are Claude's choices, and the owner has
   not reviewed them yet. The milestone is not finished. Steps 1 to 8 of the
   plan are built, in 16 commits, `8498e03` to `b8216f8`, and the commit of
@@ -725,7 +748,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - Still to ask for, each apart, when it comes: the push of the branch
     (CI runs on a pull request and on `main` only, so a pull request is
     what makes CI run; he asked for it the same evening, see above), any
-    later push to the branch, a run of the cycle by hand from the branch that
+    later push to the branch that is not a repair under Auto-fix (see
+    above), a run of the cycle by hand from the branch that
     does not publish, M15 on `main`, the run of the cycle that publishes,
     the change to 0.2.0 with `cargo publish`, the tag and the page.
     Claude's advice, not yet his decision: M15 stays off `main` until the
