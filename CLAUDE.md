@@ -961,7 +961,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     Portland west. The line has a row of gray pixels at one edge, which
     counts as the line when dark is 110 or less, and not when it is 90 or
     less. The boundary uses 110, the reading that the accepted
-    Baltimore-Washington boundary was held against.
+    Baltimore-Washington boundary was held against. (A later count over
+    every side found 17 such sides: see "M16's fourth group" below.)
   - A `served` line's zip name is written as the FAA's lookup service
     gives it, and for a chart that the service gives no address for, as
     the FAA's server answered to, because `scripts/cycle-look.sh` builds
@@ -1081,7 +1082,61 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     along the edge of a panel's white six pixels outside the white. The
     six for the white is Claude's choice. A piece is the diagram with its
     strip, joined with the panel, and where the two parts' cuts differ at
-    an end, the cut steps there. It is not in the chart list yet.
+    an end, the cut steps there. It is not in the chart list yet. (It is
+    in the list since the commit named below.)
+- M16's fourth group, and Puerto Rico-VI, as built on 2026-12-22. These
+  are Claude's findings and choices, and the owner has not reviewed them
+  yet. `docs/cropping.md` has them, under "The fourth group", "The fifth
+  group" and "Two readings of a line".
+  - Eleven more charts are in the chart list, on the branch, in two
+    commits, `db3b3e0` and `d701b75`: Denver, Colorado Springs, Salt Lake
+    City, Las Vegas, Phoenix, Los Angeles, San Diego, San Francisco,
+    Seattle and Portland, which are the fourth group, and Puerto Rico-VI,
+    the third chart of the fifth. The list has 89 charts, and all 34
+    terminal area charts are in it. The documents are commit `dfa4f9e`.
+    Each of the eleven was tiled from its file of edition 7 and compared
+    with GDAL on the Mac, by a helper and again by Claude: every check
+    passed, with no pixel that differs at zoom 12, and the sample chart's
+    snapshot did not change. The same is not checked as for the first
+    group. Nothing is pushed.
+  - Seattle's south side is a curve, and the body follows it: a parabola
+    fitted to the line's stations, and 12 straight pieces with their
+    corners on it. That is an addition to how a sheet is measured, and it
+    goes to him with the group.
+  - Colorado Springs has a `body` polygon. Its east and west sides run
+    along meridians and slant by 85.65 and 85.33 pixels in the file. The
+    survey's "up to about 30 pixels" was wrong for it. The west end of its
+    north side is the largest stretch off the middle: a whole pixel, over
+    250 columns.
+  - On Denver the printed parallel of 39°15'N runs inside the south side
+    of the frame, 8 to 36 pixels from it, and the printed meridian of
+    103°45'W inside the east side, 20 to 108 pixels from it. The frame is
+    the outer line. A helper's note had the parallel meet the frame.
+    Claude's arithmetic and pictures corrected that before it reached a
+    document.
+  - Las Vegas has a strip without ground tint inside its body, 36 or 37
+    columns wide on most rows, between row 4615 and row 5941, with the
+    chart's lines across it. It is kept as chart. What it comes from is
+    not known.
+  - Two readings of a line, on more sides than was said. A count over all
+    136 sides finds 17 on which a row of pixels at one edge of the frame's
+    line is dark at 110 or less and not at 90 or less, so that the two
+    readings put the line's middle half a pixel apart. The documents had
+    named four, on Detroit and Memphis, and this file six. The boundary
+    uses the reading at 110, as before, and no boundary changed. Eleven of
+    the seventeen are on charts of groups 2 and 3, which are committed.
+    Read at 90, four of the fourteen stretches off the middle lie less
+    than six tenths off.
+  - Puerto Rico-VI is cut by way C1, with four cut-outs: the Isla Mona
+    inset and the three pieces. Along a panel's white the cut runs six
+    pixels outside the white, which is Claude's choice. The names of the
+    three diagrams are printed above them, outside the cut-outs, and stay
+    on the tiles above the holes. That goes to him with the chart's page.
+  - The test of the terminal area charts holds a list of corner counts for
+    each chart's cut-outs, where it held one number.
+  - Still open in M16: his review of the five groups, on the pages. The
+    changelog's entry, the version, each push, a real run of the lookup,
+    and the cycle's workflow with 89 charts.
 
 ## Commands
 
