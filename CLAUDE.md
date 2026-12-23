@@ -918,6 +918,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/compare.sh washington+new-york    # two charts merged
     scripts/benchmark.sh [<runs>]    # viGeo against GDAL, time and memory
     scripts/cycle-look.sh      # the editions the FAA has in effect
+    scripts/cycle-look-test.sh # the lookup on saved answers: asks nobody
     scripts/cycle-chart.sh <chart>    # fetch one, tile it, compare it
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
     scripts/cycle-publish.sh <tag>    # in the workflow: fills the draft

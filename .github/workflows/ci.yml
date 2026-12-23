@@ -28,6 +28,11 @@ jobs:
       - name: Tests
         run: cargo test --workspace --locked
 
+      # The chart cycle's lookup, held against answers of each form that the
+      # FAA's service gives. It asks nobody.
+      - name: The cycle's lookup, on saved answers
+        run: scripts/cycle-look-test.sh
+
   # viGeo against GDAL on each chart of the sample set, and on two charts
   # merged into one set of tiles: docs/comparison.md and docs/neighbors.md.
   compare:

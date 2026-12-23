@@ -54,6 +54,7 @@ and does the publishing.
 scripts/cycle-look.sh
 scripts/cycle-chart.sh washington
 scripts/cycle-manifest.sh
+scripts/cycle-look-test.sh    # the lookup on saved answers: asks nobody
 ```
 
 `cycle-chart.sh` takes one chart, and the manifest, with no argument, wants
@@ -182,6 +183,26 @@ Found while building:
   gives the file under that name too.
 - For the IFR enroute charts one question lists every zip file of a series,
   and the script picks the chart's by its name.
+- For ten of the thirty terminal area zip files the service gave no
+  address on 2026-12-23: Dallas-Ft Worth, Kansas City, Las Vegas,
+  Minneapolis-St Paul, New Orleans, Puerto Rico-VI, Salt Lake City, San
+  Diego, San Francisco and St Louis. It answered with the status 404, with
+  the edition's number and date, and with an empty address, for the edition
+  in effect and for the next one. All ten files were on the FAA's chart
+  server. The cause is not known. Thirteen other spellings of six of the
+  names got the same answer. So for a terminal area chart whose answer has
+  an edition and no address, `cycle-look.sh` builds the address, from the
+  edition's date and the zip file's name, in the form the service gives for
+  the other twenty:
+  `https://aeronav.faa.gov/visual/<month>-<day>-<year>/tac-files/<zip>.zip`.
+  It names each such chart on its error stream. A built address counts as
+  any other does, once the chart has been fetched from it. For that the
+  chart list must give the zip file's name as the FAA's server has it. No
+  address is built for another kind of chart. `scripts/cycle-look-test.sh`
+  holds the script against answers of each form, and asks nobody. Held
+  against the service's thirty saved answers for the edition of 12/24/2026,
+  the script gave, for each of the thirty, the address its file had been
+  fetched from, and built ten of them.
 - On 2026-12-02 all six addresses it gave were there, and each file had the
   length of the copy kept on this repo.
 - The script takes only addresses on `https://aeronav.faa.gov/`.
