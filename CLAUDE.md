@@ -887,9 +887,15 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     the changelog name it. Bethel,
     Cold Bay and Seward keep a tint key too, on their strips, as the owner
     accepted with the fifth group. The plan's rule cuts a panel at its black
-    line, and these boxes have none. Claude's choice, which is not the
-    owner's decision yet: the box is kept on every chart, as on the sample
-    chart. It goes to him with group 1.
+    line, and these boxes have none.
+  - The boxes are kept, decided by the owner on 2026-12-22. Claude asked:
+    "Do you want the white boxes with the key of ground tints kept on every
+    terminal area chart, as on the Baltimore-Washington chart today?" He
+    answered: "Keep the boxes". So no chart gets a cut-out for its box, and
+    the accepted Baltimore-Washington boundary stays as it is. Claude's
+    reading, which is not his words: the decision is for the key of ground
+    tints. A white panel of another kind, such as the text panels beside
+    Puerto Rico-VI's route diagrams, still goes to him.
   - By arithmetic, and not by a run: full detail is zoom 11 for Anchorage
     and Fairbanks, and zoom 12 for the other 32.
   - The groups, which are Claude's choice: 1, Boston, New York,
