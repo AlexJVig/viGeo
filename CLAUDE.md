@@ -2506,6 +2506,40 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - What the bullets above say about work that is not pushed was true
     before this push. CI on GitHub is "not checked" until it has been
     read.
+  - The pull request is number 5 of AlexJVig/viGeo, opened at about 16:37
+    UTC on 2026-12-24, with the branch at `e7875cd`. GitHub showed it as
+    mergeable, with no conflict. CI started on it with 14 checks.
+  - Auto-fix for pull request 5, decided by the owner on 2026-12-24, at
+    about 11:40 US Eastern time. The app showed Auto-fix as off for the
+    pull request when it was opened, and as set to archive this session
+    when the pull request is merged or closed. Claude had set neither.
+    Claude asked: "Do you want Auto-fix to hold for pull request 5 of
+    AlexJVig/viGeo, so that I push repairs to the branch
+    claude/m19-ifr-low-one-map without asking each time?" He answered:
+    "Yes, Auto-fix holds". The app showed Auto-fix as on with his answer.
+    Claude did not set that switch. It is the same as for pull requests 1,
+    2 and 3. It covers a failing CI check, a merge conflict with `main`
+    (resolved by merging `main` into the branch, never by a rebase or a
+    forced push), and a review comment on the pull request. For those,
+    Claude repairs, checks, commits and pushes to the branch
+    `claude/m19-ifr-low-one-map` without asking first. This is an
+    exception to working rule 5 ("Ask me before each push"), and it holds
+    for this pull request only. It does not merge: the merge still needs
+    his go. A push to the branch that is not such a repair, every push
+    elsewhere, each run of the cycle by hand, any download, any upload,
+    each publish and the tags are asked for apart, as before. Claude's own
+    limit, which is Claude's choice and not his words: a repair that would
+    change a threshold of the comparison, a chart's boundary, a region's
+    order, what a test checks, a snapshot's checksum, or any decision of
+    the owner's is not made. Claude stops and asks him. That holds above
+    all for the snapshots and for the ninth comparison, which runs on
+    GitHub for the first time: if a machine on GitHub gives other bytes or
+    other pixels than the Mac, that is a finding for him, and not a
+    snapshot or a threshold to change. He said nothing on the switch that
+    archives this session, and Claude left it as the app set it.
+  - The record of that decision is a local commit on the branch. It is
+    not a repair, so Claude does not push it by itself. It goes to GitHub
+    with the next push to the branch, and Claude told him so.
 
 ## Commands
 
