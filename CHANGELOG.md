@@ -9,9 +9,9 @@ been released yet.
 
 The milestone is not finished. It has two blocks. The first is the program:
 `vigeo tile` merges charts whose full detail is at different zooms. It is
-built on the Mac, and waits for the owner's review. The second is the
-region of the 37 low charts, with its overview file. It is not started, and
-needs the owner's go. The owner chose the milestone and accepted its plan
+built on the Mac, and the owner accepted it on 2026-12-24: see the end of
+"The first block" below. The second is the region of the 37 low charts,
+with its overview file. It is not started, and needs the owner's go. The owner chose the milestone and accepted its plan
 on 2026-12-24, and said the same night to build the first block ("Start
 block 1"), with M14 to M18 still open. It is on the branch
 `claude/m19-ifr-low-one-map`, cut from `claude/m18-ifr-low-charts` at
@@ -205,6 +205,15 @@ Found, and left as it is:
 - The README, under "Compared with GDAL", and docs/comparison.md say that
   CI has not run on the present form of the tiles. It has, since M15 was
   merged.
+
+The owner accepted the first block on 2026-12-24. He had the report of what
+was built, what was checked and what was not, Claude's choices, and what
+was found and left as it is. To "Do you accept block 1 of M19 as built?" he
+answered: "Yes, accepted". By Claude's reading that holds for the choices
+above too, which this part calls not reviewed. He said nothing on the two
+things that were found and left as they are, and they stay so. He accepted
+the block, and nothing else: the second block needs his go. This paragraph
+and the record are one commit more on the branch.
 
 ### M18 The IFR enroute low charts of the lower 48
 

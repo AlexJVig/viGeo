@@ -2226,6 +2226,33 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     M16, M17 and M18 are on `main`. The verify item of M17's first block is
     still open, and by his "Not now" Claude does not ask the FAA again until
     he says so.
+- M19's first block, accepted by the owner on 2026-12-24, at about 09:00 US
+  Eastern time. He had Claude's report of the block: what to review, what
+  was built, what Claude checked itself and what was not checked, Claude's
+  choices, and what was found and left as it is. Claude asked: "Do you
+  accept block 1 of M19 as built?" He answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted block 1 as the
+    report and the changelog show it. So the acceptance also holds for
+    Claude's choices, which the bullet above lists: zoom 11 of the pair
+    held to "no pixel may differ", `repeat_rgba8` as a public function of
+    `vigeo-warp`, the words of the refusal, no picture of the pair in the
+    docs, the chart that is passed over in a block that it barely reaches,
+    and the files that were changed outside the ones named to him. What
+    that bullet says about choices that he has not reviewed, and about a
+    block that waits for his review, was true before that answer.
+  - He said nothing on the two things that were found and left as they
+    are: the line of pixels that a chart could draw in a merge of charts of
+    one zoom, and the lines of the README and of `docs/comparison.md` that
+    say that CI has not run on M15's form of the tiles. Both stay as they
+    are until he says otherwise.
+  - He accepted block 1, and nothing else. Block 2, the region of the 37
+    low charts, needs his go, and before it is coded its goal, its files
+    and what is to verify are restated to him, by working rule 3. Each
+    push, any run of the cycle by hand, any download, any upload, `cargo
+    publish` and the tag are asked for apart, as before. Nothing of M19 is
+    pushed before M16, M17 and M18 are on `main`. Nothing is pushed. The
+    verify item of M17's first block is still open, and by his "Not now"
+    Claude does not ask the FAA again until he says so.
 
 ## Commands
 
