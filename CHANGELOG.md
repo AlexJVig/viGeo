@@ -257,6 +257,21 @@ files, and the iOS build, which has not run on this code.
 | `e0f51e3` | `6982581` | Record the owner's request for M20's pull request |
 | `da431f4` | `c59ffa4` | Record the publish of vigeo-core and vigeo-format-geotiff 0.1.0 |
 
+Added on 2026-12-24, after the upload. The two things that the paragraph
+above has as still open are done. The iOS build ran on this code and passed:
+in CI on the pull request of M16 to M19, at `5064d72`, and on `main`, at
+`891c1c0` and at `74422e1`. And the four files are release files of the repo
+since 18:27 UTC, on the owner's word ("Upload the four elevation files."),
+under the tag `sample-elevation-2026-12-24`, unaltered. GitHub's own SHA-256
+of each stored file is the pinned one, and each file's address answers with
+the file's length. No file was fetched back from the release, and the fetch
+script was not run against it: it asks the USGS first. The script's comment
+and [docs/elevation.md](docs/elevation.md) say "kept" where they said "to be
+kept". So the three parts of the "done when" are met: the
+comparison of the four files in CI, on the pull request and on `main`, every
+chart comparison there, with no snapshot changed, and the two crates on
+crates.io.
+
 The table below is the one that this entry had before the merge.
 
 | Commit | What it does |

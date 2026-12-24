@@ -3240,6 +3240,82 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     push to the branch, a new version of `vigeo-format-geotiff` with its
     publish, which cannot be undone, and any tag. Version 0.1.0 on crates.io
     has the faults until then.
+- After the merge of pull request 5, on 2026-12-24: the merge of pull
+  request 6, and the four elevation files as release files.
+  - The merge of pull request 6, made by Claude on the owner's word. With
+    the report of the push Claude asked: "Do you want me to merge pull
+    request 6 into main with a merge commit when its checks have passed,
+    also if only the iOS build got no machine?" He answered: "Yes, merge
+    it". At `9cc89a2`, 14 of the 15 checks passed, and the iOS build was
+    cancelled with no machine and no step. Claude merged at 18:04:55 UTC,
+    with a merge commit, and only if the branch's tip was still `9cc89a2`.
+    `main` is at `74422e1`, with the parents `891c1c0` and `9cc89a2` and
+    the files of `9cc89a2`. He had not said that Auto-fix holds for pull
+    request 6, and no repair was needed.
+  - CI on `main` at `74422e1` (run 51640245412): 14 jobs passed, and the
+    iOS build got no machine again, so the run ended as failed. Claude
+    started that one job again, without asking, which changes nothing in
+    the repo. It got a machine and passed, and the run shows all 15 jobs
+    as passed.
+  - The upload, decided by the owner at about 13:25 US Eastern time. He
+    wrote: "Upload the four elevation files." So the four USGS files are
+    release files of the repo since 18:27 UTC, under the tag
+    `sample-elevation-2026-12-24`, which GitHub put at `74422e1`:
+    172,077,035 bytes together, unaltered. Each file on the Mac had its
+    pinned SHA-256 before the upload. The release was a draft until
+    GitHub's own SHA-256 of each stored file had been read, and each is
+    the pinned one. Each file's address answers with the status 200 and
+    the file's length, by its headers. The release is not marked as the
+    latest one, and the cycle looks only at releases whose tag starts with
+    `charts-`. Not checked: no file was fetched back from the release,
+    because a download needs his go, and the fetch script was not run
+    against it.
+  - The release's notes are Claude's words, in the form of the notes of
+    the sample charts. They give the source, the sizes and the checksums,
+    and say: "Credit: U.S. Geological Survey. The USGS says that data it
+    authored or produced are considered to be in the U.S. public domain."
+    For that, Claude had the USGS's page "Copyrights and Credits" read
+    that day, by a helper that saved nothing.
+  - With the upload, the fetch script's comment and `docs/elevation.md`
+    say that the copies are kept, where they said "to be kept", in the
+    commit before this record. Only a comment changes in the script. The script is the key of CI's
+    cache for the four files, so the next run of CI fetches them anew,
+    from the USGS first.
+  - Claude's reading, which is not his words: M20's "done when" is met.
+    The comparison of the four files passed in CI, on the pull request and
+    on `main`. Every chart comparison passed there, and no snapshot
+    changed. The two crates are on crates.io. He has not said that M20 is
+    closed.
+  - The chart cycle: at 18:28 UTC no run had started since the one of
+    11:28 UTC, and the newest set was still `charts-2026-10-29-6`. So the
+    first run with the 125 charts and the two regions has not happened,
+    and M17 and M19 are not finished.
+  - The push of this record, and how it is merged, decided by the owner at
+    about 13:30 US Eastern time. Claude asked: "Do you want me to push the
+    branch claude/record-elevation-upload to GitHub, open a pull request
+    into main for it, and merge it with a merge commit when its checks
+    have passed, also if only the iOS build got no machine?" He answered:
+    "push and rebase-merge. Notice PR #7 was merged too". So the branch
+    goes to GitHub in a pull request into `main`, and Claude merges it
+    with "Rebase and merge", not with a merge commit, when its checks
+    have passed, also if only the iOS build got no machine. With that
+    kind of merge the two commits get new ids on `main`, so this record
+    names them by what they do, and not by an id.
+  - Pull request 7, the reader's repair, is the bullet above this one. By
+    GitHub it was merged at 18:29:35 UTC on 2026-12-24, with "Rebase and
+    merge": on `main` its three commits are `0223b91`, `50891fc` and
+    `2d378d8`. This session did not make that merge. So `main` holds a
+    reader that is not the one of `vigeo-format-geotiff` 0.1.0 on
+    crates.io, as that bullet says. This record's two commits were made
+    on `main` at `74422e1` first. They were put onto `main` at `2d378d8`
+    on the Mac before the push, when nothing of them was on GitHub. This
+    file had a conflict, and it is `main`'s file with this bullet after
+    the bullet of the repair.
+  - He asked for the merge of pull request 6, for the upload, and for
+    this push with its merge, and for nothing else. Any run of the cycle
+    by hand, any change to the cycle's workflow on GitHub, any download,
+    `cargo publish` and the tags of a version are asked for apart, as
+    before. This record is the last commit before that push.
 
 ## Commands
 
