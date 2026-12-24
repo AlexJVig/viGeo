@@ -91,6 +91,10 @@ impl<S: RasterSource> RasterSource for Held<S> {
         self.source.crs()
     }
 
+    fn no_data_value(&self) -> Option<f64> {
+        self.source.no_data_value()
+    }
+
     fn read_window(&mut self, window: Window, buf: &mut [u8]) -> Result<(), Self::Error> {
         let bytes_per_pixel = self.bytes_per_pixel();
         let row = window.x_size as usize * bytes_per_pixel;
@@ -242,6 +246,9 @@ mod tests {
         fn crs(&self) -> Option<&Crs> {
             None
         }
+        fn no_data_value(&self) -> Option<f64> {
+            Some(-999999.0)
+        }
         fn read_window(&mut self, window: Window, buf: &mut [u8]) -> Result<(), Infallible> {
             self.reads += 1;
             let mut out = buf.as_chunks_mut::<2>().0.iter_mut();
@@ -277,6 +284,11 @@ mod tests {
             height: 30,
             reads: 0,
         })
+    }
+
+    #[test]
+    fn the_sources_no_data_value_is_passed_on() {
+        assert_eq!(raster().no_data_value(), Some(-999999.0));
     }
 
     #[test]
