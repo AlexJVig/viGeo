@@ -27,6 +27,11 @@ has the decisions and, under "M20 as built", what was built beyond them.
 [docs/elevation.md](docs/elevation.md) is the document for a user of the
 crate.
 
+Added on 2026-12-24, at about 10:45 US Eastern time. The owner had the
+report of what was built and checked, and accepted M20 as built ("Yes,
+accepted"). The milestone is still not finished, for the reasons above: the
+push, the upload of the four files and the publish each wait for his go.
+
 | Commit | What it does |
 |---|---|
 | `749d82b` | Add M20 to the brief, and record the owner's acceptance of its plan |
