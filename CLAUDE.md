@@ -1540,6 +1540,34 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     Nothing of M17 is pushed before M16 is on `main` and a set of 89 charts
     has been published as a release. The verify item of block 1 is still
     open.
+- M17's second block, accepted by the owner on 2026-12-23, at about 21:50
+  US Eastern time. He had Claude's report of the block: what to review,
+  what was built, what was checked and what was not, the memory finding,
+  and Claude's choices. The report named the two pages for the review of
+  the seams, and the six pairs of charts in which no order is right
+  everywhere. Claude asked: "Do you accept block 2 of M17 after your review
+  of the seams on the two pages?" He answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted block 2 as the
+    report and the changelog show it. So the acceptance holds for the
+    order of the 37 charts and for the seams as the two pages show them,
+    with the one line of pixels along a seam at zooms 8 to 10 and the six
+    pairs. It also holds for Claude's choices, which the bullet above
+    lists: `vigeo regions` as a command of its own, the overview's top zoom
+    in the chart list, what `--max-zoom` refuses, the check's extra rules,
+    the cycle's design, and the overview file's description and name. What
+    that bullet says about choices that he has not reviewed, and about a
+    block that is not accepted, was true before that answer.
+  - He accepted block 2, and nothing else. M17 is not finished: its "done
+    when" asks for a set that holds the overview file, and no such set has
+    been made, because nothing of M17 has run on GitHub. Each push, any run
+    of the cycle by hand, any download and the version are asked for apart,
+    as before. Nothing of M17 is pushed before M16 is on `main` and a set of
+    89 charts has been published as a release. The push that puts M17 on
+    `main` makes the schedule publish a whole set by itself, and the
+    question for that push says so. Nothing is pushed.
+  - The review's tile files in `out/m17/` are 36 GB of scratch, and the
+    review is over. They are Claude's to remove, and the owner was told.
+  - The verify item of block 1 is still open.
 
 ## Commands
 

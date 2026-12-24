@@ -10,13 +10,13 @@ been released yet.
 The milestone is not finished. It has two blocks, and both are built on the
 Mac. The first is the kind of each chart, and the days on which its edition
 takes effect and expires, in the cycle's manifest. The owner accepted it on
-2026-12-23. The second is the overview file and the charts' order. It waits
-for the owner's review of the seams: see "The second block" below. The
-owner said on 2026-12-23 to build each block, with M14, M15 and M16 still
-open. Both are on the branch `claude/m17-lower-48-in-parts`, cut from
-`claude/m16-terminal-area-charts` at `ddb5c32`. Nothing is pushed, and
-nothing in this entry has run on GitHub. No set with what M17 adds has been
-made or published.
+2026-12-23. The second is the overview file and the charts' order. The
+owner accepted it the same day, after his review of the seams: see "The
+second block" below. The owner said on 2026-12-23 to build each block, with
+M14, M15 and M16 still open. Both are on the branch
+`claude/m17-lower-48-in-parts`, cut from `claude/m16-terminal-area-charts`
+at `ddb5c32`. Nothing is pushed, and nothing in this entry has run on
+GitHub. No set with what M17 adds has been made or published.
 
 #### The first block
 
@@ -319,9 +319,16 @@ What was not checked:
 - What the FAA answers for the next edition once the edition of 12/24/2026
   is in effect: the first block's open item.
 
-Still to come in M17: the owner's review of the seams, and then the pushes,
-each with his go. Nothing of M17 is pushed before M16 is on `main` and a set
-of 89 charts has been published.
+The owner accepted the second block on 2026-12-23. He had the report of
+what was built, what was checked and what was not, and the two pages for
+the review of the seams. To "Do you accept block 2 of M17 after your review
+of the seams on the two pages?" he answered: "Yes, accepted". What this
+part says above about choices that he has not reviewed, and about a review
+that the block waits for, was true before that answer.
+
+Still to come in M17: the pushes, each with his go, and a set that holds
+the overview file, made by the cycle on GitHub. Nothing of M17 is pushed
+before M16 is on `main` and a set of 89 charts has been published.
 
 ### M16 Terminal area charts
 
