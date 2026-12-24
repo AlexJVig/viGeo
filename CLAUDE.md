@@ -3273,6 +3273,22 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     a repair, so Claude does not push it by itself: it goes to GitHub with
     the next push to the branch. He said nothing on the switch that archives
     the session, and Claude left it as the app set it.
+  - The merge, decided by the owner on 2026-12-24, at about 13:25 US Eastern
+    time. Claude had told him that 9 of the 15 checks had passed and that
+    none had failed. He wrote: "Rebase-Merge it when all checks have passed".
+    That is his go for the merge of pull request 7, with "Rebase and merge",
+    once all 15 checks have passed at `ab5ed5b`. Claude's reading, which is
+    not his words: a check that fails, is cancelled or does not run is not a
+    check that passed. Then Claude does not merge, and tells him. The merge
+    is made only if the pull request's head is still `ab5ed5b`. To know when
+    the checks are through, Claude waits on them with one command, which his
+    words ask for. His go is for this merge, and for nothing else: the new
+    version, its publish and any tag are asked for apart.
+  - The app is set to archive this session when the pull request is merged.
+    So the record of the merge itself, and both ids of each commit for the
+    changelog, may fall to another session. This commit and the one before
+    it are local, on the branch `claude/reader-tile-size-limit`, in the work
+    tree `.scratch/reader-limit/work`. Their way to `main` needs his go.
 - After the merge of pull request 5, on 2026-12-24: the merge of pull
   request 6, and the four elevation files as release files.
   - The merge of pull request 6, made by Claude on the owner's word. With
