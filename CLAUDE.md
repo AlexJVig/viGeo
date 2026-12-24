@@ -3124,6 +3124,122 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     Auto-fix were for pull requests 1 to 5 only: until he says that it
     holds for this one, no repair is pushed to the branch without asking.
     This record is the last commit before that push.
+- A fault in the reader of 0.1.0, reported by the owner on 2026-12-24, at
+  about 12:00 US Eastern time, and its repair. He gave Claude a report, as
+  text: "In vigeo-format-geotiff 0.1.0, read_tile in src/reader.rs takes
+  TileWidth and TileLength from the header with no upper limit. With both at
+  2^31 (type LONG) and one tile, tile_width * tile_height * pixel overflows
+  and a read panics (line 535 with overflow checks, line 591 without).
+  Wanted: Error::Malformed. From the code, not tried: a large tile size that
+  does not overflow makes decoded.resize ask for that many bytes." Claude's
+  reading, which is not his words: the report is his request for the repair,
+  on the Mac, and for nothing else. It is a repair and not a milestone, so
+  Claude did not restate a goal and wait first, as working rule 3 has it for
+  a milestone.
+  - `main` on GitHub was at `c59ffa4` then. The owner had merged pull request
+    4 himself, at 16:49 UTC on 2026-12-24, with "Rebase and merge", so `main`
+    held M20 under new commit ids, and its crates are the files that 0.1.0
+    was published from. Pull request 5 was merged at 17:38 UTC that day,
+    with a merge commit, while this repair's comparisons ran: `main` was at
+    `891c1c0` then, with M16 to M19. The record of that merge, above, says
+    who made it. Until the rebase that is told below, this branch's copy of
+    this file had nothing of M16 to M19.
+  - Where it is: the branch `claude/reader-tile-size-limit`, cut from `main`
+    at `c59ffa4`, in a work tree of its own, `.scratch/reader-limit/work` of
+    the main checkout. The main checkout stood in the middle of another
+    session's merge, and was not touched. The work is three commits:
+    `7c6fefe`, the repair with its tests, `9fa79a5`, the documents, and the
+    commit of the changelog and this record after them. (Since the rebase
+    they are `ac478dd`, `860aaf7` and the commit after those: see below.)
+  - Both parts of the report are so, and three more faults of the same kind
+    were found: a tile whose right edge lies at column 2^32, the length of a
+    row in a file in strips, and the rows of a strip with no compression.
+    CHANGELOG.md has each, with the panics of 0.1.0's reader, the repair,
+    and what was checked and what was not.
+  - These are Claude's choices, and the owner has not reviewed them yet. A
+    read holds a tile's size and a row's length against the stored data
+    before it takes memory: LZW data decodes to 3,839 bytes for each 9 bits
+    at most. The check is made when a read reaches a tile or a strip, not
+    when the file is opened. The errors have the words that were there.
+    Memory that the system does not give is an `Error::Io` of the kind
+    `OutOfMemory`, with no new kind of error. The strips were repaired too,
+    though the report names tiles.
+  - Open, and his to decide: an upper limit of the reader's own for a tile's
+    size. Without one, a valid file whose data expands a few thousand times
+    still makes the reader take that memory. Such a limit refuses some valid
+    files, so none was added. A caller can set its own, with `block_size()`,
+    before it reads a tile, and `docs/elevation.md` says so.
+  - The test data in this work tree is a copy on disk of the folder in M20's
+    work tree. Nothing was downloaded.
+  - The push, decided by the owner on 2026-12-24, at about 12:35 US Eastern
+    time. Claude had told him that the repair was committed on the Mac, and
+    that six of the eight chart comparisons with GDAL were still running. He
+    wrote: "When they finish, you can also add on top of it that you can just
+    go on and push", so that he can show the result. That is his go for this
+    push: the branch `claude/reader-tile-size-limit` goes to GitHub once every
+    comparison has passed. All eight passed. Claude's reading, which is not
+    his words: he said to push, and named no pull request, so Claude pushes
+    the branch and asks him about a pull request. CI runs on a pull request
+    and on `main` only, so it does not run on this push. The push does not
+    touch `main`, and the chart cycle builds viGeo from `main`, so nothing
+    that is published changes. The branch is not joined with `main` as it is
+    now, at `891c1c0`: every check ran on the branch as cut from `c59ffa4`.
+    Between the two, nothing changed in `crates/format-geotiff`, in
+    `crates/core` or in `docs/elevation.md`. The branch went to GitHub at
+    `9bc7efc`, at about 12:50 US Eastern time.
+  - The pull request, and the rebase, decided by the owner on 2026-12-24,
+    just after that push. Claude asked: "Do you want me to merge main into
+    the branch claude/reader-tile-size-limit, run the checks again, and open
+    a pull request into main for it?" He answered: "Yes, open the PR". Claude
+    merged `main` into the branch on the Mac, in a merge commit that was
+    never pushed, and was running the checks on it when he wrote: "There's an
+    active PR. Make sure to rebase before pushing". The pull request that
+    was open then was number 6, from the branch `claude/record-merge-of-pr5`,
+    with another session's records of the merge of pull request 5. A little
+    later he wrote: "The other PR was merged successfuly". Pull request 6
+    was merged at 18:04 UTC, with a merge commit, and `main` is at `74422e1`
+    since then.
+  - Claude's reading of those words, which is not his words: the branch is to
+    lie on top of `main` as it is after pull request 6, as a straight line of
+    commits with no merge commit, so that its pull request has no conflict
+    and can be merged with "Rebase and merge" too. With the merge commit
+    that would not work: a replay of the third commit onto `main` stops at a
+    conflict in this file. And a rebase of a branch that is on GitHub already
+    can only be pushed by replacing that branch, so his words cover that one
+    forced push.
+  - What was done. The local merge commit was dropped. The three commits were
+    made again on `main` at `74422e1`, each with the same change: `ac478dd`
+    for `7c6fefe`, `860aaf7` for `9fa79a5`, and the commit of the changelog
+    and this record for `9bc7efc`. One file had a conflict, this one: it is
+    `main`'s file with this record after it. A first rebase, onto `main` at
+    `891c1c0`, was made before pull request 6 was merged, and was never
+    pushed. The push replaces the branch on GitHub only if it is still at
+    `9bc7efc` there. Since that push, the ids `7c6fefe`, `9fa79a5` and
+    `9bc7efc` are on no branch on GitHub. Claude had given him `9bc7efc` as
+    the commit to take the two crates from, and gives him the new one with
+    the report.
+  - Checked on the Mac after the rebase, on the three commits as they lie on
+    `main` at `891c1c0`. `main` at `74422e1` differs from that in
+    CHANGELOG.md and this file only, so the code is the same, file for file.
+    The format check and the lints are clean. 391 tests pass with 37
+    ignored, and 428 with the ignored ones in a release build.
+    `scripts/compare.sh` passes for all nine samples, each with 56 tests,
+    and no snapshot changed. `scripts/compare-elevation.sh` passes. The Mac's
+    load average was between 13 and 40, so no time of these runs counts. Not
+    checked: anything on GitHub, until CI has run on the pull request.
+  - A fault in what Claude told him and wrote here first: that he had merged
+    pull request 5 himself. The record of that merge, above, has it right.
+  - He asked for the pull request, and for nothing else. `main` stays where
+    it is, and the chart cycle builds viGeo from `main`, so the pull request
+    changes nothing that is published. The merge needs his go, or he makes
+    it himself. His decisions on Auto-fix for the other pull requests were
+    for those only: until he says that it holds for this one, no repair is
+    pushed to the branch without asking. This record is the last commit
+    before the push that opens the pull request.
+  - Still to ask for, each apart: the merge of the pull request, any later
+    push to the branch, a new version of `vigeo-format-geotiff` with its
+    publish, which cannot be undone, and any tag. Version 0.1.0 on crates.io
+    has the faults until then.
 
 ## Commands
 
