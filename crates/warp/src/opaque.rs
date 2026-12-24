@@ -12,8 +12,6 @@ use crate::Error;
 /// wherever it has pixels.
 pub struct Opaque<S> {
     source: S,
-    /// The window's three values a pixel, before the alpha is added.
-    colors: Vec<u8>,
 }
 
 impl<S: RasterSource> Opaque<S> {
@@ -26,10 +24,7 @@ impl<S: RasterSource> Opaque<S> {
                 "the source must have three bands of 8 bits: red, green and blue".to_string(),
             ));
         }
-        Ok(Opaque {
-            source,
-            colors: Vec::new(),
-        })
+        Ok(Opaque { source })
     }
 
     /// Gives back the wrapped source.
@@ -85,11 +80,14 @@ where
                 found: buf.len(),
             });
         }
-        self.colors.resize(pixels as usize * 3, 0);
+        // The window's three values a pixel, before the alpha is added. They
+        // are not kept for the next read: a buffer that is used again stays
+        // as large as the largest window so far.
+        let mut colors = vec![0; pixels as usize * 3];
         self.source
-            .read_window(window, &mut self.colors)
+            .read_window(window, &mut colors)
             .map_err(Error::Source)?;
-        let colors = self.colors.as_chunks::<3>().0;
+        let colors = colors.as_chunks::<3>().0;
         for (out, [red, green, blue]) in buf.as_chunks_mut::<4>().0.iter_mut().zip(colors) {
             *out = [*red, *green, *blue, 255];
         }
@@ -162,6 +160,29 @@ mod tests {
                 5, 8, 13, 255, 6, 8, 14, 255, 7, 8, 15, 255,
             ]
         );
+    }
+
+    /// What a window of the three colors reads as, with the alpha.
+    fn expected(window: Window) -> Vec<u8> {
+        let mut pixels = Vec::new();
+        for y in window.y_off..window.y_off + window.y_size {
+            for x in window.x_off..window.x_off + window.x_size {
+                pixels.extend_from_slice(&[x as u8, y as u8, (x + y) as u8, 255]);
+            }
+        }
+        pixels
+    }
+
+    #[test]
+    fn a_window_reads_right_after_a_larger_one_and_after_a_smaller_one() {
+        let mut source = Opaque::new(Bands(3)).unwrap();
+        let large = Window::new(0, 0, 20, 10);
+        let small = Window::new(7, 3, 2, 2);
+        for window in [large, small, large] {
+            let mut pixels = vec![0u8; window.pixel_count() as usize * 4];
+            source.read_window(window, &mut pixels).unwrap();
+            assert_eq!(pixels, expected(window), "{window:?}");
+        }
     }
 
     #[test]
