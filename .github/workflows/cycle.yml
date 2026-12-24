@@ -184,9 +184,10 @@ jobs:
       - name: Fetch the region's charts and merge them into the overview
         run: scripts/cycle-region.sh "${REGION}" --overview
 
-      # The chart files of the lower 48 states are 2.6 GB and their tile files
-      # 7.2 GB, and a runner is sure to have 14 GB. The chart files are not
-      # needed any more.
+      # A runner is sure to have 14 GB. The chart files of the sectionals'
+      # region are 2.6 GB and their tile files 7.2 GB. Those of the IFR low
+      # charts' region are 0.4 GB and 0.8 GB. The chart files are not needed
+      # any more.
       - name: Free the disk
         run: rm -rf testdata/current
 
