@@ -3638,6 +3638,90 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     `claude/record-merge-of-pr10`, cut from `main` at `f1b1f36`, in the
     work tree `.scratch/records/work` of the main checkout. It is not on
     GitHub. Its way to `main` needs the owner's go.
+- The versions of the other seven crates: the plan, accepted by the owner on
+  2026-12-24, at about 15:10 US Eastern time. After he had merged pull
+  request 10 he wrote: "Plan the versions of the other seven crates". The
+  seven are the crates whose present files are not on crates.io: `vigeo`
+  (the program), `vigeo-proj`, `vigeo-warp`, `vigeo-tiles` and
+  `vigeo-format-png`, which are there at 0.0.2, and `vigeo-format-pmtiles`
+  and `vigeo-faa-charts`, which are not there. The plan was written that
+  afternoon, from `main` at `f1b1f36`, from crates.io as cargo's cache on
+  the Mac had it, and from one trial on the Mac. Nothing was pushed,
+  published or downloaded for it. It put seven decisions to him, each with a
+  recommendation. Claude asked: "Do you accept the plan with the recommended
+  option for each of the seven decisions?" He answered: "As recommended".
+  The plan is `.scratch/versions/PLAN.md` in the main checkout's folder.
+  - What the plan found. `crates/core` on `main` is the published 0.1.0, and
+    `crates/format-geotiff` is the published 0.1.1, each with no difference.
+    So neither is published again. A version from the files of a milestone
+    before M20 cannot be made any more: M20 changed a type in `vigeo-core`
+    and had to change `vigeo-proj` and the program for it, and those two, as
+    they were before M20, do not build against `vigeo-core` 0.1.0 as
+    published. In a trial with no network and no upload, `cargo package
+    --locked --offline` packed all seven from `main`'s files, and each built
+    from its package against the two published crates.
+  - One version for the seven (decision 1). They are published once, from
+    `main`, and that version holds M14 to M20. The versions that the plans
+    of M15 to M19 named, 0.2.0 and "the next one" four times, are not made.
+    Each of those milestones has its version on crates.io with this
+    publish. M17 and M19 stay open for their other condition, a published
+    set with the overview files.
+  - The number is 0.1.0 (decision 2), as the manifests, the program and the
+    README have it. The way he did not take: 0.2.0.
+  - The program asks for the repaired reader (decision 3): its manifest
+    names `vigeo-format-geotiff` "0.1.1", where it named "0.1.0", which
+    also let the version with the faults in.
+  - When (decision 4): one round, after the cycle's first full run from
+    `main`, with 125 charts and both regions, has been read and has passed.
+    A fault that it shows is repaired before the publish. The publish does
+    not wait for the first run on the FAA's files of 12/24/2026. That
+    changes M14's plan, which had nothing published before that run, and a
+    changed sheet corrected first. If a sheet has changed, the program says
+    so in one line, and a corrected boundary is 0.1.1 of `vigeo-faa-charts`
+    and of the program. The ways he did not take: two rounds, with the five
+    crates that hold no boundary first, and all seven before the cycle's
+    run.
+  - The publish does not wait for the public page (decision 5). The page
+    comes after the publish and before the tag. Until then the crates'
+    homepage address answers 404, as it does for the two that are out.
+  - The tag `v0.1.0` (decision 6) goes on the commit that the seven are
+    published from, after the stranger's run from crates.io has passed. The
+    release's notes say that `vigeo-core` 0.1.0 and `vigeo-format-geotiff`
+    0.1.1 came from earlier commits of `main`.
+  - After 0.1.0 each crate has its own version (decision 7). A crate gets a
+    new version only when its own files changed, as the reader did with
+    0.1.1. A change that breaks callers is the next 0.x.0 for that crate
+    and for the crates that need it. A tag follows the program's version. A
+    milestone ends with new versions of the crates that it changed, and of
+    no others. That changes M14's line that all nine go up together, and
+    what the plans of M16 to M19 say about a version "for all nine crates".
+  - The steps that the plan has after his acceptance: read the cycle's
+    first full run. The release commit, in a pull request into `main`. The
+    stranger once more, from that commit. The dry run, with the network.
+    The publish, with the seven named one by one. The stranger from
+    crates.io, which is M14's "done when". The public page. The tag with
+    its GitHub release. The closing records and the "About" box.
+  - Each of these is asked for apart, when it comes: each push, the merge,
+    each run of the stranger's workflow, the publish, turning GitHub Pages
+    on, each run of the page's workflow, the tag with its release, and the
+    "About" box. The crates.io token is never Claude's to handle.
+  - Not known when he accepted: whether the real dry run passes, because it
+    needs the network and was not made. Whether crates.io takes the two new
+    crates as they are, and whether docs.rs builds the seven. What the
+    cycle's first full run shows. When the FAA serves the files of
+    12/24/2026, and whether a sheet changed with them. `cargo install vigeo
+    --locked` from crates.io has never run.
+  - Not in the plan: a new publish of `vigeo-core` or of
+    `vigeo-format-geotiff`, hiding the reader's 0.1.0 from new projects (a
+    yank), built programs, a repair for Windows, and an upper limit for a
+    tile's size in the reader.
+  - Claude's reading, which is not his words: he accepted the plan, and so
+    the seven decisions and the order of the steps. He gave no go for a
+    push, for the publish or for any other step that leaves the Mac. What
+    this file says above about the publish of 0.1.0 as open, about 0.2.0
+    for M15, about a version at the end of each of M16 to M19 for all nine
+    crates, and about a publish that waits for the first run on the FAA's
+    files of 12/24/2026 was true before that answer.
 
 ## Commands
 
