@@ -3980,6 +3980,52 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - This record and the changelog's entry are a local commit on the branch
     `claude/record-merge-of-pr11`, after the two above. None of the three
     is on GitHub. Their way to `main` needs the owner's go.
+- The publish of the seven crates, decided by the owner on 2026-12-24, at
+  about 17:35 US Eastern time. It is the fifth step of the plan for the
+  versions. Claude told him what the publish does, and that it cannot be
+  undone: the seven names, the commit, the two names that are new on
+  crates.io, the READMEs and the chart boundaries that it freezes, the
+  homepage address that answers 404 until the page is on, and that the
+  token is his. Claude asked: "Do you want me to publish these seven crates
+  at 0.1.0 to crates.io now, from main at 6253e82?" He answered: "Yes,
+  publish".
+  - The publish, from 22:35:49 to 22:36:00 UTC: the line of
+    `docs/release.md`, step 5, with the seven named, from a clean tree at
+    `6253e82`, which was `main` on GitHub. CI, the stranger's run and the
+    dry run had passed on that commit. It ended with exit status 0. Cargo
+    uploaded `vigeo-faa-charts`, `vigeo-format-png`, `vigeo-proj`,
+    `vigeo-tiles` and `vigeo-warp`, then `vigeo-format-pmtiles`, then
+    `vigeo`, and waited for crates.io after each of the three. The upload
+    did not stop. His `cargo login` was stored on the Mac, and Claude did
+    not read or handle the token.
+  - Checked after it. crates.io lists `vigeo`, `vigeo-proj`, `vigeo-warp`,
+    `vigeo-tiles`, `vigeo-format-png`, `vigeo-format-pmtiles` and
+    `vigeo-faa-charts` at 0.1.0, made from 22:35:53 to 22:35:58 UTC, none
+    yanked, each with Rust 1.100 and the MIT license, and it serves the
+    README of each. `vigeo-core` is there at 0.1.0 and
+    `vigeo-format-geotiff` at 0.1.1, as before. So all nine crates are on
+    crates.io with the files of `main`. For these checks Claude asked
+    crates.io with `cargo search` and with `curl`, under a client name
+    that names nobody.
+  - docs.rs, at 22:36 UTC: it had the new crates in its queue and had
+    built none of them. It builds them by itself.
+  - The tag `v0.1.0` goes on `6253e82`, by the plan's sixth decision.
+  - What it means for the milestones. By the plan's first decision each of
+    M15 to M19 has its version on crates.io with this publish, and the
+    versions that their plans named are not made. With the set
+    `charts-2026-10-29-7`, M17 and M19 have both things that their "done
+    when" asks for. M14's "done when" is the stranger's run from
+    crates.io, which has not been made. Claude's reading, which is not his
+    words: he decided this publish, and nothing else. Whether a milestone
+    is closed is his to say.
+  - Not checked: `cargo install vigeo --locked` from crates.io, and the
+    docs on docs.rs.
+  - Still to ask for, each apart: the stranger's run with the source
+    `crates.io`, turning GitHub Pages on, each run of the page's workflow,
+    the tag `v0.1.0` with its release, the push of these records, and the
+    "About" box.
+  - This record and the changelog's entry are a local commit on the branch
+    `claude/record-merge-of-pr11`, the fourth there. None is on GitHub.
 
 ## Commands
 
