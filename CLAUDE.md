@@ -1767,6 +1767,82 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     twenty-eight and zoom 12 for one, L-4. Each held 172.5 to 209.5 MB,
     and the 36 make 1,010.8 MB of tiles. Nineteen lie level in their
     files, and the other seventeen are turned by 3 to 90 degrees.
+- M18's survey, measuring and four groups as built, on 2026-12-23. These
+  are Claude's findings and choices, and the owner has not reviewed them
+  yet. `docs/cropping.md` has them, under "The IFR enroute low charts", and
+  `.scratch/m18/NOTES.md` has the rest. CHANGELOG.md has the entry for M18,
+  with what was checked and what was not. Nothing is pushed.
+  - The 36 charts are in the chart list, on the branch
+    `claude/m18-ifr-low-charts`, in four commits, one for each group:
+    `446baf6`, `a962292`, `34a865a` and `8cac5e4`. The list has 125 charts: 54
+    sectionals, 34 terminal area charts and 37 IFR enroute low charts. The
+    documents are commit `e820042`, and a correction of them follows it.
+  - The survey. All 36 frames are rectangles in the file. No frame steps
+    in around an inset, as L-34's does, and nothing inside a frame is an
+    inset or a panel. So no sheet went to the owner before it was measured.
+    A helper measured each frame, and proved its tools on L-34's accepted
+    boundary, on edition 6. Claude checked each frame with programs of its
+    own, which share no code with the helper's: every pixel along each side
+    of the body as the program applies it, and a search for boxes inside
+    each frame. The search found 139 boxes, and Claude looked at each: all
+    are boxes of radio aids or notes. The numbers in the measuring and in
+    the checks are Claude's choice.
+  - Each of the 36 was tiled from its file of edition 7 and compared with
+    GDAL on the Mac (`VIGEO_EDITION=enr-edition-7 scripts/compare.sh
+    <chart>`): every check passed, with no pixel that differs at full
+    detail and no tie. Full detail is zoom 10 for seven charts, zoom 11 for
+    twenty-eight and zoom 12 for L-4. The runs held 164.4 to 209.1 MB, and
+    the 36 tile files are 778 MB together. For that comparison
+    `testdata/enr-edition-7/` has two links, `enr-l06n` and `enr-l06s`.
+  - A fault in the comparison's test, which L-2 showed, and which Claude
+    corrected itself, in commit `a50df02`. The test had a rule of its own for a
+    sheet across the 180° meridian: the sheet's west corners lie east of
+    its east corners. L-2 lies turned by 80 degrees in its file, so the
+    test took it for a chart that crosses, and failed. The program and the
+    scripts decide from the raster's box, and were right. The test's rule
+    is now that the corners' longitudes lie more than 180 degrees apart.
+    It is in `crates/cli/tests/against_gdal.rs` and in
+    `docs/comparison.md`. No threshold changed. It is a change to what a
+    test checks, so it goes to the owner with the report. After
+    it, `scripts/compare.sh` passed again for the Western Aleutian Islands
+    East chart, which does cross, and for L-34, and neither snapshot
+    changed.
+  - Claude's choices, which go to him with the pages. L-6 is two charts of
+    the list, with the short names `enr-l06n` and `enr-l06s`. The boxed
+    notes and the boxes of radio aids inside a frame stay, as chart: the
+    accepted rule cuts out an inset or a panel, and a note is neither, by
+    Claude's reading. On eleven sides of six charts the frame's line is 10
+    to 14 pixels wide, with the extra black on the inner side, and the cut
+    runs down the middle of the whole black band. L-23's sheet prints the
+    Wilmington-Bimini inset left of the body, outside the frame: it is left
+    out, and its own file is not tiled, so that map is in no tile file.
+    Names of points are printed just outside the frames, most of them
+    beside a place where a route meets the frame, on 33 of the 36 charts
+    by a count of blue print: the cut leaves them out, as it leaves out the
+    part of a label that hangs over a sectional's border line. A chart's
+    places lie 8 pixels inside and outside the middle of the frame's line.
+  - The lookup with 125 charts, run by Claude on 2026-12-24 at 04:14 UTC,
+    from the branch. `scripts/cycle-look.sh` asks the FAA's lookup service
+    only, and fetches no chart. It got an edition for each of the 125
+    charts: edition 6 of 10/29/2026 for the 37 low charts, with 12/24/2026
+    as the date of the next. Both charts of L-6 got the address of their
+    one zip file. The sectionals were still edition 100 of 10/29/2026. So
+    the FAA's dates had not changed, and the verify item of M17's first
+    block is still open.
+  - The pages for his review are in `.scratch/m18/review/`, out of the
+    repo: `group1.html` to
+    `group4.html`, a page for each chart, and `notes.html`. The entry
+    `m18-review` of `.claude/launch.json` serves them, on port 8742, and
+    `.scratch/m18/tool/review.py` builds them again. A helper built them,
+    and Claude looked at them in the browser pane.
+  - Not checked: anything on GitHub, `scripts/cycle-chart.sh` for a new
+    chart, the cycle's workflow with 125 charts, and L-34's sheet of
+    edition 7, whose zip file is not downloaded.
+  - Still to ask for, each apart, when it comes: his review of the four
+    groups, the push of the repair, the push of each group, the download
+    of L-34's zip file of edition 7, any run of the cycle by hand, any
+    other download, `cargo publish` and the tag. Nothing of M18 is pushed
+    before M16 and M17 are on `main`.
 
 ## Commands
 

@@ -5,6 +5,185 @@ been released yet.
 
 ## Unreleased
 
+### M18 The IFR enroute low charts of the lower 48
+
+The milestone is built on the Mac and is not finished. Its "done when" has
+two parts. Every low chart passes the comparison with GDAL, within the
+memory budget: that is met on the Mac, from the files of edition 7, for the
+36 new charts, and L-34 passes as a chart of the sample set. A run of the
+cycle on the schedule publishes a set that holds them all: that needs a
+push and a run of the cycle, and each waits for the owner's go. The owner
+chose the milestone and accepted its plan on 2026-12-23, and said the same
+evening to start, with M14 to M17 still open. He has not reviewed the 36
+boundaries yet. What is built is committed on two branches and not pushed.
+Nothing in this entry has run on GitHub.
+
+#### The rule for a new edition
+
+Three commits, `00dcd9a`, `b6ee98d` and `68351db`, on the branch
+`claude/cycle-new-edition-rule`, cut from `main` as it is on GitHub, at
+`b6db18f`, so that the repair can be pushed apart from M16, M17 and M18. It
+is merged into M18's branch (`192233e`), where the rule also knows the
+regions and its test has cases with one (`1cf00e3`).
+
+What made it needed. Between 23:06 UTC on 2026-12-23 and 02:38 UTC on
+2026-12-24 the FAA's lookup service raised the edition numbers of the 54
+sectionals from 99 to 100, and left their date, 10/29/2026, and their
+files as they were. The cycle counted a chart as new when its name, its
+edition's number and its edition's date were not together in the published
+manifest. So the run on the schedule at 02:37 UTC took the 54 for new, and
+published the set `charts-2026-10-29-6` from the files that
+`charts-2026-10-29-5` was made from. The owner was asked whether to cancel
+that run, and said "Let it publish". That set is the first in the form of
+M15, with tiles of 512 pixels. Its manifest gives the 54 sectionals the
+number 100, which is the FAA's own answer.
+
+What was built:
+
+- **A chart is between two editions** when the set published last has it
+  with the same date and a smaller number. `scripts/cycle-new.sh` names
+  each such chart, and ends with `new=false`. A number that went down with
+  the same date is new, as before.
+- **While any chart is between two editions, nothing is new**, also not a
+  chart or a region that is new for another reason. That is Claude's
+  addition to what the owner accepted.
+- **The workflow's step shows a warning on the run's page**, and it sets
+  `pipefail`. Without it the pipe to `tee` hid a failure of the script, so
+  that a run with a manifest that is not JSON ended as if nothing were
+  new. That fault is older than the repair.
+- **`scripts/cycle-new-test.sh`** holds the rule against saved answers and
+  asks nobody. CI's first job runs it.
+- **[docs/chart-cycle.md](docs/chart-cycle.md)** has the rule, under
+  "Between two editions".
+
+What was checked, on the Mac: the test passes, with 17 checks on the
+repair's branch and 27 on M18's. Against the script as it was, the two
+cases of that night fail. On the manifests of the two published sets, with
+the newer one standing for what the FAA gave that night, the rule as it
+was names 54 charts as new, as that run did, and the rule as it is names
+the 54 as between two editions. The step's own text ran with a stand-in
+for `gh`, in seven cases.
+
+Found, and left as it is: a run by hand that asks to publish still
+publishes while a chart is between two editions. If the FAA's lookup went
+back to edition 99 of 10/29/2026, a run on the schedule would publish the
+same files once more. If the FAA left a chart between two editions, no run
+on the schedule would publish until its date changed, and only the warning
+would tell.
+
+#### The charts
+
+Seven commits, `a50df02` to `1368042`, on the branch
+`claude/m18-ifr-low-charts`, cut from `claude/m17-lower-48-in-parts` at
+`67aaa19`. The commit that wrote this entry follows them.
+
+What was built:
+
+- **The chart list has 125 charts, where it had 89.** The 36 new ones are
+  every IFR enroute low chart of the United States but L-34, which was in
+  the list. The FAA's 35 zip files for them hold 36 charts: L-6 comes as
+  two, North and South, with the names `enr-l06n` and `enr-l06s`. Each
+  chart has a `served` line, a `sheet` line, a `body` polygon and places
+  that must be gone or must be there. None has a cut-out. They are
+  measured on the files of edition 7, dated 12/24/2026.
+- **A body is the chart's black frame**, cut down the middle of the line,
+  by the rule of L-34. [docs/cropping.md](docs/cropping.md) has how a
+  frame is measured and checked, under "The IFR enroute low charts", with
+  a table of all 36.
+- **The comparison's test tells a turned sheet from one across the 180°
+  meridian** (`a50df02`). Its own rule was that the sheet's west corners lie
+  east of its east corners. L-2 lies turned by 80 degrees in its file, so
+  the test took it for a chart that crosses, and failed. The program and
+  the scripts decide from the raster's box, and were right. The test's
+  rule is now that the corners' longitudes lie more than 180 degrees
+  apart. No threshold changed. Claude made this change itself, and the
+  owner has not reviewed it.
+- **The test of the chart list has a table of the low charts**: each
+  one's corners, sheet size, zip file and short name.
+
+| Group | Charts | Commit |
+|---|---|---|
+| 1 | L-1 to L-9, with L-6 North and South | `446baf6` |
+| 2 | L-10 to L-18 | `a962292` |
+| 3 | L-19 to L-27 | `34a865a` |
+| 4 | L-28 to L-36, without L-34 | `8cac5e4` |
+
+What the sheets showed. These are Claude's findings and choices, and the
+owner has not reviewed them yet. [docs/cropping.md](docs/cropping.md) has
+each with its numbers:
+
+- Every file is of the kind that L-34 is: full color, in tiles of 400
+  pixels, in one projection. The charts are printed at seven scales, from
+  7 to 23 nautical miles to the inch. Seventeen lie turned in their
+  files, by 3 to 90 degrees.
+- All 36 frames are rectangles in the file. No frame steps in around an
+  inset, as L-34's does, and nothing inside a frame is an inset or a
+  panel. So no sheet went to the owner before it was measured.
+- Boxed notes and the boxes of radio aids are printed inside the frames.
+  A search found 139 boxes, and each was looked at. They stay, as chart.
+  That is Claude's reading of the rule, which cuts out an inset or a
+  panel.
+- On eleven sides of six charts the frame's line is 10 to 14 pixels wide,
+  where the others are 9. The frame's outer size is that of a frame with
+  lines of 9 pixels, so the extra black is on the inner side. The cut
+  runs down the middle of the whole black band. That is Claude's choice.
+- L-23's sheet prints the Wilmington-Bimini inset left of the body,
+  outside the frame. It is left out with the rest of the sheet outside
+  the frame, and its own file in the zip file is not tiled, by the plan.
+  So that map is in no tile file.
+- Names of points are printed just outside the frames, most of them
+  beside a place where a route meets the frame: on 33 of the 36 charts,
+  by a count of blue print. The cut leaves them out, as it leaves out the
+  part of a label that hangs over a sectional's border line.
+- On six sides black print lies against the frame's line over 100 pixels
+  or more: a line of the chart that runs into the frame, or the line
+  under a frequency that is printed outside it. The cut runs straight on.
+
+What was checked, on the Mac:
+
+- For each of the 36 charts, `VIGEO_EDITION=enr-edition-7
+  scripts/compare.sh <chart>`: every check passed, and no pixel differs
+  from GDAL's at full detail, which is zoom 10 for seven charts, zoom 11
+  for twenty-eight and zoom 12 for L-4. No pixel is a tie. The positions
+  lie within 1.5e-10 of a chart pixel of GDAL's. The most memory of a
+  run was 209.1 MB, for L-3, of the budget of 256. The 36 tile files are
+  778,231,973 bytes together.
+- The format check and all tests on each commit, and the lints on the
+  last one of charts. On that one 341 tests passed.
+- `scripts/compare.sh` for two charts of the sample set, with the
+  corrected test: the
+  Western Aleutian Islands East chart, which does cross the meridian,
+  and L-34. Both passed every check, and neither snapshot changed.
+- Each frame, with a program that shares no code with the measuring:
+  every pixel along each side of the body as the program applies it, at
+  two readings of what is dark. On the worst side, L-9's east side, 95.6
+  percent of the places lie within three quarters of a pixel of the
+  line's middle. The program's own projection math was held against GDAL
+  at every corner of every body.
+- The measuring itself, on L-34's file of edition 6: its accepted body
+  lies within 0.558 of a pixel of the measured lines.
+- `scripts/cycle-look.sh` with 125 charts, on 2026-12-24 at 04:14 UTC. It
+  asks the FAA's lookup service only. It got an edition for each chart,
+  and the address of the one zip file for both charts of L-6.
+- L-2's tile file on a map, in the viewer.
+- The review pages, in the browser pane: the four group pages, the page
+  of notes, and the pages of L-9, L-14, L-20 and L-25.
+
+What was not checked:
+
+- Any of it on GitHub's machines. CI has not run on the branch.
+- `scripts/cycle-chart.sh` for a new chart, which fetches, and the cycle's
+  workflow with 125 charts.
+- L-34's sheet of edition 7. Its zip file was not downloaded, and the
+  plan has it measured again if the sheet differs.
+- Any edition but the seventh, which takes effect on 12/24/2026.
+- The review pages are in `.scratch/`, out of the repo.
+
+Still to come in M18, each with the owner's go: his review of the four
+groups, the push of the repair, the push of each group, which puts its
+charts into the cycle, and a version on crates.io. Nothing of M18 is
+pushed before M16 and M17 are on `main`.
+
 ### M17 The lower 48 states as one map, in parts
 
 The milestone is not finished. It has two blocks, and both are built on the
