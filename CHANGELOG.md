@@ -5,6 +5,24 @@ been released yet.
 
 ## Unreleased
 
+### The stranger's first run
+
+This is a check, not a milestone, and it changes no code. On 2026-12-24 the
+workflow that plays a stranger ran for the first time, by hand, on the owner's
+word, from `main` at `e58c303` (run 51649813202). It installed the program from
+that commit, not from crates.io, and ran the README's own commands.
+
+- Linux on x86-64, Linux on Arm and macOS on Arm passed. Each got Rust 1.101.0,
+  installed `vigeo 0.1.0`, and tiled the Washington sectional of edition 99
+  into 148,954,035 bytes with the SHA-256 that the README states. The zip file
+  that the README's first line downloads has the SHA-256 that the README states
+  for it.
+- Windows was tried, and failed at the README's second line: the machine's Git
+  Bash has no `unzip`. The program was built and installed there, and tiled
+  nothing. Nothing is repaired for Windows in 0.1.
+- Not checked by this run: the install from crates.io, which is the "done when"
+  of M14, an older Rust than 1.101.0, and a machine with no C compiler.
+
 ### The reader holds a tile's size against its data
 
 This is a repair, not a milestone. On 2026-12-24 the owner gave Claude a
