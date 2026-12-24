@@ -47,7 +47,9 @@ are checked against GDAL.
 vigeo info <file>
 vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
                               [--description <text>] [--attribution <text>]
+                              [--max-zoom <zoom>]
 vigeo charts
+vigeo regions
 vigeo --help
 vigeo --version
 ```
@@ -79,6 +81,11 @@ several with commas between them. `--description` and `--attribution` add
 a text each, under those two keys, which map viewers show. A folder of
 tiles has no metadata, so the two are refused for one.
 
+`--max-zoom` sets the highest zoom that is written. The zooms above it are
+made all the same, for the averaging, but their tiles are not written. The
+tiles that are written are the same bytes as without the option. The zoom
+must be at least the lowest zoom of the run and at most its full-detail zoom.
+
 While a PMTiles file is being written, its tiles wait in a scratch file
 beside it, `<output>.scratch`, which grows as large as the output and is
 removed at the end.
@@ -99,6 +106,12 @@ name, the name of the FAA's zip file without its ending, the address at which
 the FAA's lookup service gives the chart's edition in effect, the kind of chart
 (`sectional`, `terminal-area` or `enroute-low`), and the address at which the
 service gives the next edition.
+
+`regions` lists the regions that `vigeo-faa-charts` knows, one to a line, with
+tabs between three parts: the region's name, the highest zoom of its overview
+file, and the short names of its charts with spaces between them, in the order
+in which they lie over one another, the bottom one first. A region is a set of
+charts that are shown as one map.
 
 ## Status
 

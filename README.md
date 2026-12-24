@@ -220,6 +220,7 @@ zip file's name, the third part of the line, and `.zip`
 ```
 vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
            [--description <text>] [--attribution <text>]
+           [--max-zoom <zoom>]
 ```
 
 - **Keep the FAA's file name.** viGeo finds a chart's crop boundary by the
@@ -268,6 +269,12 @@ vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
   chart that crosses the 180° meridian ([docs/neighbors.md](docs/neighbors.md)).
 - **`--description <text>` and `--attribution <text>`** put texts into a
   PMTiles file's metadata. Without them the file holds the chart's name only.
+- **`--max-zoom <zoom>`** sets the highest zoom that is written. The zooms
+  above it are made all the same, because each zoom is averaged from the one
+  above it, but their tiles are not written. The tiles that are written are the
+  same bytes as without the option. The zoom must be one of the run's: at least
+  its lowest zoom, and at most its full-detail zoom. The chart cycle makes a
+  region's overview file with it ([docs/regions.md](docs/regions.md)).
 
 ## Look at the tiles
 
@@ -390,6 +397,15 @@ in the new form will have tiles of 512 pixels, and smaller files: see
 [releases page](https://github.com/AlexJVig/viGeo/releases).
 These releases are tile sets, not releases of the program.
 
+A set made by this version of viGeo also holds one more file for each region.
+A region is a set of charts that are shown as one map, and there is one:
+`lower-48`, the 37 sectionals of the lower 48 states. Its file,
+`lower-48-overview.pmtiles`, holds the 37 charts merged, at the zooms 2 to 7
+only, for the view of the whole country. From zoom 8 up a reader draws the
+charts' own files over one another, in the order that the manifest's `regions`
+list gives. [docs/regions.md](docs/regions.md) says how to put the parts
+together, and what the line between two charts looks like.
+
 Each tile file says in its metadata which chart and edition it is, that it is
 not for navigation, what of the sheet is left out, and where the FAA's full
 sheet is. The files are for download and for apps. GitHub's file server answers
@@ -450,7 +466,9 @@ and about 21 MB with tiles of 512. So by itself the program takes at most 16
 threads with tiles of 256 pixels, and 8 with 512, the default: half as many for
 each doubling of the tile size. Over the seven sample charts, on 8 threads, the
 most held was 168.9 to 195.4 MB, and 198.6 MB for the two sectionals merged. A
-test requires each comparison run to stay under the budget.
+test requires each comparison run to stay under the budget. The 37 sectionals
+of the lower 48 states, merged, held 222.1 MB
+([docs/regions.md](docs/regions.md)).
 
 The budget is promised for tiles of 256 and of 512 pixels only. With `--threads`
 above what the program takes by itself it does not hold: the Washington
@@ -556,10 +574,10 @@ notices do not cover it.
   the milestones.
 - The other pages in [docs](docs): [sample-set.md](docs/sample-set.md),
   [comparison.md](docs/comparison.md), [cropping.md](docs/cropping.md),
-  [neighbors.md](docs/neighbors.md), [zoom-levels.md](docs/zoom-levels.md),
-  [speed.md](docs/speed.md), [platforms.md](docs/platforms.md),
-  [chart-cycle.md](docs/chart-cycle.md), [crates.md](docs/crates.md) and
-  [release.md](docs/release.md).
+  [neighbors.md](docs/neighbors.md), [regions.md](docs/regions.md),
+  [zoom-levels.md](docs/zoom-levels.md), [speed.md](docs/speed.md),
+  [platforms.md](docs/platforms.md), [chart-cycle.md](docs/chart-cycle.md),
+  [crates.md](docs/crates.md) and [release.md](docs/release.md).
 
 To work on viGeo, clone the repo. It has a `rust-toolchain.toml` that names Rust
 1.100.1: if rustup does not install it by itself, run `rustup toolchain install`

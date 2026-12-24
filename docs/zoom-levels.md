@@ -8,6 +8,11 @@ pixels at zoom 11 is the four tiles of 256 pixels at zoom 12, laid two by two.
 Each lower zoom is made from the one above by averaging blocks of two by two
 pixels.
 
+With `--max-zoom` the program writes the zooms up to that one only. It still
+makes the zooms above it, because each zoom is averaged from the one above,
+so the tiles that it writes are the same bytes. That is how the overview of
+a region is made ([regions.md](regions.md)).
+
 The three pictures below are cut out of the tiles themselves, around
 Washington National Airport on the Washington sectional, edition 99. Each is
 512 pixels square, so each shows twice as much ground across as the one

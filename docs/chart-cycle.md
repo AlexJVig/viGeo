@@ -6,6 +6,13 @@ edition of each chart is in effect, fetches the charts, tiles each one,
 compares the tiles with GDAL's, and publishes them with a manifest. If one
 chart fails its comparison, nothing is published.
 
+Since M17 a set also holds one file more for each region, a set of charts
+that are shown as one map: the region's charts merged, at the low zooms. It
+is made after the charts' tiles and held against them, and a region that
+fails its check keeps the set from being published too.
+[regions.md](regions.md) tells what a region is and how a reader puts its
+parts together. No set with a region has been published.
+
 It covers the charts viGeo has a crop boundary for. Fifty-six of them are
 in the cycle on GitHub: forty-one since 2026-12-05,
 thirteen more, the Alaska sectionals of the fifth group, since 2026-12-15,
@@ -45,24 +52,27 @@ with the six charts there were then.
 | Look | `scripts/cycle-look.sh` | asks the FAA for each chart's edition in effect, and for the date of the next edition |
 | New? | `scripts/cycle-new.sh` | holds the answers against the set that was published last |
 | Chart | `scripts/cycle-chart.sh <chart>` | fetches one chart, tiles it and compares the tiles with GDAL's |
+| Region | `scripts/cycle-region.sh <region>` | merges a region's charts into its overview file, and holds that against the charts' tiles |
 | Manifest | `scripts/cycle-manifest.sh` | checks that the set is complete, and writes its manifest |
 | Publish | `scripts/cycle-publish.sh <tag>`, and the workflow | the workflow makes a draft release, the script fills it with the tile files, one at a time, and the manifest, and the workflow publishes it |
 
-The first four scripts run on any machine that has cargo, Docker, curl,
-unzip and jq. The fifth needs `gh` and the artifacts of a run, so it is of
-use in the workflow only. `.github/workflows/cycle.yml` runs them on GitHub
-and does the publishing.
+The first five scripts run on any machine that has cargo, Docker, curl,
+unzip and jq, and the region's needs no Docker. The sixth needs `gh` and the
+artifacts of a run, so it is of use in the workflow only.
+`.github/workflows/cycle.yml` runs them on GitHub and does the publishing.
 
 ```sh
 scripts/cycle-look.sh
 scripts/cycle-chart.sh washington
+scripts/cycle-region.sh lower-48
 scripts/cycle-manifest.sh
 scripts/cycle-look-test.sh    # the lookup on saved answers: asks nobody
 ```
 
-`cycle-chart.sh` takes one chart, and the manifest, with no argument, wants
-all of them. The charts go to `testdata/current/` and everything else to
-`out/current/`. Git ignores both.
+`cycle-chart.sh` takes one chart. `cycle-region.sh` takes one region, and
+wants the tiles of every chart of it. The manifest, with no argument, wants
+all the charts and regions. The charts go to `testdata/current/` and
+everything else to `out/current/`. Git ignores both.
 
 ## The charts
 
@@ -227,6 +237,19 @@ effect. The second, which came with M17, is for the next edition: see below.
 The cycle is named after the newest date among the editions in effect, as
 year-month-day: `2026-10-29` now.
 
+Since M17 the same file has the regions, as `regions`: for each region that
+`vigeo regions` lists, its `name`, the top zoom of its overview file as
+`overviewMaxZoom`, and its `charts`, the charts' names in the region's
+order. That comes from the chart list, and not from the FAA. Every chart of
+a region must have got its entry. If one has not, the script fails and
+writes no `editions.json`.
+
+`cycle-new.sh` holds the regions against the published set too. A region is
+new when the published manifest does not have it with the same charts, in
+the same order, and with the same top zoom of its overview. A manifest from
+before M17 has no region, so the first run after M17 finds one that is new,
+and makes and publishes a whole set.
+
 Found while building:
 
 - For a sectional, the service does not know which charts exist. Asked for
@@ -359,6 +382,58 @@ GDAL's side is made fresh in every run, from the same chart file, by GDAL
 manifest beside it. If a check fails, the script fails and leaves nothing
 there.
 
+## One region
+
+`cycle-region.sh <region>` makes a region's overview file and holds it
+against the charts' own tile files. [regions.md](regions.md) says what the
+overview is, and what the check holds. The script has two parts,
+`--overview` and `--check`, and does both when neither is named.
+
+**It makes the overview.** Each chart of the region must be in
+`testdata/current/`. One that is there already, from the address in
+`editions.json` and with the checksum that was written down for it, is not
+fetched again. Any other is fetched from the FAA and unpacked, as
+`cycle-chart.sh` does it. Then `vigeo tile` merges the charts in the
+region's order, with `--max-zoom` at the overview's top zoom. The tiler must
+not have held more than 256 MB, by its own figure. The script writes down
+the SHA-256 of each chart file that it merged, and of the overview file.
+
+**It checks the overview** against each chart's tile file and entry in
+`out/current/tiles/`, where `cycle-chart.sh` left them. In the workflow it
+first takes them from the run's artifacts, one chart at a time. The overview
+must still be the file that the first part made, of the charts and in the
+order that `editions.json` has now. Each chart's two files are held against
+`editions.json` with `cycle-manifest.sh --chart`. And each chart's entry
+must name the very chart file that the overview was made from, by its
+SHA-256: in the workflow the region's job fetches the charts a second time,
+after the charts' jobs, and the FAA could have changed a file meanwhile.
+Then the test `crates/cli/tests/region.rs` runs. It must pass, and each of
+its checks must have printed its line: a run in which the test was passed
+over succeeds too, and must not count.
+
+**It leaves the overview**, if every check passed, as
+`out/current/regions/<region>-overview.pmtiles`, with the region's entry for
+the manifest beside it, as `<region>.json`. If something fails, the script
+fails and leaves no entry, and without an entry the set is not complete.
+
+The overview file carries three texts in its metadata, as a chart's tile
+file does (see the next section):
+
+- `name`: the names of the region's charts, with commas between them, in
+  the region's order. The program names every merged file so, and has no
+  option for another name.
+- `description`: "The region lower-48: 37 FAA charts as one map, at the
+  zooms up to 7. Each chart is cropped to its main body. The legend, the
+  notes and scales in the margins, and any inset maps are left out. The
+  zooms above 7 are in each chart's own tile file. The editions and the
+  address of each of the FAA's full sheets are in the set's manifest. Not
+  for navigation. Tiled by viGeo, (this repo's address)."
+- `attribution`: "FAA charts. Not for navigation."
+
+The description does not name each chart's edition and the address of its
+full sheet, as a chart's own tile file does. It points to the manifest,
+which has them for every chart. That is Claude's choice.
+
 ## What the tiles say about themselves
 
 The FAA has said that tailored versions of its charts are to keep all
@@ -383,21 +458,26 @@ FAA's addresses. The script makes the texts.
 
 ## The manifest
 
-`cycle-manifest.sh` makes a set of the charts' tile files. A set is
-complete when
+`cycle-manifest.sh` makes a set of the charts' tile files and the regions'
+overview files. A set is complete when
 
 - every chart of `editions.json` has its tile file and its entry, in the
   edition and from the address named there,
 - every entry gives the chart's `kind`, `effectiveDate` and `expiryDate` as
   `editions.json` has them,
 - every tile file has the length and the SHA-256 its entry gives,
-- and no tile file is there that belongs to no chart.
+- no tile file is there that belongs to no chart,
+- every region of `editions.json` has its overview file and its entry, with
+  the charts, their order and the top zoom named there, and the overview
+  file has the length and the SHA-256 its entry gives,
+- every chart of a region is a chart of the set,
+- and no overview file is there that belongs to no region.
 
 Anything less fails, and no manifest is written. A chart whose comparison
-failed has left no tile file. That is how one failed comparison blocks the
-whole set.
+failed has left no tile file, and a region whose check failed has left no
+entry. That is how one failed comparison or check blocks the whole set.
 
-`cycle-manifest.sh` can be called in three ways:
+`cycle-manifest.sh` can be called in four ways:
 
 - With no argument it does what is told above, for a set whose tile files
   are all in `out/current/tiles/` at once. That is how it is used on the
@@ -405,19 +485,24 @@ whole set.
 - With `--chart <chart>` it holds that chart's entry and tile file against
   the FAA's answer, with the same checks, and does no more. It writes and
   removes nothing.
+- With `--region <region>` it does the same for one region's entry and
+  overview file.
 - With `--entries` it does what the first way does, but looks only at the
   entries, and not at the tile files. It is for a set whose tile files were
   taken one at a time and deleted after each was uploaded, as the publishing
-  job does: see "Publishing". Each file was held with `--chart` while it was
-  there. An entry holds its file's length and SHA-256, so the manifest still
-  says what each file was. A tile file that belongs to no chart still fails.
+  job does: see "Publishing". Each file was held with `--chart` or
+  `--region` while it was there. An entry holds its file's length and
+  SHA-256, so the manifest still says what each file was. A tile file that
+  belongs to no chart or region still fails.
 
-All three ways hold an entry's `kind`, `effectiveDate` and `expiryDate`
+All four ways hold a chart entry's `kind`, `effectiveDate` and `expiryDate`
 against `editions.json`. An entry that has other values, or none, fails, and
-no manifest is written.
+no manifest is written. All but `--chart` also need the list of regions in
+`editions.json`, and stop without it.
 
 `manifest.json` holds the cycle, a notice, the commit of viGeo that made
-the tiles, and an entry for each chart:
+the tiles, an entry for each chart and, since M17, an entry for each region
+(see below). A chart's entry:
 
 ```json
 {
@@ -491,15 +576,46 @@ stands after `chart`, and the two dates stand after `editionDate`.
 entry. If `editions.json` has none for the chart, the script stops before it
 fetches anything.
 
+Since M17 the manifest also has a list `regions`, after `charts`, with an
+entry for each region in the order of their names:
+
+```json
+{
+  "name": "lower-48",
+  "charts": ["brownsville", "miami", "los-angeles", "…", "halifax"],
+  "overview": {
+    "file": "lower-48-overview.pmtiles",
+    "bytes": 118054411,
+    "sha256": "5563cf45…",
+    "format": "png",
+    "tileSize": 512,
+    "minZoom": 2,
+    "maxZoom": 7,
+    "count": 326,
+    "bounds": [-125, 24, -60.6214307, 49.1052504]
+  }
+}
+```
+
+`charts` has the `name` of each chart of the region, 37 for `lower-48`, in
+the order in which a reader draws them: the first at the bottom, and each
+later one over those before it. Each is a chart of the same manifest.
+`overview` has the same fields as a chart's `tiles`. Its `maxZoom` is the
+last zoom that a reader takes from the overview file: from the next zoom up
+the charts' own files are drawn ([regions.md](regions.md)). The example is
+from a dry run on the Mac, with the charts of edition 99: see "Tried here".
+A region's entry has no `source` and no `comparison`: the charts' entries
+have those.
+
 No field that the manifest had before is renamed, removed or changed. A
-reader that does not know the new fields can pass them over. No set with
-these fields has been published.
+reader that does not know the new fields, or the new list, can pass them
+over. No set with them has been published.
 
 ## Publishing
 
 A set is published as one GitHub release, named after the cycle:
-`charts-2026-10-29`. The release holds one PMTiles file for each chart and
-`manifest.json`. A set that is made again within a cycle, because a chart
+`charts-2026-10-29`. The release holds one PMTiles file for each chart,
+since M17 one overview file for each region, and `manifest.json`. A set that is made again within a cycle, because a chart
 was added or viGeo changed, gets a number after the date:
 `charts-2026-10-29-2`, and then `charts-2026-10-29-3`.
 
@@ -520,10 +636,16 @@ each chart of `editions.json`, in that file's order, it
    entry: its length and its SHA-256.
 3. uploads the tile file into the draft, and deletes it. The entry stays.
 
-When every chart is in, `cycle-manifest.sh --entries` checks that every
-chart has its entry, and writes `manifest.json` and `notes.md`. The manifest
-is uploaded last. The job then puts the notes on the release and publishes
-it.
+Since M17 it then does the same for each region: it takes the region's
+artifact, `region-<region>`, which must hold `<region>-overview.pmtiles` and
+`<region>.json` and nothing else, checks them with
+`cycle-manifest.sh --region <region>`, uploads the overview file into the
+draft and deletes it.
+
+When every file is in, `cycle-manifest.sh --entries` checks that every chart
+and every region has its entry, and writes `manifest.json` and `notes.md`.
+The manifest is uploaded last. The job then puts the notes on the release
+and publishes it.
 
 A step that fails stops everything after it. The draft then holds some
 files, and the job's last step removes it. So nothing is published. What
@@ -552,8 +674,11 @@ has passed on the pushed work and after a run by hand that does not publish
 (the owner accepted this on 2026-12-22). The run that publishes is asked for
 apart.
 
-There is no merged file yet: each chart has its own. Which chart lies on
-top where two overlap needs a rule first, and that is for later.
+Until M17 there was no merged file: each chart had its own, and no rule
+said which chart lies on top where two overlap. M17 gave the chart list that
+rule, as a region's order, and the set an overview file for each region. A
+merged file with every zoom is still not made: for the lower 48 states it
+would be 6.45 GB, and a release file may be at most 2 GiB.
 
 ## Copying a set to another host
 
@@ -581,14 +706,16 @@ So a published set is whole. The workflow does not change a set after
 it has published it. A set that is made again is a new release with a new
 tag.
 
-**Copy every file of the release.** It holds `manifest.json` and one
-`<name>.pmtiles` for each chart.
+**Copy every file of the release.** It holds `manifest.json`, one
+`<name>.pmtiles` for each chart and, in a set made since M17, one
+`<region>-overview.pmtiles` for each region.
 
 **Check the copy.** The manifest tells whether a file came whole. For each
 chart, `tiles.file` is the file's name, `tiles.bytes` its length and
-`tiles.sha256` its SHA-256. Check every tile file against them after the
-copy, at the place it was copied to if that can be done. Do that before
-readers are sent to the new set. The manifest holds no checksum of itself.
+`tiles.sha256` its SHA-256. For each region, `overview` has the same three
+for its overview file. Check every tile file against them after the copy, at
+the place it was copied to if that can be done. Do that before readers are
+sent to the new set. The manifest holds no checksum of itself.
 
 The three commands find the newest set, copy it into a folder named after its
 tag, and check the SHA-256 of every tile file. On macOS,
@@ -608,22 +735,44 @@ run, for the manifest alone.
 tag="$(gh release list --repo AlexJVig/viGeo --limit 100 --exclude-drafts --json tagName,publishedAt \
   --jq '[.[] | select(.tagName | startswith("charts-"))] | sort_by(.publishedAt) | last | .tagName // empty')"
 gh release download "${tag}" --repo AlexJVig/viGeo --dir "${tag}"
-jq --raw-output '.charts[] | "\(.tiles.sha256)  \(.tiles.file)"' "${tag}/manifest.json" |
+jq --raw-output '(.charts[].tiles, .regions[]?.overview) | "\(.sha256)  \(.file)"' "${tag}/manifest.json" |
   (cd "${tag}" && sha256sum --check)
 ```
 
+The third command changed with M17, so that it checks the overview files
+too. On a manifest from before M17, which has no `regions`, it prints the
+same lines as the earlier form did. That was tried on the Mac on 2026-12-23,
+on the manifest of 56 charts: the two forms' lines were the same. It was
+also tried on a manifest with a region: see "A region in a set of
+thirty-seven" under "Tried here".
+
 ## The workflow
 
-`.github/workflows/cycle.yml` has three kinds of job.
+`.github/workflows/cycle.yml` has four kinds of job. The third came with
+M17, and has not run.
 
 1. **Ask the FAA for the editions.** One job. It also fetches the manifest
-   of the set published last and says which charts are new.
+   of the set published last and says which charts and regions are new.
 2. **Tile and compare**, one job for each chart, side by side. Each fetches
    its chart from the FAA, runs `cycle-chart.sh`, and hands its tile file
    on. A job whose comparison fails hands on nothing.
-3. **Publish the set.** One job, and only if every chart's job passed. It
-   makes the release as a draft, fills it with `cycle-publish.sh`, one
-   chart at a time, and publishes it.
+3. **Merge and check**, one job for each region, and only if every chart's
+   job passed. It runs `cycle-region.sh <region> --overview`, which fetches
+   the region's charts from the FAA again and merges them. It removes the
+   chart files, to free the disk. Then it runs `cycle-region.sh <region>
+   --check`, which takes each chart's tiles from the run, and hands the
+   overview file and the region's entry on. It may read the repo and the
+   run's artifacts, and no more. Its limit is 120 minutes, which is
+   Claude's choice: how long it takes on a runner is not known. It runs in a
+   run by hand that does not publish too.
+4. **Publish the set.** One job, and only if every chart's job and every
+   region's job passed. It makes the release as a draft, fills it with
+   `cycle-publish.sh`, one file at a time, and publishes it.
+
+The region's job needs room for the charts of the lower 48 states, which are
+2.6 GB as unpacked files of edition 99, and after those are removed for
+their tile files, which are 7.2 GB in the form since M15, beside the
+checkout and the build. A runner guarantees 14 GB.
 
 Until 2026-12-05 the publishing job took the tile files of every chart at
 once, in one step, and kept them on one disk. A GitHub runner guarantees 14
@@ -652,7 +801,8 @@ and the whole job 13 minutes 34 seconds. See "On GitHub".
 
 Only the publishing job may write to the repo, and only to make releases.
 It may also read the run's artifacts: it has `actions: read` beside
-`contents: write`. The other jobs can read the repo and no more. The
+`contents: write`. A region's job may read the run's artifacts too, beside
+`contents: read`. The other jobs can read the repo and no more. The
 workflow uses no secret beside the token GitHub gives every run.
 
 It was turned on in steps, by the owner's decision of 2026-12-02, each
@@ -1475,6 +1625,101 @@ before the change and after it, gave the same file both times, with the
 SHA-256 that the README gives. The first four parts of each of the 89 lines
 of `vigeo charts` were as before.
 
+### A region in a set of thirty-seven
+
+On 2026-12-23, for the second block of M17. Nothing ran on GitHub, and no
+chart was fetched. The scripts ran in a scratch tree: a copy of `scripts/`,
+with `editions.json` as the Mac has it for edition 99, with the list of
+regions added by the lookup's own code, and the 37 sectionals of the lower
+48 states, each tiled alone in the form since M15, as the charts' tile
+files. Their entries were made up from the entries of an earlier run, with
+the checksums of the chart files that are on the Mac. In place of `curl`
+stood a program that fails and writes down that it was called, and in place
+of `gh` one that serves artifacts from a folder and takes uploads into
+another.
+
+**The lookup.** `scripts/cycle-look-test.sh` makes 41 checks, eight of them
+new, and all pass: a list of two regions with the charts in each region's
+order, no region at all, a region with a chart that has no entry, and lines
+that are not a name, a zoom and charts. The script's asking form was not
+run. Its new last lines were run by themselves on saved entries: the
+charts' entries came out as before, and a region that names a chart with no
+entry stopped it before `editions.json` was written.
+
+**New or not.** `cycle-new.sh`, with a manifest that has the region as
+`editions.json` has it, said `new=false`. With a manifest without `regions`,
+with two charts of the region in another order, with another top zoom, with
+another name or with one chart fewer, it said `new=true` each time, and
+named the region. Its lines for the charts were as before.
+
+**The region.** `scripts/cycle-region.sh lower-48` ran twice, the second
+time by Claude's hand, at load averages of 14 to 55. Each time the stand-in
+for `curl` was not called, because every chart was there already. The tiler
+printed, in the second run:
+
+```
+zooms 2 to 7, 512-pixel tiles: 326 written, 0 empty and skipped, 118.0 MB, 245.7 s on 8 threads, 210.2 MB of memory at most
+```
+
+and the test printed the four lines that [regions.md](regions.md) shows,
+in 28.7 seconds. In the first run the tiler took 236.5 seconds and held
+201.4 MB, and the test took 13.4 seconds. The whole script took 262 and 288
+seconds. Both runs made the same overview file: 118,054,411 bytes, with the
+SHA-256 `5563cf45…a4a5`. Its 326 tiles are, byte for byte, those of an
+overview made without a description, which differs in its metadata only.
+
+It failed, and wrote no entry, in each of these cases: a chart's tile file
+with one byte more, a chart's entry that names another chart file than the
+one the overview was made from, an overview that is not the file that the
+first part made, the same with the written checksum changed to fit (the test
+then fails: on an overview in another order, on one with one pixel changed,
+and on one with a byte of a tile changed), a region that is not in
+`editions.json`, a region whose order changed between the two parts, a
+stand-in test that passes and prints no line of a check, and a stand-in
+tiler that says 256.1 MB. A tiler that says 256.0 MB passes.
+
+The fetch was tried with another stand-in for `curl`, one that serves a zip
+file made on the Mac from the Washington chart, in a tree with a `testdata/`
+of its own: a fetch that fails and a zip file without the chart each stopped
+the script and left no folder behind, a good zip file was unpacked and its
+checksums written down, a second run fetched nothing, and a changed chart
+file was fetched again.
+
+**The manifest.** `cycle-manifest.sh`, with no argument and with
+`--entries`, wrote the same `manifest.json` and `notes.md` for the 37 charts
+and the region. Without the key `regions` the manifest is, byte for byte,
+the one that the script from before the change writes from the same
+entries. `--region lower-48` passed. Each of these failed and left no
+manifest: the region's entry missing, two charts in another order, another
+top zoom, another file name, another name, the overview file changed by one
+byte or missing, a `.pmtiles` file in `out/current/regions/` that is no
+region's overview, a chart of the region that is not in the set, a chart
+named `lower-48-overview`, and an `editions.json` without `regions`.
+
+**Publishing.** `cycle-publish.sh` took the 37 charts' artifacts and then
+the region's, and made 39 uploads: the 37 tile files in the order of
+`editions.json`, the overview file, and the manifest last. Each of the 38
+tile files in the stand-in release had the length and the SHA-256 that the
+manifest gives, and no tile file was left behind. With the region's artifact
+missing, or with a third file in it, the script stopped after the 37 charts,
+and uploaded no manifest.
+
+**The region's check as the workflow runs it.** With `GITHUB_RUN_ID` set
+and no tile file there, `cycle-region.sh lower-48 --check` took the 37
+artifacts one at a time and passed. With one chart's artifact missing it
+failed and wrote no entry.
+
+**The copy check** of "Copying a set to another host", in its form since
+M17, on the 37 tile files, the overview file and that manifest: 38 lines,
+all OK. With one byte of the overview file changed, the overview's line
+failed.
+
+**The workflow** is valid YAML, by Ruby's reader. It has not run.
+
+A helper built this part and ran each proof. Claude read the whole change
+and ran every proof again, and saw the Mac's own `out/current/` and
+`testdata/` with the same files after as before.
+
 ## On GitHub
 
 The runs by hand below had the first six charts, and so had the two runs on
@@ -2162,6 +2407,18 @@ machines, under "GDAL's two builds, and viGeo on two platforms".
   with them. The look job asks 178 questions where it asked 89. It took 52
   seconds on the Mac, and its limit on GitHub is 15 minutes. How long it
   takes there is not known.
+- **The region.** Nothing of it has run on GitHub: the job of the workflow,
+  `gh` itself with a region's artifact, and the scripts on Linux and with a
+  newer bash. Not known: how long the region's job takes on a runner, where
+  it fetches 37 charts, merges them and then takes 37 tile files, and
+  whether the runner's disk is enough for it. `cycle-region.sh` never
+  fetched a chart from the FAA: its fetch ran against a stand-in only. The
+  first run after M17 reaches `main` makes a whole new set, because the
+  region is new: see "Asking the FAA". The 37 charts' entries in the dry run
+  were made up from older ones. A set of 89 charts with a region was not
+  made, only one of 37. A set with two regions, or with none, was not tried
+  beyond the manifest script: with no region the workflow's list of region
+  jobs would be empty, and what GitHub does with that was not tried.
 - **Whether a boundary holds on edition 100**, for every chart of the
   cycle. The sheet check will say whether each file has the size and the
   place of the edition its boundary was measured on, and no more than
@@ -2174,6 +2431,9 @@ machines, under "GDAL's two builds, and viGeo on two platforms".
 ## Not in this milestone
 
 - One merged file for a region, and the rule for which chart lies on top.
+  (M17 took this up, after this milestone: the chart list has a region with
+  its charts' order, and a set gets the region's overview file. A merged
+  file with every zoom is not made.)
 - The tile format and the tile size. The files are large because averaged
   tiles compress poorly as PNG. (M15 took this up, after this milestone: the
   tile size and the PNG writer changed, and the files are smaller.)
