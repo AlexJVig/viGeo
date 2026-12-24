@@ -2868,6 +2868,41 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     on the pull request and not yet on `main`. Every chart comparison passed
     there, and no snapshot changed. The crates are on crates.io. The iOS
     build's result was still open when this was written.
+- The push of that record, and Auto-fix for pull request 4, both decided by
+  the owner on 2026-12-24, at about 11:35 US Eastern time.
+  - The push. Claude asked: "Do you want me to push the one new commit,
+    da431f4, to the branch claude/m20-elevation-reader of pull request 4?" He
+    answered: "Yes, push it". The commit went to the branch at 16:34 UTC.
+    That go was for that one commit. The push started the 14 checks again, at
+    `da431f4`, which changes documents only. The job that Claude had started
+    again for the iOS build of `e0f51e3` had still got no machine, and Claude
+    cancelled it. So the iOS build never ran at `e0f51e3`, the commit that
+    the two crates were published from. What the bullet above says about a
+    push that is asked for apart was true before this.
+  - Auto-fix. Claude asked: "Do you want Auto-fix to hold for pull request 4
+    of AlexJVig/viGeo, so that I push repairs to the branch
+    claude/m20-elevation-reader without asking each time?" He answered: "Yes,
+    Auto-fix holds". It is the same as for pull requests 1, 2 and 3. It
+    covers a failing CI check, a merge conflict with `main` (resolved by
+    merging `main` into the branch, never by a rebase or a forced push), and
+    a review comment on the pull request. For those, Claude repairs, checks,
+    commits and pushes to the branch `claude/m20-elevation-reader` without
+    asking first. This is an exception to working rule 5 ("Ask me before each
+    push"), and it holds for this pull request only. It does not merge: the
+    merge still needs his go. A push to the branch that is not such a repair,
+    every push elsewhere, each upload, each publish and any tag are asked for
+    apart, as before.
+  - Claude's own limit, which is Claude's choice and not his words: a repair
+    that would change what the reader gives for a file, what a test checks, a
+    threshold of the comparison, a chart's boundary, a snapshot's checksum,
+    the pinned checksum of an elevation file, or any decision of the owner's
+    is not made. Claude stops and asks him. That holds above all for the two
+    crates as published: a fault in them is a finding for him, and a new
+    version is his to decide.
+  - This record is a local commit, after `da431f4`. A repair's push would
+    carry it to GitHub with the repair. He said nothing on the switch that
+    archives the session when the pull request is merged or closed, and
+    Claude left it as the app set it.
 
 ## Commands
 
