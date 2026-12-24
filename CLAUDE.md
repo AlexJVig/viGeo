@@ -2108,6 +2108,36 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     area charts in the lower-48 map, a region for Alaska, the enroute high
     and area charts, a change to any accepted boundary, the app, and any
     host.
+- M19's first block: the owner's go, on 2026-12-24, at about 02:00 US
+  Eastern time. That night he sent the brief of M17's first block once
+  more, the one that had started that block on 2026-12-23. Claude built
+  nothing from it, because the block is built and accepted, and told him
+  so. Claude ran `scripts/cycle-look.sh` once, from 06:38 to 06:40 UTC: the
+  FAA still gave the files of 10/29/2026 as the ones in effect, for all 125
+  charts, with 12/24/2026 as the date of the next edition for each. Claude
+  asked: "Do you want me to ask the FAA's lookup service again after 09:01
+  UTC today, and tell you what it answers for all charts?" He answered:
+  "Not now". So the verify item of M17's first block stays open, and Claude
+  does not ask the FAA again until he says so.
+  - He then asked: "Any way to continue without it, for now?", and wrote:
+    "My goal is to really push the development forward, for now". Claude
+    named block 1 of M19 as the work that needs nothing from the FAA,
+    restated its goal, the files it expected to change and what was to
+    verify, by working rule 3, and asked: "Do you want me to start building
+    block 1 of M19 now, on the new branch on the Mac, with nothing pushed?"
+    He answered: "Start block 1".
+  - Claude's reading, which is not his words: it is an exception to working
+    rule 2 for that block, as for the blocks of M17, and it changes nothing
+    of M14 to M18. It covers block 1 only: block 2 needs his go, after his
+    review of block 1, as the plan has it. Claude had told him that block 2
+    could follow without that stop if he said so, and he did not say so.
+  - The limits, as Claude restated them to him: no push, no download, no
+    run on GitHub, no new dependency, only the charts already on the Mac,
+    helpers on Sonnet at extra-high effort whose work Claude checks, and
+    small local commits.
+  - Where it is built, which is Claude's choice: on the branch
+    `claude/m19-ifr-low-one-map`, cut from `claude/m18-ifr-low-charts` at
+    `208924e`.
 
 ## Commands
 
