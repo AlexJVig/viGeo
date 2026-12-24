@@ -5,6 +5,207 @@ been released yet.
 
 ## Unreleased
 
+### M19 The IFR enroute low charts as one map
+
+The milestone is not finished. It has two blocks. The first is the program:
+`vigeo tile` merges charts whose full detail is at different zooms. It is
+built on the Mac, and waits for the owner's review. The second is the
+region of the 37 low charts, with its overview file. It is not started, and
+needs the owner's go. The owner chose the milestone and accepted its plan
+on 2026-12-24, and said the same night to build the first block ("Start
+block 1"), with M14 to M18 still open. It is on the branch
+`claude/m19-ifr-low-one-map`, cut from `claude/m18-ifr-low-charts` at
+`208924e`. Nothing is pushed, and nothing in this entry has run on GitHub.
+
+#### The first block
+
+Three commits of the program, `d740c86`, `ff9c6d5` and `c6d0e4c`, then the
+comparison with GDAL, `23d6928`, its documents, `77b5d74`, and the commit
+that wrote this part.
+
+What was built:
+
+- **Two work buffers give their memory back.** Each chart had two buffers
+  on each thread that grew to the largest window they ever held, and stayed
+  so: the one that holds a window of the chart (`Held`), and the one that
+  gives a full-color chart its alpha (`Opaque`). Each now takes a new buffer
+  for each window, of that window's size. No tile byte changed.
+- **`repeat_rgba8` in `vigeo-warp`.** It writes the part of a tile that lies
+  under a tile one or more zooms further in, with each pixel repeated, 2 by
+  2 for each zoom. Nothing is resampled, and it holds for any tile size.
+  Halved again with `average_half_rgba8`, the result is the tile it came
+  from.
+- **`vigeo tile` merges charts of different zooms.** It refused them. Now
+  they are joined at the finest of their zooms. A coarser chart is
+  reprojected and cropped at its own zoom, as it would be alone, and each
+  of its pixels is repeated. The charts are laid over one another in the
+  order given, with nothing mixed, and the zooms below are averaged from
+  that. No tile of repeated pixels is written: `--max-zoom` must be given,
+  no higher than the lowest of the charts' zooms. Without it, or with a
+  higher one, the run is refused before any tile is made, with a message
+  that says what to give. This changes the decision of M11 that such charts
+  are refused, as the owner accepted with the plan.
+- **A block of tiles is made at the finest zoom of the charts that reach
+  it.** Where only a coarser chart lies, the block is made at that chart's
+  own zoom, and nothing is repeated there. Four equal pixels average back to
+  the pixel, so the tiles below are the same either way. A run of charts of
+  one zoom has the blocks it had, writes the same bytes and prints the same
+  lines.
+- **The comparison with GDAL for a pair of two zooms.**
+  `scripts/compare.sh washington+baltimore-washington-tac` merges the
+  Washington sectional, whose full detail is zoom 11, with the
+  Baltimore-Washington terminal area chart, whose full detail is zoom 12,
+  on top, up to zoom 11. `scripts/gdal-tiles.sh` takes `zoom=<number>` for
+  a chart whose own zoom is lower than the highest: GDAL makes and crops
+  that chart at its own zoom, repeats each pixel onto the finer grid, lays
+  the charts over one another and cuts tiles down from zoom 12. GDAL's
+  tiles of zoom 12 are kept beside the others, in `gdal-above/`. The pair
+  is the ninth sample of the tests and a ninth comparison job in CI's file.
+  No chart was added to the sample set.
+- **The checks of the merging hold for charts of two zooms.** The test
+  works out the merged map at zoom 12 from each chart's own tile file, with
+  code of its own that repeats and lays over. viGeo's tiles of zoom 11 must
+  be that map halved. GDAL's tiles of zoom 12 must be that map, pixel for
+  pixel. The checks of the two sectionals merged are what they were, with
+  the same numbers.
+- **The documents.** [docs/neighbors.md](docs/neighbors.md) has the rule for
+  charts of different scales. [docs/comparison.md](docs/comparison.md) has
+  how GDAL is set up for them, the checks and the numbers. The README, the
+  program's README and its help text no longer say that such charts are
+  refused.
+
+The verify item, settled before the comparison was built. GDAL 3.13.3, the
+build for Arm, repeats pixels exactly when `gdal raster reproject` takes a
+raster to the same box at twice the size with nearest neighbor: of
+1,761,607,680 pixels of the Washington raster none differs from the pixel
+it lies in. Six other ways gave the same. With bilinear resampling, as a
+control, 411,473,964 differ. Four times as fine was tried on a window of
+4,096 by 4,096 pixels only, and none of 268,435,456 differs.
+
+Claude's choices, which the owner has not reviewed:
+
+- The branch's name.
+- The memory rule is "a new buffer for each window". It has no number in
+  it. Three other rules were measured and held more. The buffer that
+  expands a palette (`ExpandPalette`) has the same habit at one byte a
+  pixel, and is left as it is.
+- `repeat_rgba8` is a public function of `vigeo-warp`, beside
+  `average_half_rgba8` and `lay_over_rgba8`.
+- The words of the refusal: "`<chart>` has its full detail at zoom 11 and
+  `<chart>` at zoom 12: rasters of different scales are merged only up to
+  zoom 11, so --max-zoom 11 or lower is to be given". And the line about
+  what is to do, which names the zooms for such a run: "zooms 11 to 12,
+  ... tiles of 512 pixels to try".
+- A thread keeps one tile of pixels for each coarser chart that it has
+  open, 1 MB with tiles of 512 pixels, so that the chart's tile is made
+  once for the tiles under it.
+- A chart that reaches less than a thousandth of a tile into a block has
+  no tile there by the rule that lists a chart's tiles. Where such a chart
+  is finer than the block's tiles, it is passed over in that block. That
+  agrees with the rule that a merged map is each chart's own tiles laid
+  over one another.
+- In the comparison: zoom 11 of the pair is held as any highest zoom is,
+  so no pixel may differ, though it is averaged once from zoom 12. The
+  thresholds are those of the two sectionals merged, number for number,
+  and none was changed or read anew. The form of `zoom=<number>`, the
+  folder `gdal-above/`, the two new tests, the boxes along the seam and
+  beyond it, and the snapshot's name and heading. No picture of the pair
+  is kept in the docs.
+- Outside the files that were named beforehand: in `vigeo-warp` the two
+  buffers (`held.rs`, `opaque.rs`), the new `repeat.rs`, `lib.rs` and the
+  crate's README. In the tests `common/mod.rs` and the new snapshot file.
+  And one sentence of `docs/regions.md`. `pyramid.rs` was named and did not
+  change.
+
+What was checked, on the Mac, on 2026-12-24:
+
+- The format check, the lints and all tests, on the finished tree: 360
+  passed and 34 were ignored. With the ignored ones, which need the real
+  chart, 394 passed. Nineteen of the 360 are new: of the two buffers, of
+  `repeat_rgba8`, of the blocks, and of merges of two and of three scales in
+  each order, with tiles of 512 and of 63 pixels, held against a map that
+  the test works out from each chart tiled alone. Two of the ignored ones
+  are new: GDAL's tiles of the joined zoom, as they are and held one pixel
+  east.
+- `scripts/compare.sh` for all nine samples, one after the other: each
+  passed, with 56 tests. No snapshot and no picture of the eight earlier
+  samples changed. The runs held 159.1 to 196.0 MB.
+- The pair, in that run. Structure: 1,827 tiles on both sides, zooms 5 to
+  11. Pixels: at zoom 11 none of 345,243,648 differs from GDAL's. Below it
+  638,521 differ, in 129 tiles, each higher than GDAL's by 1 at zoom 10 and
+  by at most 2 from zoom 9 down, which is what the Washington sectional
+  alone shows. Merging: none of the 345,243,648 pixels of zoom 11 is
+  anything but the charts' own tiles joined at zoom 12 and halved, and laid
+  over the other way 34,653,562 would differ. The joined zoom: GDAL has the
+  same 5,039 tiles of zoom 12, and none of 1,320,943,616 pixels differs.
+  Held one pixel east, 146,467,499 differ. 108 tiles of zoom 12 show both
+  charts, and none differs from GDAL's. GDAL's zoom 11 is viGeo's average
+  of GDAL's zoom 12 in all 1,317 tiles. Memory: 177.4 MB on 8 threads. The
+  256 set regroups into the default one with no pixel different.
+- A control by hand, once, by the helper: GDAL's side of the pair made the
+  wrong way, with the sectional sampled straight onto the grid of zoom 12
+  in place of being repeated. Three checks failed: 45,776,445 pixels of
+  zoom 11 differed, 94,308,661 of zoom 12, and all 108 tiles along the
+  seam.
+- The two sectionals merged, after the checks of the merging were written
+  anew: the same numbers as before, with 0 of 749,469,696 pixels, 8,976,581
+  the other way, and 34 tiles along the seam. GDAL's tiles for it and for
+  the Washington sectional are the same bytes as before the scripts changed.
+- The pair from the program as built: 1,827 tiles in a file of 172,143,549
+  bytes. The same bytes on 1 thread and on 8, as a folder and as a file,
+  and from the program built for the browser, run under Bun. Against the
+  sectional tiled alone up to zoom 11, 1,540 tiles are the same bytes and
+  287 differ, and those 287 are the tiles that hold a tile of the terminal
+  area chart.
+- Charts of one zoom, by the program as built against a build of `208924e`:
+  the Washington sectional, the terminal area chart, the two sectionals
+  merged, the same with tiles of 256 pixels on 3 threads, the Western
+  Aleutian Islands East chart, and the terminal area chart with
+  `--max-zoom 10`. Each wrote the same bytes and printed the same lines,
+  but for the seconds and the memory.
+- The 37 low charts of edition 7, which have their full detail at zooms 10,
+  11 and 12, merged up to zoom 10 into a folder, in the plan's draft order:
+  15,419 tiles. Each is the same bytes as the tile of the merged map that
+  the plan's scratch program made another way, from the charts' own tile
+  files. The run held 218.3 MB at most on 8 threads, and took 236 s on a
+  busy Mac.
+- Memory, before and after the buffers' change, two runs each on 8 threads.
+  The 29 low charts of zoom 11 merged up to zoom 7: 297.7 and 297.9 MB
+  before, 203.7 and 203.9 MB after. The Washington sectional: 186.9 and
+  188.3 MB before, 179.3 and 175.6 MB after. L-34: 193.8 and 198.7 MB
+  before, 153.6 and 156.8 MB after. The same bytes each time.
+
+- A helper built each part, on Sonnet, and Claude read each whole change
+  and ran the checks again. Claude wrote the stricter reading of zoom 11
+  into the test and the documents itself.
+
+What was not checked:
+
+- Anything on GitHub. The ninth comparison job has never run, and GDAL's
+  build for x86-64, which CI runs, has not made the pair.
+- A pair of charts two zooms apart against GDAL, a pair with an IFR chart
+  against GDAL, and the pair in the other order.
+- The scripts on Linux and with a newer bash.
+- `scripts/compare.sh` with `VIGEO_EDITION`, after the change. It runs the
+  same commands for one chart, by a reading of the script.
+- The merge of the 37 charts on one thread, and any time on a quiet Mac.
+- A merge of charts with a palette of different zooms, in memory: the 37
+  are in full color. The pair, which has palettes, held 182.2 MB at most.
+- The program for the phones' targets.
+
+Found, and left as it is:
+
+- The rule that lists a chart's tiles passes over a tile that the chart
+  reaches into by less than a thousandth of the tile. The rule that draws
+  does not. So in a merge of charts of one zoom, a chart that reaches into
+  a tile by between 0.5 and 0.512 of a pixel could draw one line of pixels
+  there that it does not have when tiled alone, if another chart has that
+  tile. That is so since M11. No run has shown it, and the check of the
+  merging would fail on it.
+- The README, under "Compared with GDAL", and docs/comparison.md say that
+  CI has not run on the present form of the tiles. It has, since M15 was
+  merged.
+
 ### M18 The IFR enroute low charts of the lower 48
 
 The milestone is built on the Mac and is not finished. Its "done when" has

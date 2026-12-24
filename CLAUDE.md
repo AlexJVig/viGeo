@@ -151,7 +151,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   comes from one chart, with no blending: the chart named later lies on
   top, as in GDAL. The lower zooms are averaged from the merged top zoom.
   Charts whose full detail is at different zooms are refused with a
-  message.
+  message. (Since M19 they are merged up to the lowest of those zooms, with
+  `--max-zoom`: see below.)
 - The neighbor is the New York sectional, of the edition dated 10/29/2026.
   It is the sixth chart of the sample set, with every check of its own. It
   is cut at its two border lines, 77°W and 40°N, and the file's last
@@ -2138,6 +2139,93 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - Where it is built, which is Claude's choice: on the branch
     `claude/m19-ifr-low-one-map`, cut from `claude/m18-ifr-low-charts` at
     `208924e`.
+- M19's first block as built, on 2026-12-24. These are Claude's findings and
+  choices, and the owner has not reviewed them yet. The block waits for his
+  review, and block 2 is not started. CHANGELOG.md has the entry, with what
+  was checked and what was not. Nothing is pushed.
+  - Five commits after the record of his go: `d740c86` (the two buffers),
+    `ff9c6d5` (`repeat_rgba8` in `vigeo-warp`), `c6d0e4c` (the joining),
+    `23d6928` (the comparison with GDAL) and `77b5d74` (the documents), and
+    the commit of the changelog and this record after them.
+  - What is built. `vigeo tile` merges charts whose full detail is at
+    different zooms, when `--max-zoom` is given and is no higher than the
+    lowest of those zooms. Without it, or with a higher one, the run is
+    refused before any tile is made, with a message that says what to give.
+    The charts are joined at the finest of their zooms. A coarser chart is
+    reprojected and cropped at its own zoom, and each pixel is repeated. A
+    block of tiles is made at the finest zoom of the charts that reach it.
+    A run of charts of one zoom writes the same bytes and prints the same
+    lines as before. The two work buffers take a new buffer for each
+    window, and no tile byte changed.
+  - The verify item on GDAL is settled: GDAL 3.13.3, the build for Arm,
+    repeats pixels exactly when `gdal raster reproject` takes a raster to
+    the same box at twice the size with nearest neighbor. None of
+    1,761,607,680 pixels differed.
+  - The comparison. `scripts/compare.sh washington+baltimore-washington-tac`
+    is the ninth sample and a ninth comparison job in CI's file.
+    `scripts/gdal-tiles.sh` takes `zoom=<number>` for a chart whose own zoom
+    is lower than the highest: GDAL makes and crops it at its own zoom, then
+    repeats each pixel. GDAL's tiles of zoom 12, which viGeo does not write,
+    go to `gdal-above/` beside `gdal/`. The test works out the merged map
+    at zoom 12 from each chart's own tile file, with code of its own.
+    viGeo's zoom 11 must be that map halved, and GDAL's zoom 12 must be that
+    map, pixel for pixel.
+  - The thresholds are those of the two sectionals merged, number for
+    number. Zoom 11 of the pair is held as any highest zoom is: no pixel may
+    differ, though it is averaged once from zoom 12. Claude had first told
+    the owner of a looser reading, with zoom 11 allowed to lie above GDAL's
+    by one. The run showed no differing pixel at zoom 11, and the looser
+    reading was dropped before it was committed. The strict one can be asked
+    of this pair because the terminal area chart lies well inside the
+    sectional. `docs/comparison.md` says so, under check 3.
+  - Checked on the Mac, by Claude's own run on the finished tree: the format
+    check and the lints clean, 360 tests passed and 34 ignored, 394 with the
+    ignored ones, and `scripts/compare.sh` for all nine samples, each with
+    56 tests. No snapshot and no picture of the eight earlier samples
+    changed. For the pair: no pixel of zoom 11 differs from GDAL's, none of
+    the 1,320,943,616 pixels of GDAL's zoom 12 differs from the charts' own
+    tiles joined there, and the run held 177.4 MB. The pair is the same
+    bytes on 1 thread and on 8, and from the browser's build under Bun.
+  - The 37 low charts of edition 7 merged up to zoom 10, in the plan's draft
+    order: 15,419 tiles, each the same bytes as the merged map that the
+    plan's scratch program made another way. The run held 218.3 MB on 8
+    threads. So what the plan did not know of memory is known for zoom 10:
+    it fits the budget. A merge of the 29 charts of zoom 11 up to zoom 7
+    held 297.7 MB before the buffers' change and 203.7 MB after it.
+  - Claude's choices: the memory rule, which has no number in it.
+    `repeat_rgba8` as a public function of `vigeo-warp`. The words of the
+    refusal and of the line about what is to do. One kept tile of pixels for
+    each coarser chart on each thread. A chart that reaches less than a
+    thousandth of a tile into a block, and is finer than the block's tiles,
+    is passed over there. In the comparison: the form of `zoom=<number>`,
+    the folder `gdal-above/`, the two new tests, the boxes along the seam,
+    the snapshot's name, and no picture of the pair in the docs.
+  - Changed outside the files that Claude named to him beforehand: in
+    `vigeo-warp` `held.rs`, `opaque.rs`, the new `repeat.rs`, `lib.rs` and
+    the crate's README, in the tests `common/mod.rs` and the new snapshot
+    file, and one sentence of `docs/regions.md`. `pyramid.rs` was named and
+    did not change.
+  - Not checked: anything on GitHub, so the ninth job has never run. GDAL's
+    build for x86-64 with the pair. A pair two zooms apart against GDAL.
+    The scripts on Linux and with a newer bash. `scripts/compare.sh` with
+    `VIGEO_EDITION` after the change. Any time on a quiet Mac.
+  - Found, and left as it is. The rule that lists a chart's tiles passes
+    over a tile that the chart reaches into by less than a thousandth of
+    the tile, and the rule that draws does not. So in a merge of charts of
+    one zoom a chart could draw one line of pixels in a tile that it does
+    not have alone. That is so since M11, no run has shown it, and the check
+    of the merging would fail on it. `ExpandPalette` keeps its buffer at
+    its largest size, at one byte a pixel. The README and
+    `docs/comparison.md` still say that CI has not run on M15's form of the
+    tiles, which it has since M15 was merged.
+  - The work was built by four helpers on Sonnet and checked by Claude. The
+    helpers' reports and scripts are in `.scratch/m19/block1/`.
+  - Still to ask for, each apart, when it comes: his review of block 1, the
+    start of block 2, each push, any run of the cycle by hand, any download,
+    any upload, `cargo publish` and the tag. Nothing of M19 is pushed before
+    M16, M17 and M18 are on `main`. The verify item of M17's first block is
+    still open, and by his "Not now" Claude does not ask the FAA again until
+    he says so.
 
 ## Commands
 
@@ -2148,6 +2236,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/compare.sh         # both tile sets, then the GDAL comparison
     scripts/compare.sh <chart> # the same for another chart of the sample set
     scripts/compare.sh washington+new-york    # two charts merged
+    scripts/compare.sh washington+baltimore-washington-tac    # two scales merged
     scripts/benchmark.sh [<runs>]    # viGeo against GDAL, time and memory
     scripts/cycle-look.sh      # the editions in effect, and when each expires
     scripts/cycle-look-test.sh # the lookup on saved answers: asks nobody
@@ -2193,7 +2282,9 @@ own text.
 4. Reproject from the chart's projection to the web map grid (Web Mercator).
 5. Cut tiles at the chart's full-detail zoom level. (Since M11, several
    charts go through steps 1 to 5 each by itself, and a tile that more
-   than one reaches is theirs laid over one another.)
+   than one reaches is theirs laid over one another. Since M19, charts
+   whose full detail is at different zooms are joined at the finest of
+   them, with the pixels of a coarser chart repeated.)
 6. Build the zoomed-out levels by downsampling.
 7. Pack everything into PMTiles.
 
