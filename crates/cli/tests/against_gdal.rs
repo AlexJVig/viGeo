@@ -1912,13 +1912,19 @@ fn pixel_position(longitude: f64, latitude: f64, z: u8) -> [f64; 2] {
 }
 
 /// Whether a chart's sheet lies across the 180 degree meridian: the
-/// longitudes of its west corners are greater than those of its east corners,
-/// as 177 east and 172 west are. The chart list gives such a chart's
-/// longitudes as they are on the sheet, those east of the meridian negative.
-/// This is read from the `sheet` line alone, apart from the code that tiles.
+/// longitudes of its corners lie more than 180 degrees apart, as 177 east and
+/// 172 west do. The chart list gives such a chart's longitudes as they are on
+/// the sheet, those east of the meridian negative, and a sheet is far
+/// narrower than half the world, so only a sheet with corners on both sides
+/// of the meridian has that. How the sheet lies in its file does not matter:
+/// an IFR chart may lie turned so far that its upper left corner is east of
+/// its upper right one. This is read from the `sheet` line alone, apart from
+/// the code that tiles.
 fn crosses_the_meridian(sheet: &Sheet) -> bool {
-    let [upper_left, upper_right, lower_right, lower_left] = sheet.corners;
-    upper_left[0] > upper_right[0] && lower_left[0] > lower_right[0]
+    let longitudes = sheet.corners.map(|corner| corner[0]);
+    let west = longitudes.iter().copied().fold(f64::INFINITY, f64::min);
+    let east = longitudes.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    east - west > 180.0
 }
 
 /// The sample chart's crop boundary on a zoom's grid of pixels. It is
@@ -2459,9 +2465,12 @@ mod across_the_meridian {
     }
 
     #[test]
-    fn a_sheet_with_its_west_corners_east_of_its_east_corners_crosses() {
+    fn a_sheet_with_corners_on_both_sides_of_the_meridian_crosses() {
         // From 177 east across the meridian to 172 west.
         let across = sheet([[177.2, 53.2], [-172.3, 53.2], [-172.6, 50.8], [177.4, 50.8]]);
+        assert!(crosses_the_meridian(&across));
+        // The same sheet, lying in its file with north to the right.
+        let across = sheet([[177.4, 50.8], [177.2, 53.2], [-172.3, 53.2], [-172.6, 50.8]]);
         assert!(crosses_the_meridian(&across));
         // A sheet that ends on the meridian itself, and one that starts there.
         let ends = sheet([[170.0, 53.2], [179.9, 53.2], [179.9, 50.8], [170.0, 50.8]]);
@@ -2482,6 +2491,15 @@ mod across_the_meridian {
             [-156.0, 23.0],
         ]);
         assert!(!crosses_the_meridian(&washington));
+        assert!(!crosses_the_meridian(&turned));
+        // The sheet of the IFR chart L-2, which lies turned by 80 degrees:
+        // both of its left corners are east of its right corners.
+        let turned = sheet([
+            [-123.752973, 36.213497],
+            [-125.180980, 43.504634],
+            [-121.531715, 43.870718],
+            [-120.460906, 36.544261],
+        ]);
         assert!(!crosses_the_meridian(&turned));
     }
 

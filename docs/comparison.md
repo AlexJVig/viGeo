@@ -701,8 +701,13 @@ finds must still equal the file's own count.
 
 **The boundary check.** Whether a chart crosses is read from its `sheet`
 line in the chart list, apart from the code that tiles: the longitudes of
-its west corners are greater than those of its east corners, as 177°E and
-172°W are. For such a chart check 7 places the boundary on the grid by its
+its corners lie more than 180 degrees apart, as 177°E and 172°W do. A sheet
+is far narrower than half the world, so only a sheet with corners on both
+sides of the meridian has that, however it lies in its file. (Until the IFR
+low charts came, the rule was that the west corners lie east of the east
+corners. The sheet of L-2 lies turned by 80 degrees, with both left corners
+east of its right corners, and was taken for a chart that crosses.) For
+such a chart check 7 places the boundary on the grid by its
 own formulas as before, with a longitude west of 0 taken as more than 180,
 so that the boundary is in one piece, and with a side that has no east
 limit at twice the grid's width. A tile pixel east of the meridian, in the
