@@ -831,6 +831,19 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     round, this branch's copy of this file and of the brief ends at M15,
     with the repair of the cycle's rule: M16 to M19 are on their own
     branches, which are not on `main`.
+  - The start, and the download, decided by the owner on 2026-12-24, at
+    about 09:25 US Eastern time. Claude restated the goal, the files it
+    expected to change and what was to verify, by working rule 3, and
+    asked: "Do you want me to start M20 now, in its own work tree, and to
+    download the four USGS elevation files (172.1 MB) into the git-ignored
+    testdata folder?" He answered: "Yes, start". So M20 is built with M14
+    to M19 still open, which is an exception to working rule 2 for M20
+    only, and it changes nothing of M14 to M19. That go is for that
+    download only: ask again before any other download. The limits, as
+    Claude restated them to him: no push, no upload, no publish, no new
+    dependency, no other download, helpers on Sonnet at extra-high effort
+    whose work Claude checks, and small local commits, in M20's work tree
+    only.
 
 ## Commands
 
