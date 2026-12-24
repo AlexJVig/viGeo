@@ -2417,6 +2417,54 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     `charts-2026-10-29-6`. So the first run on the FAA's files of
     12/24/2026 has not happened. Claude read GitHub only, and did not ask
     the FAA. The verify item of M17's first block is still open.
+- `main` joined into the branch that holds M16 to M19, decided by the owner
+  on 2026-12-24, at about 11:00 US Eastern time. After he had accepted
+  block 2 of M19, Claude told him that `main` does not join the branch
+  cleanly, because the repair of the rule for a new edition is on `main`
+  under new commit ids, and recommended to prepare the landing on the Mac.
+  Claude asked: "Do you want me to join main into the branch
+  claude/m19-ifr-low-one-map on the Mac now, with nothing pushed, so that
+  M16 to M19 are ready to land as one pull request?" He answered: "Yes,
+  join main".
+  - What was done. The merge `87cee1e` on the branch
+    `claude/m19-ifr-low-one-map`, with `main` as it is on GitHub, at
+    `46ca79d`, as its second parent. Git found conflicts in four files:
+    `.github/workflows/ci.yml`, `scripts/cycle-new.sh`,
+    `scripts/cycle-new-test.sh` and `docs/chart-cycle.md`. Each is
+    resolved with the branch's file. That is right because `main`'s files
+    are those of `68351db`, with no difference, and `68351db` was in the
+    branch already, by the merge `192233e`. No file changed with the join:
+    the tree of `87cee1e` is the tree of the commit before it. The branch
+    is 92 commits ahead of `main`, and a second join, tried in memory, is
+    clean.
+  - Checked again on the Mac, on `87cee1e`: the format check and the lints
+    are clean, 366 tests pass with 34 ignored, 400 with the ignored ones,
+    `scripts/cycle-new-test.sh` makes its 33 checks and
+    `scripts/cycle-look-test.sh` passes, and `scripts/compare.sh` passes
+    for all nine samples, each with 56 tests, with no snapshot changed.
+  - Found: a pull request from this branch cannot be merged with "Rebase
+    and merge", which is how he merged pull requests 1, 2 and 3. Claude
+    tried the replay with git on the Mac, in a work tree that was removed
+    again: it stops with a conflict at the seventh of the commits,
+    `ec4b5e8`, in `ci.yml`. It was not tried on GitHub. "Create a merge
+    commit" keeps every commit under the id that this file and the
+    changelog name. A squash would work too, and would put all 92 commits
+    on `main` as one, under one new id.
+  - Claude's reading, which is not his words: he said to join `main` on
+    the Mac, and nothing else. He did not decide the push, the pull
+    request or how it is merged. One pull request for the four milestones
+    is Claude's recommendation. It differs from the plans, which have a
+    push for each group of charts: it would put the 33 terminal area
+    charts, the 36 low charts and the two regions into the cycle at once.
+    That is his to decide with the push.
+  - What holds as before. Each push is asked for apart. By the plans that
+    he accepted, nothing of M16 is pushed before the first cycle run on
+    the FAA's files of 12/24/2026 has been read, and that run has not
+    happened. A pull request that is not merged publishes nothing, because
+    the cycle builds viGeo from `main`: for M14 he asked for the pull
+    request first, and the wait moved to the merge. The merge would make
+    the schedule publish a whole set by itself, with 125 charts and two
+    overview files, and the question for it says so. Nothing is pushed.
 
 ## Commands
 

@@ -22,6 +22,27 @@ is on the branch `claude/m19-ifr-low-one-map`, cut from
 `claude/m18-ifr-low-charts` at `208924e`. Nothing is pushed, and nothing in
 this entry has run on GitHub.
 
+`main` is joined into the branch since 2026-12-24, by the merge `87cee1e`,
+on the owner's word ("Yes, join main"), so that M16, M17, M18 and M19 can
+land together, as one pull request. `main` on GitHub held three commits
+that the branch lacked: the repair of the rule for a new edition, under the
+ids that the rebase gave it, `ca4b818`, `0951d7c` and `46ca79d`. The branch
+held the same three changes under their earlier ids, with the regions built
+on top of them. So git found conflicts in four files, `ci.yml`,
+`cycle-new.sh`, `cycle-new-test.sh` and `docs/chart-cycle.md`, and each is
+resolved with the branch's file. That is right because `main`'s files are
+those of `68351db`, with no difference, and `68351db` was in the branch. No
+file changed with the join: its tree is the tree from before it. Every
+check was run again on it, on the Mac: the format check and the lints are
+clean, 366 tests pass and 400 with the ignored ones, the two tests of the
+cycle's scripts pass, and `scripts/compare.sh` passes for all nine samples,
+with no snapshot changed. The branch is 92 commits ahead of `main`. A
+replay of those commits onto `main`, which is what "Rebase and merge" does
+on GitHub, was tried on the Mac in a work tree that was removed again: it
+stops with a conflict at the seventh commit. So a pull request from this
+branch can be merged as a merge commit, and not by a rebase. That was
+tried with git on the Mac, and not on GitHub.
+
 #### The first block
 
 Three commits of the program, `d740c86`, `ff9c6d5` and `c6d0e4c`, then the
