@@ -5,6 +5,160 @@ been released yet.
 
 ## Unreleased
 
+### The reader holds a tile's size against its data
+
+This is a repair, not a milestone. On 2026-12-24 the owner gave Claude a
+report of a fault in `vigeo-format-geotiff` 0.1.0. The reader takes TileWidth
+and TileLength from the header with no upper limit. With both at 2^31, in a
+file of one tile, the tile's size in bytes does not fit in a number, and a
+read panics. Wanted: `Error::Malformed`. The report added one thing from the
+code, which was not tried: a large tile size that does fit makes the reader
+ask for that many bytes.
+
+Both are so. They were reproduced that day on the reader of 0.1.0, with files
+made up in a test. That reader is `main` at `c59ffa4`: its crates are the
+files of `e0f51e3`, which 0.1.0 was published from.
+
+- A file of floats with one tile, whose header gives 2^31 by 2^31 for the
+  tile. A read panics at `reader.rs:535` in a build with overflow checks
+  ("attempt to multiply with overflow"), and at `reader.rs:591` in a build
+  without them ("range end index 8589934592 out of range for slice of length
+  0"). Those are the two lines that the report names.
+- The same file with 4,096 by 4,096 in its header, which is 64 MB for a tile
+  whose data gives 1,024 bytes. The read took 67,109,130 bytes, and then gave
+  the error "tile 0 ends before it is complete".
+
+Three more faults of the same kind were found in the reader. Version 0.1.0
+has them too.
+
+- A tile whose right edge lies at column 2^32. A read of it panics at
+  `reader.rs:575` with overflow checks ("attempt to add with overflow"), and
+  at `reader.rs:586` without them. The made-up file is an image 4,294,967,295
+  pixels wide, in tiles of 1,048,576 pixels by 1, and the tile that is read
+  has all its data. So this one needs no wrong size, and the file has about a
+  megabyte.
+- A file in strips with LZW. A row is as long as the header says that the
+  image is wide. With a width of 2^26 in the header, a read took 67,108,993
+  bytes before it gave the error "strip 0 ends before row 0 is complete".
+- A file in strips with no compression, with the largest width, height and
+  rows per strip that a header can give. The strip's rows have more bytes
+  than a 64-bit number holds, and a read panics at `reader.rs:457` in a build
+  with overflow checks. Without them it gives the right error, by chance.
+
+The repair is in `crates/format-geotiff/src/reader.rs`, in commit `ac478dd`.
+
+- Before a read takes memory for a tile or for a row, it holds that size
+  against the stored data of the tile or the strip. Data with no compression
+  must be as long as the size. LZW data decodes to 3,839 bytes for each 9
+  bits at most: a code takes 9 bits or more, and stands for 3,839 bytes at
+  most, because the table has 4,096 places, 258 are taken from the start, and
+  each later place holds a string one byte longer, at most, than the longest
+  before it. That is 3,412 times the data's length.
+- A size beyond that gets the error that too little data got before, in the
+  same words: "tile 0 ends before it is complete", "tile 0 is shorter than
+  its pixels", "strip 0 ends before row 0 is complete" or "strip 0 is shorter
+  than its rows". Each is an `Error::Malformed`, and it comes when a read
+  reaches the tile or the strip, not when the file is opened. No message is
+  new.
+- The sizes are worked out as 64-bit numbers, with a check where a 64-bit
+  number does not hold them. A tile's right edge and bottom edge stop at the
+  largest number that a column or a row can have.
+- Memory that the system does not give for a work buffer is an error, an
+  `Error::Io` of the kind `OutOfMemory`. Before, it ended the program.
+- A file that could be read is read as before, and the work buffers grow as
+  before.
+
+Commit `860aaf7` says this in the crate's README and in
+[docs/elevation.md](docs/elevation.md), under "A damaged file".
+
+Checked on the Mac, on 2026-12-24, on the branch as it was cut from `main` at
+`c59ffa4`:
+
+- Seven new tests. Four are in `tests/reader.rs`: a tile size that the data
+  cannot fill, for floats and for color, with LZW and without, at 2^31, at
+  the largest number and at 4,096 a side. A row that its strip cannot fill.
+  The tile at column 2^32, which is read. And a megabyte of one value, which
+  packs smaller than any other data and is still read, in a tile and in a
+  strip. One is in `tests/memory.rs`: for a tile and for a row of 64 MB in
+  the header, the read takes less than 32,000 bytes. Two are unit tests of
+  the two new functions. On the reader of 0.1.0 the first, the second, the
+  third and the one in `tests/memory.rs` fail as told above.
+- The limit for LZW refuses nothing that can be read. Data made by hand to
+  expand as far as LZW allows decoded to 2,518 times its length: 155,409
+  bytes gave 391,270,880. The LZW encoder made 64 MB of one value 1,335 times
+  smaller. That was a scratch test, and it is not in the repo.
+- The format check and the lints are clean. 335 tests pass, with 34 ignored.
+- `scripts/compare-elevation.sh`: on the four elevation files no bit differs
+  from GDAL's, read whole and in windows, and every fact agrees.
+- `scripts/compare.sh` for all eight samples of the set: each passes, with
+  its 54 tests, and no snapshot changed. The reader is in the path of every
+  chart, and L-34 is the one sample that is stored in tiles.
+- All 369 tests pass in a release build with the ignored ones, which read the
+  real Washington chart.
+- The reader's 13 unit tests and the 32 tests of `tests/reader.rs` pass when
+  they are built for `wasm32-wasip1` and run under Bun with the repo's host.
+  That is a 32-bit system, where a size may not fit the machine's own number.
+
+Checked again on the Mac that day, after the rebase that is told below. These
+checks ran on the three commits as they lie on `main` at `891c1c0`. `main` at
+`74422e1` differs from that in CHANGELOG.md and CLAUDE.md only, so the code
+that was checked is this branch's code, file for file.
+
+- The format check and the lints are clean. 391 tests pass, with 37 ignored.
+- `scripts/compare.sh` for all nine samples of the set: each passes, with its
+  56 tests, and no snapshot changed. The ninth sample is the pair of two
+  scales, which `main` has since M19.
+- `scripts/compare-elevation.sh` passes: on the four elevation files no bit
+  differs from GDAL's.
+- All 428 tests pass in a release build with the ignored ones.
+
+Not checked: anything on GitHub, when this was written. CI runs on a pull
+request and on `main` only, and the pull request is opened with the push of
+this entry. `tests/memory.rs` in wasm. The reader's tests in wasm after the
+rebase: the crate's files are the same as before it. A system that does
+refuse memory: the test gives the function a size that no system has. x86-64
+and the phones' targets, on the Mac.
+
+These are Claude's choices, and the owner has not reviewed them yet. The
+check is made when a read reaches a tile or a strip, as for a tile of no
+bytes, and not when the file is opened. The words of the errors are those
+that were there. Memory that is not given is an `Error::Io`, and the error
+type has no new kind, which would break it for those who match on it. The
+strips were repaired too, though the report names tiles.
+
+One thing stays as it is, and it is the owner's to decide. A file whose data
+does expand a few thousand times is a valid file, and the reader takes the
+memory for its tile: up to 3,412 times the tile's stored bytes. Only an upper
+limit of the reader's own for a tile's size would stop that, and such a limit
+refuses some valid files. None was added. A caller can set its own:
+`block_size()` gives the tile's width and height as the header has them,
+before any tile is read. [docs/elevation.md](docs/elevation.md) says so.
+
+Version 0.1.0 on crates.io has these faults. The repair is on the branch
+`claude/reader-tile-size-limit`, in three commits. The branch was cut from
+`main` at `c59ffa4`. While the first comparisons ran, the owner said that
+Claude can go on and push when they finish, so that he can show the result.
+So the branch first went to GitHub as it was then, with the commits `7c6fefe`,
+`9fa79a5` and `9bc7efc`, and with no pull request.
+
+`main` did not stay where it was. That day pull request 5 was merged, which
+put M16 to M19 on `main`, and then pull request 6, with records of that
+merge: `main` is at `74422e1`. The owner said to open a pull request for the
+repair, and to rebase before pushing. So the three commits were made again on
+top of `74422e1`, each with the same change: `ac478dd` for `7c6fefe`,
+`860aaf7` for `9fa79a5`, and the commit of this entry for `9bc7efc`. One file
+needed a hand, CLAUDE.md, where `main` has new text at the place of this
+repair's record: it is `main`'s file with the record after it. Between
+`c59ffa4` and `74422e1` nothing changed in `crates/format-geotiff`, in
+`crates/core` or in docs/elevation.md, so the reader's crate is the same
+files before and after. The push replaced the branch on GitHub, so the three
+ids that were pushed first are on no branch there any more.
+
+The crates' version is still 0.1.0 on the branch: a published version cannot
+be replaced, so the repair needs a new version of `vigeo-format-geotiff`.
+`vigeo-core` did not change. The merge of the pull request, the version and
+the publish each need the owner's go.
+
 ### M20 Elevation files in the reader
 
 The milestone is built on the Mac and is not finished. Its "done when" has
