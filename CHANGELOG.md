@@ -14,8 +14,40 @@ The first release of viGeo. It holds every entry below, from M0 to M20.
   of `main`: `vigeo` (the program), `vigeo-proj`, `vigeo-warp`, `vigeo-tiles`,
   `vigeo-format-png`, `vigeo-format-pmtiles` and `vigeo-faa-charts`. The tag
   `v0.1.0` goes on that commit. When this heading was written, on 2026-12-24,
-  that publish and the tag were still to come.
+  that publish and the tag were still to come. The publish was made later that
+  day, from `6253e82` ("The publish of the seven crates" below). The tag was
+  still to come then.
 - [docs/release.md](docs/release.md) has the steps of the release, in order.
+
+### The publish of the seven crates
+
+On 2026-12-24, on the owner's word, the seven crates went to crates.io at
+0.1.0: `vigeo` (the program), `vigeo-proj`, `vigeo-warp`, `vigeo-tiles`,
+`vigeo-format-png`, `vigeo-format-pmtiles` and `vigeo-faa-charts`. It is the
+fifth step of the release, and it cannot be undone. With `vigeo-core` 0.1.0 and
+`vigeo-format-geotiff` 0.1.1, which were out already, all nine crates are on
+crates.io with the files of `main`.
+
+- **The commit** is `main` at `6253e82`. CI, the stranger's run and the dry
+  run had passed on it. The publish was made from a clean tree at that commit,
+  with the line of [docs/release.md](docs/release.md), step 5.
+- **The upload** took 11 seconds, from 22:35:49 to 22:36:00 UTC, and did not
+  stop. Cargo uploaded `vigeo-faa-charts`, `vigeo-format-png`, `vigeo-proj`,
+  `vigeo-tiles` and `vigeo-warp`, then `vigeo-format-pmtiles`, then `vigeo`,
+  and waited for crates.io after each of the three.
+- **Checked after it.** crates.io lists the seven at 0.1.0, none yanked, each
+  with Rust 1.100 as its lowest version and the MIT license, and it serves the
+  README of each. `vigeo-faa-charts` and `vigeo-format-pmtiles` are new names
+  there.
+- **This 0.1.0 holds M14 to M20.** The versions that the plans of M15 to M19
+  named are not made, by the plan of 2026-12-24: each of those milestones has
+  its version on crates.io with this publish.
+
+Not checked when this was written: `cargo install vigeo --locked` from
+crates.io, which the stranger's run after the publish is for, and which is the
+"done when" of M14. docs.rs had the six libraries in its queue and had built
+none of them yet. The tag `v0.1.0`, the public page and the "About" box were
+still to come.
 
 ### The stranger's run from the release commit, and the dry run
 
