@@ -36,6 +36,10 @@ vigeo-format-geotiff = "0.1.0"
 The other viGeo crates on crates.io are still at 0.0.2. Their types are those
 of `vigeo-core` 0.0.2, so they do not take a reader of 0.1.0.
 
+Version 0.1.0 of the reader has a fault, which shows only on a file whose
+header gives a size that its data does not have: see "A damaged file" below.
+The repair is in the repo and not on crates.io yet.
+
 Then:
 
 ```rust
@@ -110,6 +114,33 @@ the cases that are nearest to an elevation file.
 | angles in another unit than degrees | only degrees are read |
 | a geographic system that is not named by code | the file does not name its geographic system by code |
 | no size and flattening of the ellipsoid in its keys | the file does not give its ellipsoid's size and flattening |
+
+## A damaged file
+
+A tile's size comes from the header, and the reader has only the file's word
+for it. A read holds it against the tile's stored data before it takes memory
+for the tile. LZW data of a given length can decode to so many bytes and no
+more: 3,839 bytes for each 9 bits. A tile whose size is beyond that gives
+"malformed TIFF: tile 3 ends before it is complete", with the tile's number,
+which is what a tile with too little data gave before. The same holds for the
+length of a row in a file in strips. Nothing that could be read is refused:
+data made by hand to expand as far as LZW allows reached 2,518 times its
+length, and the limit is 3,412 times.
+
+Memory that the system does not give for a tile is an error too, and does
+not end the program: `Error::Io`, of the kind `OutOfMemory`.
+
+Version 0.1.0 does none of this. With a tile size of 2^31 by 2^31 in the
+header, a read panics there. With a tile size that is large and not that
+large, it takes as much memory as the header names, before it finds that the
+data ends early.
+
+One thing stays as it is. A file whose data does expand a few thousand times
+is a valid file, and the reader takes the memory for its tile. The reader
+has no upper limit of its own for a tile's size. A caller that wants one has
+`block_size()`: once the file is open, and before any tile is read, it gives
+the tile's width and height as the header has them. The four files below have
+tiles of 512 by 512.
 
 ## The four files
 
