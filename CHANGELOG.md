@@ -45,9 +45,11 @@ crates.io with the files of `main`.
 
 Not checked when this was written: `cargo install vigeo --locked` from
 crates.io, which the stranger's run after the publish is for, and which is the
-"done when" of M14. docs.rs had the six libraries in its queue and had built
-none of them yet. The tag `v0.1.0`, the public page and the "About" box were
+"done when" of M14. The tag `v0.1.0`, the public page and the "About" box were
 still to come.
+
+docs.rs built the docs of the six libraries by itself, within two minutes of
+the publish. For the program, which has no library, it gives no docs.
 
 ### The stranger's run from the release commit, and the dry run
 
