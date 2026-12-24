@@ -2253,6 +2253,13 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     pushed before M16, M17 and M18 are on `main`. Nothing is pushed. The
     verify item of M17's first block is still open, and by his "Not now"
     Claude does not ask the FAA again until he says so.
+  - The cycle on GitHub, read by Claude at about 14:00 UTC on 2026-12-24.
+    Its run on the schedule of 11:28 UTC, the first from `main` at
+    `46ca79d`, passed and published nothing. Its log shows all 56 charts
+    with the date 10/29/2026, the line `new=false`, and no warning. So the
+    repaired step of the rule for a new edition has run on GitHub once,
+    with nothing new. The first run on the FAA's files of 12/24/2026 has
+    not happened. Claude read the run's log, and did not ask the FAA.
 
 ## Commands
 
