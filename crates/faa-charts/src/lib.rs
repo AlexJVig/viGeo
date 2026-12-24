@@ -732,7 +732,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 89);
+        assert_eq!(charts().len(), 99);
     }
 
     #[test]
@@ -1020,6 +1020,48 @@ mod tests {
     }
 
     #[test]
+    fn the_built_in_list_has_the_ifr_enroute_low_charts() {
+        // Each has a body of its own and nothing else, as L-34 has: the
+        // black frame, which is a rectangle in the file, with each side in
+        // pieces of 400 pixels at most. L-6 comes as two charts in one zip
+        // file. These are each chart's name, the corners of its body, the
+        // size of the sheet it was measured on, its zip file and its short
+        // name.
+        for (name, corners, size, zip, short) in [
+            ("ENR_L01", 136, (22000, 8000), "enr_l01", "enr-l01"),
+            ("ENR_L02", 126, (22000, 8000), "enr_l02", "enr-l02"),
+            ("ENR_L03", 136, (24000, 8000), "enr_l03", "enr-l03"),
+            ("ENR_L04", 126, (24000, 8000), "enr_l04", "enr-l04"),
+            ("ENR_L05", 117, (24000, 8000), "enr_l05", "enr-l05"),
+            ("ENR_L06N", 106, (14000, 8000), "enr_l06", "enr-l06n"),
+            ("ENR_L06S", 76, (8000, 8000), "enr_l06", "enr-l06s"),
+            ("ENR_L07", 136, (22000, 8000), "enr_l07", "enr-l07"),
+            ("ENR_L08", 126, (22000, 8000), "enr_l08", "enr-l08"),
+            ("ENR_L09", 136, (24000, 8000), "enr_l09", "enr-l09"),
+        ] {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = &chart.boundary;
+            assert_eq!(
+                boundary.body.as_ref().map(Vec::len),
+                Some(corners),
+                "{name}"
+            );
+            assert!(boundary.cutouts.is_empty(), "{name}");
+            assert_eq!(
+                (boundary.west, boundary.south, boundary.east, boundary.north),
+                (None, None, None, None),
+                "{name}"
+            );
+            let sheet = chart.sheet.as_ref().expect(name);
+            assert_eq!((sheet.width, sheet.height), size, "{name}");
+            let served = chart.served.as_ref().expect(name);
+            assert_eq!(served.zip, zip, "{name}");
+            assert_eq!(served.short_name(), short, "{name}");
+            assert_eq!(served.kind(), Some(Kind::EnrouteLow), "{name}");
+        }
+    }
+
+    #[test]
     fn every_built_in_chart_says_where_the_faa_serves_it() {
         let short_names: Vec<String> = charts()
             .iter()
@@ -1122,7 +1164,17 @@ mod tests {
                 "san-diego-tac",
                 "san-francisco-tac",
                 "seattle-tac",
-                "portland-tac"
+                "portland-tac",
+                "enr-l01",
+                "enr-l02",
+                "enr-l03",
+                "enr-l04",
+                "enr-l05",
+                "enr-l06n",
+                "enr-l06s",
+                "enr-l07",
+                "enr-l08",
+                "enr-l09",
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
@@ -1201,7 +1253,7 @@ mod tests {
         let count = |kind| kinds.iter().filter(|&&each| each == kind).count();
         assert_eq!(count(Kind::Sectional), 54);
         assert_eq!(count(Kind::TerminalArea), 34);
-        assert_eq!(count(Kind::EnrouteLow), 1);
+        assert_eq!(count(Kind::EnrouteLow), 11);
     }
 
     #[test]
