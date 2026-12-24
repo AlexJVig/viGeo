@@ -4008,7 +4008,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     crates.io with `cargo search` and with `curl`, under a client name
     that names nobody.
   - docs.rs, at 22:36 UTC: it had the new crates in its queue and had
-    built none of them. It builds them by itself.
+    built none of them. It builds them by itself. At 22:37 UTC its queue
+    was empty, and it gave the docs of the six libraries as built. For the
+    program, which has no library, it gave no docs.
   - The tag `v0.1.0` goes on `6253e82`, by the plan's sixth decision.
   - What it means for the milestones. By the plan's first decision each of
     M15 to M19 has its version on crates.io with this publish, and the
@@ -4018,8 +4020,9 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     crates.io, which has not been made. Claude's reading, which is not his
     words: he decided this publish, and nothing else. Whether a milestone
     is closed is his to say.
-  - Not checked: `cargo install vigeo --locked` from crates.io, and the
-    docs on docs.rs.
+  - Not checked: `cargo install vigeo --locked` from crates.io. The pages
+    of the docs on docs.rs were not read: only its word that they are
+    built.
   - Still to ask for, each apart: the stranger's run with the source
     `crates.io`, turning GitHub Pages on, each run of the page's workflow,
     the tag `v0.1.0` with its release, the push of these records, and the
