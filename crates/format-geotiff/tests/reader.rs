@@ -4,7 +4,7 @@ mod common;
 
 use std::io::Cursor;
 
-use common::{Stray, TestTiff};
+use common::{Stray, TestTiff, set_last_long, set_long};
 use vigeo_core::{ColorInterp, DataType, ProjectionParameters, RasterSource, Window};
 use vigeo_format_geotiff::{Error, GeoTiffReader};
 
@@ -796,4 +796,128 @@ fn a_float_tile_without_its_data_is_an_error() {
     let error = read_floats(&mut reader, Window::new(15, 0, 2, 1)).unwrap_err();
     assert!(matches!(error, Error::Malformed(_)), "{error}");
     assert!(error.to_string().contains("tile 1 ends"), "{error}");
+}
+
+// Tags whose numbers the tests below change in a built file.
+const IMAGE_WIDTH: u16 = 256;
+const IMAGE_LENGTH: u16 = 257;
+const ROWS_PER_STRIP: u16 = 278;
+const TILE_WIDTH: u16 = 322;
+const TILE_LENGTH: u16 = 323;
+const TILE_OFFSETS: u16 = 324;
+const TILE_BYTE_COUNTS: u16 = 325;
+
+/// Opens a built file whose bytes a test has changed.
+fn open_bytes(file: Vec<u8>) -> GeoTiffReader<Cursor<Vec<u8>>> {
+    GeoTiffReader::new(Cursor::new(file)).unwrap()
+}
+
+#[test]
+fn a_tile_size_that_the_data_cannot_fill_is_an_error() {
+    // One tile of 16 by 16 pixels holds the whole image. Then the header
+    // claims another tile size, which the reader has only the file's word
+    // for. With 2^31 a side, a tile of floats has 2^64 bytes. With the
+    // largest number a side, a tile has more than that. With 4,096 a side it
+    // has up to 64 MB, where the tile's data gives a thousand bytes.
+    let float = TestTiff::float(8, 8, (16, 16));
+    let color = TestTiff::tiled_color(8, 8, (16, 16));
+    let mut plain = TestTiff::tiled_color(8, 8, (16, 16));
+    plain.lzw = false;
+    for (tiff, ends) in [
+        (&float, "tile 0 ends before it is complete"),
+        (&color, "tile 0 ends before it is complete"),
+        (&plain, "tile 0 is shorter than its pixels"),
+    ] {
+        for side in [1 << 31, u32::MAX, 4096] {
+            let mut file = tiff.build();
+            set_long(&mut file, TILE_WIDTH, side);
+            set_long(&mut file, TILE_LENGTH, side);
+            let mut reader = open_bytes(file);
+            assert_eq!(reader.block_size(), (side, side));
+            let mut buf = vec![0; 8 * 8 * if tiff.float { 4 } else { 3 }];
+            let error = reader
+                .read_window(Window::new(0, 0, 8, 8), &mut buf)
+                .unwrap_err();
+            assert!(matches!(error, Error::Malformed(_)), "{side}: {error}");
+            assert!(error.to_string().contains(ends), "{side}: {error}");
+        }
+    }
+}
+
+#[test]
+fn data_that_repeats_one_value_is_still_read() {
+    // The other side of the check above: nothing that can be read is
+    // refused. No data packs smaller than one value again and again, and
+    // this megabyte takes about two thousand bytes as LZW.
+    let mut tiff = TestTiff::new(1024, 1024);
+    tiff.pixels = vec![7; 1024 * 1024];
+    for tile in [Some((1024, 1024)), None] {
+        tiff.tile = tile;
+        tiff.rows_per_strip = 1024;
+        let file = tiff.build();
+        assert!(file.len() < 5_000, "{} bytes", file.len());
+        let mut reader = open_bytes(file);
+        let all = read(&mut reader, Window::new(0, 0, 1024, 1024)).unwrap();
+        assert!(all == tiff.pixels);
+    }
+}
+
+#[test]
+fn a_row_that_its_strip_cannot_fill_is_an_error() {
+    // The same for an image in strips, where a row's length is the image's
+    // width. One strip holds the whole image.
+    let mut lzw = TestTiff::new(8, 8);
+    lzw.rows_per_strip = 8;
+    let mut file = lzw.build();
+    set_long(&mut file, IMAGE_WIDTH, 1 << 26);
+    let mut reader = open_bytes(file);
+    let error = read(&mut reader, Window::new(0, 0, 8, 1)).unwrap_err();
+    assert!(matches!(error, Error::Malformed(_)), "{error}");
+    let ends = "strip 0 ends before row 0 is complete";
+    assert!(error.to_string().contains(ends), "{error}");
+
+    // Without compression, with the largest numbers there are: the strip's
+    // rows have more bytes than a u64 holds.
+    let mut plain = TestTiff::tiled_color(8, 8, (16, 16));
+    plain.tile = None;
+    plain.lzw = false;
+    plain.rows_per_strip = 8;
+    let mut file = plain.build();
+    set_long(&mut file, IMAGE_WIDTH, u32::MAX);
+    set_long(&mut file, IMAGE_LENGTH, u32::MAX);
+    set_long(&mut file, ROWS_PER_STRIP, u32::MAX);
+    let mut reader = open_bytes(file);
+    let error = read_samples(&mut reader, Window::new(0, 0, 8, 1)).unwrap_err();
+    assert!(matches!(error, Error::Malformed(_)), "{error}");
+    let short = "strip 0 is shorter than its rows";
+    assert!(error.to_string().contains(short), "{error}");
+}
+
+#[test]
+fn a_tile_that_hangs_over_the_last_column_there_can_be_is_read() {
+    // An image as wide as the largest number, in tiles of 2^20 pixels by
+    // one. The last of its 4,096 tiles starts 2^20 columns before 2^32, so
+    // its right edge is one more than a u32 holds. That tile gets real data.
+    // The others keep the 16 bytes that the file was built with.
+    let mut tiff = TestTiff::new(4096 * 16, 1);
+    tiff.tile = Some((16, 1));
+    tiff.lzw = false;
+    let mut file = tiff.build();
+    let tile: Vec<u8> = (0..1u32 << 20).map(|x| (x % 251) as u8).collect();
+    let end = file.len() as u32;
+    set_last_long(&mut file, TILE_OFFSETS, end);
+    set_last_long(&mut file, TILE_BYTE_COUNTS, tile.len() as u32);
+    file.extend_from_slice(&tile);
+    set_long(&mut file, IMAGE_WIDTH, u32::MAX);
+    set_long(&mut file, TILE_WIDTH, 1 << 20);
+
+    let mut reader = open_bytes(file);
+    assert_eq!(reader.size(), (u32::MAX, 1));
+    // The image's last four columns are the tile's columns before its last.
+    let last = read(&mut reader, Window::new(u32::MAX - 4, 0, 4, 1)).unwrap();
+    assert_eq!(last, tile[(1 << 20) - 5..(1 << 20) - 1]);
+    // A tile before it still has only 16 bytes.
+    let error = read(&mut reader, Window::new(0, 0, 4, 1)).unwrap_err();
+    assert!(matches!(error, Error::Malformed(_)), "{error}");
+    assert!(error.to_string().contains("tile 0 is shorter"), "{error}");
 }

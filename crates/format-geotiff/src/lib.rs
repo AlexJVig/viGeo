@@ -19,6 +19,12 @@
 //! Reads are windowed. A whole image is never held in memory: reading a
 //! window needs the caller's buffer, one compressed strip or tile, and one
 //! decoded row or tile.
+//!
+//! The length of a row and the size of a tile come from the file's header,
+//! and the reader has only the file's word for them. A read holds them
+//! against the strip's or the tile's stored data first. Where the data cannot
+//! fill them, the read gives [`Error::Malformed`], and takes no memory for
+//! the row or the tile.
 
 mod color;
 mod error;
