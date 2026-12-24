@@ -10,8 +10,8 @@
 # The USGS serves each file at an address with no date in it, and can put
 # another file there. By the server's headers, two of the four were last
 # changed on 2026-10-30. So the SHA-256 is what pins a file, and these are the
-# files as downloaded on 2026-12-24. A copy of each, unaltered, is to be kept
-# as a release file on viGeo's GitHub repo, and that copy is tried second.
+# files as downloaded on 2026-12-24. A copy of each, unaltered, is kept as a
+# release file on viGeo's GitHub repo, and that copy is tried second.
 #
 # A file that is there with the right SHA-256 is left alone. A download goes
 # to a temporary folder first, and is moved in only if its SHA-256 is right.
