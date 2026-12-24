@@ -380,9 +380,9 @@ file that you make yourself says nothing of this unless you give
 
 A GitHub workflow of this repo, the chart cycle, makes tiles of every FAA chart
 that viGeo has a boundary for, and publishes them. This version of viGeo has a
-boundary for 89 charts: `vigeo charts` lists them. The workflow asks the FAA for
-each chart's edition in effect, tiles the chart, compares the tiles with GDAL's,
-and publishes a set only if every chart passes.
+boundary for 125 charts: `vigeo charts` lists them. The workflow asks the FAA
+for each chart's edition in effect, tiles the chart, compares the tiles with
+GDAL's, and publishes a set only if every chart passes.
 
 A set is one release of this repo with a tag that starts with `charts-` and
 holds the date of the edition, such as `charts-2026-10-29`. A number after the

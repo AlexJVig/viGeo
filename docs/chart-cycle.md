@@ -21,8 +21,9 @@ Aleutian Islands charts, West and East, since 2026-12-18. The owner
 accepted those two on 2026-12-16, and they were pushed on 2026-12-18, at
 03:49 UTC, when he said so. Thirty-three more charts have a boundary since
 2026-12-22, the five groups of the terminal area charts (see "The
-charts"). They are in the chart list and not on GitHub, so the cycle there
-does not have them yet. Its workflow has had a schedule since
+charts"). Thirty-six more have a boundary since 2026-12-23, the other IFR
+enroute low charts. All of these are in the chart list and not on GitHub, so
+the cycle there does not have them yet. Its workflow has had a schedule since
 2026-12-02: one run a day, and four a day by the owner's decision of
 2026-12-04. The schedule of one a day started two runs, both on
 2026-12-04, and neither published: they found nothing new. The first run
@@ -81,7 +82,8 @@ everything else to `out/current/`. Git ignores both.
 
 `vigeo charts` lists the charts of the cycle. A chart is in it when its
 entry in `crates/faa-charts/charts.txt` has a `served` line, which says
-where the FAA serves it. All eighty-nine charts with a boundary have one:
+where the FAA serves it. All one hundred and twenty-five charts with a
+boundary have one:
 
 | Name in the cycle | Chart | Its file in the FAA's zip |
 |---|---|---|
@@ -174,12 +176,50 @@ where the FAA serves it. All eighty-nine charts with a boundary have one:
 | `san-francisco-tac` | San Francisco terminal area chart | `San Francisco TAC.tif` |
 | `seattle-tac` | Seattle terminal area chart | `Seattle TAC.tif` |
 | `portland-tac` | Portland terminal area chart | `Portland TAC.tif` |
+| `enr-l01` | IFR enroute low chart L-1 | `ENR_L01.tif` |
+| `enr-l02` | IFR enroute low chart L-2 | `ENR_L02.tif` |
+| `enr-l03` | IFR enroute low chart L-3 | `ENR_L03.tif` |
+| `enr-l04` | IFR enroute low chart L-4 | `ENR_L04.tif` |
+| `enr-l05` | IFR enroute low chart L-5 | `ENR_L05.tif` |
+| `enr-l06n` | IFR enroute low chart L-6 North | `ENR_L06N.tif` |
+| `enr-l06s` | IFR enroute low chart L-6 South | `ENR_L06S.tif` |
+| `enr-l07` | IFR enroute low chart L-7 | `ENR_L07.tif` |
+| `enr-l08` | IFR enroute low chart L-8 | `ENR_L08.tif` |
+| `enr-l09` | IFR enroute low chart L-9 | `ENR_L09.tif` |
+| `enr-l10` | IFR enroute low chart L-10 | `ENR_L10.tif` |
+| `enr-l11` | IFR enroute low chart L-11 | `ENR_L11.tif` |
+| `enr-l12` | IFR enroute low chart L-12 | `ENR_L12.tif` |
+| `enr-l13` | IFR enroute low chart L-13 | `ENR_L13.tif` |
+| `enr-l14` | IFR enroute low chart L-14 | `ENR_L14.tif` |
+| `enr-l15` | IFR enroute low chart L-15 | `ENR_L15.tif` |
+| `enr-l16` | IFR enroute low chart L-16 | `ENR_L16.tif` |
+| `enr-l17` | IFR enroute low chart L-17 | `ENR_L17.tif` |
+| `enr-l18` | IFR enroute low chart L-18 | `ENR_L18.tif` |
+| `enr-l19` | IFR enroute low chart L-19 | `ENR_L19.tif` |
+| `enr-l20` | IFR enroute low chart L-20 | `ENR_L20.tif` |
+| `enr-l21` | IFR enroute low chart L-21 | `ENR_L21.tif` |
+| `enr-l22` | IFR enroute low chart L-22 | `ENR_L22.tif` |
+| `enr-l23` | IFR enroute low chart L-23 | `ENR_L23.tif` |
+| `enr-l24` | IFR enroute low chart L-24 | `ENR_L24.tif` |
+| `enr-l25` | IFR enroute low chart L-25 | `ENR_L25.tif` |
+| `enr-l26` | IFR enroute low chart L-26 | `ENR_L26.tif` |
+| `enr-l27` | IFR enroute low chart L-27 | `ENR_L27.tif` |
+| `enr-l28` | IFR enroute low chart L-28 | `ENR_L28.tif` |
+| `enr-l29` | IFR enroute low chart L-29 | `ENR_L29.tif` |
+| `enr-l30` | IFR enroute low chart L-30 | `ENR_L30.tif` |
+| `enr-l31` | IFR enroute low chart L-31 | `ENR_L31.tif` |
+| `enr-l32` | IFR enroute low chart L-32 | `ENR_L32.tif` |
+| `enr-l33` | IFR enroute low chart L-33 | `ENR_L33.tif` |
+| `enr-l35` | IFR enroute low chart L-35 | `ENR_L35.tif` |
+| `enr-l36` | IFR enroute low chart L-36 | `ENR_L36.tif` |
 
 A chart's name in the cycle is the name of the FAA's zip file, in small
 letters and with dashes, unless the `served` line has a third word: then
 that word is the name. A zip file may hold more than one chart. The Western
 Aleutian Islands zip file holds two, West and East, and the third word of
-their `served` lines names each. No two charts have the same name. A chart
+their `served` lines names each. The IFR enroute low chart L-6 has a zip file
+of two, North and South, named the same way. No two charts have the same
+name. A chart
 without a boundary would be tiled whole, legend and all, so it stays out
 until it has one. The FAA has 53 sectionals. The first six charts, which
 were the sample set then, have four of them. The other 49 are the second
@@ -208,6 +248,16 @@ the thirty-three was tiled and compared with GDAL on the Mac, from its
 file of edition 7, which was fetched with the other terminal area zip
 files on 2026-12-22: [cropping.md](cropping.md) has the numbers. None has
 gone through `cycle-chart.sh` or a run of the workflow.
+
+The other IFR enroute low charts are a later milestone, M18. The FAA has 36
+zip files of low charts, which hold 37 charts. L-34 has been in the cycle
+since the sample set. The other 36 have boundaries, measured on edition 7,
+dated 12/24/2026: [cropping.md](cropping.md) says how. The owner has not
+reviewed them yet, and none is pushed. Each of the 36 was tiled and compared
+with GDAL on the Mac, from its file of edition 7: see "Tried here". None has
+gone through `cycle-chart.sh` or a run of the workflow. `cycle-chart.sh`
+fetches L-6's zip file once for each of its two charts, as it does the
+Western Aleutian Islands zip file.
 
 The two Western Aleutian Islands charts are fetched, tiled, compared and
 published one by one, as any two charts are. `cycle-chart.sh` fetches the
@@ -1763,6 +1813,72 @@ A helper built this part and ran each proof. Claude read the whole change
 and ran every proof again, and saw the Mac's own `out/current/` and
 `testdata/` with the same files after as before.
 
+### With the thirty-six IFR enroute low charts
+
+On 2026-12-23, on the Mac, for the other thirty-six IFR enroute low charts,
+from the files of edition 7, dated 12/24/2026. Nothing was pushed, and nothing
+ran on GitHub. Each chart was tiled from its file and compared with GDAL by
+`VIGEO_EDITION=enr-edition-7 scripts/compare.sh <chart>`, two charts at a
+time. For the folder of another edition there is no saved reference, so the
+snapshot, the pictures and the check of the two tile sizes are passed over.
+The time in the table is that of the whole comparison, GDAL's side and the
+tests included.
+
+| Chart | Full detail, zoom | Tiles | File | Farthest position, in chart pixels | Pixels at full detail that differ | Memory | Time |
+|---|---|---|---|---|---|---|---|
+| L-1 | 11 | 1,602 | 18.5 MB | 1.0e-10 | 0 | 168 MB | 115 s |
+| L-2 | 11 | 1,236 | 17.0 MB | 1.1e-10 | 0 | 186 MB | 92 s |
+| L-3 | 11 | 1,262 | 25.8 MB | 1.3e-10 | 0 | 209 MB | 109 s |
+| L-4 | 12 | 3,012 | 35.9 MB | 1.0e-10 | 0 | 204 MB | 204 s |
+| L-5 | 11 | 1,382 | 15.5 MB | 8.5e-11 | 0 | 178 MB | 122 s |
+| L-6 North | 11 | 1,232 | 15.2 MB | 7.6e-11 | 0 | 170 MB | 65 s |
+| L-6 South | 11 | 644 | 3.6 MB | 6.0e-11 | 0 | 164 MB | 54 s |
+| L-7 | 11 | 941 | 14.6 MB | 1.1e-10 | 0 | 198 MB | 72 s |
+| L-8 | 11 | 1,681 | 17.1 MB | 1.2e-10 | 0 | 183 MB | 99 s |
+| L-9 | 10 | 1,028 | 21.3 MB | 7.5e-11 | 0 | 208 MB | 75 s |
+| L-10 | 11 | 2,596 | 34.2 MB | 7.2e-11 | 0 | 191 MB | 157 s |
+| L-11 | 10 | 1,109 | 20.7 MB | 5.6e-11 | 0 | 186 MB | 72 s |
+| L-12 | 10 | 1,059 | 19.2 MB | 6.8e-11 | 0 | 189 MB | 71 s |
+| L-13 | 10 | 1,657 | 31.7 MB | 6.8e-11 | 0 | 188 MB | 122 s |
+| L-14 | 10 | 1,153 | 21.1 MB | 6.9e-11 | 0 | 193 MB | 56 s |
+| L-15 | 11 | 1,887 | 21.8 MB | 9.5e-11 | 0 | 174 MB | 88 s |
+| L-16 | 11 | 1,717 | 21.0 MB | 8.6e-11 | 0 | 179 MB | 84 s |
+| L-17 | 11 | 1,566 | 20.2 MB | 7.9e-11 | 0 | 177 MB | 84 s |
+| L-18 | 11 | 1,748 | 29.5 MB | 8.1e-11 | 0 | 176 MB | 75 s |
+| L-19 | 11 | 1,605 | 21.9 MB | 8.7e-11 | 0 | 174 MB | 84 s |
+| L-20 | 11 | 1,354 | 13.3 MB | 8.1e-11 | 0 | 181 MB | 68 s |
+| L-21 | 10 | 1,605 | 29.7 MB | 6.6e-11 | 0 | 185 MB | 84 s |
+| L-22 | 11 | 1,795 | 29.1 MB | 8.1e-11 | 0 | 185 MB | 90 s |
+| L-23 | 11 | 1,249 | 23.2 MB | 9.1e-11 | 0 | 190 MB | 71 s |
+| L-24 | 11 | 1,504 | 33.1 MB | 9.8e-11 | 0 | 179 MB | 116 s |
+| L-25 | 11 | 858 | 12.4 MB | 1.1e-10 | 0 | 200 MB | 54 s |
+| L-26 | 11 | 1,010 | 13.4 MB | 1.5e-10 | 0 | 192 MB | 78 s |
+| L-27 | 11 | 2,050 | 30.9 MB | 9.1e-11 | 0 | 182 MB | 124 s |
+| L-28 | 11 | 2,006 | 27.0 MB | 7.3e-11 | 0 | 171 MB | 150 s |
+| L-29 | 11 | 1,053 | 17.9 MB | 1.1e-10 | 0 | 199 MB | 87 s |
+| L-30 | 11 | 1,125 | 13.1 MB | 1.1e-10 | 0 | 191 MB | 92 s |
+| L-31 | 11 | 3,094 | 29.1 MB | 7.0e-11 | 0 | 177 MB | 271 s |
+| L-32 | 10 | 1,219 | 19.7 MB | 8.5e-11 | 0 | 191 MB | 93 s |
+| L-33 | 11 | 905 | 22.6 MB | 1.1e-10 | 0 | 196 MB | 78 s |
+| L-35 | 11 | 782 | 13.5 MB | 1.4e-10 | 0 | 193 MB | 83 s |
+| L-36 | 11 | 1,102 | 23.9 MB | 1.4e-10 | 0 | 207 MB | 109 s |
+
+All 36 passed every check, and the test program reports 54 passed for each:
+the places measured on each sheet are as they should be, no chart has a tie,
+and no pixel differs at full detail. The most memory held was 209 MB, for L-3,
+under the budget of 256 MB. The 36 tile files are about 778 MB together.
+
+`scripts/cycle-look.sh` was run on the Mac on 2026-12-24 at 04:14 UTC, from
+the branch with 125 charts in the list. It asks the lookup service only, and
+fetches no chart. It gave an edition for each of the 125 charts: edition 6 of
+10/29/2026 for the 37 IFR enroute low charts and for the 34 terminal area
+charts, and edition 100 of 10/29/2026 for the 54 sectionals. The FAA has
+given that number with that date since the night of 2026-12-23: see "Between
+two editions". For each chart it gave 12/24/2026 as the date of the next
+edition. The two charts of L-6 got the address of their one zip file. For ten
+terminal area charts the service gave no address, and the script built one,
+as it did before.
+
 ## On GitHub
 
 The runs by hand below had the first six charts, and so had the two runs on
@@ -2468,6 +2584,13 @@ machines, under "GDAL's two builds, and viGeo on two platforms".
   made, only one of 37. A set with two regions, or with none, was not tried
   beyond the manifest script: with no region the workflow's list of region
   jobs would be empty, and what GitHub does with that was not tried.
+- **The other thirty-six IFR enroute low charts** (M18). Nothing of them has
+  run on GitHub. `cycle-chart.sh` did not run for them, because it fetches a
+  chart. The cycle's workflow has not run with 125 charts, and neither has
+  its publishing job, which took 13 minutes 34 seconds for 56 charts and may
+  take 45. With 125 charts the look job asks 250 questions, not the 178 of
+  the bullet on the two dates. The manifest script did not run with a set of
+  125, and no release of that size was made.
 - **Whether a boundary holds on edition 100**, for every chart of the
   cycle. The sheet check will say whether each file has the size and the
   place of the edition its boundary was measured on, and no more than

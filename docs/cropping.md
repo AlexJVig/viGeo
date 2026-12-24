@@ -2497,6 +2497,179 @@ first had its outer side, 640 km long, in one piece. On the web map that
 side sagged far into the chart, so the cut-out left the blank paper in and
 cut chart away. The check with places measured on the sheet caught it.
 
+### The IFR enroute low charts
+
+The FAA's 36 zip files of IFR enroute low charts hold 37 charts. L-34 has had
+its boundary since the sample set: see "Other charts". The other 36 are
+measured on edition 7, dated 12/24/2026. One zip file holds two charts, L-6
+North and South. L-23's zip file holds an inset file as well, which is not
+tiled. The charts are printed at seven scales, from 7 to 23 nautical miles to
+the inch. 17 of the 36 lie turned in their files, by 3 to 90 degrees against
+their projection. The owner has not reviewed these 36 boundaries yet.
+
+**The body is the black frame.** By L-34's rule, the body runs down the
+middle of the frame's line. All 36 frames are rectangles in the file. No
+frame steps in around an inset, as L-34's does, and no inset or panel was
+found inside one. The strips of scale bars above and below the frame are left
+out, and so is what stands left and right of it.
+
+**How a frame is measured.** The frame is found first: dark lines thinner
+than 6 pixels are taken away, and the largest part that is left is the frame.
+The body is the largest area that it encloses. Each side of that area is then
+measured on the sheet.
+
+- A pixel belongs to the line when its red, green and blue are all 110 or
+  less.
+- The sheet is read across the side at a station every 25 pixels, from 40
+  pixels inside one corner to 40 pixels inside the other.
+- A first pass takes each station that shows one run of such pixels, 5 to 15
+  pixels wide, within 12 pixels of the rough side, and fits a line to them.
+  Then, twice, each station is read again within 3 pixels of the line. It
+  counts when it shows one run whose width is within a pixel of the side's
+  median width, with its middle within 4 pixels of the line.
+- The fit is by least squares. A station more than a pixel from the line is
+  dropped and the fit is made again, until none is dropped.
+- A side is taken when at least half of its stations are used, each fifth of
+  its length has stations, the stations of no fifth lie more than half a
+  pixel from the line at the mean, and the root mean square of all distances
+  is half a pixel or less.
+- The corners are where the lines of neighboring sides meet.
+- The body is the four corners, with each side in equal pieces of 400 pixels
+  at most: see "Long sides in pieces".
+
+The numbers in these rules, and in the second check and the places below, are
+Claude's choice. All 144 sides are taken by these rules, with 72,048 of their
+72,896 stations used. The largest slant of a side, from end to end, is 0.72 of
+a pixel, on L-2's top side. "Top", "right", "bottom" and "left" mean sides of
+the file.
+
+**Held against the accepted chart.** L-34 was measured in this way too, on
+edition 6, the file on which its accepted boundary was measured. Its seven
+corners came out 0.015 to 0.631 of a pixel from the accepted ones. All 157
+points of the accepted body lie at most 0.558 of a pixel from the measured
+lines, and 0.122 at the mean.
+
+**A second check.** Another program, written apart from the measuring, turns
+the corners of each body back into places on the sheet with projection math
+of its own. That math was held against the corners that `vigeo info` prints
+for each chart, within 0.0005 m, and against GDAL's `gdaltransform` at every
+vertex of every body, within 0.0000053 degrees, which is the rounding of the
+`body` line. The check takes the body as the program applies it, with sides
+that are straight on the web map. At every pixel along each side, but for 40
+pixels at each corner, it looks across the side for the run of dark pixels
+nearest the body. A place counts when the middle of that run lies within
+three quarters of a pixel of the body. It does that twice, with a pixel
+counted as dark at 110 or less and at 90 or less.
+
+Every one of the 1,820,731 places shows a run, and 1,799,205 of them count at
+110, which is 98.8 percent. The side with the smallest share is L-9's right
+side: 95.6 percent at 110 and 95.7 at 90. No side's share moves by more than
+0.13 of a percentage point from one reading to the other, and no side's
+median distance moves. The largest median distance of a side is 0.18 of a pixel.
+
+The table has every chart. "Frame's line" is the width of the black line, in
+pixels: one number where all four sides agree, and top, right, bottom and left
+where they do not. "Turned" is how far the sheet lies turned against its
+projection, either way. The last column is the smallest share of the second
+check among the four sides, at 110.
+
+| Chart | Sheet, pixels | Nautical miles to the inch | Turned, degrees | Frame's line, pixels | Corners of the body | Lowest share of a side within three quarters of a pixel |
+|---|---|---|---|---|---|---|
+| L-1 | 22,000 by 8,000 | 8 | 73 | 9/13/11/9 | 136 | 0.977 |
+| L-2 | 22,000 by 8,000 | 8 | 80 | 11/9/9/10 | 126 | 0.990 |
+| L-3 | 24,000 by 8,000 | 8 | 81 | 9 | 136 | 0.989 |
+| L-4 | 24,000 by 8,000 | 7 | 21 | 9 | 126 | 0.982 |
+| L-5 | 24,000 by 8,000 | 10 | 13 | 8 | 117 | 0.982 |
+| L-6 North | 14,000 by 8,000 | 10 | 0 | 8 | 106 | 0.965 |
+| L-6 South | 8,000 by 8,000 | 10 | 0 | 8 | 76 | 0.978 |
+| L-7 | 22,000 by 8,000 | 7 | 5 | 9 | 136 | 0.976 |
+| L-8 | 22,000 by 8,000 | 10 | 0 | 9 | 126 | 0.985 |
+| L-9 | 24,000 by 8,000 | 14 | 5 | 9/10/9/9 | 136 | 0.956 |
+| L-10 | 24,000 by 8,000 | 12 | 0 | 9 | 126 | 0.984 |
+| L-11 | 24,000 by 8,000 | 14 | 10 | 8 | 137 | 0.967 |
+| L-12 | 24,000 by 8,000 | 14 | 3 | 6/7/8/6 | 126 | 0.972 |
+| L-13 | 24,000 by 8,000 | 16 | 10 | 8 | 136 | 0.972 |
+| L-14 | 24,000 by 8,000 | 14 | 3 | 8 | 126 | 0.981 |
+| L-15 | 24,000 by 8,000 | 10 | 0 | 8 | 136 | 0.983 |
+| L-16 | 24,000 by 8,000 | 10 | 0 | 8 | 127 | 0.980 |
+| L-17 | 24,000 by 8,000 | 10 | 0 | 9 | 126 | 0.972 |
+| L-18 | 24,000 by 8,000 | 10 | 0 | 9 | 137 | 0.984 |
+| L-19 | 24,000 by 8,000 | 10 | 0 | 9 | 136 | 0.990 |
+| L-20 | 24,000 by 8,000 | 10 | 0 | 9 | 126 | 0.981 |
+| L-21 | 24,000 by 8,000 | 23 | 0 | 9 | 116 | 0.988 |
+| L-22 | 24,000 by 8,000 | 10 | 0 | 9 | 146 | 0.989 |
+| L-23 | 24,000 by 8,000 | 10 | 0 | 9 | 122 | 0.967 |
+| L-24 | 24,000 by 8,000 | 10 | 90 | 9 | 126 | 0.983 |
+| L-25 | 22,000 by 8,000 | 7 | 0 | 9 | 126 | 0.962 |
+| L-26 | 22,000 by 8,000 | 7 | 0 | 9 | 136 | 0.986 |
+| L-27 | 24,000 by 8,000 | 10 | 0 | 9 | 136 | 0.976 |
+| L-28 | 24,000 by 8,000 | 10 | 0 | 9 | 126 | 0.982 |
+| L-29 | 24,000 by 8,000 | 7 | 0 | 9 | 136 | 0.977 |
+| L-30 | 24,000 by 8,000 | 7 | 0 | 9 | 136 | 0.975 |
+| L-31 | 24,000 by 8,000 | 12 | 8 | 9 | 126 | 0.986 |
+| L-32 | 24,000 by 8,000 | 14 | 24 | 9 | 136 | 0.989 |
+| L-33 | 24,000 by 8,000 | 7 | 25 | 9/9/13/10 | 116 | 0.966 |
+| L-35 | 24,000 by 8,000 | 7 | 49 | 9/10/14/9 | 116 | 0.978 |
+| L-36 | 24,000 by 8,000 | 7 | 62 | 9/10/13/9 | 146 | 0.976 |
+
+**Wider and narrower lines.** Most frames are drawn 9 pixels wide. On eight
+charts every side is 8 pixels wide, and on L-12 the sides are 6, 7, 8 and 6.
+Eleven sides on six charts are wider than 9: L-1's right (13) and bottom (11),
+L-2's top (11) and left (10), L-9's right (10), L-33's bottom (13) and left
+(10), L-35's right (10) and bottom (14), and L-36's right (10) and bottom (13).
+Every pixel of those eleven bands was read, but for 40 pixels at each end. A
+band is the one black of the frame, (35, 31, 32), all along the side. The
+exceptions are the places where a line of the chart is printed across it, and
+L-2's top side, whose eleventh row, the innermost, is white over 7,018 of its
+17,519 pixels. From outer edge to outer edge each of these six frames is as
+large as a frame whose sides are all 9 pixels wide, within a quarter of a
+pixel, so the extra black is on the inner side. The cut runs down the middle
+of the whole black band (Claude's choice). That is up to 2.5 pixels inside the
+middle that a 9-pixel line would have, about 80 m on L-35. It is on the black
+either way. Whether the extra black is part of the frame, or print that stands
+against it, the measuring cannot tell.
+
+**Lines that run into the frame.** On L-9's right side, L-12's top side and
+L-27's top side, a black airway line runs into the frame at a small angle and
+makes the dark run wider over 150 to 180 pixels. The stations there are left
+out of the fit, and the cut runs straight on.
+
+**Inside the frames.** Boxed notes and boxes of radio aids are printed inside
+the frames, on the chart's ground. They stay, as chart (Claude's choice). A
+search for boxes of straight black lines found 139 of them inside the 36
+frames. All 139 were looked at: each is a radio aid's box, a note that sends
+the reader to a terminal area chart, or a note that begins "NOTE: Limited
+Chart information provided outside US airspace". The seven largest are such
+notes, about 710 to 850 by 120 to 150 pixels, on L-5, L-14, L-19, L-20 (two of
+them), L-21 and L-22. No box has both sides of 450 pixels or more. The long
+straight lines that were found, 71 of 900 pixels or more, the longest 1,991,
+are airways. The search finds a box only if its sides run along the rows and
+columns of the file, or nearly, and are 120 pixels or longer.
+
+**L-23's inset.** L-23's sheet prints the Wilmington-Bimini inset left of the
+body, outside the frame, in a frame of its own. The boundary leaves it out,
+with the rest of the sheet outside the frame. The inset's own file in the zip
+file is not tiled, so that map is in no tiles.
+
+**L-6.** Its zip file holds two charts, North and South. Each is a chart of the
+list, with its own boundary and its own tile file, `enr-l06n` and `enr-l06s`.
+
+**Places.** For each side there is one place that must be gone, 8 pixels
+outside the middle of the line, and one that must be there, 8 pixels inside
+it, at 0.37 of the way along the side. More places that must be gone lie in
+the middle of the strips above and below the frame, and of the parts of the
+sheet left and right of it that are 700 pixels wide or more. One more place
+that must be there is at the middle of the body. So each chart has 5 places
+that must be there and 6 to 8 that must be gone. A side is named by the
+compass, by the way it faces on the ground.
+
+**Not checked.** L-34's sheet of edition 7 was not looked at. An inset or a
+panel that the searches cannot find could be missed: one smaller than they
+look for, with a thin or broken line or none, or turned in the file, or one in
+a corner of the frame that shares two of its sides. Against that, each sheet
+was looked at whole, at about an eleventh of its size. Nothing of this has run
+on GitHub.
+
 ## Not covered yet
 
 - A boundary given by the user.
