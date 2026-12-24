@@ -48,6 +48,19 @@ charts() {
                     editionDate: .[2] } ] }'
 }
 
+# Adds a region to the text on its standard input: region <form> <name>
+# <top zoom of the overview> <chart>... The form is "lookup" for
+# editions.json, which has the zoom as overviewMaxZoom, or "manifest", which
+# has it as overview.maxZoom.
+region() {
+  local form="$1" name="$2" zoom="$3"
+  shift 3
+  jq --arg form "${form}" --arg name "${name}" --argjson zoom "${zoom}" '
+    .regions += [ { name: $name, charts: $ARGS.positional }
+                  + (if $form == "lookup" then { overviewMaxZoom: $zoom }
+                     else { overview: { maxZoom: $zoom } } end) ]' --args "$@"
+}
+
 # check <what> <status> <standard output> <text in the errors> [<argument>...]
 #
 # Runs the copy with the arguments. With status 0 there must be no errors
@@ -133,6 +146,40 @@ charts "washington 100 10/29/2026" "${new_york}" "${tac}" "${enroute}" >"${tmp}/
 check "a number went down with the same date" 0 \
   "washington: edition 99 of 10/29/2026 is not published
 new=true" "" "${tmp}/higher.json"
+
+# The regions. A region is new when the manifest does not have it with the
+# same charts in the same order and the same top zoom of its overview.
+lower="region lower-48: its 2 charts in this order, with an overview up to zoom 7, are not published"
+
+charts "${washington}" "${new_york}" "${tac}" "${enroute}" \
+  | region lookup lower-48 7 washington new-york >"${editions}"
+check "a region is not in the manifest" 0 \
+  "${lower}
+new=true" "" "${manifest}"
+
+charts "${washington}" "${new_york}" "${tac}" "${enroute}" \
+  | region manifest lower-48 7 washington new-york >"${tmp}/with-region.json"
+check "a region is in the manifest: nothing is new" 0 "new=false" "" "${tmp}/with-region.json"
+
+charts "${washington}" "${new_york}" "${tac}" "${enroute}" \
+  | region manifest lower-48 7 new-york washington >"${tmp}/other-order.json"
+check "a region has its charts in another order" 0 \
+  "${lower}
+new=true" "" "${tmp}/other-order.json"
+
+charts "${washington}" "${new_york}" "${tac}" "${enroute}" \
+  | region manifest lower-48 8 washington new-york >"${tmp}/other-zoom.json"
+check "a region has another top zoom of its overview" 0 \
+  "${lower}
+new=true" "" "${tmp}/other-zoom.json"
+
+charts "washington 100 10/29/2026" "${new_york}" "${tac}" "${enroute}" \
+  | region lookup lower-48 7 washington new-york >"${editions}"
+check "a region is not in the manifest and a chart is between two editions" 0 \
+  "${lower}
+washington: the FAA gives edition 100 with the date of the published edition 99, 10/29/2026
+${between}
+new=false" "" "${manifest}"
 
 echo "this is not JSON" >"${tmp}/broken.json"
 check "a manifest that is not JSON" 1 "" "is not a manifest" "${tmp}/broken.json"
