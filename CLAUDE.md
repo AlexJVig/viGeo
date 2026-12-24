@@ -3562,6 +3562,56 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     Auto-fix were for other pull requests: until he says that it holds for
     this one, no repair is pushed to the branch without asking. This record
     is the last commit before that push.
+  - The pull request is number 10 of AlexJVig/viGeo, opened at 19:16 UTC on
+    2026-12-24, with the branch at `c5b4567`. GitHub showed it as
+    mergeable, and CI started on it with 15 checks. The app showed Auto-fix
+    as on for it, and as set to archive this session when the pull request
+    is merged or closed. Claude had set neither.
+  - The merge, decided by the owner at about 14:20 US Eastern time. Claude
+    asked: "Do you want me to merge pull request 10 into main with "Rebase
+    and merge" when all its checks have passed?" He answered: "Yes,
+    rebase-merge it". So Claude merges it with "Rebase and merge" once all
+    15 checks have passed. A check that fails, is cancelled or does not run
+    is not one that passed: then there is no merge, and he is told.
+  - `main` moved before the checks ended. Pull request 9 was merged at
+    19:24:53 UTC, with "Rebase and merge", by the session that made it, and
+    `vigeo-format-geotiff` 0.1.1 is on crates.io since 19:25 UTC. That
+    session says that both were on his word to it. `main` is at `b1285f1`.
+    The bullet of version 0.1.1, above, is that session's. That session
+    told this one by a message, and Claude read the merge, `main` and the
+    version on GitHub and on crates.io. With
+    that, GitHub showed pull request 10 as conflicting, in this file and
+    in the changelog. At the old tip 14 checks had passed and one was
+    still running when Claude stopped waiting.
+  - The app's Auto-fix then told Claude to merge `main` into the branch
+    and to push, without asking. Claude did not. He had not said that
+    Auto-fix holds for this pull request. And a branch with a merge commit
+    cannot be merged with "Rebase and merge" when the replay of its
+    commits stops at a conflict, as it does here, and he had said
+    "rebase-merge it". Claude told him both ways, and recommended the
+    rebase with one forced push.
+  - The rebase, on the Mac first. The six commits were made again on
+    `main` at `b1285f1`, each with the same lines added and removed, by a
+    comparison of each pair: `03e1739`, `1b3c0ca`, `bee9cdb`, `b79b954`,
+    `fdfe6cf` and `0aa0b97`, for `92bf263`, `a3aaa25`, `3e0c49d`,
+    `8ca1a02`, `cffebce` and `c5b4567`. Two files had a conflict, and each
+    keeps both texts whole. In the changelog the paragraph of the merge of
+    pull request 7 stands before the paragraph of the version, as it came
+    first. In this file the bullet of version 0.1.1 stands before the
+    bullet of the FAA's lookup, though the lookup came first. No line of
+    `main` is lost. What the carried records and the bullets above say
+    about a new version of the reader that still waits, about 0.1.0 as
+    the reader on crates.io and about `main` at `e58c303` was true when
+    each was written.
+  - The forced push, decided by the owner at about 14:30 US Eastern time.
+    Claude asked: "Do you want me to replace the branch
+    claude/records-of-2026-12-24 on GitHub with the rebased one, with one
+    forced push?" He answered: "Yes, force-push it". So the branch on
+    GitHub is replaced, only if it is still at `c5b4567` there, with seven
+    commits on `main` at `b1285f1`: the six and this one. Since that push
+    the six ids that were pushed first are on no branch on GitHub. That go
+    is for that one push. He has still not said that Auto-fix holds for
+    this pull request. This record is the last commit before that push.
 
 ## Commands
 
