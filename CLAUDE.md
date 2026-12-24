@@ -3289,6 +3289,33 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     changelog, may fall to another session. This commit and the one before
     it are local, on the branch `claude/reader-tile-size-limit`, in the work
     tree `.scratch/reader-limit/work`. Their way to `main` needs his go.
+  - The merge of pull request 7, made by Claude on the owner's word, on
+    2026-12-24, at 18:29:35 UTC (13:29 US Eastern time), with "Rebase and
+    merge", and only if the pull request's head was still `ab5ed5b`. Before
+    it, all 15 checks had passed on the pull request at `ab5ed5b` (run
+    51642396989): the format check, the lints and the tests, the nine chart
+    comparisons, the elevation files, the browser's build run in Node, the
+    Arm Linux machine, and the Android and iOS builds. Since then `main` is
+    at `2d378d8`, and the chart cycle builds viGeo from it. The files are
+    those of the branch at `ab5ed5b`, and each of the three commits is the
+    same change under a new id: `0223b91`, `50891fc` and `2d378d8`, for
+    `ac478dd`, `860aaf7` and `ab5ed5b`. CHANGELOG.md has both ids. The repair
+    changes no tile byte, no script of the cycle and no chart, so the cycle
+    makes the sets that it made before. Auto-fix was for that pull request,
+    and is over. GitHub kept the branch `claude/reader-tile-size-limit`
+    after the merge.
+  - What the bullets above say about a merge that needs his go was true
+    before that merge. CI started on `main` at `2d378d8` (run 51644096807),
+    and was running when this was written. The session was not archived at
+    the merge, so these records were made in it: the two commits that were
+    local, and this one, are on the branch `claude/record-merge-of-pr7`, cut
+    from `main` at `2d378d8`. They change this file and the changelog only.
+    Their push needs his go.
+  - Still to ask for, each apart: the push of these records, a new version
+    of `vigeo-format-geotiff` with its publish, which cannot be undone, and
+    any tag. Version 0.1.0 on crates.io has the faults until a new version
+    is published. Still open, and his to decide: an upper limit of the
+    reader's own for a tile's size.
 - After the merge of pull request 5, on 2026-12-24: the merge of pull
   request 6, and the four elevation files as release files.
   - The merge of pull request 6, made by Claude on the owner's word. With

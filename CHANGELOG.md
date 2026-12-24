@@ -159,6 +159,22 @@ be replaced, so the repair needs a new version of `vigeo-format-geotiff`.
 `vigeo-core` did not change. The merge of the pull request, the version and
 the publish each need the owner's go.
 
+The merge. The owner said to merge pull request 7 with "Rebase and merge" when
+all checks had passed. All 15 passed on the pull request, at `ab5ed5b` (run
+51642396989): the format check, the lints and the tests, the nine chart
+comparisons, the elevation files, the browser's build run in Node, the Arm
+Linux machine, and the Android and iOS builds. So what was "not checked" on
+GitHub above is checked there now, on x86-64 and on Arm. Claude merged it on
+2026-12-24, at 18:29 UTC. Since then `main` is at `2d378d8`, with the files of
+the branch, and each commit is the same change under a new id:
+
+- `0223b91` on `main` is `ac478dd`, the repair with its tests.
+- `50891fc` on `main` is `860aaf7`, the documents.
+- `2d378d8` on `main` is `ab5ed5b`, this entry and the record.
+
+The crates' version is still 0.1.0, and crates.io still has the reader with
+the faults. The new version and its publish need the owner's go.
+
 Added on 2026-12-24, with the version. The owner said to publish the reader's
 new version ("Publish the new reader version to crates.io"). It is 0.1.1 of
 `vigeo-format-geotiff`. The repair changes no public item, so a caller of
