@@ -166,11 +166,11 @@ jobs:
       # that text is in the line exactly once.
       #
       # In "commit" mode cargo unpacks the repo, with its rust-toolchain.toml,
-      # into its own folder. Rustup is believed to leave the Rust that cargo
-      # was started with in place, so that every machine builds with the Rust
-      # of the step before. That is not verified: it was neither read in
-      # rustup's documentation nor run. If the log of this step shows rustup
-      # fetching 1.100.1, it did not hold.
+      # into its own folder. Rustup leaves the Rust that cargo was started
+      # with in place, so that every machine builds with the Rust of the step
+      # before. That was seen in the run of 2026-12-24, on all four machines,
+      # and was not read in rustup's documentation. If the log of this step
+      # shows rustup fetching 1.100.1, it did not hold.
       - name: Install viGeo, as the README says
         run: |
           line="$(bash scripts/readme-block.sh install)"

@@ -34,9 +34,11 @@ program: tiles of 256 pixels, each a full-color PNG with alpha, and zoom 12 as a
 sectional's highest zoom. So the sizes, tile counts, zooms, times and memory
 below are those of the earlier form, and they were not made again, except where
 a sentence says so: the table of the two PMTiles files, under the second heading
-"The files", gives the files that the program writes since M15. CI has not run
-on M15's form yet, so nothing on this page says that the browser's build or the
-Arm machine give the new form's bytes. "Not checked yet" lists it.
+"The files", gives the files that the program writes since M15. CI runs on
+M15's form since it came into `main`: there the browser's build, in Node, and
+the Arm machine give the new form's bytes for Washington, by the snapshot's
+test. Their times and memory in the new form were not read. "Not checked yet"
+lists that.
 
 ## The targets
 
@@ -678,17 +680,17 @@ The owner named an iPhone 13 Pro Max and the simulators of Xcode 27.3 on
 
 ## Not checked yet
 
-- **M15's form on these platforms.** M15's program writes tiles of 512 pixels
-  and other PNG bytes. CI has not run on it. So it is not shown that
-  Washington, tiled on GitHub's Arm machine and in wasm under Node, gives the
-  new snapshot's bytes, which are the file in that table. The times and
-  the memory of this page were not made again either. One run was made, on
+- **M15's form on these platforms: the times and the memory.** M15's program
+  writes tiles of 512 pixels and other PNG bytes. CI runs on it since M15
+  came into `main`, and there Washington, tiled on GitHub's Arm machine and
+  in wasm under Node, gives the new snapshot's bytes, which are the file in
+  that table. The times and the memory of this page were not made again, on
+  GitHub's machines or in a browser. One run was made, on
   the Mac on 2026-12-22: the program built for `wasm32-wasip1`, run by Bun
   with `browser/run.mjs`, tiled Washington into the same file as the native
   program, 148,954,035 bytes with the SHA-256 of that table. It took 34.6 s
   on its one thread and held 40.7 MB by its own count, where the native
-  program holds 40.6 MB on one thread. No browser and no Node ran the new
-  form.
+  program holds 40.6 MB on one thread. No browser ran the new form.
 - **An older Node.** Only Node v24.24.0 ran `browser/run.mjs`, on GitHub.
   The plan had read that the image would have Node 22.23.5, and the code said
   "Node 22 or later". The image was Ubuntu 26.04 and not 24.04, so Node 22 was
