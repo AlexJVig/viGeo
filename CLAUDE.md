@@ -2377,6 +2377,46 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     before M16, M17 and M18 are on `main`. The verify item of M17's first
     block is still open, and by his "Not now" Claude does not ask the FAA
     again until he says so.
+- M19's second block, accepted by the owner on 2026-12-24, at about 10:45
+  US Eastern time. He had Claude's report of the block: what to review,
+  with the three pages open in the browser pane, what was built, what
+  Claude checked itself, the two findings for a reader of the tiles,
+  Claude's choices, and what was not checked. Claude asked: "Do you accept
+  block 2 of M19, with the seams and the gaps as the three pages show
+  them?" He answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted block 2 as the
+    report and the changelog show it. So the acceptance holds for the
+    order of the 37 low charts, with no pair changed by hand and L-7 over
+    L-4, for the seams as the pages show them, with the faint line at
+    zooms 8 to 10, and for the 16 gaps, the strip between L-29 and L-30
+    among them. It also holds for Claude's choices, which the bullet above
+    lists: the 30 % in the test by the region's name, the check changed
+    for every region, the seams checked up to zoom 11, no new field in a
+    region's entry of the manifest, the words of the overview file's
+    description and of the release's notes, how the pages count a gap, and
+    the advice to a reader in `docs/regions.md`. What that bullet says
+    about choices that he has not reviewed, and about a block that is not
+    accepted, was true before that answer.
+  - He accepted block 2, and nothing else. M19 is not finished: its "done
+    when" asks for a set that holds the overview file, and no such set has
+    been made, because nothing of M19 has run on GitHub. Each push, any
+    run of the cycle by hand, any download, any upload, `cargo publish`
+    and the tag are asked for apart, as before. Nothing of M19 is pushed
+    before M16, M17 and M18 are on `main`. The push that puts M19 on
+    `main` makes the schedule publish a whole set by itself, and the
+    question for that push says so. Nothing is pushed.
+  - He said nothing on the two findings for a reader of the tiles: the
+    exact pixels, and the empty tile for a missing one. They are in
+    `docs/regions.md`, and nothing in viGeo changes for them.
+  - The review is over. Its pages in `.scratch/m19/block2/review/` and
+    its tile files in `out/m19/block2/`, 1.4 GB, are scratch. Claude told
+    him that it can remove the dry run's 1.2 GB of them, and he gave no
+    answer on that, so they stay until he says.
+  - The cycle on GitHub, read by Claude at 15:50 UTC on 2026-12-24: no run
+    after the one of 11:28 UTC, and the newest set is still
+    `charts-2026-10-29-6`. So the first run on the FAA's files of
+    12/24/2026 has not happened. Claude read GitHub only, and did not ask
+    the FAA. The verify item of M17's first block is still open.
 
 ## Commands
 

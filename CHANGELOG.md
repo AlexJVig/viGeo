@@ -10,17 +10,17 @@ been released yet.
 The milestone is not finished. It has two blocks. The first is the program:
 `vigeo tile` merges charts whose full detail is at different zooms. It is
 built on the Mac, and the owner accepted it on 2026-12-24: see the end of
-"The first block" below. The second is the region of the 37 low charts,
-with its overview file. It is built on the Mac too, on the owner's "Start
-block 2" of 2026-12-24, and waits for his review of the seams and the gaps:
-see "The second block" below. The milestone's "done when" also asks for a
-set that holds the overview file, and no such set has been made, because
-nothing of the milestone has run on GitHub. The owner chose the milestone
-and accepted its plan on 2026-12-24, and said the same night to build the
-first block ("Start block 1"), with M14 to M18 still open. It is on the
-branch `claude/m19-ifr-low-one-map`, cut from `claude/m18-ifr-low-charts`
-at `208924e`. Nothing is pushed, and nothing in this entry has run on
-GitHub.
+"The first block" below. The second is the region of the 37 low charts, with
+its overview file. It is built on the Mac too, on the owner's "Start block
+2" of 2026-12-24, and he accepted it the same day, with the seams and the
+gaps: see the end of "The second block" below. The milestone's "done when"
+also asks for a set that holds the overview file, and no such set has been
+made, because nothing of the milestone has run on GitHub. The owner chose
+the milestone and accepted its plan on 2026-12-24, and said the same night
+to build the first block ("Start block 1"), with M14 to M18 still open. It
+is on the branch `claude/m19-ifr-low-one-map`, cut from
+`claude/m18-ifr-low-charts` at `208924e`. Nothing is pushed, and nothing in
+this entry has run on GitHub.
 
 #### The first block
 
@@ -380,6 +380,17 @@ pages on the Mac that stay out of the repo, in
 `gaps.html`. The entry `m19-review` of `.claude/launch.json` serves them,
 on port 8743. They read the tile files in `out/m19/block2/` and in
 `out/enr-edition-7/`, which are to be kept until he has reviewed.
+
+The owner accepted the block on 2026-12-24, at about 10:45 US Eastern time.
+He had the report of the block: the three pages, what was built, what was
+checked and what was not, the two findings for a reader of the tiles, and
+Claude's choices. To "Do you accept block 2 of M19, with the seams and the
+gaps as the three pages show them?" he answered "Yes, accepted". So the
+order of the 37 charts, the seams and the 16 gaps are accepted as the pages
+show them. He accepted the block, and nothing else: each push is asked for
+apart. What this part says above about choices that he has not reviewed,
+and about a block that waits for his review, was true before that answer.
+This paragraph and the record are one commit more on the branch.
 
 ### M18 The IFR enroute low charts of the lower 48
 
