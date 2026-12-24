@@ -6,7 +6,8 @@
 //! its tiles are warped and cropped from that, and the zooms below are
 //! averaged from them, down to the block's own tile. What comes back is the
 //! block's tiles as PNG files, and the pixels of its own tile for the zooms
-//! further down.
+//! further down. A tile above the highest zoom that is written is made like
+//! any other, but does not come back.
 //!
 //! A block may be made from several rasters. Each is warped and cropped by
 //! itself, and where they overlap a later one is laid over an earlier one,
@@ -26,7 +27,7 @@ use std::convert::Infallible;
 use std::error::Error;
 
 use vigeo_core::{Bounds, ColorInterp, GeoTransform, Projection, RasterSource, TileSink, Window};
-use vigeo_tiles::{TileCoord, TileGrid};
+use vigeo_tiles::{MAX_ZOOM, TileCoord, TileGrid};
 use vigeo_warp::{
     ExpandPalette, Held, Opaque, Region, Target, clear_outside, lay_over_rgba8, source_window,
     warp_near,
@@ -83,13 +84,14 @@ pub struct Block {
 pub struct Made {
     /// The block's own tile.
     pub block: TileCoord,
-    /// The block's tiles of every zoom, encoded, in the order they were
-    /// made: a tile after the four above it.
+    /// The block's tiles of every zoom that is written, encoded, in the order
+    /// they were made: a tile after the four above it.
     pub tiles: Vec<(TileCoord, Vec<u8>)>,
     /// The pixels of the block's own tile, or `None` when the block has
     /// nothing in it.
     pub lowest: Option<Vec<u8>>,
-    /// The tiles of any zoom that came out blank and were not made.
+    /// The tiles of any zoom that is written that came out blank and were not
+    /// made.
     pub empty: u64,
 }
 
@@ -197,6 +199,8 @@ pub struct Worker<S: RasterSource> {
     pixels: Vec<u8>,
     /// A tile of one more raster, on its way onto `pixels`.
     over: Vec<u8>,
+    /// The highest zoom that is written.
+    max_zoom: u8,
 }
 
 /// The grid's pixels under a box of tiles of one zoom: `columns` by `rows`
@@ -272,7 +276,14 @@ where
             rasters: (0..rasters).map(|_| None).collect(),
             pixels: Vec::new(),
             over: Vec::new(),
+            max_zoom: MAX_ZOOM,
         }
+    }
+
+    /// The same worker, whose blocks hand back no tile above `max_zoom`. The
+    /// tiles above it are made all the same, for the zooms below them.
+    pub fn writing_up_to(self, max_zoom: u8) -> Self {
+        Worker { max_zoom, ..self }
     }
 
     /// Makes one block: every tile of it that has something in it.
@@ -360,7 +371,8 @@ where
         if self.rasters.len() > 1 {
             self.over.resize(tile_bytes, 0);
         }
-        let mut pyramid = Pyramid::for_block(Kept::default(), tile_size, block.tile.z());
+        let mut pyramid = Pyramid::for_block(Kept::default(), tile_size, block.tile.z())
+            .writing_up_to(self.max_zoom);
         let mut empty = 0u64;
         let mut held_for = vec![None; self.rasters.len()];
         for &tile in &block.top {
@@ -436,7 +448,9 @@ where
                 }
             }
             if blank {
-                empty += 1;
+                if tile.z() <= self.max_zoom {
+                    empty += 1;
+                }
                 continue;
             }
             pyramid.add(tile, &self.pixels)?;
@@ -620,6 +634,32 @@ mod tests {
         assert_eq!(*apart.opened.borrow(), [(0, 0), (1, 0), (0, 0), (1, 1)]);
         drop(worker);
         assert_eq!(apart.open_now(), [0, 0]);
+    }
+
+    #[test]
+    fn a_block_hands_back_no_tile_above_the_highest_zoom_written() {
+        let apart = Apart::new();
+        let open = |index| apart.open(index);
+        let make = |own: TileCoord, max_zoom: u8| {
+            Worker::<Flat>::new(2)
+                .writing_up_to(max_zoom)
+                .make(&block_of(own), &apart.grid, &Same, &apart.layers, &open)
+                .unwrap()
+        };
+        // The block of the whole map: two tiles of zoom 1 with a raster, two
+        // blank ones, and the tile of zoom 0 under them.
+        let all = make(tile(0, 0, 0), 1);
+        assert_eq!((all.tiles.len(), all.empty), (3, 2));
+        // Up to zoom 0: the last tile only, the same as before, and the blank
+        // tiles of zoom 1 are not counted.
+        let lowest = make(tile(0, 0, 0), 0);
+        assert_eq!((lowest.tiles.len(), lowest.empty), (1, 0));
+        assert!(lowest.tiles[0] == all.tiles[2] && lowest.lowest == all.lowest);
+        // A block whose own tile is above the highest zoom written hands back
+        // no tile, and the pixels of its own tile all the same.
+        let (all, none) = (make(tile(2, 0, 0), 3), make(tile(2, 0, 0), 1));
+        assert_eq!((all.tiles.len(), none.tiles.len()), (5, 0));
+        assert!(none.lowest.is_some() && none.lowest == all.lowest);
     }
 
     #[test]

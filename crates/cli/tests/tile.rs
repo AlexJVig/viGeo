@@ -16,6 +16,12 @@
 //! One test tiles a chart at both tile sizes the program makes, and holds
 //! the set of 256 pixels against the default one with the check that
 //! `against_gdal.rs` makes on the real charts.
+//!
+//! The last tests give a highest zoom with `--max-zoom`, and hold what is
+//! written against a run without it. Most of them use tiles of 64 pixels, for
+//! which the little chart has six zooms, and its blocks' own tiles are at the
+//! fourth of them from the bottom. So the highest zoom written can lie above
+//! the blocks' own tiles, at them and below them.
 
 #[path = "common/regroup.rs"]
 mod regrouping;
@@ -845,6 +851,267 @@ fn a_chart_across_the_180_meridian_is_not_merged_with_others() {
             ),
             "{said}"
         );
+        assert!(!output.exists());
+    }
+}
+
+/// The lowest and the highest zoom that the summary line names.
+fn zooms_in(summary: &str) -> (u8, u8) {
+    let rest = summary
+        .strip_prefix("zooms ")
+        .unwrap_or_else(|| panic!("no zooms in {summary:?}"));
+    let (lowest, rest) = rest.split_once(" to ").unwrap();
+    let (highest, _) = rest.split_once(',').unwrap();
+    (lowest.parse().unwrap(), highest.parse().unwrap())
+}
+
+/// The files of a folder of tiles that are of the zooms up to one.
+fn up_to(files: &BTreeMap<PathBuf, Vec<u8>>, max_zoom: u8) -> BTreeMap<PathBuf, Vec<u8>> {
+    let zoom_of = |file: &Path| -> u8 {
+        let zoom = file.components().next().unwrap().as_os_str();
+        zoom.to_str().unwrap().parse().unwrap()
+    };
+    files
+        .iter()
+        .filter(|(file, _)| zoom_of(file) <= max_zoom)
+        .map(|(file, png)| (file.clone(), png.clone()))
+        .collect()
+}
+
+/// Runs `tile` on files, and returns the summary line and the zooms of the
+/// lines "zoom N: ..." on the error stream, in the order they came.
+fn tile_files(files: &[&Path], output: &Path, options: &[&str]) -> (String, Vec<u8>) {
+    let mut arguments = vec!["tile"];
+    arguments.extend(files.iter().map(|file| file.to_str().unwrap()));
+    arguments.push(output.to_str().unwrap());
+    arguments.extend_from_slice(options);
+    let run = vigeo(&arguments);
+    let said = String::from_utf8_lossy(&run.stderr);
+    assert!(run.status.success(), "{said}");
+    let zooms = said
+        .lines()
+        .filter_map(|line| {
+            let (zoom, _) = line.strip_prefix("zoom ")?.split_once(": ")?;
+            zoom.parse().ok()
+        })
+        .collect();
+    let summary = String::from_utf8(run.stdout).unwrap().trim().to_string();
+    (summary, zooms)
+}
+
+#[test]
+fn up_to_a_highest_zoom_a_folder_has_the_same_tiles_and_none_above_it() {
+    let folder = folder("max-zoom");
+    let little = chart(&folder, "little.tif", 1150, 380);
+    let across = chart_across_the_meridian(&folder, "across.tif");
+    for (name, chart) in [("little", &little), ("across", &across)] {
+        let output = folder.join(format!("{name}-all"));
+        let summary = tile(chart, &output, &["--tile-size", "64", "--threads", "2"]);
+        let (lowest, top) = zooms_in(&summary);
+        assert_eq!((lowest, top), (9, 14), "{summary}");
+        let every = files_in(&output);
+        for max_zoom in lowest..=top {
+            for threads in ["1", "3"] {
+                let output = folder.join(format!("{name}-{max_zoom}-{threads}"));
+                let zoom = max_zoom.to_string();
+                let options = ["--tile-size", "64", "--max-zoom", &zoom, "--threads"];
+                let summary = tile(chart, &output, &[&options[..], &[threads]].concat());
+                assert_eq!(zooms_in(&summary), (lowest, max_zoom), "{summary}");
+                let expected = up_to(&every, max_zoom);
+                assert_eq!(number_before(&summary, " written"), expected.len() as f64);
+                assert!(
+                    files_in(&output) == expected,
+                    "{name} up to zoom {max_zoom} on {threads}"
+                );
+            }
+        }
+    }
+
+    // The same with the default tiles, on the default threads.
+    let (all, some) = (folder.join("all-512"), folder.join("some-512"));
+    tile(&little, &all, &[]);
+    let summary = tile(&little, &some, &["--max-zoom", "10"]);
+    assert_eq!(zooms_in(&summary), (9, 10), "{summary}");
+    assert!(files_in(&some) == up_to(&files_in(&all), 10));
+}
+
+#[test]
+fn up_to_a_highest_zoom_merged_charts_have_the_same_tiles() {
+    let folder = folder("max-zoom-merged");
+    let west = chart(&folder, "west.tif", 900, 380);
+    let east = chart_at(&folder, "east.tif", (500.0, 100.0), 1.0);
+    let files = [west.as_path(), east.as_path()];
+    let output = folder.join("all");
+    let (summary, _) = tile_files(&files, &output, &["--tile-size", "64"]);
+    let (lowest, top) = zooms_in(&summary);
+    assert!(top >= lowest + 4, "{summary}");
+    let every = files_in(&output);
+    for max_zoom in [lowest, top - 3, top - 1] {
+        for threads in ["1", "3"] {
+            let output = folder.join(format!("{max_zoom}-{threads}"));
+            let zoom = max_zoom.to_string();
+            let options = [
+                "--tile-size",
+                "64",
+                "--max-zoom",
+                &zoom,
+                "--threads",
+                threads,
+            ];
+            let (summary, _) = tile_files(&files, &output, &options);
+            assert_eq!(zooms_in(&summary), (lowest, max_zoom), "{summary}");
+            let expected = up_to(&every, max_zoom);
+            assert_eq!(number_before(&summary, " written"), expected.len() as f64);
+            assert!(
+                files_in(&output) == expected,
+                "up to zoom {max_zoom} on {threads}"
+            );
+        }
+    }
+}
+
+#[test]
+fn up_to_a_highest_zoom_a_pmtiles_file_says_so_and_holds_the_folders_tiles() {
+    let folder = folder("max-zoom-pmtiles");
+    let little = chart(&folder, "little.tif", 1150, 380);
+    let output = folder.join("all");
+    let summary = tile(&little, &output, &["--tile-size", "64"]);
+    let (lowest, top) = zooms_in(&summary);
+    let (every, addresses) = (files_in(&output), tiles_in(&output));
+    for max_zoom in [lowest, lowest + 2, top - 1] {
+        let output = folder.join(format!("{max_zoom}.pmtiles"));
+        let zoom = max_zoom.to_string();
+        tile(
+            &little,
+            &output,
+            &["--tile-size", "64", "--max-zoom", &zoom],
+        );
+
+        // A reader that shares no code with viGeo's writer reads it.
+        let reader = pmtiles::PmTilesReader::new_with_path(&output).unwrap();
+        let header = reader.get_header();
+        assert_eq!((header.min_zoom, header.max_zoom), (lowest, max_zoom));
+        assert_eq!(
+            header.n_addressed_tiles().map(|tiles| tiles.get()),
+            Some(up_to(&every, max_zoom).len() as u64)
+        );
+        // Every tile of the folder up to that zoom is in it, with the same
+        // bytes, and none of those above it is.
+        for &(z, x, y) in &addresses {
+            let address = pmtiles::TileCoord::new(z, x, y).unwrap();
+            let read = reader.get_tile(address).unwrap();
+            let file = &every[&PathBuf::from(format!("{z}/{x}/{y}.png"))];
+            let expected = (z <= max_zoom).then_some(file.as_slice());
+            assert!(read.as_deref() == expected, "{z}/{x}/{y} up to {max_zoom}");
+        }
+    }
+    assert!(
+        files_in(&folder)
+            .keys()
+            .all(|file| file.extension().is_none_or(|ending| ending != "scratch"))
+    );
+}
+
+#[test]
+fn a_highest_zoom_that_is_the_top_one_changes_nothing() {
+    let folder = folder("max-zoom-top");
+    let little = chart(&folder, "little.tif", 1150, 380);
+    for (without, with) in [("a", "b"), ("a.pmtiles", "b.pmtiles")] {
+        let (without, with) = (folder.join(without), folder.join(with));
+        let first = tile(&little, &without, &["--tile-size", "64"]);
+        let top = zooms_in(&first).1.to_string();
+        let second = tile(&little, &with, &["--tile-size", "64", "--max-zoom", &top]);
+        // The summary is the same up to the time and the memory.
+        let counted = |summary: &str| summary.split(" MB, ").next().unwrap().to_string();
+        assert_eq!(counted(&first), counted(&second));
+        if without.is_dir() {
+            assert!(files_in(&without) == files_in(&with));
+        } else {
+            assert!(fs::read(&without).unwrap() == fs::read(&with).unwrap());
+        }
+    }
+}
+
+#[test]
+fn up_to_a_highest_zoom_the_lines_printed_count_what_is_written() {
+    let folder = folder("max-zoom-lines");
+    // With tiles of 64 pixels some tiles of the top zoom are blank.
+    let little = chart(&folder, "little.tif", 1150, 380);
+    let files = [little.as_path()];
+    let (all, zooms) = tile_files(&files, &folder.join("all"), &["--tile-size", "64"]);
+    let (lowest, top) = zooms_in(&all);
+    assert_eq!(zooms, (lowest..=top).rev().collect::<Vec<u8>>());
+    assert!(number_before(&all, " empty and skipped") > 0.0, "{all}");
+
+    let zoom = (top - 1).to_string();
+    let options = ["--tile-size", "64", "--max-zoom", &zoom];
+    let (some, zooms) = tile_files(&files, &folder.join("some"), &options);
+    assert_eq!(zooms, (lowest..top).rev().collect::<Vec<u8>>());
+    // The blank tiles are all of the top zoom, which is not written here.
+    assert_eq!(number_before(&some, " empty and skipped"), 0.0, "{some}");
+    assert!(number_before(&some, " MB, ") < number_before(&all, " MB, "));
+}
+
+#[test]
+fn a_highest_zoom_that_is_not_one_of_the_runs_is_refused() {
+    let folder = folder("max-zoom-refused");
+    // Zooms 9 to 11 with the default tiles.
+    let little = chart(&folder, "little.tif", 1150, 380);
+    let east = chart_at(&folder, "east.tif", (500.0, 100.0), 1.0);
+    let little = little.to_str().unwrap();
+    for (zoom, why) in [
+        (
+            "12",
+            "the full detail is at zoom 11: --max-zoom cannot be above it",
+        ),
+        ("8", "the lowest zoom is 9: --max-zoom cannot be below it"),
+    ] {
+        for name in ["out", "out.pmtiles"] {
+            let output = folder.join(name);
+            let run = vigeo(&["tile", little, output.to_str().unwrap(), "--max-zoom", zoom]);
+            assert_eq!(run.status.code(), Some(1), "{zoom} {name}");
+            assert!(run.stdout.is_empty());
+            let said = String::from_utf8_lossy(&run.stderr);
+            assert!(said.contains(why), "{said}");
+            // It is refused before any tile is made: no folder, no file and
+            // no scratch file is left.
+            assert!(!said.contains("to try"), "{said}");
+            assert!(!output.exists());
+            assert!(!folder.join("out.pmtiles.scratch").exists());
+        }
+    }
+
+    // With several charts the message names no file.
+    let output = folder.join("out.pmtiles");
+    let run = vigeo(&[
+        "tile",
+        little,
+        east.to_str().unwrap(),
+        output.to_str().unwrap(),
+        "--max-zoom",
+        "12",
+    ]);
+    assert_eq!(run.status.code(), Some(1));
+    let said = String::from_utf8_lossy(&run.stderr);
+    assert!(
+        said.contains("\nvigeo: the full detail is at zoom 11: --max-zoom cannot be above it\n"),
+        "{said}"
+    );
+    assert!(!output.exists());
+
+    // A value that cannot be read, none at all and two of them are not a run.
+    for options in [
+        &["--max-zoom", "-1"][..],
+        &["--max-zoom", "nine"],
+        &["--max-zoom", ""],
+        &["--max-zoom"],
+        &["--max-zoom", "10", "--max-zoom", "10"],
+    ] {
+        let mut arguments = vec!["tile", little, output.to_str().unwrap()];
+        arguments.extend_from_slice(options);
+        let run = vigeo(&arguments);
+        assert_eq!(run.status.code(), Some(2), "{options:?}");
+        assert!(String::from_utf8_lossy(&run.stderr).starts_with("Usage:"));
         assert!(!output.exists());
     }
 }

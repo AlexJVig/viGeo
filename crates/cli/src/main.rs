@@ -30,6 +30,7 @@ const USAGE: &str = "\
 Usage: vigeo info <file>
        vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
                   [--description <text>] [--attribution <text>]
+                  [--max-zoom <zoom>]
        vigeo charts
        vigeo regions
        vigeo --help
@@ -75,6 +76,10 @@ Options for tile:
                          metadata
   --attribution <text>   Whose work the tiles show, kept in the same
                          metadata. A map viewer shows it on the map
+  --max-zoom <zoom>      The highest zoom to write. The zooms above it are made
+                         all the same, for the averaging, and are not written.
+                         It is at least the lowest zoom of the run and at most
+                         its full-detail zoom, which is the default
 
 The output is not certified for navigation.
 ";
@@ -123,6 +128,7 @@ fn main() -> ExitCode {
                     &paths,
                     Path::new(output),
                     options.tile_size.unwrap_or(TileGrid::DEFAULT_TILE_SIZE),
+                    options.max_zoom,
                     options.threads,
                     &about,
                 ),
@@ -159,6 +165,7 @@ struct TileOptions<'a> {
     threads: Option<usize>,
     description: Option<&'a str>,
     attribution: Option<&'a str>,
+    max_zoom: Option<u8>,
 }
 
 /// What `tile` is given: the files, the output and the options. The names
@@ -197,6 +204,9 @@ fn tile_options<'a>(options: &[&'a str]) -> Option<TileOptions<'a>> {
             }
             ["--attribution", text] if read.attribution.is_none() && !text.is_empty() => {
                 read.attribution = Some(text);
+            }
+            ["--max-zoom", zoom] if read.max_zoom.is_none() => {
+                read.max_zoom = Some(zoom.parse().ok()?);
             }
             _ => return None,
         }
@@ -277,6 +287,20 @@ mod tests {
             tile_options(&["--tile-size", "64", "--threads", "12"]),
             Some(options(Some(64), Some(12)))
         );
+        assert_eq!(
+            tile_options(&["--max-zoom", "7"]),
+            Some(TileOptions {
+                max_zoom: Some(7),
+                ..TileOptions::default()
+            })
+        );
+        assert_eq!(
+            tile_options(&["--threads", "2", "--max-zoom", "0", "--tile-size", "256"]),
+            Some(TileOptions {
+                max_zoom: Some(0),
+                ..options(Some(256), Some(2))
+            })
+        );
         // The two texts are taken as they are, dashes and all.
         assert_eq!(
             tile_options(&[
@@ -292,6 +316,7 @@ mod tests {
                 threads: Some(2),
                 description: Some("A chart, edition 99."),
                 attribution: Some("--the FAA"),
+                max_zoom: None,
             })
         );
     }
@@ -312,6 +337,13 @@ mod tests {
             &["--description"],
             &["--description", ""],
             &["--attribution", "one", "--attribution", "two"],
+            &["--max-zoom"],
+            &["--max-zoom", ""],
+            &["--max-zoom", "-1"],
+            &["--max-zoom", "7.5"],
+            &["--max-zoom", "seven"],
+            &["--max-zoom", "256"],
+            &["--max-zoom", "7", "--max-zoom", "8"],
         ] {
             assert_eq!(tile_options(options), None, "{options:?}");
         }

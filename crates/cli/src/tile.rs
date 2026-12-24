@@ -6,6 +6,11 @@
 //! the zoom above by averaging, down to the zoom at which the whole raster
 //! fits in one tile. Tiles that the raster does not reach are not written.
 //!
+//! The highest zoom that is written can be set below the top one. The zooms
+//! above it are made all the same, for the averaging, but their tiles are not
+//! encoded and not written. The tiles that are written are the same bytes as
+//! without it.
+//!
 //! A chart that `vigeo-faa-charts` knows by its file's name is cropped to
 //! its main body: a pixel of the top zoom is kept when its center lies
 //! inside the chart's boundary, and is transparent otherwise. If the file
@@ -45,6 +50,7 @@
 use std::error::Error;
 use std::fs::{self, File};
 use std::io::{self, BufWriter};
+use std::ops::RangeInclusive;
 use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::Instant;
@@ -229,7 +235,25 @@ fn look_at(file: &Path, grid: &TileGrid) -> Result<Found, Box<dyn Error>> {
     })
 }
 
+/// The highest zoom to write, of a run whose zooms are `lowest` to `top`: the
+/// one that was asked for, or else the top one. A zoom that is not one of the
+/// run's is refused.
+fn highest_written(asked: Option<u8>, lowest: u8, top: u8) -> Result<u8, String> {
+    match asked {
+        Some(zoom) if zoom > top => Err(format!(
+            "the full detail is at zoom {top}: --max-zoom cannot be above it"
+        )),
+        Some(zoom) if zoom < lowest => Err(format!(
+            "the lowest zoom is {lowest}: --max-zoom cannot be below it"
+        )),
+        Some(zoom) => Ok(zoom),
+        None => Ok(top),
+    }
+}
+
 /// `files` are the rasters, of which a later one lies over an earlier one.
+/// `max_zoom` is the highest zoom to write, or `None` for the rasters' own
+/// full-detail zoom.
 /// `threads` is the number of threads to work with, or `None` for one for
 /// every core the system gives this program, up to [`most_threads`].
 /// `texts` are more for a PMTiles file's metadata, after the name: keys and
@@ -238,6 +262,7 @@ pub fn run(
     files: &[&Path],
     output: &Path,
     tile_size: u32,
+    max_zoom: Option<u8>,
     threads: Option<usize>,
     texts: &[(&str, &str)],
 ) -> Result<(), Box<dyn Error>> {
@@ -323,6 +348,7 @@ pub fn run(
         })
         .unwrap_or(first.bounds);
     let min_zoom = fitting_zoom(&grid, bounds, zoom)?;
+    let max_zoom = highest_written(max_zoom, min_zoom, zoom)?;
 
     // One thread for every core the system gives this program, unless a
     // number was asked for.
@@ -384,8 +410,9 @@ pub fn run(
             }
         })
     };
+    let written = min_zoom..=max_zoom;
     let (counts, empty) = match folder {
-        Some(folder) => cut(&open, &grid, &tiles, &layers, min_zoom, threads, folder)?,
+        Some(folder) => cut(&open, &grid, &tiles, &layers, written, threads, folder)?,
         None => {
             // The box the tiles cover, as longitudes and latitudes.
             let mut corners = [[bounds.min_x, bounds.min_y], [bounds.max_x, bounds.max_y]];
@@ -406,7 +433,7 @@ pub fn run(
                     let writer = PmTilesWriter::new(BufWriter::new(created), description)?;
                     let sink = Spool::create(&scratch, writer)
                         .map_err(|e| format!("the scratch file {}: {e}", scratch.display()))?;
-                    cut(&open, &grid, &tiles, &layers, min_zoom, threads, sink)
+                    cut(&open, &grid, &tiles, &layers, written, threads, sink)
                 });
             if result.is_err() {
                 // A file without its header is of no use to anyone. It was
@@ -426,7 +453,7 @@ pub fn run(
         eprintln!("zoom {z}: {tiles} tiles, {:.1} MB", *bytes as f64 / 1e6);
     }
     println!(
-        "zooms {min_zoom} to {zoom}, {tile_size}-pixel tiles: {} written, {} empty and skipped, {:.1} MB, {:.1} s on {threads} {}, {:.1} MB of memory at most",
+        "zooms {min_zoom} to {max_zoom}, {tile_size}-pixel tiles: {} written, {} empty and skipped, {:.1} MB, {:.1} s on {threads} {}, {:.1} MB of memory at most",
         counts.written(),
         empty + counts.empty,
         counts.bytes() as f64 / 1e6,
@@ -461,12 +488,16 @@ pub fn name_of(file: &Path) -> String {
 /// pixels of each block's own tile go into a pyramid that makes the zooms
 /// below the blocks. Also says how many tiles came out blank above that
 /// pyramid.
+///
+/// `zooms` are the zooms that are written: from the lowest one there is to
+/// make up to the highest one that is wanted. The zooms above them are made
+/// all the same.
 fn cut<S, K>(
     open: &(impl Fn(usize) -> Result<Opened<S>, String> + Sync),
     grid: &TileGrid,
     tiles: &[TileCoord],
     layers: &[Layer],
-    min_zoom: u8,
+    zooms: RangeInclusive<u8>,
     threads: usize,
     sink: K,
 ) -> Result<(Counts, u64), Box<dyn Error>>
@@ -477,7 +508,8 @@ where
     K::Error: 'static,
 {
     let web_mercator = WebMercator::new();
-    let mut pyramid = Pyramid::new(sink, grid.tile_size(), min_zoom);
+    let (min_zoom, max_zoom) = zooms.into_inner();
+    let mut pyramid = Pyramid::new(sink, grid.tile_size(), min_zoom).writing_up_to(max_zoom);
     let mut empty = 0u64;
     if let Some(top) = tiles.first().map(|tile| tile.z()) {
         // A block's own tile is a few zooms out, as many as the tile size
@@ -490,7 +522,7 @@ where
         in_order(
             &blocks,
             threads,
-            || Ok(Worker::new(layers.len())),
+            || Ok(Worker::new(layers.len()).writing_up_to(max_zoom)),
             |worker, block| {
                 worker
                     .make(block, grid, &web_mercator, layers, open)
@@ -518,7 +550,7 @@ mod tests {
     use vigeo_tiles::TileGrid;
     use vigeo_warp::Region;
 
-    use super::{layers_of, most_threads, world_of};
+    use super::{highest_written, layers_of, most_threads, world_of};
     use crate::crop::{region_on_the_web_map, within_limits};
 
     #[test]
@@ -542,6 +574,27 @@ mod tests {
         // A tile size of nothing is refused before threads are counted. It
         // is not a division by zero here all the same.
         assert_eq!(most_threads(0), 16);
+    }
+
+    #[test]
+    fn the_highest_zoom_written_is_one_of_the_runs_zooms() {
+        // With none asked for it is the top one.
+        assert_eq!(highest_written(None, 5, 11), Ok(11));
+        for zoom in [5, 8, 11] {
+            assert_eq!(highest_written(Some(zoom), 5, 11), Ok(zoom));
+        }
+        for zoom in [12, u8::MAX] {
+            assert_eq!(
+                highest_written(Some(zoom), 5, 11),
+                Err("the full detail is at zoom 11: --max-zoom cannot be above it".to_string())
+            );
+        }
+        for zoom in [0, 4] {
+            assert_eq!(
+                highest_written(Some(zoom), 5, 11),
+                Err("the lowest zoom is 5: --max-zoom cannot be below it".to_string())
+            );
+        }
     }
 
     #[test]
