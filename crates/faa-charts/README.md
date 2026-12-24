@@ -20,8 +20,9 @@ A region is a set of charts that are shown as one map. Its entry in
 `charts.txt` gives its name, the order in which its charts lie over one
 another, the first one at the bottom, and the top zoom of its overview file,
 which holds the charts merged at the low zooms. `Region::short_names` gives
-the charts' short names in that order. There is one region, `lower-48`: the
-37 sectionals of the lower 48 states. The crate only holds these words. It
+the charts' short names in that order. There are two regions: `lower-48`,
+the 37 sectionals of the lower 48 states, and `lower-48-enroute-low`, the 37
+IFR enroute low charts of those states. The crate only holds these words. It
 merges nothing.
 
 A boundary is the area between up to four limits, each a longitude or a

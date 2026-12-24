@@ -3485,3 +3485,28 @@ charts Washington SEC, Klamath Falls SEC, Seattle SEC, Salt Lake City SEC
 charts Great Falls SEC, Cheyenne SEC, Billings SEC, Omaha SEC, Chicago SEC
 charts Detroit SEC, New York SEC, Twin Cities SEC, Green Bay SEC
 charts Lake Huron SEC, Montreal SEC, Halifax SEC
+
+# lower-48-enroute-low holds the 37 IFR enroute low charts of the lower 48
+# states, L-1 to L-36. L-6 is two charts, North and South.
+#
+# The charts are printed at seven scales, from 23 to 7 nautical miles to the
+# inch. The order follows one rule: the chart printed at the larger scale
+# lies on top. Among charts of one scale the chart with the higher number
+# lies on top, and L-6 South lies over L-6 North. The scales, from the
+# bottom: 23 for L-21. 16 for L-13. 14 for L-9, L-11, L-12, L-14 and L-32.
+# 12 for L-10 and L-31. 10 for L-5, L-6 North, L-6 South, L-8, L-15 to L-20,
+# L-22, L-23, L-24, L-27 and L-28. 8 for L-1, L-2 and L-3. 7 for L-4, L-7,
+# L-25, L-26, L-29, L-30 and L-33 to L-36.
+#
+# The charts have their full detail at three zooms, so the overview is made
+# with the pixels of the coarser charts repeated. The frames of neighbors do
+# not always meet, and the map has the gaps that the sheets leave.
+region lower-48-enroute-low
+overview 7
+charts ENR_L21, ENR_L13, ENR_L09, ENR_L11, ENR_L12, ENR_L14, ENR_L32
+charts ENR_L10, ENR_L31
+charts ENR_L05, ENR_L06N, ENR_L06S, ENR_L08, ENR_L15, ENR_L16, ENR_L17
+charts ENR_L18, ENR_L19, ENR_L20, ENR_L22, ENR_L23, ENR_L24, ENR_L27
+charts ENR_L28, ENR_L01, ENR_L02, ENR_L03
+charts ENR_L04, ENR_L07, ENR_L25, ENR_L26, ENR_L29, ENR_L30, ENR_L33
+charts ENR_L34, ENR_L35, ENR_L36

@@ -1617,7 +1617,7 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
     #[test]
     fn the_built_in_list_has_the_region_of_the_lower_48_states() {
         let regions = regions();
-        assert_eq!(regions.len(), 1);
+        assert_eq!(regions.len(), 2);
         assert_eq!(regions[0].name, "lower-48");
         assert_eq!(regions[0].overview, 7);
         // The bottom one first, in the order that the owner accepted.
@@ -1718,6 +1718,70 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
     }
 
     #[test]
+    fn the_built_in_list_has_the_region_of_the_enroute_low_charts() {
+        let regions = regions();
+        let region = &regions[1];
+        assert_eq!(region.name, "lower-48-enroute-low");
+        assert_eq!(region.overview, 7);
+        // The bottom one first: the chart printed at the larger scale lies on
+        // top, and among charts of one scale the one with the higher number.
+        // The scales are 23, 16, 14, 12, 10, 8 and 7 nautical miles to the
+        // inch, one to a line here.
+        let by_scale: [&[&str]; 7] = [
+            &["ENR_L21"],
+            &["ENR_L13"],
+            &["ENR_L09", "ENR_L11", "ENR_L12", "ENR_L14", "ENR_L32"],
+            &["ENR_L10", "ENR_L31"],
+            &[
+                "ENR_L05", "ENR_L06N", "ENR_L06S", "ENR_L08", "ENR_L15", "ENR_L16", "ENR_L17",
+                "ENR_L18", "ENR_L19", "ENR_L20", "ENR_L22", "ENR_L23", "ENR_L24", "ENR_L27",
+                "ENR_L28",
+            ],
+            &["ENR_L01", "ENR_L02", "ENR_L03"],
+            &[
+                "ENR_L04", "ENR_L07", "ENR_L25", "ENR_L26", "ENR_L29", "ENR_L30", "ENR_L33",
+                "ENR_L34", "ENR_L35", "ENR_L36",
+            ],
+        ];
+        assert_eq!(region.charts, by_scale.concat());
+        // Among charts of one scale the names go up, and with them the
+        // numbers.
+        for charts in by_scale {
+            assert!(charts.is_sorted(), "{charts:?}");
+        }
+    }
+
+    #[test]
+    fn every_enroute_low_chart_is_in_its_region_and_nothing_else_is() {
+        let charts = charts();
+        let region = &regions()[1];
+        let low =
+            |chart: &Chart| chart.served.as_ref().and_then(Served::kind) == Some(Kind::EnrouteLow);
+        for name in &region.charts {
+            let chart = charts.iter().find(|chart| &chart.name == name);
+            assert!(low(chart.expect(name)), "{name}");
+        }
+        let mut listed: Vec<&str> = charts
+            .iter()
+            .filter(|chart| low(chart))
+            .map(|chart| chart.name.as_str())
+            .collect();
+        listed.sort_unstable();
+        let mut named: Vec<&str> = region.charts.iter().map(String::as_str).collect();
+        named.sort_unstable();
+        assert_eq!(named, listed);
+        assert_eq!(named.len(), 37);
+        // No chart is in both regions.
+        let other = &regions()[0];
+        assert!(
+            region
+                .charts
+                .iter()
+                .all(|name| !other.charts.contains(name))
+        );
+    }
+
+    #[test]
     fn a_region_gives_its_charts_short_names_in_order() {
         let charts = charts();
         let region = &regions()[0];
@@ -1725,6 +1789,15 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
         assert_eq!(names.len(), 37);
         assert_eq!(names[..3], ["brownsville", "miami", "los-angeles"]);
         assert_eq!(names[34..], ["lake-huron", "montreal", "halifax"]);
+        // A chart that shares its zip file with another has a short name of
+        // its own, and the region gives that one.
+        let low = regions()[1]
+            .short_names(&charts)
+            .expect("each chart is served");
+        assert_eq!(low.len(), 37);
+        assert_eq!(low[..3], ["enr-l21", "enr-l13", "enr-l09"]);
+        assert_eq!(low[10..12], ["enr-l06n", "enr-l06s"]);
+        assert_eq!(low[34..], ["enr-l34", "enr-l35", "enr-l36"]);
         // A list that lacks a chart of the region gives no names, and neither
         // does one that does not say where the charts are served.
         assert_eq!(region.short_names(&charts[..1]), None);

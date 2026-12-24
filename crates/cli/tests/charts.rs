@@ -20,9 +20,9 @@ fn listed(command: &str) -> Vec<Vec<String>> {
 }
 
 #[test]
-fn the_one_region_is_listed_with_its_three_parts() {
+fn the_region_of_the_sectionals_is_listed_with_its_three_parts() {
     let regions = listed("regions");
-    assert_eq!(regions.len(), 1);
+    assert_eq!(regions.len(), 2);
     let [name, overview, charts] = &regions[0][..] else {
         panic!("{:?} does not have three parts", regions[0]);
     };
@@ -43,6 +43,36 @@ fn the_one_region_is_listed_with_its_three_parts() {
             "{chart}"
         );
     }
+}
+
+#[test]
+fn the_region_of_the_enroute_low_charts_is_listed_with_its_three_parts() {
+    let regions = listed("regions");
+    let [name, overview, charts] = &regions[1][..] else {
+        panic!("{:?} does not have three parts", regions[1]);
+    };
+    assert_eq!(name, "lower-48-enroute-low");
+    assert_eq!(overview, "7");
+    let charts: Vec<&str> = charts.split(' ').collect();
+    assert_eq!(charts.len(), 37);
+    // The smallest scale at the bottom, and the larger scales on top.
+    assert_eq!(charts[0], "enr-l21");
+    assert_eq!(charts[36], "enr-l36");
+    let place = |chart| charts.iter().position(|name| *name == chart);
+    assert!(place("enr-l06n").unwrap() < place("enr-l06s").unwrap());
+    assert!(place("enr-l33").unwrap() < place("enr-l34").unwrap());
+    // Each is the short name of an IFR enroute low chart that `charts` lists,
+    // and every such chart is in the region.
+    let list = listed("charts");
+    for chart in &charts {
+        assert!(
+            list.iter()
+                .any(|line| line[0] == *chart && line[4] == "enroute-low"),
+            "{chart}"
+        );
+    }
+    let low = list.iter().filter(|line| line[4] == "enroute-low").count();
+    assert_eq!(low, charts.len());
 }
 
 #[test]
