@@ -3545,6 +3545,23 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - He said to start the workflow, and nothing else. The push of these
     records, the page, any run of the cycle by hand, any download, `cargo
     publish` and the tags are asked for apart, as before.
+  - The push of these records, decided by the owner on 2026-12-24, at about
+    14:15 US Eastern time. With the report of the run Claude asked: "Do you
+    want me to push the branch claude/records-of-2026-12-24 to GitHub and
+    open a pull request into main for it?" He answered: "Yes, push it". So
+    the branch goes to GitHub in a pull request into `main`, ready for
+    review and not a draft, with six commits of documents: the five above
+    and this one. `main` was still at `e58c303` then. What the bullet above
+    says about nothing being pushed was true before this push.
+  - Pull request 9, "Give the reader version 0.1.1", from the branch
+    `claude/reader-0.1.1`, was open then. It is another session's. It and
+    this branch both change this file and the changelog, so the one that
+    lands second is put on top of the other first.
+  - He asked for that push and that pull request, and for nothing else.
+    The merge needs his go, or he makes it himself. His decisions on
+    Auto-fix were for other pull requests: until he says that it holds for
+    this one, no repair is pushed to the branch without asking. This record
+    is the last commit before that push.
 
 ## Commands
 
