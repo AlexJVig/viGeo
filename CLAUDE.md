@@ -1693,6 +1693,23 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - Not in the milestone: the enroute high and area charts, the charts of
     Alaska and the Pacific, the inset files, a merged file or a region of
     low charts, the helicopter and flyway charts, the app, and any host.
+  - The start, and the download, decided by the owner on 2026-12-23, at
+    about 22:40 US Eastern time, the evening he accepted the plan. Claude
+    restated the goal, the files it expected to change and what was to
+    verify, by working rule 3, and asked: "Do you want me to start M18
+    now, with the repair first, and to download the 35 zip files of
+    edition 7 of the IFR low charts (384.4 MB) from the FAA into the
+    git-ignored testdata folder?" He answered: "Yes, start". So M18 is
+    built with M14 to M17 still open, which is an exception to working
+    rule 2 for M18 only, and it changes nothing of M14 to M17. That go is
+    for that download only: ask again before any other download. L-34's
+    zip file of edition 7 is not among the 35.
+  - Where M18 is built, which is Claude's choice: the charts on the branch
+    `claude/m18-ifr-low-charts`, cut from `claude/m17-lower-48-in-parts`
+    at `67aaa19`. The repair of the rule for a new edition on the branch
+    `claude/cycle-new-edition-rule`, cut from `main` as it is on GitHub,
+    at `b6db18f`. The zip files go to `testdata/enr-edition-7/`, one
+    folder for each chart. Nothing is pushed.
 
 ## Commands
 
