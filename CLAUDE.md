@@ -3826,6 +3826,102 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - What the bullet above says about a push that is still to ask for was
     true before this push. CI on GitHub is "not checked" for this branch
     until it has been read.
+  - The pull request is number 11 of AlexJVig/viGeo, opened at about 21:25
+    UTC on 2026-12-24, with the branch at `cdab4f3`. GitHub showed it as
+    mergeable, with no conflict. CI ran on it with 15 checks, and all 15
+    passed (run 51669703186), the iOS build among them.
+  - Auto-fix for pull request 11. The app showed Auto-fix as off for the
+    pull request when it was opened, and as set to archive the session when
+    the pull request is merged or closed. Claude had set neither. Claude
+    asked: "Do you want Auto-fix to hold for pull request 11 of
+    AlexJVig/viGeo, so that I push repairs to the branch
+    claude/release-0.1.0 without asking each time?" He answered: "Yes,
+    Auto-fix holds". When Claude read the pull request after that answer,
+    at 21:57 UTC, it was merged. So no repair was pushed under Auto-fix,
+    and Auto-fix is over with the merge.
+- The merge of pull request 11, made by the owner on 2026-12-24. He merged
+  it himself on GitHub, at 21:57:07 UTC (16:57 US Eastern time), with
+  "Rebase and merge", after all 15 checks had passed, and told Claude:
+  "Merged it. Now, let's look to the next viGeo step". Since then `main` is
+  at `6253e82`, with the files of the branch at `cdab4f3`, and each of the
+  seven commits is the same change under a new id: `ea44018`, `61b1636`,
+  `4353477`, `b84248d`, `76bf546`, `92bf857` and `6253e82`, for `6ff0d54`,
+  `4752a1a`, `9b99d45`, `99f820b`, `455f92e`, `c4a611c` and `cdab4f3`. The
+  ids that this file names for the release commit above are the branch's.
+  GitHub removed the branch.
+  - So the second step of the plan for the versions is done: the release
+    commit is on `main`, and the program's manifest there asks for the
+    reader at 0.1.1.
+  - Claude's reading, which is not his words: he decided the merge, and
+    nothing else. The stranger's run from the commit, the publish of the
+    seven, the stranger's run from crates.io, turning GitHub Pages on, each
+    run of the page's workflow, the tag `v0.1.0` with its release, and the
+    "About" box are asked for apart, as before.
+  - CI passed on `main` at `6253e82` (run 51674079374), with all 15 jobs,
+    the nine comparisons, the elevation files and the iOS build among them.
+- The cycle's first full run from `main`, read by Claude on 2026-12-24, on
+  the owner's "let's look to the next viGeo step". It is the first step of
+  the plan for the versions. Run 51668674203, on the schedule, was made at
+  21:18 UTC from `main` at `f1b1f36`. It is the first run with 125 charts
+  and with the two region jobs. All 129 jobs passed, and the run published
+  the set `charts-2026-10-29-7` by itself, at 22:23 UTC. CHANGELOG.md has
+  the entry, "The cycle's first full run", with the numbers.
+  - How it was read: the run's jobs, the log of each of the 128 jobs before
+    the publishing job, and that job's steps, from GitHub, into the
+    session's scratch folder. The manifest of the new set,
+    a file of 209 kB of the repo's own release. No tile file was fetched,
+    and Claude did not ask the FAA.
+  - The FAA, by the run's log, from 21:18 to 21:20 UTC: the files of
+    10/29/2026 were still the ones in effect for all 125 charts, edition 100
+    for the 54 sectionals and edition 6 for the others, with 12/24/2026 as
+    the date of the next edition for each. The service gave no address for
+    the same ten terminal area charts, and the script built each. No chart
+    was between two editions. So the verify item of M17's first block is
+    still open.
+  - New were the 33 terminal area charts and the 36 low charts that
+    `charts-2026-10-29-6` did not have, and both regions. So the run made a
+    whole set, from the files of 10/29/2026.
+  - The charts: each of the 125 jobs ends with "every check passed". The
+    program held 148.1 to 189.8 MB. One pixel in all is a tie, on the Kansas
+    City sectional. `scripts/cycle-chart.sh` ran for the 69 new charts for
+    the first time.
+  - The sheets: the sheet check passed for all 125, with no corner farther
+    than 5.0e-7 of a degree from its place. The boundaries of the 69 new
+    charts were measured on the sheets of 12/24/2026, and the run tiled the
+    sheets of 10/29/2026, which have the same size and place. The check
+    cannot see a frame or an inset that moved within a sheet. The 69 sheets
+    of 10/29/2026 were never looked at: no file of them is on the Mac. So
+    the crop of those 69 charts in this set rests on the sheet check alone.
+    Claude told him so.
+  - The regions: both jobs passed, in about ten and seven minutes. The
+    overview of `lower-48` is 326 tiles and 118.0 MB, made with 112.9 MB
+    held, and the most that a pixel at a seam is see-through is 1.6 %. The
+    overview of `lower-48-enroute-low` is 317 tiles and 40.8 MB, made with
+    126.1 MB held, and the most is 27.1 %, of the 30 % that he accepted.
+  - The set: 128 files, 11.93 GB, with 125 tile files, the two overview
+    files and the manifest. The manifest has 125 charts and two regions,
+    and its names and sizes are those of the release's files. The
+    publishing job took 30 minutes and 54 seconds, of a limit of 45. So the
+    cycle's workflow has now run with 125 charts, both region jobs and two
+    overview files.
+  - What it settles. A published set holds both overview files, which the
+    "done when" of M17 and of M19 asks for. Each of M16 to M19 also ends
+    with a version on crates.io, and by the plan's first decision that
+    comes with the publish of the seven. By the plan's fourth decision the
+    publish no longer waits for a run of the cycle. The run showed no
+    fault to repair.
+  - What comes next, by the plan: the stranger's run from `main` at
+    `6253e82`, which needs his go. Then the dry run of the publish, which
+    Claude runs, and the publish of the seven, which needs his go.
+  - When the FAA serves the files of 12/24/2026, a run on the schedule
+    makes a whole new set by itself. `charts-2026-10-29-6` names the
+    sectionals as edition 100, and so does this set, as the FAA's lookup
+    does: whether `charts-2026-10-29-6` is deleted or corrected is still
+    his to decide.
+  - This record and the changelog's entry are a local commit on the branch
+    `claude/record-merge-of-pr11`, cut from `main` at `6253e82`, in the
+    work tree `.scratch/records/work` of the main checkout. It is not on
+    GitHub. Its way to `main` needs the owner's go.
 
 ## Commands
 

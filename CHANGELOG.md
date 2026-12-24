@@ -17,6 +17,60 @@ The first release of viGeo. It holds every entry below, from M0 to M20.
   that publish and the tag were still to come.
 - [docs/release.md](docs/release.md) has the steps of the release, in order.
 
+### The cycle's first full run
+
+This is a check, not a milestone, and it changes no code. On 2026-12-24 the
+chart cycle ran for the first time from a `main` that holds M16 to M20: run
+51668674203, on the schedule, made at 21:18 UTC from `main` at `f1b1f36`. It is
+the first run with 125 charts and with the two region jobs, and reading it is
+the first step of the plan of 2026-12-24 for the release. All 129 jobs passed,
+and the run published the set `charts-2026-10-29-7` by itself, at 22:23 UTC.
+
+- **The FAA** still gave the charts dated 10/29/2026 as the ones in effect, for
+  all 125 charts, and 12/24/2026 as the date of the next edition for each. So
+  the set is made from the files dated 10/29/2026. New were the 33 terminal
+  area charts and the 36 low charts that no set had, and the two regions.
+- **The charts.** Each of the 125 passed every check of the comparison with
+  GDAL. The program held 148.1 to 189.8 MB. One pixel in all is a tie, on the
+  Kansas City sectional, as in the sets before. The longest job took 478
+  seconds. The 125 jobs ran from 21:20 to 21:42 UTC.
+- **The sheets.** The sheet check passed for all 125. The boundaries of the 69
+  new charts were measured on the sheets dated 12/24/2026, and this run tiled
+  the sheets dated 10/29/2026. Each of those has the size of the measured
+  sheet, and no corner lies farther than 5.0e-7 of a degree from its place.
+  The check cannot see a frame or an inset that moved within a sheet. Only
+  L-34 was held against both editions, by its frame (M18): the 69 sheets
+  dated 10/29/2026 were not looked at.
+- **The regions.** Both passed. For `lower-48` the overview has zooms 2 to 7
+  and 326 tiles, 118.0 MB, made in 298.5 s on 4 threads with 112.9 MB held.
+  Each of its 85,458,944 pixels is the charts' own tiles laid over one another
+  and averaged. At zooms 8 to 10 two pixels at a seam are see-through, by
+  1.6 % at most. For `lower-48-enroute-low` the overview has 317 tiles, 40.8
+  MB, made in 236.8 s with 126.1 MB held, and each of its 83,099,648 pixels is
+  the charts' own tiles joined and averaged. At zooms 8 to 11, 79,577 pixels
+  at the seams are see-through, by 27.1 % at most, where this region may have
+  30 %. The two jobs took about ten and seven minutes, of a limit of 120.
+- **The set.** `charts-2026-10-29-7` has 128 files, 11.93 GB: 125 tile files,
+  the two overview files and the manifest. The sectionals are 9.39 GB, the
+  terminal area charts 1.58 GB, the low charts 0.81 GB and the overviews 0.16
+  GB. The manifest has 125 charts, each with `kind`, `effectiveDate` and
+  `expiryDate`, and two regions, each with its charts in order and its
+  overview. Its names and sizes are those of the release's files. It names
+  the sectionals as edition 100 of 10/29/2026, as the FAA's lookup does since
+  2026-12-24. The publishing job took 30 minutes and 54 seconds, of a limit of
+  45.
+- **What it settles.** A published set holds both overview files, which the
+  "done when" of M17 and of M19 asks for. The version on crates.io, which each
+  of M16 to M19 also ends with, comes with the publish of the seven crates.
+  The publish no longer waits for this run.
+
+Not checked: the tile files of the set were not downloaded or opened, and no
+map library read them. The 69 older sheets were not looked at. What the FAA's
+lookup answers for the next edition after its change to 12/24/2026 is still
+not known. The step that removes a draft that was not finished was skipped, as
+nothing failed. When the FAA serves the files dated 12/24/2026, the cycle makes
+a whole new set by itself.
+
 ### The release commit
 
 This is the last change before the publish of the seven crates, and it is not
