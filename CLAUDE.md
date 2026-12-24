@@ -3492,6 +3492,59 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - This record is a local commit on the branch `claude/m19-ifr-low-one-map`
     on the Mac, on top of `f2ce383`. It is not on GitHub. Its way to
     `main` needs the owner's go.
+- The stranger's first run, started on the owner's word, on 2026-12-24, at
+  about 14:05 US Eastern time. He asked: "What's the next viGeo step we can
+  do, and what's in progress". Claude told him what was in progress, and
+  recommended the stranger's workflow, run by hand from `main`, because it
+  needs nothing from the FAA or the cycle, had never run, and M14 cannot
+  close without it. Claude asked: "Do you want me to start the stranger's
+  workflow on GitHub now, from main?" He answered: "Start the workflow".
+  - The run: number 51649813202, from 19:07 to 19:08 UTC, from `main` at
+    `e58c303`, with the workflow's own inputs, the source `commit` and Rust
+    `stable`. It is step 5 of `docs/release.md`, made before steps 1 to 4.
+    The run ended as passed.
+  - Linux on x86-64, Linux on Arm and macOS on Arm passed every step. On
+    each, `rustup update stable` gave Rust 1.101.0, where the machine had
+    1.100.1. The program was installed from the commit and printed `vigeo
+    0.1.0`. The README's three commands ran as they stand. The tile file
+    has 148,954,035 bytes and the README's SHA-256, `9bb644fe…0662a`, on
+    all three. The zip file that the README's first line downloads has the
+    SHA-256 that the README states for it, `ce01f934…5b53`, on all three.
+    So the README's words "expected on every system" hold on these three,
+    and a download has now been held against the zip's value.
+  - Windows failed, as it may. The program was built and installed there,
+    and printed `vigeo 0.1.0`. The README's first line downloaded the zip
+    file. The second line failed: the machine's Git Bash has no `unzip`
+    ("unzip: command not found"). So the program has never tiled a chart
+    on Windows. Nothing is repaired for Windows in 0.1, by his decision.
+  - The workflow's belief about rustup held in this run: with the program
+    taken from the commit, no machine fetched Rust 1.100.1, which the
+    repo's `rust-toolchain.toml` names, by the log of each install. So the
+    program was built there with Rust 1.101.0, a newer Rust than the
+    1.100.1 of CI and of the Mac, and gave the same bytes. The workflow's
+    own comments still say that it was never run and that this was not
+    verified.
+  - What the run does not show: the install from crates.io, which is step
+    8 and M14's "done when", an older Rust than 1.101.0, and a machine
+    with no C compiler.
+  - Before the run, Claude read the state. No pull request was open, CI
+    had passed on `main` at `e58c303`, and no run of the cycle had started
+    since the one of 11:28 UTC. Another session was preparing version
+    0.1.1 of `vigeo-format-geotiff` on the branch `claude/reader-0.1.1`,
+    with nothing committed. Claude did not touch it.
+  - The records that were on the Mac only are carried here, with no word
+    changed: the three of the merge of pull request 7 (`767c6a3`,
+    `99a4789` and `a60e71f` on the branch `claude/record-merge-of-pr7`),
+    and the one of the FAA's lookup (`306b46d` on the branch
+    `claude/m19-ifr-low-one-map`). Where one says that it is a local
+    commit whose push needs his go, that was true when it was written.
+    They and this record are five commits of documents on the branch
+    `claude/records-of-2026-12-24`, cut from `main` at `e58c303`, in a
+    work tree of its own, `.scratch/records/work` of the main checkout.
+    Nothing of it is pushed.
+  - He said to start the workflow, and nothing else. The push of these
+    records, the page, any run of the cycle by hand, any download, `cargo
+    publish` and the tags are asked for apart, as before.
 
 ## Commands
 

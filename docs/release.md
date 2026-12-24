@@ -346,12 +346,21 @@ SHA-256 of that day (M14's file, with tiles of 256 pixels; since M15 the file
 has 148,954,035 bytes and another SHA-256); and requests for 16 bytes of a
 release file and of other hosts' files, which gave the cross-origin facts above.
 
+Tried on 2026-12-24: the stranger's workflow, once, with the source `commit`,
+from `main` at `e58c303` (run 51649813202). That is step 5, made before steps 1
+to 4. Linux on x86-64, Linux on Arm and macOS on Arm passed: each got Rust
+1.101.0 from `rustup update stable`, installed the program from the commit, ran
+the README's three commands as they stand, and made a tile file of 148,954,035
+bytes with the README's SHA-256. The zip file that each downloaded has the
+SHA-256 that the README states for it. No machine fetched the Rust that
+`rust-toolchain.toml` names. Windows failed at the README's second line: the
+machine's Git Bash has no `unzip`. The program was built and installed there,
+and printed its version, and it tiled nothing.
+
 Not tried: the publish, the tag, the release, the page on the web, the stranger's
-workflow on GitHub, and everything on Windows. The words of Cargo's refusal for
-an old Rust were not run. The `curl` and `unzip` lines of the README's example
-were not run on the Mac: the stranger's workflow runs them. The zip's SHA-256 in
-the README is GitHub's record of the release file. No download has been held
-against it yet: the stranger's workflow does that. The install was not tried on
+workflow with the source `crates.io`, and a chart tiled on Windows. The words of
+Cargo's refusal for an old Rust were not run. The `curl` and `unzip` lines of
+the README's example were not run on the Mac. The install was not tried on
 a machine without a C compiler. GitHub's machines have one, so the workflow
 cannot show that part. Whether docs.rs builds the eight libraries with its newer
 compiler is not known.
