@@ -50,14 +50,30 @@
 # A chart with no edition in effect, no address or no such date has no
 # entry. The script then fails, and writes no editions.json.
 #
+# The regions are the ones "vigeo regions" lists: sets of charts that are
+# shown as one map. They go into the same file, after charts:
+#
+#   regions  for each region:
+#              name                its name
+#              overviewMaxZoom     the top zoom of its overview file
+#              charts              its charts' names, the bottom one first
+#
+# Every chart of a region must have an entry. If one has not, the script
+# fails, and writes no editions.json.
+#
 # Usage: scripts/cycle-look.sh
 #        scripts/cycle-look.sh --entry <name> <file> <zip> <kind> \
 #                              <status> <answer file> \
 #                              <next status> <next answer file>
-# The second form asks nobody. It prints the entry that two saved answers
-# give, the one for the edition in effect and the one for the next edition,
-# and is there for scripts/cycle-look-test.sh.
-# Needs: bash, cargo, curl and jq. The second form needs bash and jq only.
+#        scripts/cycle-look.sh --regions <regions file> <entries file>
+# The second and third forms ask nobody, and are there for
+# scripts/cycle-look-test.sh. The second prints the entry that two saved
+# answers give, the one for the edition in effect and the one for the next
+# edition. The third prints the regions list of editions.json. Its first
+# file holds lines as "vigeo regions" prints them, and its second the charts'
+# entries, one JSON object on a line.
+# Needs: bash, cargo, curl and jq. The second and third forms need bash and
+#        jq only.
 
 set -euo pipefail
 
@@ -164,6 +180,47 @@ entry() {
   printf '%s\n' "${line}"
 }
 
+# Prints the regions list of editions.json, as one line of JSON. The first
+# argument is a file with the lines "vigeo regions" prints: a region's name,
+# the top zoom of its overview and its charts' names, with tabs between the
+# three and spaces between the names. The second is a file with the charts'
+# entries, as entry prints them.
+#
+# If a line is not of that form, or a region names a chart that has no entry,
+# it prints nothing on standard output, says why in one line on the error
+# stream, and returns 1.
+region_list() {
+  local lines="$1" entries="$2" result why
+  result="$(jq --compact-output --null-input --raw-input --slurpfile entries "${entries}" '
+    ($entries | map(.name)) as $names
+    | [ inputs | select(. != "") ] as $lines
+    | ([ $lines[]
+         | select(split("\t")
+                  | (length == 3 and (.[1] | test("^[0-9]+$")) and .[2] != "")
+                  | not) ][0]) as $bad
+    | if $bad != null then
+        { why: "a line of the regions is not a name, a zoom and charts: \($bad | @json)" }
+      else
+        [ $lines[]
+          | split("\t")
+          | { name: .[0], overviewMaxZoom: (.[1] | tonumber), charts: (.[2] | split(" ")) } ] as $regions
+        | ([ $regions[]
+             | .name as $region
+             | .charts[]
+             | . as $chart
+             | select($names | index($chart) | not)
+             | "the region \($region) names a chart that has no entry: \($chart)" ][0]) as $missing
+        | if $missing != null then { why: $missing } else { regions: $regions } end
+      end
+  ' "${lines}")" || return 1
+  why="$(jq --raw-output '.why // empty' <<<"${result}")"
+  if [[ -n "${why}" ]]; then
+    echo "error: ${why}" >&2
+    return 1
+  fi
+  jq --compact-output '.regions' <<<"${result}"
+}
+
 # Asks the lookup service one question. The answer goes into the file, and
 # the HTTP status is printed.
 ask() {
@@ -181,6 +238,14 @@ if [[ "${1:-}" == "--entry" ]]; then
   entry "$@"
   exit
 fi
+if [[ "${1:-}" == "--regions" ]]; then
+  if [[ $# -ne 3 ]]; then
+    echo "usage: scripts/cycle-look.sh --regions <regions file> <entries file>" >&2
+    exit 2
+  fi
+  region_list "$2" "$3"
+  exit
+fi
 if [[ $# -ne 0 ]]; then
   echo "usage: scripts/cycle-look.sh" >&2
   exit 2
@@ -193,12 +258,14 @@ if [[ -z "${list}" ]]; then
   echo "error: vigeo lists no charts" >&2
   exit 1
 fi
+region_lines="$(target/release/vigeo regions)"
 
 mkdir -p "${out}"
 answer="$(mktemp "${out}/.answer.XXXXXX")"
 next_answer="$(mktemp "${out}/.answer.XXXXXX")"
 entries="$(mktemp "${out}/.entries.XXXXXX")"
-trap 'rm -f "${answer}" "${next_answer}" "${entries}"' EXIT
+region_file="$(mktemp "${out}/.regions.XXXXXX")"
+trap 'rm -f "${answer}" "${next_answer}" "${entries}" "${region_file}"' EXIT
 
 while IFS=$'\t' read -r name file zip address kind next_address; do
   # So that no answer is left over from the chart before.
@@ -232,13 +299,22 @@ while IFS=$'\t' read -r name file zip address kind next_address; do
   fi
 done <<<"${list}"
 
+# The regions, of which every chart must have an entry.
+printf '%s\n' "${region_lines}" >"${region_file}"
+if ! regions="$(region_list "${region_file}" "${entries}")"; then
+  echo "error: there is no regions list, so out/current/editions.json is not written" >&2
+  exit 1
+fi
+
 # The cycle is the date of the newest edition in effect.
-jq --slurp '{
+jq --slurp --argjson regions "${regions}" '{
     cycle: (map(.effectiveDate) | max),
-    charts: .
+    charts: .,
+    regions: $regions
   }' "${entries}" >"${out}/editions.json"
 
 jq --raw-output '
     "cycle \(.cycle), \(.charts | length) charts",
-    (.charts[] | "  \(.name): \(.kind), edition \(.editionNumber) of \(.editionDate), expires \(.expiryDate)")
+    (.charts[] | "  \(.name): \(.kind), edition \(.editionNumber) of \(.editionDate), expires \(.expiryDate)"),
+    (.regions[] | "  region \(.name): \(.charts | length) charts, overview up to zoom \(.overviewMaxZoom)")
   ' "${out}/editions.json"

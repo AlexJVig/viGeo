@@ -5,7 +5,9 @@
 # FAA's service gave on 2026-12-23, and scripts/cycle-look.sh --entry turns
 # two of them into an entry, or refuses them: the answer for the edition in
 # effect, and the answer for the next edition. Some answers are changed by
-# hand, to hold forms that the script must refuse.
+# hand, to hold forms that the script must refuse. At the end,
+# scripts/cycle-look.sh --regions turns lines as "vigeo regions" prints them,
+# and the charts' entries, into the regions list, or refuses them.
 #
 # Usage: scripts/cycle-look-test.sh
 # Needs: bash and jq.
@@ -278,6 +280,73 @@ refuses "a next answer with another zip file's address only gives no entry" "${n
 
 refuses "a kind that is not known gives no entry" "a kind that is not known" \
   boston-tac 'Boston TAC.tif' Boston_TAC helicopter 200 "${tmp}/with.json" 200 "${tmp}/with-next.json"
+
+# The regions list. Its two files are lines as "vigeo regions" prints them,
+# and the charts' entries, one on a line. Only an entry's name matters here.
+cat >"${tmp}/entries.json" <<'EOF'
+{"name":"washington","kind":"sectional"}
+{"name":"new-york","kind":"sectional"}
+{"name":"miami","kind":"sectional"}
+{"name":"halifax","kind":"sectional"}
+EOF
+
+# lists <what> <expected list> <regions file>
+lists() {
+  local what="$1" expected="$2" got
+  if ! got="$("${look}" --regions "$3" "${tmp}/entries.json" 2>"${tmp}/stderr")"; then
+    echo "FAILED: ${what}: no list"
+    cat "${tmp}/stderr"
+    failed=1
+  elif [[ "${got}" != "${expected}" ]]; then
+    echo "FAILED: ${what}"
+    echo "  expected: ${expected}"
+    echo "  got:      ${got}"
+    failed=1
+  else
+    echo "ok: ${what}"
+  fi
+}
+
+# refuses_list <what> <text that the reason must hold> <regions file>
+# No list is printed, and one line on the error stream says why.
+refuses_list() {
+  local what="$1" reason="$2" got
+  if got="$("${look}" --regions "$3" "${tmp}/entries.json" 2>"${tmp}/stderr")" || [[ -n "${got}" ]]; then
+    echo "FAILED: ${what}: a list was made: ${got}"
+    failed=1
+  elif [[ "$(wc -l <"${tmp}/stderr" | tr -d ' ')" != 1 ]] ||
+    ! grep --quiet --fixed-strings -- "${reason}" "${tmp}/stderr"; then
+    echo "FAILED: ${what}: no list, but the error stream was:"
+    cat "${tmp}/stderr"
+    failed=1
+  else
+    echo "ok: ${what}"
+  fi
+}
+
+# The charts keep the region's order, which is not the order of the entries.
+printf 'south\t7\tmiami washington new-york\nnorth\t6\thalifax new-york\n' >"${tmp}/regions.txt"
+lists "each region gets its name, its overview's top zoom and its charts in their order" \
+  '[{"name":"south","overviewMaxZoom":7,"charts":["miami","washington","new-york"]},{"name":"north","overviewMaxZoom":6,"charts":["halifax","new-york"]}]' \
+  "${tmp}/regions.txt"
+silent "and nothing is said about it"
+
+: >"${tmp}/no-regions.txt"
+lists "no region at all gives an empty list" '[]' "${tmp}/no-regions.txt"
+printf '\n' >"${tmp}/no-regions-line.txt"
+lists "as does the one empty line that no region leaves" '[]' "${tmp}/no-regions-line.txt"
+
+printf 'south\t7\tmiami atlanta\n' >"${tmp}/regions-missing.txt"
+refuses_list "a region with a chart that has no entry gives no list" \
+  "the region south names a chart that has no entry: atlanta" "${tmp}/regions-missing.txt"
+printf 'north\t7\thalifax\nsouth\t7\tmiami atlanta\n' >"${tmp}/regions-second.txt"
+refuses_list "also when another region is in order" \
+  "the region south names a chart that has no entry: atlanta" "${tmp}/regions-second.txt"
+
+printf 'south\t7\n' >"${tmp}/regions-short.txt"
+refuses_list "a line without charts is refused" "is not a name, a zoom and charts" "${tmp}/regions-short.txt"
+printf 'south\tseven\tmiami\n' >"${tmp}/regions-zoom.txt"
+refuses_list "a zoom that is no number is refused" "is not a name, a zoom and charts" "${tmp}/regions-zoom.txt"
 
 if [[ "${failed}" -ne 0 ]]; then
   echo "scripts/cycle-look-test.sh: FAILED" >&2
