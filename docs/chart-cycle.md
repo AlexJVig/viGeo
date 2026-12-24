@@ -50,6 +50,9 @@ unzip and jq. The fifth needs `gh` and the artifacts of a run, so it is of
 use in the workflow only. `.github/workflows/cycle.yml` runs them on GitHub
 and does the publishing.
 
+`scripts/cycle-new-test.sh` tries `cycle-new.sh` on made-up answers. It asks
+nobody, needs bash and jq, and CI runs it.
+
 ```sh
 scripts/cycle-look.sh
 scripts/cycle-chart.sh washington
@@ -185,6 +188,45 @@ Found while building:
 - On 2026-12-02 all six addresses it gave were there, and each file had the
   length of the copy kept on this repo.
 - The script takes only addresses on `https://aeronav.faa.gov/`.
+
+## Between two editions
+
+A chart is new when the set published last does not hold it in the edition
+number and date that the FAA gives. There is one exception. Between 23:06 UTC
+on 2026-12-23 and 02:38 UTC on 2026-12-24, the lookup service raised the
+numbers of the 54 sectional charts by one and kept their dates, hours before
+the new edition's date. A run on the schedule then published
+`charts-2026-10-29-6` from the same FAA files as the set before. Its manifest
+names the 54 as edition 100 of 10/29/2026. That number is the FAA's own
+answer, and it does not fit those files.
+
+So a chart is between two editions when the FAA gives a higher number with the
+published date. While any chart is, nothing is new, and that holds for a
+chart that is new for another reason too: it waits with the rest.
+`cycle-new.sh` prints a line for each chart between two editions, such as
+"washington: the FAA gives edition 100 with the date of the published edition
+99, 10/29/2026". Then it prints "the FAA's lookup is between two editions:
+nothing is new until its dates change". A run on the schedule publishes
+nothing, and its page shows a warning. A run by hand that asks to publish
+still publishes. A number that went down with the same date is new, as it
+was before.
+
+This has one limit. If the FAA left a chart in that state, no run on the
+schedule would publish a set until its date changed. Only the warning would
+tell.
+
+`scripts/cycle-new-test.sh` holds the rule, on made-up answers. The rule was
+also tried on the Mac on the manifests of the two sets, with
+`charts-2026-10-29-6` standing for what the FAA gave that night and
+`charts-2026-10-29-5` as the set published last. The rule as it was names 54
+charts as new and ends with `new=true`, as that run did. The rule as it is
+names the 54 as between two editions and ends with `new=false`.
+
+The workflow's step that runs `cycle-new.sh` now fails when the script
+fails. Before, the pipe to `tee` hid a failure: with a manifest that is not
+JSON, the step passed with no `new=` line, and the run ended as if nothing
+were new. That was tried on the Mac too, with the step's own text and a
+stand-in for `gh`.
 
 ## One chart
 
@@ -440,7 +482,8 @@ step when the owner said so. All three were taken that day.
 - **The schedule**: one run a day at first. On 2026-12-04 the owner made it
   four runs a day. A run on the schedule does nothing more when every
   chart is published in its edition in effect. When one is not, it tiles,
-  compares and publishes all of them.
+  compares and publishes all of them. One case waits: see "Between two
+  editions".
 
 An edition is published on the day the FAA's lookup service names it as the
 one in effect, and not before. A run by hand has a second switch,
@@ -1829,7 +1872,13 @@ machines, under "GDAL's two builds, and viGeo on two platforms".
   have made a run publish. Four runs that found something new have
   happened: three on the schedule, with twenty-four, eleven and two new
   charts, and one by hand, with thirteen. A new edition of a chart has not
-  made a run publish.
+  made a run publish. On 2026-12-24 a fifth run published, on the schedule,
+  because the FAA's numbers went up while its dates stayed: see "Between
+  two editions". An edition with a new date has still not made a run
+  publish.
+- **The rule for a chart between two editions, on GitHub.** It ran on the
+  Mac only. The warning on a run's page, the step that now fails with the
+  script, and the test's step in CI have not run on GitHub.
 - **Publishing with one chart failing** and the others passing. See the
   fourth run above.
 - **The step that removes a draft** that could not be finished. Four sets
