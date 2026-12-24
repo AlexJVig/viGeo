@@ -39,6 +39,25 @@ is, so nothing that is published changes. The paragraphs above are as they
 were true before that: they say "not pushed", and that nothing in the entry
 has run on GitHub. What CI gives on the pull request is not in this entry.
 
+Added on 2026-12-24, at about 11:30 US Eastern time, after the publish. CI ran
+on the pull request, which is pull request 4, at `e0f51e3`. Of its 14 checks,
+13 passed. The new job, "GDAL comparison, elevation files", passed in 53 s on
+GitHub's `ubuntu-latest` machine, with the four files fetched from the USGS
+by the script, and all eight chart comparisons passed there. The iOS build
+did not run: GitHub gave it no macOS machine, and cancelled it after 15
+minutes with no step started. It was started again, and was still waiting
+when this was written. The owner had said to publish the two crates when all
+checks had passed ("Yes, publish"), and then to publish without that check
+("Publish now"). So `vigeo-core` 0.1.0 and `vigeo-format-geotiff` 0.1.0 are
+on crates.io since 2026-12-24, 16:26 UTC, published from `e0f51e3`. The other
+seven crates were not published: five of them, the program among them, are
+at 0.0.2 on crates.io, and two are not there. A scratch program, built
+against the two crates as crates.io has them, read the four files whole,
+and no sample differs from GDAL's. No tag was made. Still open: the merge of
+the pull request, the iOS build's result, and the four files as release
+files. The paragraphs above, and the lists below, are as they were true
+before the push.
+
 | Commit | What it does |
 |---|---|
 | `749d82b` | Add M20 to the brief, and record the owner's acceptance of its plan |
