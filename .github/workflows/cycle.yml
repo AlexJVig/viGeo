@@ -70,6 +70,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Without this, the pipe to tee hides a failure of cycle-new.sh:
+          # the step would pass with no "new=" line, and the run would end
+          # as if nothing were new.
+          set -o pipefail
           tag="$(gh release list --limit 100 --exclude-drafts --json tagName,publishedAt \
             --jq '[.[] | select(.tagName | startswith("charts-"))] | sort_by(.publishedAt) | last | .tagName // empty')"
           if [[ -n "${tag}" ]]; then
@@ -80,6 +84,8 @@ jobs:
             echo "No set is published yet."
             scripts/cycle-new.sh | tee out/new.txt
           fi
+          # A lookup between two editions shows as a warning on the run's page.
+          sed -n "s/^the FAA's lookup is between two editions/::warning::&/p" out/new.txt
           tail -n 1 out/new.txt >> "${GITHUB_OUTPUT}"
 
       - name: Keep the FAA's answers for the other jobs
