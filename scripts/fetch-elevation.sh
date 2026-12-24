@@ -7,11 +7,11 @@
 # degree's north-west corner: n40w078, n40w079, n29w090 and n36w121. Each has
 # one band of 32-bit floats. Together they are about 172 MB.
 #
-# The USGS serves each file at an address with no date in it, and replaces the
-# file there when it has new data: it replaced two of the four on 2026-10-30.
-# So the SHA-256 is what pins a file, and these are the files as downloaded on
-# 2026-12-24. A copy of each, unaltered, is to be kept as a release file on
-# viGeo's GitHub repo, and that copy is tried second.
+# The USGS serves each file at an address with no date in it, and can put
+# another file there. By the server's headers, two of the four were last
+# changed on 2026-10-30. So the SHA-256 is what pins a file, and these are the
+# files as downloaded on 2026-12-24. A copy of each, unaltered, is to be kept
+# as a release file on viGeo's GitHub repo, and that copy is tried second.
 #
 # A file that is there with the right SHA-256 is left alone. A download goes
 # to a temporary folder first, and is moved in only if its SHA-256 is right.

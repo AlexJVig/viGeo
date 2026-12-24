@@ -2,7 +2,9 @@
 
 viGeo's tiles are checked against GDAL's on every change. This page says how
 both sides are set up, what the runs showed, and where the thresholds come
-from. The checks are in `crates/cli/tests/against_gdal.rs`.
+from. The checks are in `crates/cli/tests/against_gdal.rs`. The check of the
+reader on USGS elevation files, which are not tiled, is in
+[elevation.md](elevation.md).
 
 The comparison covers the seven charts of the sample set, each cropped to its
 main body: every zoom from the chart's full detail down, nearest neighbor
