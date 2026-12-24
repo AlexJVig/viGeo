@@ -2260,6 +2260,28 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     repaired step of the rule for a new edition has run on GitHub once,
     with nothing new. The first run on the FAA's files of 12/24/2026 has
     not happened. Claude read the run's log, and did not ask the FAA.
+- M19's second block: the owner's go, on 2026-12-24, at about 09:00 US
+  Eastern time, just after he had accepted block 1. Claude restated the
+  block's goal, its six steps, the files it expected to change and what was
+  to verify, by working rule 3, and asked: "Do you want me to start building
+  block 2 of M19 now, on the branch claude/m19-ifr-low-one-map on the Mac,
+  with nothing pushed?" He answered: "Start block 2".
+  - Claude's reading, which is not his words: it is an exception to working
+    rule 2 for that block, as for block 1, and it changes nothing of M14 to
+    M18. Block 2 ends with his review of the seams and the gaps on pages,
+    as the plan has it.
+  - The limits, as Claude restated them to him: no push, no download, no
+    run on GitHub, no new dependency, and nothing asked of the FAA. Helpers
+    on Sonnet at extra-high effort, whose work Claude checks. Small local
+    commits. `scripts/cycle-region.sh` fetches a chart that is not there, so
+    it runs only where every chart is there already.
+  - The files that Claude named to him: `crates/faa-charts/charts.txt` and
+    that crate's code and tests, `crates/cli/tests/region.rs` and the tests
+    of `vigeo regions`, the scripts `cycle-region.sh`, `cycle-manifest.sh`,
+    `cycle-publish.sh` and `cycle-look.sh` with their tests, the cycle's
+    workflow only if the second region needs it, `docs/regions.md`,
+    `docs/chart-cycle.md`, `docs/BRIEF.md`, `README.md`, `CHANGELOG.md` and
+    `CLAUDE.md`.
 
 ## Commands
 
