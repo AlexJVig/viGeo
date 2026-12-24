@@ -12,6 +12,12 @@
 //! itself, and where they overlap a later one is laid over an earlier one,
 //! pixel by pixel, before anything is averaged.
 //!
+//! A thread reads a raster through a source of its own. It opens the source
+//! when a block first reaches the raster, keeps it while the blocks that
+//! follow reach the raster too, and lets go of it, with all its buffers, at
+//! a block that does not. So what a thread holds for its rasters goes with
+//! the ones that reach its block, and hardly with how many there are.
+//!
 //! In PMTiles ID order the tiles of a block follow one another, and the
 //! blocks do too. So a list of tiles in that order falls into blocks by
 //! cutting it wherever the block changes.
@@ -146,10 +152,32 @@ impl<S: RasterSource> FullColor<S> {
     }
 }
 
-/// One raster of a worker: a source of its own and the source's projection.
+/// What opening a raster gives: a source of its own, and the projection that
+/// the source's positions are in.
+pub type Opened<S> = (S, Box<dyn Projection>);
+
+/// One open raster of a worker: a source of its own and the source's
+/// projection.
 struct Raster<S: RasterSource> {
     source: FullColor<S>,
     projection: Box<dyn Projection>,
+}
+
+impl<S> Raster<S>
+where
+    S: RasterSource,
+    S::Error: 'static,
+{
+    /// The source is a palette raster or one of red, green and blue.
+    fn new((source, projection): Opened<S>) -> Result<Self, Box<dyn Error>> {
+        let held = Held::new(source);
+        let source = if held.color_interp() == ColorInterp::PaletteIndex {
+            FullColor::Palette(Box::new(ExpandPalette::new(held)?))
+        } else {
+            FullColor::Colors(Opaque::new(held)?)
+        };
+        Ok(Raster { source, projection })
+    }
 }
 
 /// What a worker is told about each of its rasters: what its tiles are
@@ -160,11 +188,12 @@ pub struct Layer {
     pub bounds: Bounds,
 }
 
-/// What one thread needs to make blocks: its own sources, one for each
-/// raster, and a tile's worth of pixels. Where rasters overlap, a later one
-/// lies over an earlier one.
+/// What one thread needs to make blocks: its own source for each raster that
+/// reaches the block in hand, and a tile's worth of pixels. Where rasters
+/// overlap, a later one lies over an earlier one.
 pub struct Worker<S: RasterSource> {
-    rasters: Vec<Raster<S>>,
+    /// By the raster's place in the list, or `None` for one that is not open.
+    rasters: Vec<Option<Raster<S>>>,
     pixels: Vec<u8>,
     /// A tile of one more raster, on its way onto `pixels`.
     over: Vec<u8>,
@@ -237,37 +266,28 @@ where
     S: RasterSource,
     S::Error: 'static,
 {
-    /// Each source is a palette raster or one of red, green and blue, and
-    /// comes with the projection its positions are in. Where they overlap,
-    /// a later one lies over an earlier one.
-    pub fn new(sources: Vec<(S, Box<dyn Projection>)>) -> Result<Self, Box<dyn Error>> {
-        let mut rasters = Vec::with_capacity(sources.len());
-        for (source, projection) in sources {
-            let held = Held::new(source);
-            let source = if held.color_interp() == ColorInterp::PaletteIndex {
-                FullColor::Palette(Box::new(ExpandPalette::new(held)?))
-            } else {
-                FullColor::Colors(Opaque::new(held)?)
-            };
-            rasters.push(Raster { source, projection });
-        }
-        Ok(Worker {
-            rasters,
+    /// A worker for that many rasters. None of them is open yet.
+    pub fn new(rasters: usize) -> Self {
+        Worker {
+            rasters: (0..rasters).map(|_| None).collect(),
             pixels: Vec::new(),
             over: Vec::new(),
-        })
+        }
     }
 
     /// Makes one block: every tile of it that has something in it.
     ///
     /// `target_projection` is the grid's. `layers` has one entry for each
-    /// of the worker's rasters, in their order.
+    /// of the worker's rasters, in their order. `open` opens the raster at
+    /// a place in that order: a palette raster or one of red, green and
+    /// blue. It is asked when a block reaches a raster that is not open.
     pub fn make(
         &mut self,
         block: &Block,
         grid: &TileGrid,
         target_projection: &dyn Projection,
         layers: &[Layer],
+        open: &impl Fn(usize) -> Result<Opened<S>, String>,
     ) -> Result<Made, Box<dyn Error>> {
         let tile_size = grid.tile_size();
         let (Some(first), true) = (block.top.first(), tile_size > 0) else {
@@ -282,6 +302,19 @@ where
             return Err("a worker needs one layer for each of its rasters".into());
         }
 
+        // A raster that does not reach the block holds nothing while the
+        // block is made: its source is let go of. All of those go first, so
+        // that no more are open at a time than reach one block.
+        let block_bounds = grid.tile_bounds(block.tile);
+        let mut reaching = 0;
+        for (slot, layer) in self.rasters.iter_mut().zip(layers) {
+            if overlap(layer.bounds, block_bounds) {
+                reaching += 1;
+            } else {
+                *slot = None;
+            }
+        }
+
         // A raster's part under the tiles is read once and held, and the
         // tiles are cut from it. Without it each tile reads its own part,
         // which gives the same pixels more slowly. The tiles are taken a
@@ -289,24 +322,20 @@ where
         // too much to hold, or else the tiles under one tile a zoom or two
         // further in. Each raster has its own groups, and the rasters that
         // reach the block share what may be held.
-        let block_bounds = grid.tile_bounds(block.tile);
-        let reaching = layers
-            .iter()
-            .filter(|layer| overlap(layer.bounds, block_bounds))
-            .count();
         let share = HELD_AT_MOST / reaching.max(1) as u64;
         let mut group_zooms = Vec::with_capacity(self.rasters.len());
-        for (raster, layer) in self.rasters.iter_mut().zip(layers) {
-            let projection = raster.projection.as_ref();
-            let held = raster.source.held();
+        for (index, (slot, layer)) in self.rasters.iter_mut().zip(layers).enumerate() {
             let mut group_zoom = block.tile.z();
             if !overlap(layer.bounds, block_bounds) {
-                // A raster that does not reach the block holds nothing
-                // while the block is made.
-                held.release();
                 group_zooms.push(group_zoom);
                 continue;
             }
+            let raster = match slot {
+                Some(raster) => raster,
+                None => slot.insert(Raster::new(open(index)?)?),
+            };
+            let projection = raster.projection.as_ref();
+            let held = raster.source.held();
             let bytes_per_pixel =
                 u64::from(held.band_count()) * held.data_type().size_bytes() as u64;
             while group_zoom < first.z() {
@@ -341,7 +370,11 @@ where
             // something for it goes straight into the tile's pixels, and
             // every later one is laid over them.
             let mut blank = true;
-            for (index, raster) in self.rasters.iter_mut().enumerate() {
+            for (index, slot) in self.rasters.iter_mut().enumerate() {
+                // A raster that is not open does not reach the block.
+                let Some(raster) = slot else {
+                    continue;
+                };
                 let layer = &layers[index];
                 if !overlap(layer.bounds, bounds) {
                     continue;
@@ -420,12 +453,193 @@ where
 
 #[cfg(test)]
 mod tests {
-    use vigeo_tiles::{TileCoord, tile_from_id, tile_id};
+    use std::cell::RefCell;
+    use std::convert::Infallible;
+    use std::rc::Rc;
 
-    use super::{Block, ancestor, block_zooms, blocks};
+    use vigeo_core::{
+        ColorInterp, ColorTable, Crs, DataType, GeoTransform, Projection, RasterSource, Window,
+    };
+    use vigeo_tiles::{TileCoord, TileGrid, tile_from_id, tile_id};
+
+    use super::{Block, Layer, Opened, Worker, ancestor, block_zooms, blocks};
 
     fn tile(z: u8, x: u32, y: u32) -> TileCoord {
         TileCoord::new(z, x, y).unwrap()
+    }
+
+    /// The width and height of the rasters made here, in pixels.
+    const SIDE: u32 = 64;
+
+    /// A raster of one color, of red, green and blue. It holds a token of its
+    /// raster for as long as it lives, so the open ones can be counted.
+    struct Flat {
+        color: u8,
+        geo_transform: GeoTransform,
+        _token: Rc<()>,
+    }
+
+    impl RasterSource for Flat {
+        type Error = Infallible;
+
+        fn size(&self) -> (u32, u32) {
+            (SIDE, SIDE)
+        }
+        fn band_count(&self) -> u32 {
+            3
+        }
+        fn data_type(&self) -> DataType {
+            DataType::Byte
+        }
+        fn color_interp(&self) -> ColorInterp {
+            ColorInterp::Red
+        }
+        fn color_table(&self) -> Option<&ColorTable> {
+            None
+        }
+        fn geo_transform(&self) -> Option<GeoTransform> {
+            Some(self.geo_transform)
+        }
+        fn crs(&self) -> Option<&Crs> {
+            None
+        }
+        fn read_window(&mut self, _window: Window, buf: &mut [u8]) -> Result<(), Infallible> {
+            buf.fill(self.color);
+            Ok(())
+        }
+    }
+
+    /// A projection that leaves positions as they are, so that the rasters'
+    /// positions are the grid's own.
+    struct Same;
+
+    impl Projection for Same {
+        fn forward(&self, _points: &mut [[f64; 2]]) {}
+        fn inverse(&self, _points: &mut [[f64; 2]]) {}
+    }
+
+    /// Two rasters that lie apart, one over the north-west tile of zoom 1 and
+    /// one over the south-east tile, and what was done to open them.
+    struct Apart {
+        grid: TileGrid,
+        layers: [Layer; 2],
+        /// One token for each raster.
+        tokens: [Rc<()>; 2],
+        /// The raster of each opening, and how many were open just before.
+        opened: RefCell<Vec<(usize, usize)>>,
+    }
+
+    impl Apart {
+        fn new() -> Self {
+            let grid = TileGrid::new(8).unwrap();
+            let layer = |at: TileCoord| Layer {
+                region: None,
+                bounds: grid.tile_bounds(at),
+            };
+            Apart {
+                layers: [layer(tile(1, 0, 0)), layer(tile(1, 1, 1))],
+                grid,
+                tokens: [Rc::new(()), Rc::new(())],
+                opened: RefCell::new(Vec::new()),
+            }
+        }
+
+        /// Whether each raster is open: 1 or 0.
+        fn open_now(&self) -> [usize; 2] {
+            [0, 1].map(|index| Rc::strong_count(&self.tokens[index]) - 1)
+        }
+
+        fn open(&self, index: usize) -> Result<Opened<Flat>, String> {
+            let before = self.open_now().iter().sum();
+            self.opened.borrow_mut().push((index, before));
+            let bounds = self.layers[index].bounds;
+            let source = Flat {
+                color: 50 + 100 * index as u8,
+                geo_transform: GeoTransform {
+                    xorig: bounds.min_x,
+                    xscale: (bounds.max_x - bounds.min_x) / f64::from(SIDE),
+                    xrot: 0.0,
+                    yorig: bounds.max_y,
+                    yrot: 0.0,
+                    yscale: -(bounds.max_y - bounds.min_y) / f64::from(SIDE),
+                },
+                _token: Rc::clone(&self.tokens[index]),
+            };
+            Ok((source, Box::new(Same)))
+        }
+    }
+
+    /// The block of a tile: the four tiles under it, in ID order.
+    fn block_of(own: TileCoord) -> Block {
+        let mut top: Vec<TileCoord> = [(0, 0), (1, 0), (0, 1), (1, 1)]
+            .iter()
+            .map(|(x, y)| tile(own.z() + 1, 2 * own.x() + x, 2 * own.y() + y))
+            .collect();
+        top.sort_by_key(|tile| tile_id(*tile));
+        Block { tile: own, top }
+    }
+
+    #[test]
+    fn a_raster_is_open_only_while_blocks_reach_it() {
+        let apart = Apart::new();
+        let open = |index| apart.open(index);
+        let mut worker: Worker<Flat> = Worker::new(2);
+        let mut make = |own: TileCoord| {
+            worker
+                .make(&block_of(own), &apart.grid, &Same, &apart.layers, &open)
+                .unwrap()
+        };
+        assert_eq!(apart.open_now(), [0, 0]);
+
+        // The first block that reaches a raster opens it.
+        let first = make(tile(2, 0, 0));
+        assert_eq!(apart.open_now(), [1, 0]);
+        assert_eq!((first.tiles.len(), first.empty), (5, 0));
+        // It stays open for the blocks that reach it too.
+        make(tile(2, 1, 1));
+        assert_eq!(apart.open_now(), [1, 0]);
+        // A block that reaches the other raster only: the first one is let
+        // go of before the other one is opened.
+        make(tile(2, 3, 3));
+        assert_eq!(apart.open_now(), [0, 1]);
+        // A block that reaches neither: nothing stays open.
+        let nothing = make(tile(2, 2, 0));
+        assert_eq!(apart.open_now(), [0, 0]);
+        assert_eq!((nothing.tiles.len(), nothing.empty), (0, 4));
+        assert!(nothing.lowest.is_none());
+        // Back at the first block, the raster is opened again, and the block
+        // comes out as it did.
+        let again = make(tile(2, 0, 0));
+        assert_eq!(apart.open_now(), [1, 0]);
+        assert!(again.tiles == first.tiles && again.lowest == first.lowest);
+        // A block that reaches both holds both.
+        let both = make(tile(0, 0, 0));
+        assert_eq!(apart.open_now(), [1, 1]);
+        assert_eq!((both.tiles.len(), both.empty), (3, 2));
+
+        assert_eq!(*apart.opened.borrow(), [(0, 0), (1, 0), (0, 0), (1, 1)]);
+        drop(worker);
+        assert_eq!(apart.open_now(), [0, 0]);
+    }
+
+    #[test]
+    fn what_goes_wrong_in_opening_a_raster_ends_the_block_with_its_words() {
+        let apart = Apart::new();
+        let open = |_: usize| -> Result<Opened<Flat>, String> { Err("east.tif: gone".into()) };
+        let mut worker: Worker<Flat> = Worker::new(2);
+        let block = block_of(tile(2, 0, 0));
+        let error = worker
+            .make(&block, &apart.grid, &Same, &apart.layers, &open)
+            .err()
+            .expect("a raster that cannot be opened");
+        assert_eq!(error.to_string(), "east.tif: gone");
+        // A block that reaches no raster asks for none.
+        let block = block_of(tile(2, 2, 0));
+        assert!(
+            worker
+                .make(&block, &apart.grid, &Same, &apart.layers, &open)
+                .is_ok()
+        );
     }
 
     #[test]

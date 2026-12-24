@@ -37,6 +37,10 @@
 //! tile, and the blocks are taken in ID order by one thread, which writes
 //! them and makes the last few zooms. So the output is the same bytes
 //! whatever the number of threads, and whatever the size of the blocks.
+//!
+//! A thread reads each raster through a reader of its own, and keeps only
+//! the readers of the rasters that reach the block it is making. So the
+//! memory that a thread holds hardly grows with the number of rasters.
 
 use std::error::Error;
 use std::fs::{self, File};
@@ -54,7 +58,7 @@ use vigeo_tiles::{
 };
 use vigeo_warp::{Region, outline_bounds_wrapping};
 
-use crate::block::{Layer, Worker, block_zooms, blocks};
+use crate::block::{Layer, Opened, Worker, block_zooms, blocks};
 use crate::crop::{moved, region_on_the_web_map, within_limits};
 use crate::folder::TileFolder;
 use crate::memory;
@@ -362,25 +366,23 @@ pub fn run(
         .collect();
     let layers: Vec<Layer> = found.into_iter().flat_map(|raster| raster.layers).collect();
 
-    // Every thread reads each file through a reader of its own.
-    let open = || {
-        let mut sources = Vec::with_capacity(layer_files.len());
-        for file in &layer_files {
-            let source = || {
-                let reader = GeoTiffReader::open(file).map_err(|e| e.to_string())?;
-                let crs = reader.crs().ok_or("the file has no coordinate system")?;
-                let projection = projection_for(crs).map_err(|e| e.to_string())?;
-                Ok((reader, projection))
-            };
-            sources.push(source().map_err(|e: String| {
-                if several {
-                    format!("{}: {e}", file.display())
-                } else {
-                    e
-                }
-            })?);
-        }
-        Worker::new(sources).map_err(|e| e.to_string())
+    // Every thread reads a file through a reader of its own. It opens the
+    // reader when one of its blocks reaches the file's layer.
+    let open = |layer: usize| {
+        let file = layer_files[layer];
+        let source = || {
+            let reader = GeoTiffReader::open(file).map_err(|e| e.to_string())?;
+            let crs = reader.crs().ok_or("the file has no coordinate system")?;
+            let projection = projection_for(crs).map_err(|e| e.to_string())?;
+            Ok((reader, projection))
+        };
+        source().map_err(|e: String| {
+            if several {
+                format!("{}: {e}", file.display())
+            } else {
+                e
+            }
+        })
     };
     let (counts, empty) = match folder {
         Some(folder) => cut(&open, &grid, &tiles, &layers, min_zoom, threads, folder)?,
@@ -453,13 +455,14 @@ pub fn name_of(file: &Path) -> String {
 
 /// Makes the tiles in blocks, on `threads` threads, and writes them.
 ///
-/// Each thread makes whole blocks with a worker of its own from `open`. The
-/// blocks come back in ID order: their tiles are written as they are, and
-/// the pixels of each block's own tile go into a pyramid that makes the
-/// zooms below the blocks. Also says how many tiles came out blank above
-/// that pyramid. `layers` has one entry for each raster of a worker.
+/// Each thread makes whole blocks with a worker of its own, which opens the
+/// rasters it needs with `open`, by their places in `layers`. The blocks
+/// come back in ID order: their tiles are written as they are, and the
+/// pixels of each block's own tile go into a pyramid that makes the zooms
+/// below the blocks. Also says how many tiles came out blank above that
+/// pyramid.
 fn cut<S, K>(
-    open: &(impl Fn() -> Result<Worker<S>, String> + Sync),
+    open: &(impl Fn(usize) -> Result<Opened<S>, String> + Sync),
     grid: &TileGrid,
     tiles: &[TileCoord],
     layers: &[Layer],
@@ -487,10 +490,10 @@ where
         in_order(
             &blocks,
             threads,
-            open,
+            || Ok(Worker::new(layers.len())),
             |worker, block| {
                 worker
-                    .make(block, grid, &web_mercator, layers)
+                    .make(block, grid, &web_mercator, layers, open)
                     .map_err(|e| e.to_string())
             },
             |made| {
