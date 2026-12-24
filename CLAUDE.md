@@ -3934,6 +3934,52 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     `claude/record-merge-of-pr11`, cut from `main` at `6253e82`, in the
     work tree `.scratch/records/work` of the main checkout. It is not on
     GitHub. Its way to `main` needs the owner's go.
+- The stranger's run from the release commit, and the dry run of the
+  publish, on 2026-12-24. They are the third and the fourth step of the plan
+  for the versions. After the report of the cycle's first full run Claude
+  asked: "Do you want me to start the stranger's workflow on GitHub now,
+  from main at 6253e82, with the program from that commit?" He answered, at
+  about 17:30 US Eastern time: "Start the workflow". That go is for that one
+  run. CHANGELOG.md has the entry for both checks.
+  - The run: 51679025344, started by hand at 22:32:54 UTC, from `main` at
+    `6253e82`, with the source `commit` and Rust `stable`. It ended at
+    22:33:51 UTC, with success. Linux on x86-64, Linux on Arm and macOS on
+    Arm passed. Each got Rust 1.101.0, installed `vigeo 0.1.0` from that
+    commit, and tiled the Washington sectional of edition 99 into
+    148,954,035 bytes with the SHA-256 that the README states. The zip file
+    has the SHA-256 that the README states for it. No machine fetched Rust
+    1.100.1 during the install. Windows was tried, and failed at the
+    README's second line, as in the first run: its Git Bash has no `unzip`.
+    The program was built and installed there. Claude read the log of each
+    of the four machines.
+  - The dry run. By the plan it is Claude's to run, and it is not among the
+    steps that are asked for apart. Claude had told him that it would make
+    it after the stranger's run, and made it while that run was going, at
+    22:33 UTC: the line of `docs/release.md`, step 4, with the seven crates
+    named, in the work tree `.scratch/records/work`, on a clean tree at
+    `6253e82`, which was `main` on GitHub. It ended with exit status 0. All
+    seven were packed, each was built from its package, and nothing was
+    uploaded. Cargo asked crates.io for its index, and fetched no crate:
+    what it needed was in its cache on the Mac. Cargo would upload in this
+    order: `vigeo-faa-charts`, `vigeo-format-png`, `vigeo-proj`,
+    `vigeo-tiles`, `vigeo-warp`, `vigeo-format-pmtiles`, `vigeo`. The
+    program's package names the reader at 0.1.1, and its lock file has
+    `vigeo-core` 0.1.0 and `vigeo-format-geotiff` 0.1.1 from crates.io.
+    Each package holds its README and its license file. For the dry run
+    the work tree stood at `6253e82` on no branch, and it is back on the
+    record's branch.
+  - So the first four steps of the plan are done, each with its check.
+    What comes next is the publish of the seven, which needs his go and
+    cannot be undone. It is made from a clean tree at `6253e82`, the
+    commit on which CI, the stranger and the dry run passed. The crates.io
+    token is his: Claude does not read or handle it.
+  - Not checked: whether crates.io takes the two new names, whether docs.rs
+    builds the six libraries, and `cargo install vigeo --locked` from
+    crates.io. Those come with the publish and with the stranger's run
+    after it.
+  - This record and the changelog's entry are a local commit on the branch
+    `claude/record-merge-of-pr11`, after the two above. None of the three
+    is on GitHub. Their way to `main` needs the owner's go.
 
 ## Commands
 
