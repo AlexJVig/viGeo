@@ -58,7 +58,7 @@ fn every_chart_is_listed_with_its_six_parts() {
         .lines()
         .map(|line| line.split('\t').collect())
         .collect();
-    assert_eq!(lines.len(), 117);
+    assert_eq!(lines.len(), 125);
     assert_eq!(
         lines[0],
         [
@@ -96,7 +96,7 @@ fn every_chart_is_listed_with_its_six_parts() {
     let count = |kind| lines.iter().filter(|line| line[4] == kind).count();
     assert_eq!(count("sectional"), 54);
     assert_eq!(count("terminal-area"), 34);
-    assert_eq!(count("enroute-low"), 29);
+    assert_eq!(count("enroute-low"), 37);
     // No two charts share a short name.
     let mut names: Vec<&str> = lines.iter().map(|line| line[0]).collect();
     names.sort_unstable();
