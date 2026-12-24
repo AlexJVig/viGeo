@@ -3018,6 +3018,17 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     push is asked for apart. So are any run of the cycle by hand, any
     change to the cycle's workflow on GitHub, the upload of the four
     elevation files, any download, `cargo publish` and the tags.
+  - The cycle stays on, decided by the owner on 2026-12-24, at about 12:45
+    US Eastern time. In the report of the merge Claude told him of the two
+    faults, and that the next run of the cycle may tile the sheets of
+    10/29/2026 with the newer boundaries. Claude recommended leaving the
+    cycle on, and asked: "Do you want me to switch the chart cycle's
+    workflow off on GitHub until the FAA serves the files of 12/24/2026?"
+    He answered: "Leave it on". So the cycle's workflow and its schedule
+    are as they were, and the next run on the schedule makes the set by
+    itself. Before his answer, CI had passed on `main` at `891c1c0`, with
+    all 15 jobs (run 51636130857), the iOS build among them. At 17:47 UTC
+    no run of the cycle had started since the one of 11:28 UTC.
 
 ## Commands
 
