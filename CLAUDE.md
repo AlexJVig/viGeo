@@ -3458,6 +3458,40 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     crate, any later version, any download, any run of the cycle by hand
     and any change to the cycle's workflow on GitHub. This record is the
     last commit before the push.
+- The FAA's lookup on the afternoon of 2026-12-24, asked on the owner's
+  word. At about 13:30 US Eastern time he sent the brief of M17's first
+  block a third time, in a new session. Claude built nothing from it: the
+  block's four commits are in `main` on GitHub, which was at `2d378d8`, and
+  `scripts/cycle-look-test.sh` passed on the checkout. Claude did not ask
+  the FAA, because his "Not now" is newer than the brief, and asked: "Do you
+  want me to run scripts/cycle-look.sh now, to ask the FAA's lookup service
+  for all 125 charts?" He answered: "Yes, run it".
+  - Claude's reading, which is not his words: that go is for that one run.
+    After it his "Not now" holds as before, and Claude does not ask the FAA
+    again until he says so.
+  - The run: `scripts/cycle-look.sh`, from 18:36:49 to 18:38:30 UTC, from
+    the main checkout, whose scripts and chart list are those of `main` on
+    GitHub. It asked the lookup service only and fetched no chart. It ended
+    with status 0 and wrote `out/current/editions.json`, which git ignores.
+  - What the FAA answered. The files of 10/29/2026 are still the ones in
+    effect, for all 125 charts: edition 100 for the 54 sectionals, and
+    edition 6 for the 34 terminal area charts and the 37 low charts. The
+    date of the next edition is 12/24/2026 for each of the 125. The service
+    gave no address for ten terminal area charts, the same ten as before,
+    and the script built each. The charts' entries are the same as in the
+    file of 06:38 UTC, field for field.
+  - So the verify item of M17's first block is still open. By the lookup,
+    the files of 12/24/2026 were not in effect at 18:38 UTC on the day of
+    their date. What the service answers for `edition=next` after the
+    change is still not known. Why the service has not changed is not
+    known either.
+  - The cycle on GitHub, read at 18:39 UTC: no run since the one of 11:28
+    UTC, so none yet from `main` with M16 to M19. The run for the slot of
+    16:17 UTC had not started. That run asks the FAA for both editions of
+    all 125 charts by itself, and its log shows what it got.
+  - This record is a local commit on the branch `claude/m19-ifr-low-one-map`
+    on the Mac, on top of `f2ce383`. It is not on GitHub. Its way to
+    `main` needs the owner's go.
 
 ## Commands
 
