@@ -1,9 +1,66 @@
 # Changelog
 
-Each finished milestone from docs/BRIEF.md gets an entry here. Nothing has
-been released yet.
+Each finished milestone from docs/BRIEF.md gets an entry here.
 
-## Unreleased
+## 0.1.0
+
+The first release of viGeo. It holds every entry below, from M0 to M20.
+
+- `vigeo-core` 0.1.0 and `vigeo-format-geotiff` 0.1.1 are on crates.io since
+  2026-12-24, from earlier commits of `main`. The entries "M20 Elevation files
+  in the reader" and "The reader holds a tile's size against its data" say
+  which.
+- The other seven crates are published at 0.1.0 in one round, from one commit
+  of `main`: `vigeo` (the program), `vigeo-proj`, `vigeo-warp`, `vigeo-tiles`,
+  `vigeo-format-png`, `vigeo-format-pmtiles` and `vigeo-faa-charts`. The tag
+  `v0.1.0` goes on that commit. When this heading was written, on 2026-12-24,
+  that publish and the tag were still to come.
+- [docs/release.md](docs/release.md) has the steps of the release, in order.
+
+### The release commit
+
+This is the last change before the publish of the seven crates, and it is not
+a milestone. On 2026-12-24 the owner asked for a plan for the versions of the
+seven crates whose present files were not on crates.io, and accepted its seven
+points that day ([docs/release.md](docs/release.md), "The plan of
+2026-12-24"). This change is the plan's second step.
+
+- **The program asks for the repaired reader.** `crates/cli/Cargo.toml` names
+  `vigeo-format-geotiff` "0.1.1", where it named "0.1.0", which also let in
+  the version that does not hold a tile's size against its data. The lock file
+  had 0.1.1 already and did not change, so no tile byte changes.
+- **Where the sample's bytes were seen.** The README, the program's README,
+  `docs/comparison.md` and `docs/platforms.md` said that CI had not run on the
+  present form of the tiles. It runs on that form since M15 came into `main`,
+  and passes. The README now names the systems on which the sample's tile file
+  has its SHA-256: the Mac, GitHub's machines with Linux on x86-64, Linux on
+  Arm and macOS on Arm, and the browser's build in Node. It has a row for the
+  stranger's run, and says what was seen on Windows. No number was made up for
+  the present form: the times and the memory of GitHub's machines are still
+  those of the earlier form, and are named as such.
+- **The release's steps** are in the order that the owner accepted, in
+  `docs/release.md`.
+- **A comment in the stranger's workflow** says what the run of 2026-12-24
+  showed about rustup. Nothing else in a workflow changed.
+
+Checked on the Mac, on the branch of this change:
+
+- The format check and the lints are clean. 391 tests pass, with 37 ignored.
+- `scripts/cycle-new-test.sh` makes its 33 checks, and
+  `scripts/cycle-look-test.sh` passes.
+- `scripts/compare.sh` passes for the Washington sectional, with 56 tests: no
+  pixel of zoom 11 differs from GDAL's, the snapshot holds, and the tile file
+  has the README's SHA-256.
+- `cargo package --locked --offline` packs the seven crates, and each builds
+  from its package against `vigeo-core` 0.1.0 and `vigeo-format-geotiff` 0.1.1
+  as crates.io has them. The program's package names the reader at 0.1.1.
+- `scripts/readme-block.sh` prints the three blocks that it printed before.
+
+Not checked: anything on GitHub for this change. The dry run of the publish,
+which needs the network. The other eight comparisons and the elevation files
+on the Mac: no code changed, and CI runs them. The cycle's first full run from
+`main`, with 125 charts and both regions, had not started when this was
+written, at 20:18 UTC on 2026-12-24. The publish waits for it.
 
 ### The stranger's first run
 

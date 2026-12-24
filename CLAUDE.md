@@ -3722,6 +3722,69 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     for M15, about a version at the end of each of M16 to M19 for all nine
     crates, and about a publish that waits for the first run on the FAA's
     files of 12/24/2026 was true before that answer.
+- The release commit as prepared on the Mac, on 2026-12-24, after he had
+  accepted that plan. It is the plan's second step. These are Claude's
+  choices, and the owner has not reviewed them yet. Nothing is pushed.
+  CHANGELOG.md has the entry, "The release commit", with what was checked
+  and what was not.
+  - Where it is: the branch `claude/release-0.1.0`, in the work tree
+    `.scratch/records/work` of the main checkout, on top of `main` at
+    `f1b1f36`. Its first commit is the record of the merge of pull request
+    10, `6ff0d54`, which was on the Mac only. Then come the record of the
+    plan (`4752a1a`), the manifest's line (`9b99d45`), the README and the
+    docs (`99f820b`), the release document (`455f92e`), and the commit of
+    the changelog and this record after them. The branch name
+    `claude/record-merge-of-pr10` still stands at `6ff0d54`, on the Mac
+    only.
+  - What changed. `crates/cli/Cargo.toml` names `vigeo-format-geotiff`
+    "0.1.1", and the lock file did not change. The README says where the
+    sample's bytes were seen. `docs/release.md` has the steps in the
+    accepted order, and a section "The plan of 2026-12-24". CHANGELOG.md has
+    the heading "0.1.0" in place of "Unreleased", and says under it that the
+    publish of the seven and the tag were still to come.
+  - Changed outside the files that the plan named, each a sentence that was
+    no longer true: the README's platforms table and its two lines on
+    Windows, the program's README, two sentences of `docs/comparison.md`
+    and three of `docs/platforms.md`, which said that CI had not run on
+    M15's form, and a comment in `.github/workflows/stranger.yml`, which
+    said that what rustup does was not verified. M19's record has the lines
+    of the README and of `docs/comparison.md` as found and left until he
+    says otherwise. Claude's reading, which is not his words: the plan that
+    he accepted has the README say where the bytes were seen, and the lines
+    beside it said the opposite. crates.io keeps the program's README as it
+    is at the publish. No number was made up: the times and the memory of
+    GitHub's machines in the docs are still those of the earlier form.
+  - The README's new facts, and where each is from. CI passed on `main` at
+    `b1285f1` and at `f1b1f36` with every job, the nine comparisons, the Arm
+    machine's snapshot test and the browser's build in Node among them. The
+    stranger's run of 2026-12-24 gave the README's SHA-256 on GitHub's
+    machines with Linux on x86-64, Linux on Arm and macOS on Arm. In that
+    run's log no machine, Windows among them, fetched Rust 1.100.1 during
+    the install.
+  - Checked on the Mac, on the branch. The format check and the lints are
+    clean. 391 tests pass, with 37 ignored. `scripts/cycle-new-test.sh`
+    makes its 33 checks, and `scripts/cycle-look-test.sh` passes.
+    `scripts/compare.sh` passes for the Washington sectional, with 56
+    tests, and the tile file has the README's SHA-256. For that the work
+    tree got a copy of the Washington chart from the main checkout's
+    `testdata/`, which is no download. `cargo package --locked --offline`
+    packs the seven crates, each builds from its package, and the program's
+    package names the reader at 0.1.1. The Mac's load average was about 80,
+    so no time of these runs counts.
+  - Not checked: anything on GitHub for this branch. The dry run of the
+    publish, which needs the network. The other eight comparisons and the
+    elevation files on the Mac: no code changed, and CI runs them.
+  - CI passed on `main` at `f1b1f36` (run 51657664462). At 20:18 UTC no run
+    of the cycle had started since the one of 11:28 UTC. So the cycle's
+    first full run from `main` is still to come, and by the fourth decision
+    the publish waits for it.
+  - Still to ask for, each apart, when it comes: the push of this branch
+    with a pull request into `main`, the merge, the stranger's run from the
+    commit, the publish of the seven, the stranger's run from crates.io,
+    turning GitHub Pages on, each run of the page's workflow, the tag
+    `v0.1.0` with its release, and the "About" box. The dry run of the
+    publish asks crates.io for its index and uploads nothing: Claude runs
+    it before it asks for the publish.
 
 ## Commands
 
