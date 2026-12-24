@@ -35,6 +35,8 @@ impl Window {
 pub enum DataType {
     /// GDAL's `GDT_Byte`: 8 bits, unsigned.
     Byte,
+    /// GDAL's `GDT_Float32`: 32 bits, IEEE floating point.
+    Float32,
 }
 
 impl DataType {
@@ -42,6 +44,7 @@ impl DataType {
     pub fn size_bytes(self) -> usize {
         match self {
             DataType::Byte => 1,
+            DataType::Float32 => 4,
         }
     }
 
@@ -49,6 +52,7 @@ impl DataType {
     pub fn gdal_name(self) -> &'static str {
         match self {
             DataType::Byte => "Byte",
+            DataType::Float32 => "Float32",
         }
     }
 }
@@ -62,6 +66,9 @@ pub enum ColorInterp {
     /// GDAL's `GCI_RedBand`: the red band of a color image. A source with
     /// four bands whose first is red holds red, green, blue and alpha.
     Red,
+    /// GDAL's `GCI_GrayIndex`: a band of one value that is not a palette
+    /// index, such as a height.
+    Gray,
 }
 
 impl ColorInterp {
@@ -70,6 +77,7 @@ impl ColorInterp {
         match self {
             ColorInterp::PaletteIndex => "Palette",
             ColorInterp::Red => "Red",
+            ColorInterp::Gray => "Gray",
         }
     }
 }
@@ -108,6 +116,12 @@ pub trait RasterSource {
 
     /// The coordinate reference system of the georeferenced positions.
     fn crs(&self) -> Option<&Crs>;
+
+    /// GDAL's `GetNoDataValue`: the value that marks a sample as holding no
+    /// data, if the source names one. The samples are never changed.
+    fn no_data_value(&self) -> Option<f64> {
+        None
+    }
 
     /// Reads a window of pixels into `buf`.
     ///

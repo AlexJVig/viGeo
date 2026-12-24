@@ -54,11 +54,11 @@
 //! comes from `OSRCalcInvFlattening` in GDAL's `ogrspatialreference.cpp`.
 //!
 //! Only what has been needed so far is handled: a user-defined projected
-//! system, Lambert Conformal Conic with two standard parallels, degrees and
-//! metres, a geographic system named by code, and an ellipsoid given by its
-//! own keys. GDAL looks everything else up in the EPSG database, which this
-//! reader does not have. Those cases are refused with a clear message
-//! instead of being guessed.
+//! system, Lambert Conformal Conic with two standard parallels, or a
+//! geographic system with no projection; degrees and metres; a geographic
+//! system named by code; and an ellipsoid given by its own keys. GDAL looks
+//! everything else up in the EPSG database, which this reader does not have.
+//! Those cases are refused with a clear message instead of being guessed.
 
 use vigeo_core::{Crs, Ellipsoid, GeographicCrs, ProjectionParameters};
 
@@ -67,6 +67,7 @@ use crate::geokeys::{self as key, GeoKeys};
 
 // Values from libgeotiff's geovalues.h and its code lists.
 const MODEL_TYPE_PROJECTED: u16 = 1;
+const MODEL_TYPE_GEOGRAPHIC: u16 = 2;
 const KV_USER_DEFINED: u16 = 32767;
 const CT_LAMBERT_CONF_CONIC_2SP: u16 = 8;
 const LINEAR_METER: u16 = 9001;
@@ -78,9 +79,12 @@ const SRS_WGS84_INVFLATTENING: f64 = 298.257223563;
 
 pub(crate) fn crs_from_geokeys(keys: &GeoKeys) -> Result<Crs, Error> {
     let model = keys.short(key::GT_MODEL_TYPE);
+    if model == Some(MODEL_TYPE_GEOGRAPHIC) {
+        return geographic_system(keys);
+    }
     if model != Some(MODEL_TYPE_PROJECTED) {
         return Err(unsupported(format!(
-            "only projected rasters are read, and GTModelTypeGeoKey is {}",
+            "only projected and geographic rasters are read, and GTModelTypeGeoKey is {}",
             show(model)
         )));
     }
@@ -105,13 +109,7 @@ pub(crate) fn crs_from_geokeys(keys: &GeoKeys) -> Result<Crs, Error> {
             show(linear)
         )));
     }
-    let angular = keys.short(key::GEOG_ANGULAR_UNITS);
-    if angular.is_some_and(|unit| unit != ANGULAR_DEGREE) {
-        return Err(unsupported(format!(
-            "only degrees are read, and GeogAngularUnitsGeoKey is {}",
-            show(angular)
-        )));
-    }
+    degrees_only(keys)?;
 
     // GTIFFetchProjParms: the false easting and northing, if available.
     let false_easting = keys
@@ -162,6 +160,48 @@ pub(crate) fn crs_from_geokeys(keys: &GeoKeys) -> Result<Crs, Error> {
         false_northing,
     };
 
+    Ok(Crs {
+        name: keys.ascii(key::GT_CITATION),
+        geographic: geographic_crs(keys)?,
+        projection: Some(projection),
+    })
+}
+
+/// A system of longitude and latitude, with no projection.
+fn geographic_system(keys: &GeoKeys) -> Result<Crs, Error> {
+    // A file that says this and describes a projection as well contradicts
+    // itself, and neither reading of it is guessed at.
+    if keys.short(key::PROJECTED_CS_TYPE).is_some() || keys.short(key::PROJ_COORD_TRANS).is_some() {
+        return Err(unsupported(
+            "GTModelTypeGeoKey says the raster is not projected, \
+             but the file has keys of a projected system"
+                .to_string(),
+        ));
+    }
+    degrees_only(keys)?;
+    Ok(Crs {
+        name: keys.ascii(key::GT_CITATION),
+        geographic: geographic_crs(keys)?,
+        projection: None,
+    })
+}
+
+/// Refuses every angular unit but degrees. Without the key the unit is
+/// degrees.
+fn degrees_only(keys: &GeoKeys) -> Result<(), Error> {
+    let angular = keys.short(key::GEOG_ANGULAR_UNITS);
+    if angular.is_some_and(|unit| unit != ANGULAR_DEGREE) {
+        return Err(unsupported(format!(
+            "only degrees are read, and GeogAngularUnitsGeoKey is {}",
+            show(angular)
+        )));
+    }
+    Ok(())
+}
+
+/// The geographic system, named by code, with the ellipsoid from its own
+/// keys. A projected system and a geographic one take it the same way.
+fn geographic_crs(keys: &GeoKeys) -> Result<GeographicCrs, Error> {
     // GTIFGetOGISDefnAsOSR takes this path when the geographic system is
     // named by code and has no ellipsoid name of its own in the keys.
     let Some(geographic_code) = keys
@@ -206,17 +246,13 @@ pub(crate) fn crs_from_geokeys(keys: &GeoKeys) -> Result<Crs, Error> {
         }
     }
 
-    Ok(Crs {
-        name: keys.ascii(key::GT_CITATION),
-        geographic: GeographicCrs {
-            name: keys.ascii(key::GEOG_CITATION),
-            epsg: Some(u32::from(geographic_code)),
-            ellipsoid: Ellipsoid {
-                semi_major,
-                inv_flattening,
-            },
+    Ok(GeographicCrs {
+        name: keys.ascii(key::GEOG_CITATION),
+        epsg: Some(u32::from(geographic_code)),
+        ellipsoid: Ellipsoid {
+            semi_major,
+            inv_flattening,
         },
-        projection,
     })
 }
 

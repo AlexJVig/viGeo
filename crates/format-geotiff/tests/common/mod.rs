@@ -54,6 +54,21 @@ pub struct TestTiff {
     pub stray: Stray,
     /// Add or replace one-value SHORT tags: (tag, value).
     pub short_tags: Vec<(u16, u16)>,
+    /// The samples are 32-bit floats: `pixels` holds four bytes a sample, in
+    /// the machine's byte order. They are written with the floating-point
+    /// predictor.
+    pub float: bool,
+    /// The text of the GDAL_NODATA tag, byte for byte as it is written.
+    pub no_data: Option<Vec<u8>>,
+    /// Write the georeferencing tags of a USGS elevation file, whose keys
+    /// name a geographic system.
+    pub geographic: bool,
+    /// The NewSubfileType tag.
+    pub subfile_type: Option<u32>,
+    /// A second image in the same file, behind this one.
+    pub overview: Option<Box<TestTiff>>,
+    /// A strip or tile that has no data: its byte count is zero.
+    pub empty_block: Option<usize>,
 }
 
 /// Deterministic pixels with some repetition, so LZW has work to do.
@@ -72,7 +87,59 @@ pub fn pattern(width: u32, height: u32) -> Vec<u8> {
     pixels
 }
 
+/// Heights that rise across the image, with now and then any bit pattern at
+/// all, four bytes a sample in the machine's byte order.
+pub fn heights(width: u32, height: u32) -> Vec<u8> {
+    let mut state = 0x9e37_79b9_7f4a_7c15u64;
+    let mut samples = Vec::with_capacity((width * height * 4) as usize);
+    for y in 0..height {
+        for x in 0..width {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            let bits = if state.is_multiple_of(16) {
+                (state >> 32) as u32
+            } else {
+                (100.0 + x as f32 * 0.25 + y as f32 * 0.5).to_bits()
+            };
+            samples.extend_from_slice(&bits.to_ne_bytes());
+        }
+    }
+    samples
+}
+
+/// The floating-point predictor's writing side, on one row of floats in the
+/// machine's byte order: the plain inverse of Adobe's TIFF Technical Note 3.
+fn predict(row: &mut [u8]) {
+    let samples: Vec<u32> = row
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|bytes| u32::from_ne_bytes(*bytes))
+        .collect();
+    // Four runs: every sample's most significant byte first.
+    for (x, sample) in samples.iter().enumerate() {
+        for (run, byte) in sample.to_be_bytes().into_iter().enumerate() {
+            row[run * samples.len() + x] = byte;
+        }
+    }
+    // Each byte but the first becomes its difference from the one before it.
+    for i in (1..row.len()).rev() {
+        row[i] = row[i].wrapping_sub(row[i - 1]);
+    }
+}
+
 impl TestTiff {
+    /// A band of floats in tiles, as the USGS elevation files are.
+    pub fn float(width: u32, height: u32, tile: (u32, u32)) -> Self {
+        TestTiff {
+            float: true,
+            tile: Some(tile),
+            pixels: heights(width, height),
+            ..TestTiff::new(width, height)
+        }
+    }
+
     /// A full-color image in tiles, as the FAA's IFR enroute charts are.
     pub fn tiled_color(width: u32, height: u32, tile: (u32, u32)) -> Self {
         TestTiff {
@@ -106,6 +173,12 @@ impl TestTiff {
             geo_keys_removed: Vec::new(),
             stray: Stray::Nothing,
             short_tags: Vec::new(),
+            float: false,
+            no_data: None,
+            geographic: false,
+            subfile_type: None,
+            overview: None,
+            empty_block: None,
         }
     }
 
@@ -113,17 +186,35 @@ impl TestTiff {
         let be = self.big_endian;
         let b16 = |v: u16| if be { v.to_be_bytes() } else { v.to_le_bytes() };
         let b32 = |v: u32| if be { v.to_be_bytes() } else { v.to_le_bytes() };
-        let b64 = |v: f64| if be { v.to_be_bytes() } else { v.to_le_bytes() };
 
         let mut file = Vec::new();
         file.extend_from_slice(if be { b"MM" } else { b"II" });
         file.extend_from_slice(&b16(42));
         file.extend_from_slice(&[0; 4]); // the directory offset, filled in at the end
 
+        let (directory, next) = self.append(&mut file);
+        file[4..8].copy_from_slice(&b32(directory));
+        if let Some(overview) = &self.overview {
+            assert_eq!(overview.big_endian, be);
+            let (second, _) = overview.append(&mut file);
+            file[next..next + 4].copy_from_slice(&b32(second));
+        }
+        file
+    }
+
+    /// Appends this image's data and its directory to the file. Returns where
+    /// the directory lies, and where its offset of the next one is.
+    fn append(&self, file: &mut Vec<u8>) -> (u32, usize) {
+        let be = self.big_endian;
+        let b16 = |v: u16| if be { v.to_be_bytes() } else { v.to_le_bytes() };
+        let b32 = |v: u32| if be { v.to_be_bytes() } else { v.to_le_bytes() };
+        let b64 = |v: f64| if be { v.to_be_bytes() } else { v.to_le_bytes() };
+
         // Strips, or tiles. A tile at the right or at the bottom is stored
         // whole, filled up with a value that is not in the image.
         let samples = self.samples as usize;
-        let row_bytes = self.width as usize * samples;
+        let pixel = samples * if self.float { 4 } else { 1 };
+        let row_bytes = self.width as usize * pixel;
         let blocks: Vec<Vec<u8>> = match self.tile {
             None => self
                 .pixels
@@ -134,11 +225,11 @@ impl TestTiff {
                 let mut tiles = Vec::new();
                 for top in (0..self.height).step_by(tile_height as usize) {
                     for left in (0..self.width).step_by(tile_width as usize) {
-                        let mut tile = vec![0xEE; (tile_width * tile_height) as usize * samples];
+                        let mut tile = vec![0xEE; (tile_width * tile_height) as usize * pixel];
                         for y in top..(top + tile_height).min(self.height) {
-                            let across = (tile_width.min(self.width - left)) as usize * samples;
-                            let from = y as usize * row_bytes + left as usize * samples;
-                            let to = ((y - top) * tile_width) as usize * samples;
+                            let across = (tile_width.min(self.width - left)) as usize * pixel;
+                            let from = y as usize * row_bytes + left as usize * pixel;
+                            let to = ((y - top) * tile_width) as usize * pixel;
                             tile[to..to + across]
                                 .copy_from_slice(&self.pixels[from..from + across]);
                         }
@@ -150,7 +241,20 @@ impl TestTiff {
         };
         let mut offsets = Vec::new();
         let mut counts = Vec::new();
-        for rows in &blocks {
+        // The predictor works on one row of a strip or a tile at a time.
+        let block_row = self
+            .tile
+            .map_or(row_bytes, |(tile_width, _)| tile_width as usize * pixel);
+        for (index, rows) in blocks.iter().enumerate() {
+            if self.empty_block == Some(index) {
+                offsets.push(0);
+                counts.push(0);
+                continue;
+            }
+            let mut rows = rows.clone();
+            if self.float {
+                rows.chunks_mut(block_row).for_each(predict);
+            }
             let data = if self.lzw {
                 let mut plain = rows.to_vec();
                 match self.stray {
@@ -191,12 +295,22 @@ impl TestTiff {
         let mut tags: Vec<(u16, u16, u32, Vec<u8>)> = vec![
             (256, LONG, 1, longs(&[self.width])),
             (257, LONG, 1, longs(&[self.height])),
-            (258, SHORT, self.samples, shorts(&vec![8; samples])),
+            (
+                258,
+                SHORT,
+                self.samples,
+                shorts(&vec![if self.float { 32 } else { 8 }; samples]),
+            ),
             (259, SHORT, 1, shorts(&[if self.lzw { 5 } else { 1 }])),
             (277, SHORT, 1, shorts(&[self.samples as u16])),
         ];
-        // A palette with its color map, or red, green and blue side by side.
-        if self.samples == 1 {
+        // A palette with its color map, red, green and blue side by side, or
+        // floats with the floating-point predictor.
+        if self.float {
+            tags.push((262, SHORT, 1, shorts(&[1])));
+            tags.push((317, SHORT, 1, shorts(&[3])));
+            tags.push((339, SHORT, 1, shorts(&[3])));
+        } else if self.samples == 1 {
             tags.push((262, SHORT, 1, shorts(&[3])));
             tags.push((320, SHORT, 768, shorts(&self.color_map)));
         } else {
@@ -216,8 +330,24 @@ impl TestTiff {
                 tags.push((325, LONG, counts.len() as u32, longs(&counts)));
             }
         }
-        if self.georeferenced {
-            let mut keys = washington_key_directory();
+        if self.georeferenced || self.geographic {
+            let (mut keys, key_doubles, ascii, pixel_scale, tiepoint) = if self.geographic {
+                (
+                    elevation_key_directory(),
+                    ELEVATION_GEO_DOUBLES.to_vec(),
+                    b"NAD83|\0".to_vec(),
+                    ELEVATION_PIXEL_SCALE,
+                    ELEVATION_TIEPOINT,
+                )
+            } else {
+                (
+                    washington_key_directory(),
+                    self.geo_doubles.to_vec(),
+                    b"Lambert Conformal Conic|NAD83|\0".to_vec(),
+                    WASHINGTON_PIXEL_SCALE,
+                    WASHINGTON_TIEPOINT,
+                )
+            };
             for (key, value) in &self.geo_key_overrides {
                 let at = keys.chunks(4).position(|k| k[0] == *key).unwrap() * 4;
                 keys[at + 3] = *value;
@@ -227,17 +357,27 @@ impl TestTiff {
                 keys.drain(at..at + 4);
                 keys[3] -= 1;
             }
-            let ascii = b"Lambert Conformal Conic|NAD83|\0".to_vec();
             match &self.matrix {
                 Some(matrix) => tags.push((34264, DOUBLE, 16, doubles(matrix))),
                 None => {
-                    tags.push((33550, DOUBLE, 3, doubles(&WASHINGTON_PIXEL_SCALE)));
-                    tags.push((33922, DOUBLE, 6, doubles(&WASHINGTON_TIEPOINT)));
+                    tags.push((33550, DOUBLE, 3, doubles(&pixel_scale)));
+                    tags.push((33922, DOUBLE, 6, doubles(&tiepoint)));
                 }
             }
             tags.push((34735, SHORT, keys.len() as u32, shorts(&keys)));
-            tags.push((34736, DOUBLE, 8, doubles(&self.geo_doubles)));
+            tags.push((
+                34736,
+                DOUBLE,
+                key_doubles.len() as u32,
+                doubles(&key_doubles),
+            ));
             tags.push((34737, ASCII, ascii.len() as u32, ascii));
+        }
+        if let Some(subfile_type) = self.subfile_type {
+            tags.push((254, LONG, 1, longs(&[subfile_type])));
+        }
+        if let Some(text) = &self.no_data {
+            tags.push((42113, ASCII, text.len() as u32, text.clone()));
         }
         for (tag, value) in &self.short_tags {
             tags.retain(|t| t.0 != *tag);
@@ -269,9 +409,9 @@ impl TestTiff {
         let directory = file.len() as u32;
         file.extend_from_slice(&b16(tags.len() as u16));
         file.extend_from_slice(&entries);
+        let next = file.len();
         file.extend_from_slice(&b32(0));
-        file[4..8].copy_from_slice(&b32(directory));
-        file
+        (directory, next)
     }
 }
 
@@ -313,6 +453,29 @@ pub fn washington_key_directory() -> Vec<u16> {
         3085, 34736, 1, 0,
         3086, 34736, 1, 4,
         3087, 34736, 1, 5,
+    ];
+    keys
+}
+
+// The georeferencing tags of the USGS elevation file USGS_1_n40w078, copied
+// from the file. The doubles are the inverse flattening and the semi-major
+// axis.
+pub const ELEVATION_PIXEL_SCALE: [f64; 3] = [0.000277777777786999, 0.0002777777777870148, 0.0];
+pub const ELEVATION_TIEPOINT: [f64; 6] =
+    [0.0, 0.0, 0.0, -78.0016666663829, 40.001666666984015, 0.0];
+pub const ELEVATION_GEO_DOUBLES: [f64; 2] = [298.257222101004, 6378137.0];
+
+pub fn elevation_key_directory() -> Vec<u16> {
+    #[rustfmt::skip]
+    let keys = vec![
+        1, 1, 0, 7,
+        1024, 0, 1, 2,
+        1025, 0, 1, 1,
+        2048, 0, 1, 4269,
+        2049, 34737, 6, 0,
+        2054, 0, 1, 9102,
+        2057, 34736, 1, 1,
+        2059, 34736, 1, 0,
     ];
     keys
 }

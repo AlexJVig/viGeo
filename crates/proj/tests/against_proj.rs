@@ -128,14 +128,14 @@ fn washington_crs() -> Crs {
                 inv_flattening: 298.2572221010042,
             },
         },
-        projection: ProjectionParameters::LambertConformalConic2SP {
+        projection: Some(ProjectionParameters::LambertConformalConic2SP {
             standard_parallel_1: 38.66666666666666,
             standard_parallel_2: 33.33333333333334,
             latitude_of_origin: 38.16666666666666,
             central_meridian: -75.5,
             false_easting: 0.0,
             false_northing: 0.0,
-        },
+        }),
     }
 }
 

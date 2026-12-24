@@ -23,7 +23,12 @@ pub use merc::WebMercator;
 
 /// Builds the projection that a coordinate system describes.
 pub fn projection_for(crs: &Crs) -> Result<Box<dyn Projection>, Error> {
-    match crs.projection {
+    let Some(parameters) = crs.projection else {
+        return Err(Error::Unsupported(
+            "the coordinate system is geographic, and has no projection".to_string(),
+        ));
+    };
+    match parameters {
         ProjectionParameters::LambertConformalConic2SP {
             standard_parallel_1,
             standard_parallel_2,

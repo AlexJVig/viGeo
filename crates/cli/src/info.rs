@@ -111,9 +111,11 @@ fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) 
         if let Some(name) = &crs.name {
             writeln!(out, "  Name: {name}")?;
         }
-        writeln!(out, "  Projection: {}", crs.projection.gdal_name())?;
-        for (name, value) in crs.projection.parameters() {
-            writeln!(out, "    {name} = {}", g15(value))?;
+        if let Some(projection) = &crs.projection {
+            writeln!(out, "  Projection: {}", projection.gdal_name())?;
+            for (name, value) in projection.parameters() {
+                writeln!(out, "    {name} = {}", g15(value))?;
+            }
         }
         let geographic = &crs.geographic;
         match (&geographic.name, geographic.epsg) {
