@@ -24,21 +24,21 @@ viGeo has no new dependency.
 ## Reading a file
 
 This needs the crates `vigeo-core` and `vigeo-format-geotiff`. Both are on
-crates.io at version 0.1.0 since 2026-12-24, and 0.1.0 is the first version
-that reads these files:
+crates.io since 2026-12-24: `vigeo-core` at version 0.1.0, and the reader at
+0.1.1. Version 0.1.0 of each is the first that reads these files:
 
 ```toml
 [dependencies]
 vigeo-core = "0.1.0"
-vigeo-format-geotiff = "0.1.0"
+vigeo-format-geotiff = "0.1.1"
 ```
 
 The other viGeo crates on crates.io are still at 0.0.2. Their types are those
-of `vigeo-core` 0.0.2, so they do not take a reader of 0.1.0.
+of `vigeo-core` 0.0.2, so they do not take a reader of 0.1.0 or later.
 
 Version 0.1.0 of the reader has a fault, which shows only on a file whose
 header gives a size that its data does not have: see "A damaged file" below.
-The repair is in the repo and not on crates.io yet.
+Version 0.1.1 has the repair, and changes nothing else for a caller.
 
 Then:
 

@@ -28,7 +28,10 @@ request into `main` that is not merged. The chart cycle builds viGeo from
   (Since 2026-12-24 two of the nine are on crates.io at 0.1.0, ahead of the
   others: `vigeo-core` and `vigeo-format-geotiff`, as they are with the
   reading of elevation files ([elevation.md](elevation.md)). The owner said
-  so that day. The other seven are published from a tree that has those two
+  so that day. The reader went on to 0.1.1 the same day, with a repair, and
+  has a version of its own in its manifest since then. The program's
+  manifest asks for 0.1.0 or later of it, and the lock file has 0.1.1. The
+  other seven are published from a tree that has those two
   crates as published, and are named one by one, as under "If the upload
   stops": `cargo publish --workspace` would stop at a crate that is there
   already.)
