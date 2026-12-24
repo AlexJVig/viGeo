@@ -1843,6 +1843,37 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     of L-34's zip file of edition 7, any run of the cycle by hand, any
     other download, `cargo publish` and the tag. Nothing of M18 is pushed
     before M16 and M17 are on `main`.
+- The IFR enroute low charts, accepted by the owner on 2026-12-24, at about
+  00:05 US Eastern time: the four groups, which are the 36 new charts. He
+  had Claude's report: what was built and checked, the review pages, and a
+  list of Claude's choices. Claude asked: "Do you accept the four groups of
+  IFR enroute low charts as the pages show them?" He answered: "Yes,
+  accepted". With the groups he accepted what they added to how a sheet is
+  measured, which is in `docs/cropping.md`, under "The IFR enroute low
+  charts". L-6 is two charts of the list, North and South. Names of points
+  that are printed just outside a frame are left out. L-23's
+  Wilmington-Bimini inset, which is printed outside the frame, is left out,
+  and is in no tile file. Where a frame's line is 10 to 14 pixels wide, the
+  cut runs down the middle of the whole black band. The boxed notes and the
+  boxes of radio aids inside a frame stay, as chart. The numbers in these
+  rules are Claude's choice.
+  - Claude's reading, which is not his words: he accepted the boundaries
+    of the 36 charts as the pages show them. So the acceptance also holds
+    for the sixth item of the report's list, the corrected rule of the
+    comparison's test for a sheet across the 180° meridian (`a50df02`), and
+    for what the pages put to him besides: the six sides where print lies
+    against a frame's line and the cut runs straight on, and the places 8
+    pixels inside and outside the line.
+  - What the M18 bullets above say about choices that he has not reviewed
+    was true before that answer.
+  - He accepted the boundaries, and nothing else. The push of the repair,
+    each push of a group, any run of the cycle by hand, any download, the
+    version on crates.io with `cargo publish` and the tag are asked for
+    apart, as before. Nothing of M18 is pushed before M16 and M17 are on
+    `main`. Nothing is pushed.
+  - Still open in M18: L-34's sheet of edition 7. Its zip file is not
+    downloaded, and by the plan L-34 is measured again if that sheet
+    differs from the one its boundary was measured on.
 
 ## Commands
 

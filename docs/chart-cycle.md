@@ -252,8 +252,8 @@ gone through `cycle-chart.sh` or a run of the workflow.
 The other IFR enroute low charts are a later milestone, M18. The FAA has 36
 zip files of low charts, which hold 37 charts. L-34 has been in the cycle
 since the sample set. The other 36 have boundaries, measured on edition 7,
-dated 12/24/2026: [cropping.md](cropping.md) says how. The owner has not
-reviewed them yet, and none is pushed. Each of the 36 was tiled and compared
+dated 12/24/2026: [cropping.md](cropping.md) says how. The owner accepted
+them on 2026-12-24, and none is pushed. Each of the 36 was tiled and compared
 with GDAL on the Mac, from its file of edition 7: see "Tried here". None has
 gone through `cycle-chart.sh` or a run of the workflow. `cycle-chart.sh`
 fetches L-6's zip file once for each of its two charts, as it does the

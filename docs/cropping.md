@@ -2505,7 +2505,8 @@ measured on edition 7, dated 12/24/2026. One zip file holds two charts, L-6
 North and South. L-23's zip file holds an inset file as well, which is not
 tiled. The charts are printed at seven scales, from 7 to 23 nautical miles to
 the inch. 17 of the 36 lie turned in their files, by 3 to 90 degrees against
-their projection. The owner has not reviewed these 36 boundaries yet.
+their projection. The owner accepted the 36 boundaries on 2026-12-24, in four
+groups, with what this section adds to how a sheet is measured.
 
 **The body is the black frame.** By L-34's rule, the body runs down the
 middle of the frame's line. All 36 frames are rectangles in the file. No

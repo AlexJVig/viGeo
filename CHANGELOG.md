@@ -14,8 +14,8 @@ memory budget: that is met on the Mac, from the files of edition 7, for the
 cycle on the schedule publishes a set that holds them all: that needs a
 push and a run of the cycle, and each waits for the owner's go. The owner
 chose the milestone and accepted its plan on 2026-12-23, and said the same
-evening to start, with M14 to M17 still open. He has not reviewed the 36
-boundaries yet. What is built is committed on two branches and not pushed.
+evening to start, with M14 to M17 still open. He accepted the four groups
+on 2026-12-24. What is built is committed on two branches and not pushed.
 Nothing in this entry has run on GitHub.
 
 #### The rule for a new edition
@@ -96,8 +96,8 @@ What was built:
   the test took it for a chart that crosses, and failed. The program and
   the scripts decide from the raster's box, and were right. The test's
   rule is now that the corners' longitudes lie more than 180 degrees
-  apart. No threshold changed. Claude made this change itself, and the
-  owner has not reviewed it.
+  apart. No threshold changed. Claude made this change itself, and told
+  the owner of it with the groups.
 - **The test of the chart list has a table of the low charts**: each
   one's corners, sheet size, zip file and short name.
 
@@ -108,9 +108,9 @@ What was built:
 | 3 | L-19 to L-27 | `34a865a` |
 | 4 | L-28 to L-36, without L-34 | `8cac5e4` |
 
-What the sheets showed. These are Claude's findings and choices, and the
-owner has not reviewed them yet. [docs/cropping.md](docs/cropping.md) has
-each with its numbers:
+What the sheets showed. These are Claude's findings and choices. The owner
+accepted the four groups with them on 2026-12-24, as told below.
+[docs/cropping.md](docs/cropping.md) has each with its numbers:
 
 - Every file is of the kind that L-34 is: full color, in tiles of 400
   pixels, in one projection. The charts are printed at seven scales, from
@@ -169,6 +169,15 @@ What was checked, on the Mac:
 - The review pages, in the browser pane: the four group pages, the page
   of notes, and the pages of L-9, L-14, L-20 and L-25.
 
+Added on 2026-12-24. The owner had the report of the four groups, with the
+review pages and with Claude's choices: L-6 as two charts, the names of
+points outside the frames left out, L-23's inset in no tile file, the cut
+down the middle of the whole band on the wider lines, the boxed notes and
+the boxes of radio aids kept, and the corrected rule of the comparison's
+test. He was asked: "Do you accept the four groups of IFR enroute low
+charts as the pages show them?" He answered: "Yes, accepted". The four
+groups are accepted, with what they added to how a sheet is measured.
+
 What was not checked:
 
 - Any of it on GitHub's machines. CI has not run on the branch.
@@ -179,10 +188,10 @@ What was not checked:
 - Any edition but the seventh, which takes effect on 12/24/2026.
 - The review pages are in `.scratch/`, out of the repo.
 
-Still to come in M18, each with the owner's go: his review of the four
-groups, the push of the repair, the push of each group, which puts its
-charts into the cycle, and a version on crates.io. Nothing of M18 is
-pushed before M16 and M17 are on `main`.
+Still to come in M18, each with the owner's go: the push of the repair,
+the push of each group, which puts its charts into the cycle, and a
+version on crates.io. Nothing of M18 is pushed before M16 and M17 are on
+`main`.
 
 ### M17 The lower 48 states as one map, in parts
 
