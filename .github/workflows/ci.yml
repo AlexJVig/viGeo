@@ -33,6 +33,9 @@ jobs:
       - name: The cycle's lookup, on saved answers
         run: scripts/cycle-look-test.sh
 
+      - name: The cycle's rule for a new edition, on made-up answers
+        run: scripts/cycle-new-test.sh
+
   # viGeo against GDAL on each chart of the sample set, and on two charts
   # merged into one set of tiles: docs/comparison.md and docs/neighbors.md.
   compare:

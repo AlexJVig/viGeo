@@ -1727,6 +1727,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/cycle-region.sh <region>  # a region's overview, made and checked
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
     scripts/cycle-publish.sh <tag>    # in the workflow: fills the draft
+    scripts/cycle-new-test.sh  # the rule for a new edition: asks nobody
     scripts/browser.sh         # the program for the browser, into browser/
     scripts/browser.sh tile <chart> <output>    # the same, then run in Node
     scripts/page.sh            # the public page, into out/page/ (git ignores it)
