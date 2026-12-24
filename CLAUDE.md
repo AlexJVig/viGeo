@@ -1710,6 +1710,63 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     `claude/cycle-new-edition-rule`, cut from `main` as it is on GitHub,
     at `b6db18f`. The zip files go to `testdata/enr-edition-7/`, one
     folder for each chart. Nothing is pushed.
+- M18's first steps as built, on 2026-12-23: the repair of the rule for a
+  new edition, and the download. These are Claude's findings and choices,
+  and the owner has not reviewed them yet. Nothing is pushed.
+  - The repair is three commits on the branch `claude/cycle-new-edition-rule`,
+    on top of `b6db18f`: `00dcd9a`, `b6ee98d` and `68351db`. That branch is
+    checked out in a second work tree, `.scratch/m18/repair`. It is merged
+    into the branch `claude/m18-ifr-low-charts` (`192233e`), where the script
+    also knows the regions, and the test has five cases with a region there
+    (`1cf00e3`). `docs/chart-cycle.md` has the rule, under "Between two
+    editions".
+  - The rule: a chart is between two editions when the set published last
+    has it with the same date and a smaller number. `scripts/cycle-new.sh`
+    names each such chart and ends with `new=false`. Claude's additions to
+    what the owner accepted: while any chart is between two editions,
+    nothing at all is new, also not a chart or a region that is new for
+    another reason. A number that went down with the same date is new, as
+    before. The workflow's step shows a warning on the run's page. That step
+    now sets `pipefail`: without it the pipe to `tee` hid a failure of the
+    script, and with a manifest that is not JSON the run ended as if nothing
+    were new. That fault is older than the repair. `scripts/cycle-new-test.sh`
+    is new, and CI's first job runs it.
+  - Checked on the Mac: the test passes, with 17 checks on the repair's
+    branch and 27 on the M18 branch. Against the script as it was, the two
+    cases of that night fail. On the manifests of the two published sets,
+    with `charts-2026-10-29-6` standing for what the FAA gave that night and
+    `charts-2026-10-29-5` as the set published last, the rule as it was names
+    54 charts as new, as that run did, and the rule as it is names the 54 as
+    between two editions. The step's own text ran with a stand-in for `gh`,
+    in seven cases. For this Claude read the manifest of
+    `charts-2026-10-29-5` from GitHub, a file of 88 kB of the repo's own
+    release.
+  - Not checked: anything on GitHub, a newer bash, and jq on GitHub's
+    machine.
+  - Found, and left as it is: a run by hand that asks to publish still
+    publishes while a chart is between two editions. If the FAA's lookup
+    went back to edition 99 of 10/29/2026, a run on the schedule would
+    publish the same files once more, with the number 99. If the FAA left a
+    chart between two editions, no run on the schedule would publish until
+    its date changed, and only the warning would tell.
+  - A helper on Sonnet built the repair, and Claude read its whole change,
+    ran its checks again, and added the stricter test, `pipefail`, the two
+    trials above and the part of the document that tells of them.
+  - The push of the repair is asked for apart. It needs neither M16 nor M17.
+  - The download: the 35 zip files came whole, 384.4 MB, each with the size
+    that the server's headers gave. They are in `testdata/enr-edition-7/`,
+    one folder for each zip file, `enr-l01` to `enr-l36`.
+  - They hold 36 charts, not 35. `enr_l06.zip` holds two, `ENR_L06N.tif`
+    and `ENR_L06S.tif`. `enr_l23.zip` holds its chart and an inset file,
+    `ENR_L23_WILM_INSET.tif`, which is not tiled. So 36 charts are new, and
+    the cycle would have 125.
+  - All 36 files are of the kind that L-34 is: full color, in tiles of 400
+    pixels, in the projection `US_IFR`. They are printed at 7, 8, 10, 12,
+    14, 16 and 23 nautical miles to the inch. Tiled whole, with no
+    boundary, full detail is zoom 10 for seven of them, zoom 11 for
+    twenty-eight and zoom 12 for one, L-4. Each held 172.5 to 209.5 MB,
+    and the 36 make 1,010.8 MB of tiles. Nineteen lie level in their
+    files, and the other seventeen are turned by 3 to 90 degrees.
 
 ## Commands
 
