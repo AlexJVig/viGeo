@@ -23,11 +23,18 @@
 //! The projection math wraps longitudes, so each part is tiled like any
 //! raster. Such a raster is not merged with others.
 //!
-//! Several rasters of one full-detail zoom are merged into one set of
-//! tiles. Each is reprojected and cropped by itself. Where they overlap, a
-//! pixel of the top zoom comes from one of them, the one named last that has
-//! it, and nothing is mixed. The lower zooms are averaged from the merged
-//! top zoom.
+//! Several rasters are merged into one set of tiles. Each is reprojected and
+//! cropped by itself. Where they overlap, a pixel of the top zoom comes from
+//! one of them, the one named last that has it, and nothing is mixed. The
+//! lower zooms are averaged from the merged top zoom.
+//!
+//! Rasters whose full detail is at different zooms are joined at the finest
+//! of them. A coarser raster is reprojected and cropped at its own zoom, as
+//! it would be alone, and each of its pixels is repeated, 2 by 2 for each
+//! zoom between the two. Such a run writes no tile of repeated pixels:
+//! `--max-zoom` must be given, no higher than the lowest of the rasters'
+//! zooms. A block of tiles is made at the finest zoom of the rasters that
+//! reach it.
 //!
 //! The tiles go to a tile sink: one PMTiles file when the output's name
 //! ends in `.pmtiles`, and otherwise a folder of `zoom/column/row.png`
@@ -59,12 +66,10 @@ use vigeo_core::{Bounds, GeoTransform, Projection, RasterSource, TileSink};
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_format_pmtiles::{Description, PmTilesWriter, TileType};
 use vigeo_proj::{WebMercator, projection_for};
-use vigeo_tiles::{
-    TileCoord, TileGrid, finest_pixel_size, fitting_zoom, full_detail_zoom, tile_id,
-};
+use vigeo_tiles::{TileCoord, TileGrid, finest_pixel_size, fitting_zoom, full_detail_zoom};
 use vigeo_warp::{Region, outline_bounds_wrapping};
 
-use crate::block::{Layer, Opened, Worker, block_zooms, blocks};
+use crate::block::{Block, Layer, Opened, Worker, block_zooms, blocks_of_rasters};
 use crate::crop::{moved, region_on_the_web_map, within_limits};
 use crate::folder::TileFolder;
 use crate::memory;
@@ -133,9 +138,13 @@ pub fn outline_on_the_web_map(
 /// runs past the map's east edge. It is cut there into the part before the
 /// edge as it is, and the part after it, moved back by a width of the map.
 /// A part that has nothing in it is left out.
-fn layers_of(region: Option<Region>, bounds: Bounds, world: Bounds) -> Vec<Layer> {
+fn layers_of(region: Option<Region>, bounds: Bounds, world: Bounds, zoom: u8) -> Vec<Layer> {
     if bounds.max_x <= world.max_x {
-        return vec![Layer { region, bounds }];
+        return vec![Layer {
+            region,
+            bounds,
+            zoom,
+        }];
     }
     let width = world.max_x - world.min_x;
     let before = Bounds::new(bounds.min_x, bounds.min_y, world.max_x, bounds.max_y);
@@ -150,12 +159,14 @@ fn layers_of(region: Option<Region>, bounds: Bounds, world: Bounds) -> Vec<Layer
         layers.push(Layer {
             region: region.clone(),
             bounds: before,
+            zoom,
         });
     }
     if after.min_x < after.max_x {
         layers.push(Layer {
             region: region.map(|region| moved(&region, -width)),
             bounds: after,
+            zoom,
         });
     }
     layers
@@ -213,7 +224,7 @@ fn look_at(file: &Path, grid: &TileGrid) -> Result<Found, Box<dyn Error>> {
 
     let world = world_of(grid);
     let crosses = bounds.max_x > world.max_x;
-    let layers = layers_of(region, bounds, world);
+    let layers = layers_of(region, bounds, world, zoom);
     let mut tiles = Vec::new();
     for layer in &layers {
         if let Some(range) = grid.tile_range(layer.bounds, zoom)? {
@@ -319,22 +330,36 @@ pub fn run(
         .into());
     }
 
-    // The top zoom is one zoom for all: rasters of two scales are refused.
-    let zoom = first.zoom;
-    if let Some(other) = found.iter().find(|raster| raster.zoom != zoom) {
+    // The finest and the coarsest full-detail zoom of the rasters. They are
+    // one zoom for rasters of one scale.
+    let finest = found
+        .iter()
+        .map(|raster| raster.zoom)
+        .fold(first.zoom, u8::max);
+    let coarsest = found
+        .iter()
+        .map(|raster| raster.zoom)
+        .fold(first.zoom, u8::min);
+    // Rasters of different scales are joined at the finest zoom, where a
+    // coarser one's pixels are repeated. Such a tile is never written.
+    if finest > coarsest && max_zoom.is_none_or(|zoom| zoom > coarsest) {
+        // The first raster of each of the two zooms, in the order given.
+        let at = |zoom| found.iter().position(|raster| raster.zoom == zoom);
+        let (mut one, mut other) = (at(finest), at(coarsest));
+        if one > other {
+            (one, other) = (other, one);
+        }
+        let named = |at: Option<usize>| {
+            at.map(|at| (found[at].name.as_str(), found[at].zoom))
+                .unwrap_or_default()
+        };
+        let ((one, one_zoom), (other, other_zoom)) = (named(one), named(other));
         return Err(format!(
-            "{} has its full detail at zoom {zoom} and {} at zoom {}: rasters of different scales cannot be merged",
-            first.name, other.name, other.zoom
+            "{one} has its full detail at zoom {one_zoom} and {other} at zoom {other_zoom}: rasters of different scales are merged only up to zoom {coarsest}, so --max-zoom {coarsest} or lower is to be given"
         )
         .into());
     }
-    // The tiles are those of any raster, and the box is the one around all.
-    let mut tiles: Vec<TileCoord> = found
-        .iter()
-        .flat_map(|raster| raster.tiles.iter().copied())
-        .collect();
-    tiles.sort_by_key(|tile| tile_id(*tile));
-    tiles.dedup();
+    // The box is the one around all.
     let bounds = found
         .iter()
         .map(|raster| raster.bounds)
@@ -347,8 +372,21 @@ pub fn run(
             )
         })
         .unwrap_or(first.bounds);
-    let min_zoom = fitting_zoom(&grid, bounds, zoom)?;
-    let max_zoom = highest_written(max_zoom, min_zoom, zoom)?;
+    // The lowest zoom is never above a raster's own.
+    let min_zoom = fitting_zoom(&grid, bounds, coarsest)?;
+    let max_zoom = highest_written(max_zoom, min_zoom, coarsest)?;
+
+    // A block's own tile is a few zooms out from the finest zoom, as many as
+    // the tile size allows, and never below the lowest zoom there is to make.
+    let block_zoom = finest
+        .saturating_sub(block_zooms(grid.tile_size()))
+        .max(min_zoom)
+        .min(finest);
+    let rasters: Vec<&[TileCoord]> = found.iter().map(|raster| raster.tiles.as_slice()).collect();
+    let blocks = blocks_of_rasters(&rasters, block_zoom);
+    drop(rasters);
+    // Every tile that is to be tried, each at its block's zoom.
+    let to_try: usize = blocks.iter().map(|block| block.top.len()).sum();
 
     // One thread for every core the system gives this program, unless a
     // number was asked for.
@@ -365,9 +403,13 @@ pub fn run(
             raster.size.0, raster.size.1, raster.pixel_size
         )
     };
+    let top_zooms = if finest == coarsest {
+        format!("zoom {finest}")
+    } else {
+        format!("zooms {coarsest} to {finest}")
+    };
     let to_do = format!(
-        "zoom {zoom}, {} tiles of {tile_size} pixels to try, then the zooms down to {min_zoom}, on {threads} {}",
-        tiles.len(),
+        "{top_zooms}, {to_try} tiles of {tile_size} pixels to try, then the zooms down to {min_zoom}, on {threads} {}",
         if threads == 1 { "thread" } else { "threads" }
     );
     if several {
@@ -412,7 +454,7 @@ pub fn run(
     };
     let written = min_zoom..=max_zoom;
     let (counts, empty) = match folder {
-        Some(folder) => cut(&open, &grid, &tiles, &layers, written, threads, folder)?,
+        Some(folder) => cut(&open, &grid, &blocks, &layers, written, threads, folder)?,
         None => {
             // The box the tiles cover, as longitudes and latitudes.
             let mut corners = [[bounds.min_x, bounds.min_y], [bounds.max_x, bounds.max_y]];
@@ -433,7 +475,7 @@ pub fn run(
                     let writer = PmTilesWriter::new(BufWriter::new(created), description)?;
                     let sink = Spool::create(&scratch, writer)
                         .map_err(|e| format!("the scratch file {}: {e}", scratch.display()))?;
-                    cut(&open, &grid, &tiles, &layers, written, threads, sink)
+                    cut(&open, &grid, &blocks, &layers, written, threads, sink)
                 });
             if result.is_err() {
                 // A file without its header is of no use to anyone. It was
@@ -495,7 +537,7 @@ pub fn name_of(file: &Path) -> String {
 fn cut<S, K>(
     open: &(impl Fn(usize) -> Result<Opened<S>, String> + Sync),
     grid: &TileGrid,
-    tiles: &[TileCoord],
+    blocks: &[Block],
     layers: &[Layer],
     zooms: RangeInclusive<u8>,
     threads: usize,
@@ -511,35 +553,26 @@ where
     let (min_zoom, max_zoom) = zooms.into_inner();
     let mut pyramid = Pyramid::new(sink, grid.tile_size(), min_zoom).writing_up_to(max_zoom);
     let mut empty = 0u64;
-    if let Some(top) = tiles.first().map(|tile| tile.z()) {
-        // A block's own tile is a few zooms out, as many as the tile size
-        // allows, and never below the lowest zoom there is to make.
-        let block_zoom = top
-            .saturating_sub(block_zooms(grid.tile_size()))
-            .max(min_zoom)
-            .min(top);
-        let blocks = blocks(tiles, block_zoom);
-        in_order(
-            &blocks,
-            threads,
-            || Ok(Worker::new(layers.len()).writing_up_to(max_zoom)),
-            |worker, block| {
-                worker
-                    .make(block, grid, &web_mercator, layers, open)
-                    .map_err(|e| e.to_string())
-            },
-            |made| {
-                for (tile, png) in &made.tiles {
-                    pyramid.write(*tile, png)?;
-                }
-                empty += made.empty;
-                match &made.lowest {
-                    Some(pixels) => pyramid.add_written(made.block, pixels),
-                    None => Ok(()),
-                }
-            },
-        )?;
-    }
+    in_order(
+        blocks,
+        threads,
+        || Ok(Worker::new(layers.len()).writing_up_to(max_zoom)),
+        |worker, block| {
+            worker
+                .make(block, grid, &web_mercator, layers, open)
+                .map_err(|e| e.to_string())
+        },
+        |made| {
+            for (tile, png) in &made.tiles {
+                pyramid.write(*tile, png)?;
+            }
+            empty += made.empty;
+            match &made.lowest {
+                Some(pixels) => pyramid.add_written(made.block, pixels),
+                None => Ok(()),
+            }
+        },
+    )?;
     Ok((pyramid.finish()?, empty))
 }
 
@@ -601,12 +634,13 @@ mod tests {
     fn a_raster_that_stays_on_the_web_map_is_one_layer() {
         let world = world_of(&TileGrid::default());
         let bounds = Bounds::new(-8_794_239.0, 4_300_621.0, -8_132_701.0, 4_548_196.0);
-        let layers = layers_of(None, bounds, world);
+        let layers = layers_of(None, bounds, world, 11);
         assert_eq!(layers.len(), 1);
         assert_eq!((layers[0].bounds, layers[0].region.clone()), (bounds, None));
+        assert_eq!(layers[0].zoom, 11);
         // Even one that reaches the east edge and no farther.
         let bounds = Bounds::new(19_000_000.0, 0.0, world.max_x, 1000.0);
-        assert_eq!(layers_of(None, bounds, world)[0].bounds, bounds);
+        assert_eq!(layers_of(None, bounds, world, 11)[0].bounds, bounds);
     }
 
     #[test]
@@ -635,8 +669,9 @@ mod tests {
         assert_eq!(bounds.max_x, outline.max_x);
         assert!(bounds.min_x > outline.min_x);
 
-        let layers = layers_of(Some(region.clone()), bounds, world);
+        let layers = layers_of(Some(region.clone()), bounds, world, 11);
         assert_eq!(layers.len(), 2);
+        assert!(layers.iter().all(|layer| layer.zoom == 11));
         // The part before the meridian lies as it is, up to the edge.
         assert_eq!(
             layers[0].bounds,
@@ -662,12 +697,12 @@ mod tests {
         let width = world.max_x - world.min_x;
         // Only just past the edge: the part before it is all there is.
         let bounds = Bounds::new(19_000_000.0, 0.0, world.max_x, 1000.0);
-        assert_eq!(layers_of(None, bounds, world).len(), 1);
+        assert_eq!(layers_of(None, bounds, world, 11).len(), 1);
         // Wholly past the edge, as a limit on the far side of the meridian
         // leaves it: the part after the meridian only, which starts where
         // the box does and not at the west edge.
         let bounds = Bounds::new(world.max_x + 5000.0, 0.0, world.max_x + 9000.0, 1000.0);
-        let layers = layers_of(None, bounds, world);
+        let layers = layers_of(None, bounds, world, 11);
         assert_eq!(layers.len(), 1);
         assert_eq!(
             layers[0].bounds,

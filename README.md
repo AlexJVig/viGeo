@@ -264,17 +264,24 @@ vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
 - **Several charts** are merged into one set of tiles when you name them
   all: `vigeo tile <chart> <chart> both.pmtiles`. Each chart is reprojected and
   cropped by itself. Where two overlap, each pixel comes from the chart named
-  later, and nothing is mixed. The charts must have their full detail at the
-  same zoom, so a sectional and a terminal area chart are refused, and so is a
-  chart that crosses the 180° meridian ([docs/neighbors.md](docs/neighbors.md)).
+  later, and nothing is mixed. A chart that crosses the 180° meridian is not
+  merged ([docs/neighbors.md](docs/neighbors.md)).
+- **Charts of different scales**, such as a sectional and a terminal area
+  chart, have their full detail at different zooms. They are merged only up to
+  the lowest of those zooms, which `--max-zoom` must give. They are joined at
+  the highest of the zooms, where each pixel of a chart of coarser scale counts
+  as 2 by 2 pixels, or 4 by 4, and the zooms are averaged from that. No tile of
+  repeated pixels is written. Without `--max-zoom`, or with a higher one, the
+  run is refused.
 - **`--description <text>` and `--attribution <text>`** put texts into a
   PMTiles file's metadata. Without them the file holds the chart's name only.
 - **`--max-zoom <zoom>`** sets the highest zoom that is written. The zooms
   above it are made all the same, because each zoom is averaged from the one
   above it, but their tiles are not written. The tiles that are written are the
   same bytes as without the option. The zoom must be one of the run's: at least
-  its lowest zoom, and at most its full-detail zoom. The chart cycle makes a
-  region's overview file with it ([docs/regions.md](docs/regions.md)).
+  its lowest zoom, and at most its full-detail zoom, or the lowest full-detail
+  zoom of charts of different scales. The chart cycle makes a region's
+  overview file with it ([docs/regions.md](docs/regions.md)).
 
 ## Look at the tiles
 

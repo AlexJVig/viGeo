@@ -44,12 +44,13 @@ Commands:
                          zoom, and every zoom below it down to the one where
                          it fits in one tile. An FAA chart that is known by
                          its file's name is cropped to its main body, without
-                         legend, margins and insets. Several files of one
-                         scale are merged into one set of tiles: where they
-                         overlap, a file named later lies over one named
-                         earlier. An output whose name ends in .pmtiles
-                         becomes one PMTiles file. Any other output is a
-                         folder, filled as <output>/<zoom>/<column>/<row>.png
+                         legend, margins and insets. Several files are merged
+                         into one set of tiles: where they overlap, a file
+                         named later lies over one named earlier. Files of
+                         different scales need --max-zoom. An output whose
+                         name ends in .pmtiles becomes one PMTiles file. Any
+                         other output is a folder, filled as
+                         <output>/<zoom>/<column>/<row>.png
   charts                 List the FAA charts the program knows, one to a
                          line, with tabs between the parts: a short name,
                          the chart file's name, its zip file's name, the
@@ -79,7 +80,9 @@ Options for tile:
   --max-zoom <zoom>      The highest zoom to write. The zooms above it are made
                          all the same, for the averaging, and are not written.
                          It is at least the lowest zoom of the run and at most
-                         its full-detail zoom, which is the default
+                         its full-detail zoom, which is the default. Files
+                         whose full detail is at different zooms are merged
+                         only with it, at most the lowest of those zooms
 
 The output is not certified for navigation.
 ";
