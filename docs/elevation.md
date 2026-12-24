@@ -184,9 +184,10 @@ scripts/compare-elevation.sh
 
 The scripts need bash, cargo, curl, a running Docker, and `sha256sum` or
 `shasum`. The fetch script asks the USGS first. A copy of each file,
-unaltered, is to be kept as a release file on viGeo's GitHub repo, and that
-copy is tried second. Each script takes the names of the files to work on,
-such as `n29w090`. With no name it takes all four.
+unaltered, is kept as a release file on viGeo's GitHub repo, under the tag
+`sample-elevation-2026-12-24`, and that copy is tried second. Each script
+takes the names of the files to work on, such as `n29w090`. With no name it
+takes all four.
 
 GDAL 3.13.3, from the container image
 `ghcr.io/osgeo/gdal:alpine-small-3.13.3` with no network, writes each file's
@@ -278,7 +279,9 @@ projection".
 
 - On GitHub's machines, anything but the CI job above. Linux on Arm was run
   in a container on the Mac only.
-- The fetch script's second source. The release files are not there yet.
+- The fetch script's second source, in a run of the script. The release
+  files are there since 2026-12-24, and GitHub's own SHA-256 of each is the
+  pinned one. No file was fetched back from the release.
 - The phones' targets. They were not built on the Mac for this.
 - In WebAssembly, the samples of the four files against GDAL, and
   `tests/memory.rs`.
