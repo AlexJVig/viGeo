@@ -3785,6 +3785,47 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     `v0.1.0` with its release, and the "About" box. The dry run of the
     publish asks crates.io for its index and uploads nothing: Claude runs
     it before it asks for the publish.
+- The pull request for the release commit, asked for by the owner on
+  2026-12-24, at about 16:20 US Eastern time. In a new session, in the main
+  checkout, he asked: "Alright, what's the next step in viGeo? Any work left
+  not pushed?" Claude held the Mac against GitHub and told him: the branch
+  `claude/release-0.1.0`, six commits on top of `main` at `f1b1f36`, was
+  the one piece of work that was on the Mac only. Every other local commit
+  was on `main` already, as the same text under another id, by a check of
+  each added line. No pull request was open. Claude recommended to open
+  the pull request now, so that CI runs on it while the cycle's first full
+  run is awaited, and asked: "Do you want me to push the branch
+  claude/release-0.1.0 to GitHub and open a pull request into main for it,
+  which is not to be merged yet?" He answered: "Yes, open the PR".
+  - That is his go for this push: the branch `claude/release-0.1.0` goes to
+    GitHub, in a pull request into `main`, ready for review and not a
+    draft. This record is the last commit before that push. The session
+    that pushes is not the one that prepared the branch.
+  - Checked before the push, by that session's own run on the branch at
+    `c4a611c`, at about 21:25 UTC: `main` on GitHub was still at `f1b1f36`.
+    The format check and the lints are clean. 391 tests pass, with 37
+    ignored. `scripts/cycle-new-test.sh` makes its 33 checks, and
+    `scripts/cycle-look-test.sh` passes. The Mac's load average was about
+    48, so no time of these runs counts. Not run again: the Washington
+    comparison and `cargo package`, which the session that prepared the
+    branch ran.
+  - He asked for the pull request, and for nothing else. `main` stays at
+    `f1b1f36`, and the chart cycle builds viGeo from `main`, so the pull
+    request changes nothing that is published. The merge needs his go, or
+    he makes it himself. The stranger's run, the publish of the seven, the
+    page, the tag and the "About" box are asked for apart, as before.
+  - Auto-fix. His decisions on Auto-fix were each for one pull request.
+    Until he says that it holds for this one, no repair is pushed to the
+    branch without asking.
+  - The cycle's first full run from `main` started while this was written:
+    run 51668674203, on the schedule, made at 21:18 UTC from `f1b1f36`. At
+    21:24 UTC it was waiting for a machine. It is the first run with 125
+    charts and the two region jobs. It is not read yet, and by the plan's
+    fourth decision the publish waits until it has been read and has
+    passed. Claude read GitHub only, and did not ask the FAA.
+  - What the bullet above says about a push that is still to ask for was
+    true before this push. CI on GitHub is "not checked" for this branch
+    until it has been read.
 
 ## Commands
 
