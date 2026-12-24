@@ -241,3 +241,23 @@ M18 The IFR enroute low charts of the lower 48
   Done when: every low chart passes the comparison with GDAL, within the
   memory budget. A run of the cycle on the schedule publishes a set that
   holds them all.
+
+M19 The IFR enroute low charts as one map
+  Build: the program merges charts whose full detail is at different zooms.
+  They are joined at the finest zoom among them, with the pixels of a
+  coarser chart repeated, laid over one another with no blending, and
+  averaged down. It takes such charts when the highest zoom that is written
+  is no higher than the coarsest chart's full detail. Then the 37 low
+  charts of the lower 48 states as one map in parts, as the sectionals are:
+  an overview file in the set, with the charts merged at the zooms up to 7,
+  and the charts' own tile files for the zooms above it, in an order that
+  is written in the chart list and in the manifest. The chart printed at
+  the larger scale lies on top.
+  Done when: a pair of sample charts of two zooms passes the comparison
+  with GDAL in CI. The set holds the overview file, which passed its checks
+  within the memory budget, and the manifest names it and the charts'
+  order. The overview is the charts' own tile files, laid over one another
+  at the finest zoom and averaged down, pixel for pixel. At the zooms
+  between, no pixel at a seam is more than 30 % see-through. The accepted
+  boundaries are as they were. The owner has seen the seams and the gaps
+  that the sheets leave on pages, and has accepted them.

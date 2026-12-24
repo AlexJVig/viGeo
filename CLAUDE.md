@@ -5,7 +5,7 @@ map tiles. MIT-licensed, ported in part from GDAL and PROJ, and structured so
 other GDAL functions can be added later as separate crates.
 
 `docs/BRIEF.md` is the source of truth: goal, scope, requirements, pipeline,
-crate layout, test strategy and the milestones M0 to M18. Read it before any
+crate layout, test strategy and the milestones M0 to M19. Read it before any
 work. This file holds the working rules and a short form of the brief's
 conventions. Where the two differ, the brief wins. CHANGELOG.md gets an entry
 for each finished milestone, so it shows which one is current.
@@ -2032,6 +2032,82 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     the budget: each chart keeps two work buffers at their largest size on
     each thread. With a trial change in a scratch copy it held 242.4 MB
     and wrote the same bytes.
+- M19's plan, accepted by the owner on 2026-12-24, at about 01:30 US
+  Eastern time. Claude put the plan's nine decisions to him, each with a
+  recommendation, with what the measuring had found, and asked: "Do you
+  accept the plan with the recommended option for each of the nine
+  decisions?" He answered: "As recommended". What the bullet above says
+  about a plan that is not accepted and a brief with no entry was true
+  before that answer.
+  - The brief has an entry for M19, with the plan's text.
+  - The parts (decision 1): as for the sectionals. A new region in the
+    chart list, `lower-48-enroute-low`, with the 37 low charts in one
+    order. A new file in a set, `lower-48-enroute-low-overview.pmtiles`:
+    the 37 merged, at the low zooms. The charts' own files stay as they
+    are, and a reader uses them above the overview. The manifest's
+    `regions` gets the second entry, with the same three fields. There is
+    no merged file with every zoom.
+  - How charts of different zooms are joined (decision 2): at the finest
+    zoom among them. A chart whose full detail is coarser counts with each
+    of its pixels repeated, 2 by 2 or 4 by 4. The charts are laid over one
+    another in the order, with no blending, and the lower zooms are
+    averaged from that. `vigeo tile` takes such charts when `--max-zoom`
+    is no higher than the coarsest chart's full detail, so that it never
+    writes a tile of repeated pixels. Without that it refuses them, as
+    before, and says what to give. This changes M11's line that charts
+    whose full detail is at different zooms are refused.
+  - The order (decision 3): the chart printed at the larger scale lies on
+    top. Among charts of one scale, the chart with the higher number lies
+    on top. The order stands in the chart list and in the manifest. He
+    reviews the seams on pages before the region is published, and a pair
+    that looks wrong is changed by hand.
+  - The overview's top zoom is 7 (decision 4), as for the sectionals.
+    Measured for the plan: 41 MB. With zoom 8 it would be 110 MB.
+  - The seams at zooms 8 to 10 (decision 5): where two frames meet edge to
+    edge, one line of pixels of the charts' own tiles, drawn over one
+    another, is up to a quarter see-through. That is accepted. The check's
+    rule for this region is "no pixel more than 30 % see-through", in
+    place of 5 %, which stays for the sectionals. The 30 % is Claude's
+    choice.
+  - The gaps (decision 6): the accepted boundaries stay, and the map has
+    the gaps that the sheets leave. He sees each of them on the review
+    pages. The way he did not take: a cut at the outer edge of each
+    frame's line.
+  - What it is held to (decision 7). Against GDAL, in CI: a pair of charts
+    of two zooms from the sample set as it is,
+    `washington+baltimore-washington-tac`, the terminal area chart on top,
+    merged up to zoom 11, with the thresholds of the merged pair of today.
+    It is a ninth comparison job, and no chart is added to the sample set.
+    In each run of the cycle that publishes: M17's check, for the new
+    region, with the coarser charts repeated, and the rule of decision 5.
+  - Memory (decision 8): the budget stays 256 MB for a region. The program
+    gives back the two work buffers, which changes no pixel. What does not
+    fit after that comes back to him.
+  - Where and when (decision 9): on a branch cut from M18's branch,
+    started when he says so, with M14 to M18 still open. Two blocks, the
+    program and then the region, and he reviews block 1 before block 2
+    starts. Nothing of M19 is pushed before M16, M17 and M18 are on
+    `main`. M19 ends with a version on crates.io, the next one after
+    M18's, for all nine crates.
+  - Each of these is asked for apart, when it comes: the start of the
+    building, each push, any run of the cycle by hand, any download, any
+    upload, `cargo publish` and the tag. The push that puts M19 on `main`
+    makes the schedule publish a whole set by itself, because a new region
+    counts as new, and the question for that push says so.
+  - Not known when he accepted: how long a merge of charts of different
+    zooms takes and what it holds in memory, whether GDAL repeats pixels
+    exactly when it brings a raster to a grid twice as fine, how a map
+    library shows the parts when charts have three zooms of full detail,
+    how long the region's job takes on a runner, and what the app does
+    with a second region over the same ground. The sizes and the seam
+    numbers are from a scratch program. It was held against `vigeo tile`
+    for the charts of one zoom, where every tile was the same, byte for
+    byte. The joining of charts of different zooms was not held against
+    anything.
+  - Not in the milestone: a merged file with every zoom, the terminal
+    area charts in the lower-48 map, a region for Alaska, the enroute high
+    and area charts, a change to any accepted boundary, the app, and any
+    host.
 
 ## Commands
 
