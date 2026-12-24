@@ -2,18 +2,23 @@
 //!
 //! This is only the description. The math lives in the projection crate.
 
-/// A projected coordinate reference system, as far as the tiler needs it.
+/// A coordinate reference system, as far as it is needed: a projected system,
+/// or a geographic one.
 ///
 /// Angles are in degrees and lengths are in metres.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Crs {
-    /// The name the source gives the projected system, if any.
+    /// The name the source gives the whole system, if any.
     pub name: Option<String>,
+    /// The geographic system: the one under the projection, or the whole
+    /// system where there is no projection.
     pub geographic: GeographicCrs,
-    pub projection: ProjectionParameters,
+    /// The projection. `None` means that the positions are longitude and
+    /// latitude in degrees.
+    pub projection: Option<ProjectionParameters>,
 }
 
-/// The geographic system under a projection.
+/// A geographic system, under a projection or by itself.
 #[derive(Clone, Debug, PartialEq)]
 pub struct GeographicCrs {
     /// The name the source gives it, if any. For example "NAD83".

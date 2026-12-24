@@ -59,10 +59,11 @@ fn peak_during<T>(work: impl FnOnce() -> T) -> (T, usize) {
 fn measure(path: &PathBuf, sizes: &[u32]) -> (usize, Vec<usize>) {
     let (mut reader, open_peak) =
         peak_during(|| GeoTiffReader::new(File::open(path).unwrap()).unwrap());
+    let pixel = reader.band_count() as usize * reader.data_type().size_bytes();
     let mut read_peaks = Vec::new();
     for &size in sizes {
         // The window's buffer is the caller's, and is made before measuring.
-        let mut buf = vec![0u8; (size * size) as usize];
+        let mut buf = vec![0u8; (size * size) as usize * pixel];
         let ((), peak) = peak_during(|| {
             reader
                 .read_window(Window::new(100, 100, size, size), &mut buf)
@@ -95,6 +96,33 @@ fn reading_a_window_allocates_a_small_fixed_amount() {
     );
     // A read needs one row, one compressed strip and nothing else, so a
     // window 16000 times larger costs the reader no more.
+    for peak in &read_peaks {
+        assert!(*peak < 32_000, "the reads allocated {read_peaks:?} bytes");
+    }
+}
+
+#[test]
+fn reading_a_window_of_floats_allocates_a_small_fixed_amount() {
+    let _guard = ONE_AT_A_TIME.lock().unwrap();
+
+    // A 1200 x 1200 band of floats, 5.8 MB of samples, in tiles of 64 pixels
+    // like an elevation file but smaller.
+    let tiff = TestTiff::float(1200, 1200, (64, 64));
+    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("memory-test-float.tif");
+    std::fs::write(&path, tiff.build()).unwrap();
+    let image_bytes = 1200 * 1200 * 4;
+    drop(tiff);
+
+    let (open_peak, read_peaks) = measure(&path, &[16, 128, 512, 1024]);
+    std::fs::remove_file(&path).unwrap();
+
+    // Opening reads the tags and the tile tables, nothing per pixel.
+    assert!(
+        open_peak < 200_000,
+        "opening allocated {open_peak} bytes for a {image_bytes}-byte image"
+    );
+    // A read needs one compressed tile and one decoded tile of 16 KB, and
+    // nothing else, so a window 4000 times larger costs the reader no more.
     for peak in &read_peaks {
         assert!(*peak < 32_000, "the reads allocated {read_peaks:?} bytes");
     }

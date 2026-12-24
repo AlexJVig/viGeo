@@ -237,14 +237,14 @@ fn the_washington_tags_give_the_washington_georeferencing() {
     );
     assert_eq!(
         crs.projection,
-        ProjectionParameters::LambertConformalConic2SP {
+        Some(ProjectionParameters::LambertConformalConic2SP {
             standard_parallel_1: 38.66666666666666,
             standard_parallel_2: 33.33333333333334,
             latitude_of_origin: 38.16666666666666,
             central_meridian: -75.5,
             false_easting: 0.0,
             false_northing: 0.0,
-        }
+        })
     );
 }
 
@@ -442,4 +442,343 @@ fn a_turned_image_gets_its_place_from_the_matrix() {
     let (x, y) = gt.apply(100.0, 10.0);
     assert!((x - (1392651.9 + 1516.04821 + 286.478785)).abs() < 1e-6);
     assert!((y - (55682.6882 + 2864.66823 - 151.541038)).abs() < 1e-6);
+}
+
+/// Reads a window of a band of floats: four bytes a sample, in the machine's
+/// byte order.
+fn read_floats(reader: &mut GeoTiffReader<Cursor<Vec<u8>>>, w: Window) -> Result<Vec<u8>, Error> {
+    let mut buf = vec![0xAB; w.pixel_count() as usize * 4];
+    reader.read_window(w, &mut buf)?;
+    Ok(buf)
+}
+
+/// The window cut out of a full image of floats.
+fn cut_floats(tiff: &TestTiff, w: Window) -> Vec<u8> {
+    let mut out = Vec::new();
+    for y in w.y_off..w.y_off + w.y_size {
+        let start = (y * tiff.width + w.x_off) as usize * 4;
+        out.extend_from_slice(&tiff.pixels[start..start + w.x_size as usize * 4]);
+    }
+    out
+}
+
+#[test]
+fn reads_a_float_image_in_tiles_with_part_tiles_at_the_edges() {
+    // Tiles of 16 and 32 pixels, and of 512 as in an elevation file, none of
+    // which divides the image.
+    for (width, height, tile) in [
+        (53, 40, (16, 16)),
+        (100, 70, (32, 32)),
+        (600, 530, (512, 512)),
+    ] {
+        let tiff = TestTiff::float(width, height, tile);
+        let mut reader = open(&tiff);
+        let what = format!("{width} by {height} in tiles of {tile:?}");
+        assert_eq!(reader.size(), (width, height), "{what}");
+        assert_eq!(reader.band_count(), 1, "{what}");
+        assert_eq!(reader.data_type(), DataType::Float32, "{what}");
+        assert_eq!(reader.color_interp(), ColorInterp::Gray, "{what}");
+        assert!(reader.color_table().is_none(), "{what}");
+        assert_eq!(reader.block_size(), tile, "{what}");
+        let all = read_floats(&mut reader, Window::new(0, 0, width, height)).unwrap();
+        assert!(all == tiff.pixels, "{what}");
+        let (across, down) = tile;
+        for w in [
+            Window::new(0, 0, 1, 1),
+            // Where four tiles meet, and across one edge at a time.
+            Window::new(across - 1, down - 1, 2, 2),
+            Window::new(across - 3, 0, 7, height),
+            Window::new(0, down - 2, width, 5),
+            Window::new(5, 3, width - 9, height - 7),
+            // The last column, the last row and the last pixel.
+            Window::new(width - 1, 0, 1, height),
+            Window::new(0, height - 1, width, 1),
+            Window::new(width - 1, height - 1, 1, 1),
+        ] {
+            let part = read_floats(&mut reader, w).unwrap();
+            assert!(part == cut_floats(&tiff, w), "{what}, {w:?}");
+        }
+
+        // The buffer holds four bytes for every sample.
+        let error = reader
+            .read_window(Window::new(0, 0, 3, 2), &mut [0; 6])
+            .unwrap_err();
+        assert!(matches!(error, Error::InvalidRequest(_)), "{error}");
+        assert!(error.to_string().contains("needs 24"), "{error}");
+    }
+}
+
+#[test]
+fn float_samples_keep_every_bit() {
+    let specials: [u32; 15] = [
+        0x7FC0_0000, // a quiet NaN
+        0xFFC0_0001, // a quiet NaN with the sign set and a payload
+        0x7F80_0001, // a signaling NaN
+        0xFF80_1234, // a signaling NaN with the sign set
+        0x7FFF_FFFF, // a NaN with every bit of its payload set
+        0x8000_0000, // -0.0
+        0x0000_0000, // 0.0
+        0x7F80_0000, // infinity
+        0xFF80_0000, // -infinity
+        0x0000_0001, // the smallest subnormal
+        0x807F_FFFF, // the largest subnormal, negative
+        (-999999.0f32).to_bits(),
+        f32::MAX.to_bits(),
+        f32::MIN.to_bits(),
+        f32::MIN_POSITIVE.to_bits(),
+    ];
+    let mut tiff = TestTiff::float(specials.len() as u32, 3, (16, 16));
+    tiff.pixels = (0..3)
+        .flat_map(|_| specials.iter().flat_map(|bits| bits.to_ne_bytes()))
+        .collect();
+    tiff.no_data = Some(b"-999999\0".to_vec());
+    let mut reader = open(&tiff);
+    let all = read_floats(&mut reader, Window::new(0, 0, tiff.width, 3)).unwrap();
+    let bits: Vec<u32> = all
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|bytes| u32::from_ne_bytes(*bytes))
+        .collect();
+    assert_eq!(bits[..specials.len()], specials);
+    assert!(all == tiff.pixels);
+}
+
+#[test]
+fn a_big_endian_float_file_gives_the_same_samples() {
+    let mut tiff = TestTiff::float(53, 40, (16, 16));
+    tiff.big_endian = true;
+    let mut reader = open(&tiff);
+    assert_eq!(&tiff.build()[..2], b"MM");
+    let all = read_floats(&mut reader, Window::new(0, 0, 53, 40)).unwrap();
+    assert!(all == tiff.pixels);
+    let w = Window::new(14, 15, 20, 20);
+    let part = read_floats(&mut reader, w).unwrap();
+    assert!(part == cut_floats(&tiff, w));
+}
+
+#[test]
+fn the_no_data_value_is_the_number_in_its_tag() {
+    let read = |text: Option<&[u8]>| {
+        let mut tiff = TestTiff::float(8, 8, (16, 16));
+        tiff.no_data = text.map(<[u8]>::to_vec);
+        open(&tiff).no_data_value()
+    };
+    assert_eq!(read(Some(b"-999999\0")), Some(-999999.0));
+    assert_eq!(read(Some(b"  -999999 \0")), Some(-999999.0));
+    assert_eq!(read(Some(b" -32768.5\n\0\0")), Some(-32768.5));
+    assert!(read(Some(b"nan\0")).unwrap().is_nan());
+    for text in [&b""[..], b"\0", b"   \0"] {
+        assert_eq!(read(Some(text)), None, "{text:?}");
+    }
+    assert_eq!(read(None), None);
+
+    // A palette chart gives the value too.
+    let mut chart = TestTiff::new(8, 8);
+    assert_eq!(open(&chart).no_data_value(), None);
+    chart.no_data = Some(b"0\0".to_vec());
+    assert_eq!(open(&chart).no_data_value(), Some(0.0));
+
+    // Text that is no number is refused, not guessed at.
+    for text in [&b"none\0"[..], b"-999999,0\0", b"1 2\0"] {
+        let mut tiff = TestTiff::float(8, 8, (16, 16));
+        tiff.no_data = Some(text.to_vec());
+        let error = open_error(&tiff);
+        assert!(matches!(error, Error::Malformed(_)), "{error}");
+        let text = std::str::from_utf8(&text[..text.len() - 1]).unwrap();
+        assert!(error.to_string().contains(text), "{error}");
+    }
+}
+
+#[test]
+fn the_keys_of_an_elevation_file_give_a_geographic_system() {
+    let mut tiff = TestTiff::float(8, 8, (16, 16));
+    tiff.geographic = true;
+    let reader = open(&tiff);
+
+    let crs = reader.crs().unwrap();
+    assert_eq!(crs.projection, None);
+    assert_eq!(crs.name, None);
+    assert_eq!(crs.geographic.name.as_deref(), Some("NAD83"));
+    assert_eq!(crs.geographic.epsg, Some(4269));
+    assert_eq!(crs.geographic.ellipsoid.semi_major, 6378137.0);
+    assert_eq!(
+        format!("{:.12}", crs.geographic.ellipsoid.inv_flattening),
+        "298.257222101004"
+    );
+
+    let gt = reader.geo_transform().unwrap();
+    assert_eq!(gt.xorig, -78.0016666663829);
+    assert_eq!(gt.xscale, 0.000277777777786999);
+    assert_eq!(gt.xrot, 0.0);
+    assert_eq!(gt.yorig, 40.001666666984015);
+    assert_eq!(gt.yrot, 0.0);
+    assert_eq!(gt.yscale, -0.0002777777777870148);
+
+    // Without the angular unit key the unit is degrees.
+    let mut tiff = TestTiff::float(8, 8, (16, 16));
+    tiff.geographic = true;
+    tiff.geo_keys_removed.push(2054);
+    assert_eq!(open(&tiff).crs().unwrap().projection, None);
+}
+
+#[test]
+fn a_geographic_file_without_what_it_needs_is_refused() {
+    let geographic = || {
+        let mut tiff = TestTiff::float(8, 8, (16, 16));
+        tiff.geographic = true;
+        tiff
+    };
+    let unsupported = |tiff: &TestTiff, word: &str| {
+        let error = open_error(tiff);
+        assert!(matches!(error, Error::Unsupported(_)), "{error}");
+        assert!(error.to_string().contains(word), "{error}");
+    };
+
+    // The ellipsoid's size, and its flattening.
+    for missing in [2057, 2059] {
+        let mut tiff = geographic();
+        tiff.geo_keys_removed.push(missing);
+        unsupported(&tiff, "ellipsoid");
+    }
+    // Another angular unit, radians.
+    let mut radians = geographic();
+    radians.geo_key_overrides.push((2054, 9101));
+    unsupported(&radians, "GeogAngularUnitsGeoKey is 9101");
+    // A geographic system of the file's own, or none at all.
+    let mut own = geographic();
+    own.geo_key_overrides.push((2048, 32767));
+    unsupported(&own, "by code");
+    let mut unnamed = geographic();
+    unnamed.geo_keys_removed.push(2048);
+    unsupported(&unnamed, "by code");
+    // A model type that is neither projected nor geographic.
+    let mut geocentric = geographic();
+    geocentric.geo_key_overrides.push((1024, 3));
+    unsupported(&geocentric, "GTModelTypeGeoKey is 3");
+    // A file that says it is not projected, but describes a projection.
+    let mut both = TestTiff::new(8, 8);
+    both.georeferenced = true;
+    both.geo_key_overrides.push((1024, 2));
+    unsupported(&both, "keys of a projected system");
+}
+
+/// Where the first image directory says the next one lies.
+fn next_directory(file: &[u8]) -> u32 {
+    let long = |at: usize| u32::from_le_bytes(file[at..at + 4].try_into().unwrap());
+    let directory = long(4) as usize;
+    let count = u16::from_le_bytes(file[directory..directory + 2].try_into().unwrap());
+    long(directory + 2 + usize::from(count) * 12)
+}
+
+#[test]
+fn an_overview_behind_the_first_image_is_never_read() {
+    let mut tiff = TestTiff::float(64, 48, (16, 16));
+    let mut overview = TestTiff::float(32, 24, (16, 16));
+    overview.subfile_type = Some(1);
+    overview.pixels = (-7.5f32).to_ne_bytes().repeat(32 * 24);
+    tiff.overview = Some(Box::new(overview));
+    assert_ne!(next_directory(&tiff.build()), 0);
+
+    let mut reader = open(&tiff);
+    assert_eq!(reader.size(), (64, 48));
+    assert_eq!(reader.block_size(), (16, 16));
+    let all = read_floats(&mut reader, Window::new(0, 0, 64, 48)).unwrap();
+    assert!(all == tiff.pixels);
+}
+
+#[test]
+fn a_first_image_that_is_a_reduced_copy_is_refused() {
+    // Bit 0 of NewSubfileType marks a reduced copy, for every kind of file.
+    for subfile_type in [1, 3] {
+        for mut tiff in [TestTiff::float(8, 8, (16, 16)), TestTiff::new(8, 8)] {
+            tiff.subfile_type = Some(subfile_type);
+            let error = open_error(&tiff);
+            assert!(matches!(error, Error::Unsupported(_)), "{error}");
+            assert!(error.to_string().contains("reduced copy"), "{error}");
+        }
+    }
+    // Other values are no reduced copy. The IFR charts say 2.
+    for subfile_type in [0, 2] {
+        let mut tiff = TestTiff::new(8, 8);
+        tiff.subfile_type = Some(subfile_type);
+        assert_eq!(open(&tiff).size(), (8, 8));
+    }
+}
+
+#[test]
+fn float_files_outside_the_supported_set_are_refused() {
+    let float = || TestTiff::float(40, 30, (16, 16));
+    let changed = |tag: u16, value: u16| {
+        let mut tiff = float();
+        tiff.short_tags.push((tag, value));
+        tiff
+    };
+    let unsupported = |tiff: &TestTiff, words: &[&str]| {
+        let error = open_error(tiff);
+        assert!(matches!(error, Error::Unsupported(_)), "{error}");
+        for word in words {
+            assert!(error.to_string().contains(word), "{word}: {error}");
+        }
+    };
+
+    // Strips, another predictor and another compression.
+    let mut strips = float();
+    strips.tile = None;
+    unsupported(&strips, &["only in tiles", "in strips"]);
+    unsupported(&changed(317, 1), &["(3)", "predictor 1"]);
+    unsupported(&changed(317, 2), &["(3)", "predictor 2"]);
+    let mut plain = float();
+    plain.lzw = false;
+    unsupported(&plain, &["LZW", "compression 1"]);
+    unsupported(&changed(259, 8), &["LZW", "compression 8"]);
+
+    // Other depths, more bands and the other way round for black.
+    unsupported(&changed(258, 64), &["32 bits", "64 bits per sample"]);
+    unsupported(&changed(258, 16), &["32 bits", "16 bits per sample"]);
+    let mut two = float();
+    two.samples = 2;
+    two.pixels = common::heights(80, 30);
+    unsupported(&two, &["one sample", "2 samples per pixel"]);
+    unsupported(&changed(262, 0), &["interpretation 1", "interpretation 0"]);
+    unsupported(&changed(266, 2), &["fill order 2"]);
+
+    // Thirty-two bits that are not floats.
+    for format in [1, 2] {
+        let word = format!("sample format {format}");
+        unsupported(&changed(339, format), &["floats", &word]);
+    }
+
+    // Eight bits with the floating-point predictor, or as floats.
+    for chart in [TestTiff::new(8, 8), TestTiff::tiled_color(8, 8, (4, 4))] {
+        let mut predictor = chart;
+        predictor.short_tags.push((317, 3));
+        unsupported(
+            &predictor,
+            &["32-bit float", "predictor 3", "8 bits per sample"],
+        );
+    }
+    let mut eight = TestTiff::new(8, 8);
+    eight.short_tags.push((339, 3));
+    unsupported(&eight, &["32 bits", "8 bits per sample"]);
+}
+
+#[test]
+fn a_float_tile_without_its_data_is_an_error() {
+    // A tile whose data ends early.
+    let mut short = TestTiff::float(40, 30, (16, 16));
+    short.stray = Stray::Truncated;
+    let error = read_floats(&mut open(&short), Window::new(0, 0, 40, 30)).unwrap_err();
+    assert!(matches!(error, Error::Malformed(_)), "{error}");
+    assert!(error.to_string().contains("tile 0"), "{error}");
+
+    // A tile of no bytes is not filled with anything. The others are read.
+    let mut empty = TestTiff::float(40, 30, (16, 16));
+    empty.empty_block = Some(1);
+    let mut reader = open(&empty);
+    let w = Window::new(0, 0, 16, 30);
+    assert!(read_floats(&mut reader, w).unwrap() == cut_floats(&empty, w));
+    let error = read_floats(&mut reader, Window::new(15, 0, 2, 1)).unwrap_err();
+    assert!(matches!(error, Error::Malformed(_)), "{error}");
+    assert!(error.to_string().contains("tile 1 ends"), "{error}");
 }

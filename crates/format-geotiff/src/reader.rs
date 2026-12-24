@@ -1,9 +1,15 @@
 //! The GeoTIFF reader: validation at open, and windowed reads.
 //!
-//! Two kinds of file are read, the two that FAA charts come in: a palette
-//! image stored in strips, as the VFR charts are, and a full-color image
-//! stored in tiles, as the IFR enroute charts are. Strips and tiles, one
-//! sample a pixel and three, go together in any way.
+//! Three kinds of file are read. Two are those that FAA charts come in: a
+//! palette image stored in strips, as the VFR charts are, and a full-color
+//! image stored in tiles, as the IFR enroute charts are. Strips and tiles,
+//! one 8-bit sample a pixel and three, go together in any way. The third is
+//! the kind that USGS 3DEP elevation files come in: one 32-bit float a pixel,
+//! stored in tiles with LZW and the floating-point predictor, and no other
+//! way.
+//!
+//! Only the file's first image is read. An overview behind it is never looked
+//! at.
 
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -16,10 +22,12 @@ use crate::Error;
 use crate::color::color_table_from_color_map;
 use crate::geokeys::{self, GeoKeys};
 use crate::geotransform::{geo_transform, geo_transform_from_matrix};
+use crate::predictor;
 use crate::srs::crs_from_geokeys;
 use crate::tiff::Tiff;
 
 // Tags, with the TIFF 6.0 and GeoTIFF names.
+const NEW_SUBFILE_TYPE: u16 = 254;
 const IMAGE_WIDTH: u16 = 256;
 const IMAGE_LENGTH: u16 = 257;
 const BITS_PER_SAMPLE: u16 = 258;
@@ -42,9 +50,16 @@ const SAMPLE_FORMAT: u16 = 339;
 const MODEL_PIXEL_SCALE: u16 = 33550;
 const MODEL_TIEPOINT: u16 = 33922;
 const MODEL_TRANSFORMATION: u16 = 34264;
+/// GDAL's own tag: the "no data" value, as text.
+const GDAL_NODATA: u16 = 42113;
 
+const PHOTOMETRIC_MINISBLACK: u32 = 1;
 const PHOTOMETRIC_RGB: u32 = 2;
 const PHOTOMETRIC_PALETTE: u32 = 3;
+const SAMPLE_FORMAT_UINT: u32 = 1;
+const SAMPLE_FORMAT_IEEE_FP: u32 = 3;
+const PREDICTOR_NONE: u32 = 1;
+const PREDICTOR_FLOATING_POINT: u32 = 3;
 const RASTER_PIXEL_IS_POINT: u16 = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -68,9 +83,11 @@ pub struct GeoTiffReader<R> {
     reader: R,
     width: u32,
     height: u32,
-    /// The samples of a pixel, one byte each: 1 for a palette image, 3 for
+    /// The samples of a pixel: 1 for a palette image or a float image, 3 for
     /// red, green and blue.
     samples: u32,
+    /// Byte, or Float32 for a float image.
+    data_type: DataType,
     layout: Layout,
     compression: Compression,
     /// Where each strip or tile lies in the file, and how many bytes it has.
@@ -80,6 +97,8 @@ pub struct GeoTiffReader<R> {
     color_table: Option<ColorTable>,
     geo_transform: Option<GeoTransform>,
     crs: Option<Crs>,
+    /// The value of the GDAL_NODATA tag.
+    no_data: Option<f64>,
     lzw: LzwDecoder,
     /// One compressed strip or tile.
     compressed: Vec<u8>,
@@ -117,6 +136,61 @@ fn lzw_fill(lzw: &mut LzwDecoder, input: &mut &[u8], out: &mut [u8]) -> Result<(
     Ok(())
 }
 
+/// Refuses every float image but the one kind that is read: one 32-bit float a
+/// pixel. The layout, the compression and the predictor are looked at by the
+/// caller.
+fn check_float_pixels(
+    bits: &[u32],
+    sample_format: u32,
+    samples: u32,
+    photometric: u32,
+) -> Result<(), Error> {
+    let unsupported = |what: String| Err(Error::Unsupported(what));
+    if sample_format != SAMPLE_FORMAT_IEEE_FP {
+        return unsupported(format!(
+            "32-bit samples are read only as floats (sample format 3), \
+             and this file has sample format {sample_format}"
+        ));
+    }
+    if samples != 1 {
+        return unsupported(format!(
+            "float images are read only with one sample per pixel, \
+             and this file has {samples} samples per pixel"
+        ));
+    }
+    if bits.is_empty() || bits.iter().any(|bits| *bits != 32) {
+        return unsupported(format!(
+            "float samples are read only with 32 bits, and this file has {} bits per sample",
+            bits.first().copied().unwrap_or(0)
+        ));
+    }
+    if photometric != PHOTOMETRIC_MINISBLACK {
+        return unsupported(format!(
+            "float images are read only with photometric interpretation 1, \
+             and this file has photometric interpretation {photometric}"
+        ));
+    }
+    Ok(())
+}
+
+/// The value of the GDAL_NODATA tag, or `None` when the file names none. The
+/// tag is text, and text that is no number is refused.
+fn no_data_value<R: Read + Seek>(tiff: &mut Tiff<R>) -> Result<Option<f64>, Error> {
+    let Some(bytes) = tiff.ascii(GDAL_NODATA)? else {
+        return Ok(None);
+    };
+    let text = String::from_utf8_lossy(&bytes);
+    let text = text.trim_matches(|c: char| c == '\0' || c.is_whitespace());
+    if text.is_empty() {
+        return Ok(None);
+    }
+    text.parse().map(Some).map_err(|_| {
+        Error::Malformed(format!(
+            "the GDAL_NODATA tag holds {text:?}, which is not a number"
+        ))
+    })
+}
+
 impl GeoTiffReader<File> {
     /// Opens a GeoTIFF file on disk.
     pub fn open<P: AsRef<Path>>(path: P) -> Result<Self, Error> {
@@ -137,41 +211,57 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         if width == 0 || height == 0 {
             return Err(Error::Malformed("the image has no pixels".to_string()));
         }
+        // Only the first image is read, so it must not be a reduced copy of
+        // another one.
+        if tiff.first(NEW_SUBFILE_TYPE, 0)? & 1 != 0 {
+            return Err(Error::Unsupported(
+                "the first image is a reduced copy of another image (NewSubfileType bit 0), \
+                 and only a full image is read"
+                    .to_string(),
+            ));
+        }
 
-        // Pixels: one palette index, or red, green and blue, a byte each.
+        // Pixels: one palette index, or red, green and blue, a byte each, or
+        // one 32-bit float.
         let bits = tiff.unsigned(BITS_PER_SAMPLE)?.unwrap_or_else(|| vec![1]);
         let samples = tiff.first(SAMPLES_PER_PIXEL, 1)?;
         let photometric = tiff.required(PHOTOMETRIC_INTERPRETATION, "PhotometricInterpretation")?;
-        let known = matches!(
-            (samples, photometric),
-            (1, PHOTOMETRIC_PALETTE) | (3, PHOTOMETRIC_RGB)
-        );
-        if !known || bits.is_empty() || bits.iter().any(|bits| *bits != 8) {
-            return Err(Error::Unsupported(format!(
-                "only 8-bit palette images and 8-bit red, green and blue images are read; \
-                 this one has {} bits per sample, {samples} samples per pixel and photometric \
-                 interpretation {photometric}",
-                bits.first().copied().unwrap_or(0)
-            )));
-        }
-        if samples > 1 {
-            let planar = tiff.first(PLANAR_CONFIGURATION, 1)?;
-            if planar != 1 {
+        let sample_format = tiff.first(SAMPLE_FORMAT, 1)?;
+        let float = sample_format == SAMPLE_FORMAT_IEEE_FP || bits.contains(&32);
+        if float {
+            check_float_pixels(&bits, sample_format, samples, photometric)?;
+        } else {
+            let known = matches!(
+                (samples, photometric),
+                (1, PHOTOMETRIC_PALETTE) | (3, PHOTOMETRIC_RGB)
+            );
+            if !known || bits.is_empty() || bits.iter().any(|bits| *bits != 8) {
                 return Err(Error::Unsupported(format!(
-                    "planar configuration {planar} is not read, only samples side by side"
+                    "only 8-bit palette images and 8-bit red, green and blue images are read; \
+                     this one has {} bits per sample, {samples} samples per pixel and photometric \
+                     interpretation {photometric}",
+                    bits.first().copied().unwrap_or(0)
                 )));
             }
-            if tiff.has(EXTRA_SAMPLES) {
-                return Err(Error::Unsupported(
-                    "extra samples beside red, green and blue are not read".to_string(),
-                ));
+            if samples > 1 {
+                let planar = tiff.first(PLANAR_CONFIGURATION, 1)?;
+                if planar != 1 {
+                    return Err(Error::Unsupported(format!(
+                        "planar configuration {planar} is not read, only samples side by side"
+                    )));
+                }
+                if tiff.has(EXTRA_SAMPLES) {
+                    return Err(Error::Unsupported(
+                        "extra samples beside red, green and blue are not read".to_string(),
+                    ));
+                }
             }
-        }
-        let sample_format = tiff.first(SAMPLE_FORMAT, 1)?;
-        if sample_format != 1 {
-            return Err(Error::Unsupported(format!(
-                "sample format {sample_format} is not read, only unsigned integers"
-            )));
+            if sample_format != SAMPLE_FORMAT_UINT {
+                return Err(Error::Unsupported(format!(
+                    "sample format {sample_format} is not read, only unsigned integers \
+                     and 32-bit floats"
+                )));
+            }
         }
         let fill_order = tiff.first(FILL_ORDER, 1)?;
         if fill_order != 1 {
@@ -180,6 +270,12 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             )));
         }
         let compression = match tiff.first(COMPRESSION, 1)? {
+            other if float && other != 5 => {
+                return Err(Error::Unsupported(format!(
+                    "float samples are read only with LZW compression (5), \
+                     and this file has compression {other}"
+                )));
+            }
             1 => Compression::None,
             5 => Compression::Lzw,
             other => {
@@ -189,7 +285,20 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             }
         };
         let predictor = tiff.first(PREDICTOR, 1)?;
-        if predictor != 1 {
+        if float {
+            if predictor != PREDICTOR_FLOATING_POINT {
+                return Err(Error::Unsupported(format!(
+                    "float samples are read only with the floating-point predictor (3), \
+                     and this file has predictor {predictor}"
+                )));
+            }
+        } else if predictor == PREDICTOR_FLOATING_POINT {
+            return Err(Error::Unsupported(format!(
+                "predictor 3 is read only with 32-bit float samples, and this file has \
+                 {} bits per sample of sample format {sample_format}",
+                bits[0]
+            )));
+        } else if predictor != PREDICTOR_NONE {
             return Err(Error::Unsupported(format!(
                 "predictor {predictor} is not read"
             )));
@@ -198,6 +307,11 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         // Tiles, or strips. A missing RowsPerStrip means one strip for the
         // whole image.
         let tiled = tiff.has(TILE_WIDTH) || tiff.has(TILE_OFFSETS);
+        if float && !tiled {
+            return Err(Error::Unsupported(
+                "float samples are read only in tiles, and this file is in strips".to_string(),
+            ));
+        }
         let (layout, blocks, what, offsets_tag, counts_tag) = if tiled {
             let tile_width = tiff.required(TILE_WIDTH, "TileWidth")?;
             let tile_height = tiff.required(TILE_LENGTH, "TileLength")?;
@@ -241,7 +355,7 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         }
 
         // The color table of a palette image.
-        let color_table = if samples == 1 {
+        let color_table = if photometric == PHOTOMETRIC_PALETTE {
             let color_map = tiff
                 .shorts(COLOR_MAP)?
                 .ok_or_else(|| Error::Malformed("the ColorMap tag is missing".to_string()))?;
@@ -274,6 +388,7 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             Some(keys) => Some(crs_from_geokeys(keys)?),
             None => None,
         };
+        let no_data = no_data_value(&mut tiff)?;
 
         // Every strip or tile must lie inside the file.
         let (reader, file_len) = tiff.into_parts();
@@ -290,6 +405,11 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             width,
             height,
             samples,
+            data_type: if float {
+                DataType::Float32
+            } else {
+                DataType::Byte
+            },
             layout,
             compression,
             offsets,
@@ -297,6 +417,7 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             color_table,
             geo_transform,
             crs,
+            no_data,
             lzw: LzwDecoder::with_tiff_size_switch(BitOrder::Msb, 8),
             compressed: Vec::new(),
             decoded: Vec::new(),
@@ -311,6 +432,11 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             Layout::Strips { rows } => (self.width, rows),
             Layout::Tiles { width, height } => (width, height),
         }
+    }
+
+    /// The bytes of one pixel, in the file and in the caller's buffer.
+    fn pixel_bytes(&self) -> usize {
+        self.samples as usize * self.data_type.size_bytes()
     }
 
     /// Reads the wanted rows of one uncompressed strip straight from the
@@ -404,8 +530,8 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         window: Window,
         buf: &mut [u8],
     ) -> Result<(), Error> {
-        let samples = self.samples as usize;
-        let tile_bytes = tile_width as usize * tile_height as usize * samples;
+        let pixel = self.pixel_bytes();
+        let tile_bytes = tile_width as usize * tile_height as usize * pixel;
         let stored = self.byte_counts[tile] as usize;
         self.reader
             .seek(SeekFrom::Start(u64::from(self.offsets[tile])))?;
@@ -448,14 +574,23 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         let x1 = (window.x_off + window.x_size).min(tile_x + tile_width);
         let y0 = window.y_off.max(tile_y);
         let y1 = (window.y_off + window.y_size).min(tile_y + tile_height);
-        let wanted = (x1 - x0) as usize * samples;
+        let wanted = (x1 - x0) as usize * pixel;
+        let row_bytes = tile_width as usize * pixel;
+        let skipped = (x0 - tile_x) as usize;
         for row in y0..y1 {
-            let from =
-                ((row - tile_y) as usize * tile_width as usize + (x0 - tile_x) as usize) * samples;
+            let from = (row - tile_y) as usize * row_bytes;
             let to = ((row - window.y_off) as usize * window.x_size as usize
                 + (x0 - window.x_off) as usize)
-                * samples;
-            buf[to..to + wanted].copy_from_slice(&self.decoded[from..from + wanted]);
+                * pixel;
+            let out = &mut buf[to..to + wanted];
+            if self.data_type == DataType::Float32 {
+                // Float samples are read with the floating-point predictor
+                // only. It works on each row of the tile by itself, over the
+                // tile's whole width.
+                predictor::decode_row(&mut self.decoded[from..from + row_bytes], skipped, out);
+            } else {
+                out.copy_from_slice(&self.decoded[from + skipped * pixel..][..wanted]);
+            }
         }
         Ok(())
     }
@@ -473,11 +608,13 @@ impl<R: Read + Seek> RasterSource for GeoTiffReader<R> {
     }
 
     fn data_type(&self) -> DataType {
-        DataType::Byte
+        self.data_type
     }
 
     fn color_interp(&self) -> ColorInterp {
-        if self.color_table.is_some() {
+        if self.data_type == DataType::Float32 {
+            ColorInterp::Gray
+        } else if self.color_table.is_some() {
             ColorInterp::PaletteIndex
         } else {
             ColorInterp::Red
@@ -496,6 +633,10 @@ impl<R: Read + Seek> RasterSource for GeoTiffReader<R> {
         self.crs.as_ref()
     }
 
+    fn no_data_value(&self) -> Option<f64> {
+        self.no_data
+    }
+
     fn read_window(&mut self, window: Window, buf: &mut [u8]) -> Result<(), Error> {
         let x_end = u64::from(window.x_off) + u64::from(window.x_size);
         let y_end = u64::from(window.y_off) + u64::from(window.y_size);
@@ -505,7 +646,9 @@ impl<R: Read + Seek> RasterSource for GeoTiffReader<R> {
                 self.width, self.height
             )));
         }
-        let needed = window.pixel_count() * u64::from(self.samples);
+        let needed = window
+            .pixel_count()
+            .saturating_mul(self.pixel_bytes() as u64);
         if buf.len() as u64 != needed {
             return Err(Error::InvalidRequest(format!(
                 "the buffer holds {} bytes, but the window needs {needed}",
