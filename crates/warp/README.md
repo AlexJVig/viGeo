@@ -21,6 +21,9 @@ Raster reprojection and resampling in pure Rust. Part of [viGeo](https://github.
 - `average_half_rgba8` halves a raster of red, green, blue and alpha pixels
   by averaging, for zoom levels below full detail. Transparent pixels do
   not darken their neighbors, and the arithmetic is in whole numbers.
+- `repeat_rgba8` writes a tile a zoom or more further in from a tile, with
+  each pixel repeated, so nothing is resampled. This is how a raster whose
+  full detail is at a lower zoom is merged with one at a higher zoom.
 - `clear_outside` clears the pixels of a target window whose centers lie
   outside a `Region`, which is a box, cut to a body polygon if it has one,
   less any number of polygon holes. This is how a raster is cropped to a

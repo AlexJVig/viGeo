@@ -15,6 +15,9 @@
 //!   starts over gets a box that runs on past it.
 //! - [`average_half_rgba8`] halves a raster by averaging, for the zoom levels
 //!   below full detail.
+//! - [`repeat_rgba8`] writes a tile a zoom or more further in by repeating
+//!   each pixel of a tile, which is how a raster with coarser pixels is merged
+//!   with finer ones.
 //! - [`clear_outside`] clears the pixels of a target window that lie outside
 //!   a [`Region`], which is how a raster is cropped to a boundary.
 //! - [`lay_over_rgba8`] lays one raster over another, which is how rasters
@@ -35,6 +38,7 @@ mod opaque;
 mod outline;
 mod over;
 mod region;
+mod repeat;
 
 pub use average::average_half_rgba8;
 pub use error::Error;
@@ -45,3 +49,4 @@ pub use opaque::Opaque;
 pub use outline::{outline_bounds, outline_bounds_wrapping};
 pub use over::lay_over_rgba8;
 pub use region::{Region, clear_outside};
+pub use repeat::repeat_rgba8;
