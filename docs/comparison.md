@@ -374,7 +374,8 @@ the parameters to all their digits.
   value differs, and no pixel has chart on one side only.
 - These counts are from a Mac, with GDAL's Arm build. Before M15, with tiles
   of 256 pixels, CI's Linux machine gave 869,916 pixels against the Mac's
-  869,918, in the same number of tiles. CI has not run on M15's form yet.
+  869,918, in the same number of tiles. CI runs on M15's form since it came
+  into `main`, and passes. Its count there was not read for this page.
   viGeo's tiles are the same on both machines, and GDAL's are not. They are
   not the same in its two builds: the one for Arm, which the Mac runs, and
   the one for x86-64, which CI's Linux machine runs. The two take different
@@ -919,9 +920,10 @@ their snapshots unchanged. For viGeo's side, the same bytes were shown for all
 ## GDAL's two builds, and viGeo on two platforms
 
 This part was measured in M12 and M13, with tiles of 256 pixels and zoom 12
-as the highest zoom, and it was not made again for M15. M15's form, tiles of
-512 pixels and the new PNG writer, has not run on GitHub's machines, so no
-number of GitHub's below applies to it.
+as the highest zoom, and it was not made again for M15. CI runs on M15's
+form, tiles of 512 pixels and the new PNG writer, since it came into `main`,
+and passes. Its numbers there were not read for this part, so no number of
+GitHub's below applies to M15's form.
 
 **Why.** In the manifest of the cycle's third set, the comparison's
 `pixels` and `positions` lines on GitHub differ from the Mac's for 39 of

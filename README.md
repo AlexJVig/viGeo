@@ -74,7 +74,8 @@ cargo says that a package needs a newer Rust, run `rustup update stable` and
 install again.
 
 viGeo was tried on macOS on Arm, on Linux on x86-64 and on Linux on Arm. It was
-not tried on macOS on Intel or on Windows. [Platforms](#platforms) has the rest.
+not tried on macOS on Intel. On Windows it was built and installed once, and no
+chart was tiled there. [Platforms](#platforms) has the rest.
 
 ## Tile a chart
 
@@ -115,12 +116,12 @@ one thread the fastest of three took 32.6 seconds and held 40.6 MB. Other work
 kept the Mac busy during all six.
 [Speed and memory](#speed-and-memory) has the memory, and times for other work.
 
-`washington.pmtiles` has 148,954,035 bytes, and this SHA-256, as made on the
-Mac. The same bytes are expected on every system. Until December 2026 the tiles
-were 256 pixels square, and every tile was written in full color with alpha.
-This README calls that the earlier form. In the earlier form the Mac, Linux on
-x86-64 and on Arm, and the browser's build gave the same bytes as one another.
-CI has not run on the present form yet ([Platforms](#platforms)):
+Until December 2026 the tiles were 256 pixels square, and every tile was
+written in full color with alpha. This README calls that the earlier form.
+In the present form `washington.pmtiles` has 148,954,035 bytes, and the
+SHA-256 below. The same bytes were made on the Mac, on GitHub's machines with
+Linux on x86-64, Linux on Arm and macOS on Arm, and by the browser's build in
+Node. They are expected on every system ([Platforms](#platforms)):
 
 <!-- readme-block:sha256 -->
 ```
@@ -520,20 +521,24 @@ behind each line, and where the time goes.
 
 ## Platforms
 
-Apart from the Mac's, the rows below are results from the earlier form, with
-tiles of 256 pixels. CI has not run on the present form yet.
+Apart from the Mac's, the times, the memory and the counts of charts in the
+rows below are from the earlier form, with tiles of 256 pixels. CI runs on the
+present form on every change since it came into `main`, and passes.
 
 | System | What was tried | Result |
 |---|---|---|
 | macOS on Arm, a Mac | All tests. The nine comparisons with GDAL. All 56 charts of the cycle's set, tiled again | In the earlier form, the same bytes as the published files, 56 of 56. Now, the same pixels as the earlier form, 56 of 56 |
-| Linux on x86-64, GitHub's `ubuntu-latest` | All tests and the eight comparisons, on every change | They passed in the earlier form |
-| Linux on Arm, GitHub's `ubuntu-24.04-arm` | All tests, and Washington tiled and held against the snapshot, on every change. Also 56 charts tiled in a container, with musl | They passed in the earlier form. Then Washington took 12.2 s on 4 threads and held 56.9 MB. 56 of 56 the same bytes |
-| A web browser: the program built for `wasm32-wasip1`, run by a bare page | Washington in Chrome 159, Safari 27.3 and Firefox 140 on a Mac. Washington in Node 24.24.0 on GitHub | In the earlier form, the same SHA-256 as the desktop. One thread: 53.0 to 69.6 s in the browsers, 103.0 s in Node. In the present form only Bun ran it, on the Mac: the same SHA-256 as the desktop |
+| Linux on x86-64, GitHub's `ubuntu-latest` | All tests and the nine comparisons, on every change | They passed in the earlier form, and they pass in the present form |
+| Linux on Arm, GitHub's `ubuntu-24.04-arm` | All tests, and Washington tiled and held against the snapshot, on every change. Also 56 charts tiled in a container, with musl | They passed in the earlier form. Then Washington took 12.2 s on 4 threads and held 56.9 MB. 56 of 56 the same bytes. In the present form the tests pass, and Washington has the snapshot's bytes |
+| A web browser: the program built for `wasm32-wasip1`, run by a bare page | Washington in Chrome 159, Safari 27.3 and Firefox 140 on a Mac. Washington in Node 24.24.0 on GitHub | In the earlier form, the same SHA-256 as the desktop. One thread: 53.0 to 69.6 s in the browsers, 103.0 s in Node. In the present form Bun ran it on the Mac, and Node runs it on GitHub on every change: the same SHA-256 as the desktop. No browser ran the present form |
+| Fresh machines of GitHub's, with Linux on x86-64, Linux on Arm and macOS on Arm | The commands of this README, once, on 2026-12-24, with the program installed from a commit of the repo and built with Rust 1.101.0 | The SHA-256 of the example above, on all three |
 | Android and iOS | The program is built and linked in CI | Nothing runs there |
 
 Not tried:
 
-- Windows.
+- A chart on Windows. The program was built and installed once on GitHub's
+  Windows machine, on 2026-12-24, and printed its version. The `unzip` line of
+  the example failed in that machine's shell, so no chart was tiled there.
 - macOS on Intel.
 - A real Raspberry Pi. GitHub's Arm Linux machine stands in for a 64-bit one.
 - A phone. No phone was timed. The page ran in Safari in Xcode's iOS simulator.

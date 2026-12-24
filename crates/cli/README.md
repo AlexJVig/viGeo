@@ -31,11 +31,11 @@ vigeo tile "Washington/Washington SEC.tif" washington.pmtiles
 ```
 
 `washington.pmtiles` has 148,954,035 bytes. Its SHA-256 is
-`9bb644fe9a448f29ea00f76603fa91bc26bd4f554c64c68127ae9df03c10662a`, as made on
-a Mac. The same bytes are expected on every system. Until December 2026 the
-tiles were 256 pixels square, and every tile was written in full color with
-alpha. In that earlier form the Mac, Linux and the browser's build gave the
-same bytes as one another. CI has not run on the present form yet.
+`9bb644fe9a448f29ea00f76603fa91bc26bd4f554c64c68127ae9df03c10662a`. The same
+bytes were made on a Mac, on GitHub's machines with Linux on x86-64, Linux on
+Arm and macOS on Arm, and by the browser's build in Node. They are expected on
+every system. Until December 2026 the tiles were 256 pixels square, and every
+tile was written in full color with alpha: a file made then has other bytes.
 
 The [README of the viGeo repo](https://github.com/AlexJVig/viGeo/blob/main/README.md)
 has the rest: the systems that were tried, speed and memory, and how the tiles
