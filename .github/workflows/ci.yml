@@ -78,6 +78,35 @@ jobs:
         if: matrix.chart == 'washington'
         run: cargo test --release --workspace --locked -- --include-ignored
 
+  # The reader against GDAL on the four USGS 3DEP elevation files: every
+  # sample, bit for bit, read whole and in windows, and each file's size,
+  # position, "no data" value and system. scripts/compare-elevation.sh says
+  # how GDAL's side is made.
+  elevation:
+    name: GDAL comparison, elevation files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      # The four files are about 172 MB together and come from the USGS. They
+      # are kept between runs, under a key that changes when the script's list
+      # changes.
+      - name: Keep the elevation files between runs
+        uses: actions/cache@v6
+        with:
+          path: testdata/elevation
+          key: sample-elevation-${{ hashFiles('scripts/fetch-elevation.sh') }}
+
+      - name: Fetch the elevation files
+        run: scripts/fetch-elevation.sh
+
+      # GDAL runs from its pinned container image, which Docker pulls here.
+      - name: Compare with GDAL
+        run: scripts/compare-elevation.sh
+
   # The program built for the browser (Rust's target wasm32-wasip1) and run
   # in Node, with our own host for its files and its clock: browser/host.js.
   # The browser's page uses the same host. So this proves the program and
