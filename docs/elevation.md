@@ -174,6 +174,11 @@ failed. Without the variable `VIGEO_ELEVATION` it says that no file was
 compared, and passes, so `cargo test -- --include-ignored` needs no elevation
 file. CI has a job that runs both scripts. It has not run yet.
 
+The same test was also built for Linux on Arm (`aarch64-unknown-linux-musl`)
+and run in GDAL's container on the Mac, on GDAL's files from the run above.
+No bit differs there either, and every fact agrees. The reader's own tests
+pass there too.
+
 The reader's own tests, in `crates/format-geotiff/tests/reader.rs`, read small
 float files that they make, in both byte orders. One holds NaNs of several bit
 patterns, both infinities, both zeros and subnormals, and every bit comes
@@ -234,7 +239,8 @@ projection".
 
 ## Not checked
 
-- GitHub's machines, Linux and x86-64. Nothing was run there.
+- GitHub's machines, and x86-64. Nothing was run there. Linux was run on Arm
+  only, in a container on the Mac.
 - The phones' targets. They were not built on the Mac for this.
 - In WebAssembly, the samples of the four files against GDAL, and
   `tests/memory.rs`.
