@@ -1,15 +1,16 @@
 name: Chart cycle
 
 # Tiles the edition in effect of every chart viGeo has a crop boundary for,
-# compares each with GDAL, and publishes the tiles as a release with a
-# manifest: docs/chart-cycle.md. If one chart's comparison fails, nothing is
-# published.
+# compares each with GDAL, merges the charts of each region into an overview
+# file and checks it against the charts' tiles, and publishes the tiles as a
+# release with a manifest: docs/chart-cycle.md. If one chart's comparison
+# or one region's check fails, nothing is published.
 #
 # It runs four times a day, and by hand from the Actions page. A run on
 # the schedule stops after its first job when every chart is published in
-# its edition in effect. When one is not, it tiles, compares and publishes.
-# A run by hand tiles and compares in any case, and publishes only when it
-# is asked to.
+# its edition in effect, and every region with the charts it has now. When
+# one is not, it tiles, compares and publishes. A run by hand tiles and
+# compares in any case, and publishes only when it is asked to.
 on:
   # Four times a day, at 04:17, 10:17, 16:17 and 22:17 UTC. The minute is
   # away from the full hour, when GitHub is busiest and starts scheduled
@@ -43,6 +44,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       charts: ${{ steps.editions.outputs.charts }}
+      regions: ${{ steps.editions.outputs.regions }}
       cycle: ${{ steps.editions.outputs.cycle }}
       new: ${{ steps.published.outputs.new }}
     steps:
@@ -53,18 +55,21 @@ jobs:
         run: rustup toolchain install --no-self-update
 
       # "vigeo charts" lists the charts, and the FAA's lookup service gives
-      # each one's edition in effect and its address.
+      # each one's edition in effect and its address. "vigeo regions" lists
+      # the regions, whose charts must all be among them.
       - name: Ask the FAA
         run: scripts/cycle-look.sh
 
-      - name: Pass the charts on to the other jobs
+      - name: Pass the charts and regions on to the other jobs
         id: editions
         run: |
           echo "charts=$(jq --compact-output '[.charts[].name]' out/current/editions.json)" >> "${GITHUB_OUTPUT}"
+          echo "regions=$(jq --compact-output '[.regions[].name]' out/current/editions.json)" >> "${GITHUB_OUTPUT}"
           echo "cycle=$(jq --raw-output '.cycle' out/current/editions.json)" >> "${GITHUB_OUTPUT}"
 
       # The set that was published last is the newest release whose tag
-      # starts with "charts-". Its manifest says which editions it holds.
+      # starts with "charts-". Its manifest says which editions it holds, and
+      # which regions.
       - name: Hold the editions against what is published
         id: published
         env:
@@ -136,18 +141,81 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
+  region:
+    name: Merge and check, ${{ matrix.region }}
+    needs: [look, chart]
+    # Only if every chart's job passed: a region's overview is checked against
+    # the tiles of every one of its charts.
+    if: success() && needs.chart.result == 'success'
+    runs-on: ubuntu-latest
+    # How long a region takes on a runner is not known: it fetches all its
+    # charts again, merges them, and then takes all their tiles. The limit is
+    # for a run that hangs.
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        region: ${{ fromJSON(needs.look.outputs.regions) }}
+    env:
+      REGION: ${{ matrix.region }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install --no-self-update
+
+      - name: Take the FAA's answers
+        uses: actions/download-artifact@v8
+        with:
+          name: editions
+          path: out/current
+
+      # The charts come from the FAA again, from the addresses the chart jobs
+      # used.
+      - name: Fetch the region's charts and merge them into the overview
+        run: scripts/cycle-region.sh "${REGION}" --overview
+
+      # The chart files of the lower 48 states are 2.6 GB and their tile files
+      # 7.2 GB, and a runner is sure to have 14 GB. The chart files are not
+      # needed any more.
+      - name: Free the disk
+        run: rm -rf testdata/current
+
+      # Each chart's tiles are taken from the run, one at a time, and each
+      # entry must name the chart file that the overview was made from.
+      - name: Check the overview against the charts' tiles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/cycle-region.sh "${REGION}" --check
+
+      - name: Keep the overview for publishing
+        uses: actions/upload-artifact@v7
+        with:
+          name: region-${{ matrix.region }}
+          path: |
+            out/current/regions/${{ matrix.region }}-overview.pmtiles
+            out/current/regions/${{ matrix.region }}.json
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
   publish:
     name: Publish the set
-    needs: [look, chart]
-    # Only if every chart's job passed: one failed comparison blocks the
-    # whole set. And only when the run was asked to publish.
+    needs: [look, chart, region]
+    # Only if every chart's job passed and every region's: one failed
+    # comparison or check blocks the whole set. And only when the run was
+    # asked to publish.
     if: >-
-      success() && needs.chart.result == 'success'
+      success() && needs.chart.result == 'success' && needs.region.result == 'success'
       && (github.event_name == 'schedule' || inputs.publish)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # The one job that may write to the repo's releases. It may read the
-    # run's artifacts too, to take each chart's tiles by itself.
+    # run's artifacts too, to take each chart's tiles by itself, and each
+    # region's overview.
     permissions:
       contents: write
       actions: read
@@ -183,10 +251,10 @@ jobs:
             --title "FAA charts as map tiles, cycle of ${CYCLE}" \
             --notes "This set is not complete yet."
 
-      # One chart at a time, so that the runner's disk holds one tile file
-      # and not the whole set. Each file is held against its chart's entry
-      # before it goes in, and the manifest is written when all are in.
-      - name: Fill the draft, one chart at a time
+      # One file at a time, so that the runner's disk holds one tile file
+      # and not the whole set. Each file is held against its entry before it
+      # goes in, and the manifest is written when all are in.
+      - name: Fill the draft, one file at a time
         run: scripts/cycle-publish.sh "${TAG}"
 
       - name: Publish
