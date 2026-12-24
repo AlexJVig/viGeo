@@ -1868,6 +1868,15 @@ the places measured on each sheet are as they should be, no chart has a tie,
 and no pixel differs at full detail. The most memory held was 209 MB, for L-3,
 under the budget of 256 MB. The 36 tile files are about 778 MB together.
 
+L-34's file of edition 7 followed on 2026-12-24, when the owner allowed its
+download. Its sheet is the one that the boundary was measured on, by size and
+by corners, and the frame's black line lies where it lay on edition 6:
+[cropping.md](cropping.md) has that check. It was tiled and compared in the
+same way, and passed every check, with 54 passed: full detail at zoom 11,
+1,265 tiles, a file of 36.7 MB, the farthest position 1.4e-10 of a chart
+pixel from GDAL's, no pixel that differs at full detail, no tie, 189 MB held,
+106 s. So all 37 IFR enroute low charts are compared on edition 7.
+
 `scripts/cycle-look.sh` was run on the Mac on 2026-12-24 at 04:14 UTC, from
 the branch with 125 charts in the list. It asks the lookup service only, and
 fetches no chart. It gave an edition for each of the 125 charts: edition 6 of

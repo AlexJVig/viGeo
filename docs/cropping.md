@@ -2679,12 +2679,28 @@ that must be there is at the middle of the body. So each chart has 5 places
 that must be there and 6 to 8 that must be gone. A side is named by the
 compass, by the way it faces on the ground.
 
-**Not checked.** L-34's sheet of edition 7 was not looked at. An inset or a
-panel that the searches cannot find could be missed: one smaller than they
-look for, with a thin or broken line or none, or turned in the file, or one in
-a corner of the frame that shares two of its sides. Against that, each sheet
-was looked at whole, at about an eleventh of its size. Nothing of this has run
-on GitHub.
+**L-34 on edition 7.** L-34's boundary was measured on edition 6. On
+2026-12-24 its file of edition 7 was held against it. The sheet is the same:
+24,000 by 8,000 pixels, with the same georeferencing, number for number. The
+second check was run on both files. On edition 7 the accepted body runs down
+the middle of the black line as it does on edition 6. Each of its seven sides,
+the three of the step around the Boston inset among them, has 97.8 % or more
+of its places within three quarters of a pixel of the line's middle, where
+the lowest on edition 6 is 93.0 %. No side's middle is off by more than 0.40
+of a pixel at the median, and 0.48 on edition 6. The search for boxes, over
+the same rectangle of both files, finds no box on either, and the same 28
+long lines and wide groups, with ends that differ by 3 pixels at most. Both
+sheets were looked at whole, side by side, at about an eleventh of their
+size, and they show the same frame, inset and strips. So the boundary stays
+as it is, and L-34 was not measured again. Tiled from the file of edition 7,
+L-34 passed every check of the comparison with GDAL, with no pixel that
+differs at zoom 11.
+
+**Not checked.** An inset or a panel that the searches cannot find could be
+missed: one smaller than they look for, with a thin or broken line or none, or
+turned in the file, or one in a corner of the frame that shares two of its
+sides. Against that, each sheet was looked at whole, at about an eleventh of
+its size. Nothing of this has run on GitHub.
 
 ## Not covered yet
 

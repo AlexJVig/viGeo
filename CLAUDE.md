@@ -1874,6 +1874,42 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - Still open in M18: L-34's sheet of edition 7. Its zip file is not
     downloaded, and by the plan L-34 is measured again if that sheet
     differs from the one its boundary was measured on.
+- L-34's sheet of edition 7: the owner's go for the download, and what was
+  found, on 2026-12-24, at about 00:15 US Eastern time. Claude asked: "Do
+  you want me to download L-34's zip file of edition 7 (19.1 MB) from the
+  FAA into the git-ignored testdata folder?" He answered: "Yes, download
+  it". That go is for that download only: ask again before any other
+  download. The zip file came whole, 19,117,259 bytes, the size that the
+  server's headers gave, into `testdata/enr-edition-7/enr-l34/`. It holds
+  the chart file and the file of the Boston inset, which is not tiled.
+  - The sheet is the one that L-34's boundary was measured on: 24,000 by
+    8,000 pixels, with the same georeferencing as the file of edition 6,
+    number for number. So by the plan L-34 is not measured again, and its
+    entry in the chart list did not change.
+  - The sheet check cannot see a frame that moved inside a sheet, so Claude
+    checked that too, with its own programs of M18, on both files. On
+    edition 7 the accepted body runs down the middle of the frame's black
+    line on all seven sides, the step around the Boston inset among them:
+    97.8 % or more of each side's places lie within three quarters of a
+    pixel of the line's middle, and 93.0 % or more on edition 6. The search
+    for boxes gives the same list on both files, with no box. Claude looked
+    at both sheets whole, side by side. These checks and their numbers are
+    Claude's choice.
+  - `VIGEO_EDITION=enr-edition-7 scripts/compare.sh enr-l34` passed every
+    check on the Mac: no pixel differs from GDAL's at zoom 11, no tie, and
+    189.2 MB held. So all 37 IFR enroute low charts are compared with GDAL
+    on edition 7. `docs/cropping.md` has the check, under "L-34 on edition
+    7", and `docs/chart-cycle.md` and the changelog have the comparison.
+  - What the bullet above says about L-34's sheet as still open was true
+    before this. Nothing is open in M18's measuring. Still to ask for, each
+    apart: the push of the repair, each push of a group, any run of the
+    cycle by hand, any other download, `cargo publish` and the tag. Nothing
+    is pushed.
+  - At 05:19 UTC on 2026-12-24 the FAA's lookup service still gave the
+    files of 10/29/2026 as the ones in effect, for the Washington sectional
+    and for the low charts, and the cycle on GitHub had no run after the
+    one of 02:37 UTC. So the first run on the FAA's files of 12/24/2026 has
+    not happened, and the verify item of M17's first block is still open.
 
 ## Commands
 

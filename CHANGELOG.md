@@ -178,14 +178,31 @@ test. He was asked: "Do you accept the four groups of IFR enroute low
 charts as the pages show them?" He answered: "Yes, accepted". The four
 groups are accepted, with what they added to how a sheet is measured.
 
+Added on 2026-12-24, later. L-34's sheet of edition 7, which the plan has
+measured again if it differs. The owner allowed the download of its zip
+file ("Yes, download it"), 19.1 MB, and it came whole, with the size that
+the server's headers gave. The sheet is the one that L-34's boundary was
+measured on: 24,000 by 8,000 pixels, with the same georeferencing as the
+file of edition 6, number for number. The frame's black line lies where it
+lay: on each of the seven sides of the accepted body, 97.8 percent or more
+of the places lie within three quarters of a pixel of the line's middle on
+edition 7, and 93.0 percent or more on edition 6. The search for boxes
+gives the same list on both files, with no box, and the two sheets look
+the same side by side. So L-34 keeps its boundary and was not measured
+again. `VIGEO_EDITION=enr-edition-7 scripts/compare.sh enr-l34` passed
+every check: no pixel differs from GDAL's at zoom 11, no pixel is a tie,
+the positions lie within 1.4e-10 of a chart pixel of GDAL's, and the run
+held 189.2 MB. With it, all 37 IFR enroute low charts are compared with
+GDAL on edition 7.
+
 What was not checked:
 
 - Any of it on GitHub's machines. CI has not run on the branch.
 - `scripts/cycle-chart.sh` for a new chart, which fetches, and the cycle's
   workflow with 125 charts.
-- L-34's sheet of edition 7. Its zip file was not downloaded, and the
-  plan has it measured again if the sheet differs.
-- Any edition but the seventh, which takes effect on 12/24/2026.
+- Any edition but the seventh, which takes effect on 12/24/2026. Of the
+  low charts, only L-34's boundary was held against two editions, the
+  sixth and the seventh.
 - The review pages are in `.scratch/`, out of the repo.
 
 Still to come in M18, each with the owner's go: the push of the repair,
