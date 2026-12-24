@@ -58,6 +58,53 @@ the pull request, the iOS build's result, and the four files as release
 files. The paragraphs above, and the lists below, are as they were true
 before the push.
 
+Added on 2026-12-24, after the merge. The owner merged pull request 4 himself
+on GitHub, at 16:49 UTC, which is 11:49 US Eastern time, with "Rebase and
+merge". At that time 13 of the pull request's 14 checks had passed at
+`da431f4`, the elevation files and all eight chart comparisons among them.
+The iOS build had not run: GitHub gave it no macOS machine, and cancelled it
+after 15 minutes with no step started, as it had at `e0f51e3`. Since then
+`main` holds M20, at `c59ffa4`, and the chart cycle builds viGeo from it. M20
+changed neither the cycle's workflow nor its scripts nor the chart list, and
+no tile byte, so the cycle makes the sets that it made before. The files on
+`main` are those of the branch at `da431f4`. Each of the 14 commits is the
+same change under a new id: `git patch-id --stable` gives the same value for
+both commits of each pair. This entry and [CLAUDE.md](CLAUDE.md) name the
+commits by the ids that they had on the branch. GitHub removed the branch,
+and the pull request's page keeps those commits. The table gives each
+commit's id on `main`. One commit of the branch was not on GitHub at the
+merge, `6a1f482`, the record of the push of `da431f4` and of Auto-fix for the
+pull request. So it is not on `main` by itself: it is `24455c7` on the branch
+of M16 to M19, and reaches `main` with that branch. Auto-fix was for that
+pull request, and is over. Claude's reading, which is not the owner's words:
+he decided the merge, and nothing else. CI ran on `main` at `c59ffa4` when
+this was written, at 16:57 UTC: 12 of its 14 jobs had passed, the elevation
+files and the seven comparisons of one chart among them, the pair of
+sectionals was running, and the iOS build was waiting for a machine. So of
+the "done when", the two crates are on crates.io, and the comparison of the
+four files passed in CI, on the pull request and on `main`. Every chart
+comparison passed on the pull request. Still open: the four files as release
+files, and the iOS build, which has not run on this code.
+
+| On the branch | On `main` | The commit |
+|---|---|---|
+| `749d82b` | `6003dd6` | Add M20 to the brief, and record the owner's acceptance of its plan |
+| `dac85ca` | `be670c5` | Record the owner's go for M20, and for the download of the four files |
+| `e066f35` | `3e44080` | Read USGS 3DEP elevation files: one band of 32-bit floats |
+| `080f7de` | `5c62c4e` | Print an elevation file in `vigeo info`, and refuse it in `vigeo tile` |
+| `899d2e4` | `5f1081b` | Hold the reader against GDAL on four USGS elevation files |
+| `b2abd15` | `84d008c` | Test a palette image in a geographic system |
+| `2bb0cf3` | `b52f600` | Pass a source's "no data" value through `Held` |
+| `d09f19f` | `550dd31` | Name float images in the refusal of other pixels |
+| `1586bee` | `b2cd097` | Document the reading of elevation files |
+| `7cba3e6` | `5e05542` | Say in docs/elevation.md that the test also ran on Linux on Arm |
+| `a7af351` | `b835f48` | Add M20 to the changelog, and record M20 as built |
+| `0a9ff67` | `1fd4d45` | Record the owner's acceptance of M20 as built |
+| `e0f51e3` | `6982581` | Record the owner's request for M20's pull request |
+| `da431f4` | `c59ffa4` | Record the publish of vigeo-core and vigeo-format-geotiff 0.1.0 |
+
+The table below is the one that this entry had before the merge.
+
 | Commit | What it does |
 |---|---|
 | `749d82b` | Add M20 to the brief, and record the owner's acceptance of its plan |

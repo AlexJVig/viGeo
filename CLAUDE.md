@@ -2903,6 +2903,38 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     carry it to GitHub with the repair. He said nothing on the switch that
     archives the session when the pull request is merged or closed, and
     Claude left it as the app set it.
+- The merge of pull request 4, made by the owner on 2026-12-24. He merged
+  it himself on GitHub, at 16:49 UTC (11:49 US Eastern time), with "Rebase
+  and merge", and told Claude: "I did merge #4". Since then `main` holds
+  M20, at `c59ffa4`, and the chart cycle builds viGeo from it. M20 changed
+  neither the cycle's workflow nor its scripts nor the chart list, and no
+  tile byte, so the cycle makes the sets that it made before.
+  - The files on `main` are those of the branch at `da431f4`, and each of
+    the 14 commits is the same change under a new id. The ids that this
+    file and the changelog name for M20 are the branch's: CHANGELOG.md has
+    both ids for each commit. GitHub removed the branch, and the pull
+    request's page keeps its commits. Auto-fix was for that pull request,
+    and is over.
+  - At the merge, 13 of the pull request's 14 checks had passed at
+    `da431f4`, the elevation files and all eight chart comparisons among
+    them. The iOS build had not run: GitHub gave it no macOS machine, and
+    cancelled it after 15 minutes with no step started, as at `e0f51e3`.
+    So the iOS build has not run on M20's code. On `main` at `c59ffa4`, at
+    16:57 UTC, 12 of the 14 jobs had passed, the elevation files among
+    them. The pair of sectionals was running, and the iOS build was
+    waiting for a machine.
+  - One commit of the branch was not on GitHub at the merge: `6a1f482`,
+    the record in the bullet above. So it is not on `main` by itself. It
+    is `24455c7` on the branch of M16 to M19, and reaches `main` with that
+    branch.
+  - Of M20's "done when": the two crates are on crates.io, and the
+    comparison of the four files passed in CI, on the pull request and on
+    `main`. Every chart comparison passed on the pull request, and no
+    snapshot changed.
+  - Claude's reading, which is not his words: he decided the merge, and
+    nothing else. Still to ask for, each apart: the upload of the four
+    files as release files, any later publish, any tag and any other
+    download.
 
 ## Commands
 
