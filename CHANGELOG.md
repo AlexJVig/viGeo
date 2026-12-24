@@ -15,8 +15,9 @@ cycle on the schedule publishes a set that holds them all: that needs a
 push and a run of the cycle, and each waits for the owner's go. The owner
 chose the milestone and accepted its plan on 2026-12-23, and said the same
 evening to start, with M14 to M17 still open. He accepted the four groups
-on 2026-12-24. What is built is committed on two branches and not pushed.
-Nothing in this entry has run on GitHub.
+on 2026-12-24. What is built is committed on two branches. The charts'
+branch is not pushed. The repair's branch is on GitHub since 2026-12-24,
+as pull request 3, which is the first of this entry to run there.
 
 #### The rule for a new edition
 
@@ -25,6 +26,13 @@ Three commits, `00dcd9a`, `b6ee98d` and `68351db`, on the branch
 `b6db18f`, so that the repair can be pushed apart from M16, M17 and M18. It
 is merged into M18's branch (`192233e`), where the rule also knows the
 regions and its test has cases with one (`1cf00e3`).
+
+Added on 2026-12-24. The owner said to push it ("Yes, push it"). The three
+commits are on GitHub since 05:31 UTC that day, on the branch
+`claude/cycle-new-edition-rule`, in pull request 3 into `main`. `main`
+stays at `b6db18f` until the merge, which is the owner's. CI started on
+the pull request, with 13 checks, and had not finished when this was
+written. The rest of M18 is not pushed.
 
 What made it needed. Between 23:06 UTC on 2026-12-23 and 02:38 UTC on
 2026-12-24 the FAA's lookup service raised the edition numbers of the 54
@@ -205,10 +213,10 @@ What was not checked:
   sixth and the seventh.
 - The review pages are in `.scratch/`, out of the repo.
 
-Still to come in M18, each with the owner's go: the push of the repair,
-the push of each group, which puts its charts into the cycle, and a
-version on crates.io. Nothing of M18 is pushed before M16 and M17 are on
-`main`.
+Still to come in M18, each with the owner's go: the merge of the repair's
+pull request, the push of each group, which puts its charts into the
+cycle, and a version on crates.io. None of M18's charts is pushed before
+M16 and M17 are on `main`.
 
 ### M17 The lower 48 states as one map, in parts
 

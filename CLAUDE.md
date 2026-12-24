@@ -1910,6 +1910,47 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     and for the low charts, and the cycle on GitHub had no run after the
     one of 02:37 UTC. So the first run on the FAA's files of 12/24/2026 has
     not happened, and the verify item of M17's first block is still open.
+- The push of the repair of the rule for a new edition, decided by the
+  owner on 2026-12-24, at about 00:30 US Eastern time. Claude recommended
+  it, because the FAA was changing over: if it raised the edition numbers
+  of the terminal area charts or the low charts before their dates, the
+  cycle as it is on `main` would publish one more whole set of the old
+  files. Claude asked: "Do you want me to push the branch
+  claude/cycle-new-edition-rule to GitHub and open a pull request into main
+  for it?" He answered: "Yes, push it". So the three commits of the repair,
+  `00dcd9a`, `b6ee98d` and `68351db`, are on GitHub since 05:31 UTC on
+  2026-12-24, on the branch `claude/cycle-new-edition-rule`, in pull
+  request 3 into `main`, ready for review and not a draft. Before the push
+  `main` on GitHub was still at `b6db18f`, and the repair's test passed
+  once more on the Mac, with 17 checks.
+  - He asked for that push and that pull request, and for nothing else.
+    `main` stays at `b6db18f`, and the chart cycle builds viGeo from
+    `main`, so the rule takes effect only with the merge. The merge needs
+    his go, or he makes it himself. Claude's advice, not yet his decision:
+    merge it as a merge commit, not squashed and not rebased, because
+    M18's branch holds these three commits by their ids (the merge
+    `192233e`), and the changelog names them. After a merge by rebase or
+    by squash the same changes are on `main` under new ids, as after pull
+    requests 1 and 2, and the changelog then gets both ids.
+  - What the repair meets later, tried in memory with `git merge-tree` and
+    with nothing changed: M16's branch and the repair both add a step at
+    the same place of `.github/workflows/ci.yml`, and M17's branch and the
+    repair both change that file, `scripts/cycle-new.sh` and
+    `docs/chart-cycle.md`. So once the repair is on `main`, M16's branch
+    and M17's branch each need `main` merged into them before they go
+    there. M18's branch has that joining already (`192233e` and
+    `1cf00e3`).
+  - Auto-fix. The app showed Auto-fix as on for pull request 3 when it was
+    opened, and that it archives this session when the pull request is
+    merged or closed. Claude had turned neither on, and his decisions for
+    pull requests 1 and 2 were for those only. So Claude asked him whether
+    Auto-fix holds for pull request 3. Until he says so, no repair is
+    pushed to that branch without asking.
+  - CI started on the pull request: 13 checks. At 05:33 UTC one had passed
+    and twelve were running. It is "not checked" until it has been read.
+  - Still to ask for, each apart: the pushes of M16, of M17 and of M18's
+    groups, any run of the cycle by hand, any other download, `cargo
+    publish` and the tag.
 
 ## Commands
 
