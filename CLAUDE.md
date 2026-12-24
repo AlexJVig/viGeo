@@ -2935,6 +2935,34 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     nothing else. Still to ask for, each apart: the upload of the four
     files as release files, any later publish, any tag and any other
     download.
+- The conflicts of pull request 5 after that merge, and what the owner
+  told the session that built M20, on 2026-12-24. With M20 on `main`,
+  pull request 5 had conflicts with `main`, in four documents. He told
+  that session: "M16 Couldn't merge", then "I did merge #4 but #5 has
+  conflicts (PR)", then "Please, fix #5's conflicts", and then "You have
+  my approval for a push once conflicts are resolved. Just go".
+  - Two sessions made the same join, each by itself. The session that
+    built M20 made it in a scratch work tree, on no branch. The session
+    that built M16 to M19 made it in the main folder, where the branch is
+    checked out: the app had woken it with the conflict, under Auto-fix
+    for pull request 5. The two joins have the same files, byte for byte.
+    The join commit on the branch is that session's, `5064d72`, and its
+    own record says how it was made and checked.
+  - On his "Please, fix #5's conflicts", the session that built M20
+    pushed `5064d72` to the branch at 17:13 UTC. It pushed the other
+    session's commit and not its own, so that the branch on the Mac and
+    the branch on GitHub stayed the same. Before that push the joined
+    files had passed the format check, the lints, all tests (384 passed,
+    37 ignored) and the Washington comparison in that session. The other
+    session's comparisons on the Mac were still running. GitHub then
+    showed the pull request as mergeable, and started its 15 checks.
+  - Claude's reading of "a push once conflicts are resolved", which is not
+    his words: the push of the join was his by "Please, fix #5's
+    conflicts", and this later go is for the one push that Claude had told
+    him it would ask for: this bullet and the two bullets above it, which
+    are three commits of documents. It covers that push only.
+  - He decided the fix of the conflicts, and nothing else. The merge of
+    pull request 5 is still his, as the bullets on that pull request say.
 
 ## Commands
 
