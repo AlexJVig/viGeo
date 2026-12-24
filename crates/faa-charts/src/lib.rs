@@ -732,7 +732,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 99);
+        assert_eq!(charts().len(), 108);
     }
 
     #[test]
@@ -1038,6 +1038,15 @@ mod tests {
             ("ENR_L07", 136, (22000, 8000), "enr_l07", "enr-l07"),
             ("ENR_L08", 126, (22000, 8000), "enr_l08", "enr-l08"),
             ("ENR_L09", 136, (24000, 8000), "enr_l09", "enr-l09"),
+            ("ENR_L10", 126, (24000, 8000), "enr_l10", "enr-l10"),
+            ("ENR_L11", 137, (24000, 8000), "enr_l11", "enr-l11"),
+            ("ENR_L12", 126, (24000, 8000), "enr_l12", "enr-l12"),
+            ("ENR_L13", 136, (24000, 8000), "enr_l13", "enr-l13"),
+            ("ENR_L14", 126, (24000, 8000), "enr_l14", "enr-l14"),
+            ("ENR_L15", 136, (24000, 8000), "enr_l15", "enr-l15"),
+            ("ENR_L16", 127, (24000, 8000), "enr_l16", "enr-l16"),
+            ("ENR_L17", 126, (24000, 8000), "enr_l17", "enr-l17"),
+            ("ENR_L18", 137, (24000, 8000), "enr_l18", "enr-l18"),
         ] {
             let chart = chart_named(name).expect("the chart is listed");
             let boundary = &chart.boundary;
@@ -1175,6 +1184,15 @@ mod tests {
                 "enr-l07",
                 "enr-l08",
                 "enr-l09",
+                "enr-l10",
+                "enr-l11",
+                "enr-l12",
+                "enr-l13",
+                "enr-l14",
+                "enr-l15",
+                "enr-l16",
+                "enr-l17",
+                "enr-l18",
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
@@ -1253,7 +1271,7 @@ mod tests {
         let count = |kind| kinds.iter().filter(|&&each| each == kind).count();
         assert_eq!(count(Kind::Sectional), 54);
         assert_eq!(count(Kind::TerminalArea), 34);
-        assert_eq!(count(Kind::EnrouteLow), 11);
+        assert_eq!(count(Kind::EnrouteLow), 20);
     }
 
     #[test]
