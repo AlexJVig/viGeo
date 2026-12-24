@@ -1568,6 +1568,48 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - The review's tile files in `out/m17/` are 36 GB of scratch, and the
     review is over. They are Claude's to remove, and the owner was told.
   - The verify item of block 1 is still open.
+- The FAA's edition numbers on 2026-12-24, and the set
+  `charts-2026-10-29-6`. Between 23:06 UTC on 2026-12-23 and 02:38 UTC on
+  2026-12-24 the FAA's lookup service changed the edition numbers of the 54
+  sectionals, and nothing else. It gave edition 100 of 10/29/2026 as the
+  one in effect, where it had given 99, and edition 101 of 12/24/2026 as
+  the next, where it had given 100. The dates and the files' addresses
+  stayed. The terminal area charts and the enroute chart stayed at edition
+  6 of 10/29/2026. Claude asked for all 89 charts at 03:01 UTC, with the
+  lookup only.
+  - What the cycle did. `scripts/cycle-new.sh` counts a chart as new when
+    its name, its edition's number and its edition's date are not together
+    in the published manifest. So the run on the schedule that started at
+    02:37 UTC, from `main` at `b6db18f`, counted the 54 sectionals as new.
+    All 56 charts passed the comparison with GDAL, and the publishing job
+    started at 02:51 UTC.
+  - The owner's decision. Claude saw the run while it looked at the FAA for
+    the planning, and told him at about 02:57 UTC, with two ways: let the
+    run publish, which Claude recommended, or cancel it and switch the
+    workflow off until the FAA's dates change. Claude asked: "Do you want
+    me to cancel the cycle's run 51493153703 on GitHub now, before it
+    publishes the release charts-2026-10-29-6?" He answered: "Let it
+    publish". Claude did nothing on GitHub, and only read.
+  - The set. `charts-2026-10-29-6` was published at 03:07 UTC on
+    2026-12-24: 56 tile files and the manifest, 9.51 GB. It is made from
+    the FAA's files of 10/29/2026, the same files as `charts-2026-10-29-5`.
+    It is the first published set in M15's form, with tiles of 512 pixels.
+    Its manifest names the 54 sectionals as edition 100 of 10/29/2026.
+    Claude's reading, which is not his words: the number is the FAA's own
+    answer, and it is wrong for these files, which are edition 99's. The
+    date is right.
+  - So M15's set in the new form was published by the schedule. The plan's
+    two runs by hand, one that does not publish and one that publishes with
+    his go, were not made.
+  - Open, and his to decide: a repair of the rule for a new edition, so
+    that a number that goes up without its date does not publish a set, and
+    whether `charts-2026-10-29-6` is deleted or corrected once a set of
+    12/24/2026 is published. The next change of edition is due on
+    2/18/2027.
+  - Not known: when the FAA's dates change, and what the lookup gives
+    then. Where this file says "the first cycle run that sees edition
+    100", Claude reads it as the first run that gets the FAA's files of
+    12/24/2026. That run has not happened.
 
 ## Commands
 
