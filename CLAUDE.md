@@ -844,6 +844,113 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     dependency, no other download, helpers on Sonnet at extra-high effort
     whose work Claude checks, and small local commits, in M20's work tree
     only.
+- M20 as built, on 2026-12-24. These are Claude's findings and choices, and
+  the owner has not reviewed them yet. The milestone is built on the Mac and
+  waits for his review. It is not finished: nothing is pushed, so CI has not
+  run, and nothing is published. The work is eight commits after the two
+  records, `e066f35` to `7cba3e6`, and the commit of the changelog and this
+  record after them. CHANGELOG.md has the entry, with what was checked and
+  what was not. `docs/elevation.md` is the document for a user of the crate.
+  - What is built. `vigeo-format-geotiff` reads a file whose first image is
+    one band of 32-bit floats, in tiles with LZW and the floating-point
+    predictor, in a geographic system. It gives each sample with every bit
+    kept, 4 bytes in the machine's byte order, and the "no data" value of
+    tag 42113 apart. `vigeo-core` has `DataType::Float32`,
+    `ColorInterp::Gray`, `RasterSource::no_data_value()` and a
+    `Crs::projection` that may be none. `vigeo info` prints such a file, and
+    `vigeo tile` refuses it. `scripts/fetch-elevation.sh`,
+    `scripts/compare-elevation.sh`, the test
+    `crates/format-geotiff/tests/elevation.rs` and a job in CI hold the
+    reader against GDAL on the four files. The predictor is written from
+    Adobe's note. Nothing is ported, the notices did not change, and there
+    is no new dependency.
+  - The verify items. Each of the four files is as the request says, and
+    gives the ellipsoid in its keys. `USGS_1_n36w121.tif` is 3,604 samples a
+    side: it covers one degree and 2 samples more on each side, where the
+    others have 6 more. Why it differs is not known. GDAL gives -999999 as
+    the "no data" value, and the tag's text is read as a number. GDAL's raw
+    output is the stored samples: a helper's own decoder, in Python, gave
+    the same bytes. The bit comparison proves the predictor's byte order.
+    `USGS_1_n29w090.tif` is 95.08 % "no data", `USGS_1_n36w121.tif` has 4
+    such samples, and the other two have none.
+  - Checked on the Mac, by Claude's own run. On the four files no bit
+    differs from GDAL's: 52,128,448 samples read whole, and 1,092 windows
+    with 188,157,956 samples. Every fact agrees, and the test fails on one
+    changed bit. The same test passes when it is built for Linux on Arm and
+    run in GDAL's container. The format check and the lints are clean, and
+    328 tests pass, with 34 ignored, and all 362 pass in a release build
+    with the ignored ones. All eight comparisons of the sample set pass on
+    the finished code, each with 54 tests, and no snapshot changed.
+    `vigeo info` prints all 179 chart files on the Mac as `main`'s program
+    does. On each of the four files, 12 of its 14 lines are `gdalinfo`'s,
+    byte for byte. In wasm, under Bun, the reader's own tests pass, and
+    `vigeo info` gives the Mac's bytes for two of the files.
+  - Claude's choices in the reader. A file whose keys say that it is
+    geographic, and that also has keys of a projected system, is refused:
+    GDAL reads such a file as geographic. A palette image or a color image
+    in a geographic system is read, where it was refused, and the tiler
+    refuses it. A first image that is a reduced copy of another (bit 0 of
+    NewSubfileType) is refused, for every kind of file, charts too: none of
+    the 179 chart files on the Mac has the bit. A file counts as a float
+    image when its sample format is 3 or its samples have 32 bits, and then
+    everything else must be as in these files. A tile of no bytes is an
+    error when a read reaches it. Four refusals have other words, which the
+    changelog lists. The system's own name is none for these files, and
+    "NAD83" is the name of its geographic system.
+  - Claude's choices elsewhere. `Held` in `vigeo-warp` passes its source's
+    "no data" value on. `vigeo info` writes a "no data" value as GDAL writes
+    it for a band of 32-bit floats, for every band. The words of the refusal
+    in `vigeo tile`. The test takes the files' names from `VIGEO_ELEVATION`,
+    and passes with a note when it is not set, so that a run of every
+    ignored test needs no elevation file. It reads 273 windows of each file,
+    and holds the inverse flattening at the 15 digits that GDAL prints. The
+    tag for the release files in the fetch script,
+    `sample-elevation-2026-12-24`. The CI job keeps the four files in a
+    cache. `docs/elevation.md` says that no version on crates.io has this,
+    and shows how to take the two crates from the repo by a commit's id.
+  - Changed outside the files that the plan named: `crates/warp/src/held.rs`,
+    `README.md`, the program's README, `docs/platforms.md`, and the
+    program's tests `info_washington.rs` and `tile.rs`. Named, and not
+    changed: `geokeys.rs`, `error.rs` and the README of `vigeo-core`.
+  - A helper's download, and the owner's answer. A helper was to read
+    Adobe's TIFF Technical Note 3. The web tool failed, and the helper
+    fetched the note with `curl`: a PDF of 94,867 bytes, into
+    `.scratch/m20/h1/note/` of the main checkout, which git ignores. His go
+    was for the four elevation files only, so that broke his rule on
+    downloads. Claude told him and asked: "Do you want me to delete the PDF
+    of Adobe's note, or keep it in the scratch folder?" He answered: "Keep
+    it". A helper's brief now says: save nothing from the network, not even
+    a document.
+  - Found, and left as it is. The brief's design rule 3 says that only
+    8-bit is implemented, and its crate layout says that the reader reads
+    charts. The brief got the entry and the scope line that he accepted,
+    and nothing else, and this file has a note at each of the two places.
+    The program's help text says "a GeoTIFF" for `info` and for `tile`. A
+    "no data" value below 0.0001 may be written in another form than
+    `gdalinfo`'s, and `vigeo info` on an elevation file with a known chart's
+    name would print that chart's boundary: neither was tried. The USGS has
+    dated copies of older files in a folder `historical`. Whether it keeps
+    one of the files that are current now is still not known.
+  - Not checked: anything on GitHub, so the new CI job has never run, and
+    how long it takes is not known. The fetch script against the USGS or
+    against a release file: the four files were downloaded before the
+    script was written. x86-64. The phones' targets. The four files'
+    samples in wasm, and Node or a browser with the new code. A big-endian
+    machine. A file with an empty tile against GDAL. Other USGS products
+    than those of 1 arc-second.
+  - A chart file of a later edition whose first image had bit 0 of
+    NewSubfileType would be refused, and a run of the chart cycle would
+    fail on it and publish nothing. No chart file that was looked at has
+    the bit.
+  - The helpers' scratch folders are in `.scratch/m20/` of the main
+    checkout, `h1` to `h4`, about 600 MB together. They are outside the
+    repo. The PDF that he said to keep is in `h1/note/`.
+  - Still to ask for, each apart, when it comes: his review, the push of the
+    branch `claude/m20-elevation-reader` with a pull request into `main`,
+    the upload of the four files as release files, which the fetch script
+    names as its second source and the documents call "to be kept", any
+    other download, the joining of this branch with the branches of M16 to
+    M19, `cargo publish` and the tag.
 
 ## Commands
 
@@ -860,6 +967,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
     scripts/cycle-publish.sh <tag>    # in the workflow: fills the draft
     scripts/cycle-new-test.sh  # the rule for a new edition: asks nobody
+    scripts/fetch-elevation.sh     # four USGS elevation files into testdata/
+    scripts/compare-elevation.sh   # the reader against GDAL on those files
     scripts/browser.sh         # the program for the browser, into browser/
     scripts/browser.sh tile <chart> <output>    # the same, then run in Node
     scripts/page.sh            # the public page, into out/page/ (git ignores it)
@@ -906,7 +1015,7 @@ own text.
 | Crate | Job |
 |---|---|
 | core | shared types and interfaces only |
-| format-geotiff | reads charts; implements "raster source" |
+| format-geotiff | reads charts, and since M20 USGS elevation files; implements "raster source" |
 | proj | projection math; implements "projection" |
 | warp | reprojection and resampling |
 | tiles | tile grid and zoom levels |
@@ -920,6 +1029,8 @@ own text.
 1. Algorithms depend on interfaces, never on a concrete format.
 2. Reads are windowed from day one.
 3. Interfaces do not hardcode 8-bit pixels, though only 8-bit is implemented.
+   (Since M20 the reader also gives one band of 32-bit floats. Nothing else
+   takes them: the tiler refuses such a file.)
 4. FAA-specific knowledge stays in faa-charts.
 5. Where code is ported, keep GDAL's names for resampling methods and
    georeferencing conventions.
