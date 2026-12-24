@@ -3240,6 +3240,39 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     push to the branch, a new version of `vigeo-format-geotiff` with its
     publish, which cannot be undone, and any tag. Version 0.1.0 on crates.io
     has the faults until then.
+  - The pull request is number 7 of AlexJVig/viGeo, opened at 18:18 UTC on
+    2026-12-24, with the branch at `ab5ed5b`. GitHub showed it as mergeable,
+    with no conflict, and CI started on it with 15 checks.
+  - Auto-fix for pull request 7, decided by the owner on 2026-12-24, at
+    about 13:20 US Eastern time. The app showed Auto-fix as on for the pull
+    request when it was opened, and as set to archive this session when the
+    pull request is merged or closed. Claude had set neither. Claude asked:
+    "Do you want Auto-fix to hold for pull request 7 of AlexJVig/viGeo, so
+    that I push repairs to the branch claude/reader-tile-size-limit without
+    asking each time?" He answered: "Yes, Auto-fix holds". It is the same as
+    for pull requests 1 to 5. It covers a failing CI check, a merge conflict
+    with `main`, and a review comment on the pull request. For those, Claude
+    repairs, checks, commits and pushes to the branch
+    `claude/reader-tile-size-limit` without asking first. This is an
+    exception to working rule 5 ("Ask me before each push"), and it holds
+    for this pull request only. It does not merge: the merge still needs his
+    go. A push to the branch that is not such a repair, every push
+    elsewhere, each publish and any tag are asked for apart, as before.
+  - A conflict with `main` is resolved under Auto-fix by merging `main` into
+    the branch, never by a rebase or a forced push. The branch then has a
+    merge commit, and "Rebase and merge" may no longer work for the pull
+    request, as it did not for pull request 5. Claude tells him when that
+    happens. His "rebase before pushing" was for the push that opened the
+    pull request.
+  - Claude's own limit, which is Claude's choice and not his words: a repair
+    that would change what the reader gives for a file, what a test checks,
+    a threshold of the comparison, a chart's boundary, a snapshot's
+    checksum, or any decision of the owner's is not made. Claude stops and
+    asks him.
+  - This record is a local commit on the branch, after `ab5ed5b`. It is not
+    a repair, so Claude does not push it by itself: it goes to GitHub with
+    the next push to the branch. He said nothing on the switch that archives
+    the session, and Claude left it as the app set it.
 - After the merge of pull request 5, on 2026-12-24: the merge of pull
   request 6, and the four elevation files as release files.
   - The merge of pull request 6, made by Claude on the owner's word. With
