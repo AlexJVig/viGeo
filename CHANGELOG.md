@@ -43,6 +43,14 @@ stops with a conflict at the seventh commit. So a pull request from this
 branch can be merged as a merge commit, and not by a rebase. That was
 tried with git on the Mac, and not on GitHub.
 
+The branch is on GitHub since 2026-12-24, in one pull request into `main`
+for M16, M17, M18 and M19. The owner asked for it that day, with the app's
+"Create PR", after the join. `main` is not changed by it, and the chart
+cycle builds viGeo from `main`, so nothing that is published changes until
+the pull request is merged. What the entries below say about work that is
+not pushed was true before that push. They still hold for what has not run
+on GitHub until CI's result on the pull request has been read.
+
 #### The first block
 
 Three commits of the program, `d740c86`, `ff9c6d5` and `c6d0e4c`, then the

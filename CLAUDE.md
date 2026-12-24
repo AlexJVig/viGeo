@@ -2465,6 +2465,47 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     request first, and the wait moved to the merge. The merge would make
     the schedule publish a whole set by itself, with 125 charts and two
     overview files, and the question for it says so. Nothing is pushed.
+- The pull request for M16 to M19, asked for by the owner on 2026-12-24,
+  at about 11:35 US Eastern time, with the app's "Create PR". He had
+  Claude's report of the join: that every check passes on the joined
+  branch, that "Rebase and merge" will not work for it, and Claude's
+  recommendation to open the pull request now and not to merge it yet.
+  Claude had asked: "Do you want me to push the branch
+  claude/m19-ifr-low-one-map to GitHub and open one pull request into main
+  for M16 to M19, which is not to be merged yet?" His answer was the app's
+  "Create PR", for a pull request that is ready for review and not a
+  draft. That is his request for this push: the branch
+  `claude/m19-ifr-low-one-map` goes to GitHub, in one pull request into
+  `main`. This record is the last commit before that push.
+  - Claude had told him in that report that the push departs from one line
+    of the plans he accepted: nothing of M16 is pushed before the first
+    cycle run on the FAA's files of 12/24/2026 has been read. Claude's
+    reading, which is not his words: his request is the owner saying
+    otherwise for this push, as for M14's pull request, and the wait moves
+    to the merge. It also settles that M16 to M19 go to GitHub as one pull
+    request, and not group by group.
+  - He asked for the pull request, and for nothing else. `main` stays at
+    `46ca79d`, and the chart cycle builds viGeo from `main`, so the pull
+    request changes nothing that is published. The merge needs his go, or
+    he makes it himself. It must be "Create a merge commit": a replay of
+    the commits stops with a conflict, so "Rebase and merge" will not
+    work, and a squash would put every commit on `main` as one. Claude's
+    advice, not yet his decision: no merge before the first cycle run on
+    the FAA's files of 12/24/2026 has been read.
+  - What the merge will do, to be said again in the question for it: it
+    puts 69 new charts and two regions into the cycle at once, and the
+    first run on the schedule after it makes and publishes a whole set by
+    itself, with 125 charts and two overview files. The publishing job has
+    never run with more than 56 charts, and the region jobs have never
+    run.
+  - Auto-fix. His decisions for pull requests 1, 2 and 3 were for those
+    only. Until he says that it holds for this one, no repair is pushed to
+    the branch without asking. Every later push to the branch, each run of
+    the cycle by hand, any download, any upload, `cargo publish` and the
+    tags are asked for apart, as before.
+  - What the bullets above say about work that is not pushed was true
+    before this push. CI on GitHub is "not checked" until it has been
+    read.
 
 ## Commands
 
