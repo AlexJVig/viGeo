@@ -31,9 +31,10 @@ and the run published the set `charts-2026-10-29-7` by itself, at 22:23 UTC.
   the set is made from the files dated 10/29/2026. New were the 33 terminal
   area charts and the 36 low charts that no set had, and the two regions.
 - **The charts.** Each of the 125 passed every check of the comparison with
-  GDAL. The program held 148.1 to 189.8 MB. One pixel in all is a tie, on the
-  Kansas City sectional, as in the sets before. The longest job took 478
-  seconds. The 125 jobs ran from 21:20 to 21:42 UTC.
+  GDAL: 56 tests passed and none failed, in each job. The program held 148.1
+  to 189.8 MB. One pixel in all is a tie, on the Kansas City sectional, as in
+  the sets before. The longest job took 478 seconds. The 125 jobs ran from
+  21:20 to 21:42 UTC.
 - **The sheets.** The sheet check passed for all 125. The boundaries of the 69
   new charts were measured on the sheets dated 12/24/2026, and this run tiled
   the sheets dated 10/29/2026. Each of those has the size of the measured
@@ -55,7 +56,8 @@ and the run published the set `charts-2026-10-29-7` by itself, at 22:23 UTC.
   terminal area charts 1.58 GB, the low charts 0.81 GB and the overviews 0.16
   GB. The manifest has 125 charts, each with `kind`, `effectiveDate` and
   `expiryDate`, and two regions, each with its charts in order and its
-  overview. Its names and sizes are those of the release's files. It names
+  overview. For each of the 127 files that it names, the size and the SHA-256
+  are the ones that GitHub gives for the release's file. It names
   the sectionals as edition 100 of 10/29/2026, as the FAA's lookup does since
   2026-12-24. The publishing job took 30 minutes and 54 seconds, of a limit of
   45.

@@ -3904,6 +3904,18 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     publishing job took 30 minutes and 54 seconds, of a limit of 45. So the
     cycle's workflow has now run with 125 charts, both region jobs and two
     overview files.
+  - A second read, by another session. The session that built M20 read
+    the run and the release by itself, and then held its numbers against
+    this record: every number that it could compare is the same. It sent
+    two facts more, for information, and Claude checked each itself before
+    it wrote them here. For each of the 127 files that the manifest names,
+    the size and the SHA-256 are the ones that GitHub gives for the
+    release's file, and `manifest.json` is the one file that the manifest
+    does not name. And each of the 125 chart jobs ran 56 tests, with none
+    failed, and printed its sheet line and its line of the boundary's
+    places. That session also read the test of the places: it reads the
+    alpha of viGeo's own tiles at fixed positions, so it cannot see a frame
+    that moved within a sheet either. Claude did not read that test again.
   - What it settles. A published set holds both overview files, which the
     "done when" of M17 and of M19 asks for. Each of M16 to M19 also ends
     with a version on crates.io, and by the plan's first decision that
