@@ -6,11 +6,12 @@
 //! pictures of its zoom levels and of its corner.
 //!
 //! `VIGEO_SAMPLE` may also name charts that are merged into one set of
-//! tiles, as `washington+new-york`. The comparisons with GDAL's tiles are
+//! tiles, as `washington+new-york`, or `washington+baltimore-washington-tac`
+//! for two charts of different scales. The comparisons with GDAL's tiles are
 //! then made on the merged tiles, against GDAL's own merging of the same
 //! charts, and so are the snapshot, the memory check and the check of the
 //! two tile sizes. The checks of one chart's positions and boundary are
-//! passed over, because each chart has them in a run of its own, and three
+//! passed over, because each chart has them in a run of its own, and the
 //! checks of the merging take their place. They are in item 10 of this
 //! list.
 //!
@@ -50,10 +51,15 @@
 //!    a few, merged charts none. The pixels averaged from a tie are passed
 //!    over at the lower zooms. At each lower zoom a value may lie above
 //!    GDAL's by one for every zoom below the highest, and nothing else may
-//!    differ.
+//!    differ. For merged charts of different scales the file's highest
+//!    zoom is itself averaged, from the zoom where the charts are joined,
+//!    which the file does not have. It is held as any highest zoom is: no
+//!    pixel may differ. Item 10 holds GDAL's tiles of the joined zoom.
 //! 4. Averaging. GDAL's tiles of each lower zoom must be what viGeo's
 //!    averaging makes of GDAL's own tiles of the zoom above, but for means
-//!    that end in exactly one half, which GDAL sometimes takes down.
+//!    that end in exactly one half, which GDAL sometimes takes down. For
+//!    charts of different scales GDAL's tiles of the zoom where they are
+//!    joined are kept apart, in `gdal-above/`, and are read with the rest.
 //! 5. Snapshot. Each tile's bytes, and the PMTiles file as a whole, must be
 //!    the ones in `reference/washington-ed99.tiles.txt`, so that any change
 //!    in viGeo's output is noticed.
@@ -85,11 +91,16 @@
 //! 9. Memory. The run that made viGeo's file, on the most threads the
 //!    program takes by itself, must have stayed under the memory budget.
 //!
-//! 10. Merging, for merged charts only. At the highest zoom the merged
-//!     tiles must be each chart's own tiles, the later chart's laid over
-//!     the earlier one's. The tiles that show both charts are counted, and
-//!     none of them may differ from GDAL's. And along the line where the
-//!     charts meet, no pixel may be empty.
+//! 10. Merging, for merged charts only. The merged map is worked out from
+//!     each chart's own tiles, the later chart's laid over the earlier
+//!     one's, at the zoom where the charts are joined. A chart whose own
+//!     full detail is at a lower zoom has each of its pixels repeated to
+//!     bring it there. At the highest zoom the merged file has, its tiles
+//!     must be that map, halved down with viGeo's averaging once for each
+//!     zoom in between. For charts of different scales GDAL's tiles of the
+//!     joined zoom must be that map too, pixel for pixel. The tiles that show
+//!     both charts are counted, and none of them may differ from GDAL's. And
+//!     along the line where the charts meet, no pixel may be empty.
 //!
 //! 11. Tile sizes. The program makes tiles of 512 pixels by default, and
 //!     tiles of 256 pixels on request. Every tile of the default set must be
@@ -105,8 +116,9 @@
 //! tiles as they are. With the boundary moved by one pixel, the boundary
 //! comparison must fail. With the file one pixel larger, or moved by one
 //! pixel, the sheet check must fail. With the charts laid over one another
-//! the other way, the merging comparison must fail. With the 256 set held
-//! one tile too far east, the check of the tile sizes must fail.
+//! the other way, the merging comparison must fail. With the joined map held
+//! one pixel east, the comparison of GDAL's joined zoom must fail. With the
+//! 256 set held one tile too far east, the check of the tile sizes must fail.
 //!
 //! The chart and the tiles are not in the repo, so these tests only run on
 //! request. This makes both tile sets and then runs them:
@@ -648,7 +660,7 @@ impl ZoomCount {
     }
 
     /// Whether this zoom is within the thresholds, and if not, why not.
-    /// `top` is the highest zoom, the one with full detail.
+    /// `top` is the highest zoom that the file has.
     fn verdict(&self, z: u8, top: u8) -> Result<(), String> {
         if self.compared == 0 {
             return Err("there are no pixels to compare".to_string());
@@ -1576,6 +1588,12 @@ fn the_same_pixels_as_gdal() {
         all(|zoom| zoom.chart_on_one_side),
         all(|zoom| zoom.tied)
     );
+    if let Some(joined) = joined_above(top) {
+        println!(
+            "  the charts are joined at zoom {joined}, which the file does not have: zoom {top} \
+             is averaged from it, and is held as the highest zoom all the same"
+        );
+    }
     for (z, zoom) in counts.iter().rev() {
         println!(
             "  zoom {z}: {} tiles, {} of {} pixels differ, {:.4} percent, by at most {}; \
@@ -1679,7 +1697,13 @@ fn gdal_mosaic(gdal: &BTreeMap<Address, PathBuf>, (z, x, y): Address) -> Vec<u8>
 #[test]
 #[ignore = "needs GDAL's tiles: run scripts/compare.sh"]
 fn gdals_lower_zooms_are_vigeos_average_of_the_zoom_above() {
-    let gdal = tiles_in(&gdal_folder());
+    let mut gdal = tiles_in(&gdal_folder());
+    // For charts of different scales GDAL also made the zoom they are joined
+    // at, above the highest one viGeo writes. So its average of that zoom is
+    // held against viGeo's as well.
+    if let Some(above) = gdal_above() {
+        gdal.extend(tiles_in(&above));
+    }
     let top = gdal.keys().map(|tile| tile.0).max().unwrap();
     let mut by_zoom: BTreeMap<u8, AverageCount> = BTreeMap::new();
 
@@ -1825,15 +1849,38 @@ fn file_checksum(path: &Path) -> (u64, u64) {
 }
 
 /// The lines a snapshot file starts with: whose tiles it holds, and how it
-/// is read and remade.
-fn snapshot_heading(sample: &Sample) -> String {
+/// is read and remade. `highest` is the highest zoom of the file.
+fn snapshot_heading(sample: &Sample, highest: u8) -> String {
+    let parts: Vec<&Sample> = sample.parts.iter().map(|part| sample_named(part)).collect();
+    // Merged charts of two editions have each its own in the heading.
+    let two_editions = parts.windows(2).any(|two| two[0].edition != two[1].edition);
+    let whose = if two_editions {
+        let each: Vec<String> = parts
+            .iter()
+            .map(|part| format!("{} of edition {}", part.name, part.edition))
+            .collect();
+        format!(
+            "# viGeo's tiles for the sample {}:\n\
+             # {},\n\
+             # merged, as \"vigeo tile\" writes them with --max-zoom {highest}. One line per\n\
+             # tile: zoom/column/row, then a checksum of the tile's PNG bytes (FNV-1a,\n\
+             # 64 bits). The last line is for the PMTiles file as a whole: its length in\n\
+             # bytes, then its checksum.\n",
+            sample.name,
+            each.join(" and ")
+        )
+    } else {
+        format!(
+            "# viGeo's tiles for the sample {}, edition {}, as \"vigeo tile\"\n\
+             # writes them with its defaults. One line per tile: zoom/column/row, then a\n\
+             # checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for\n\
+             # the PMTiles file as a whole: its length in bytes, then its checksum.\n",
+            sample.name, sample.edition
+        )
+    };
     format!(
-        "# viGeo's tiles for the sample {}, edition {}, as \"vigeo tile\"\n\
-         # writes them with its defaults. One line per tile: zoom/column/row, then a\n\
-         # checksum of the tile's PNG bytes (FNV-1a, 64 bits). The last line is for\n\
-         # the PMTiles file as a whole: its length in bytes, then its checksum.\n\
-         # Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh {}\n",
-        sample.name, sample.edition, sample.name
+        "{whose}# Remade with: VIGEO_REMAKE_SNAPSHOT=1 scripts/compare.sh {}\n",
+        sample.name
     )
 }
 
@@ -1858,7 +1905,7 @@ fn the_same_tiles_as_the_snapshot() {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(sample().snapshot);
 
     if std::env::var_os("VIGEO_REMAKE_SNAPSHOT").is_some() {
-        let mut text = snapshot_heading(sample());
+        let mut text = snapshot_heading(sample(), vigeo.zooms.1);
         for (tile, sum) in &now {
             writeln!(text, "{tile} {sum}").unwrap();
         }
@@ -3020,6 +3067,10 @@ fn the_pictures_of_the_crop_show_the_tiles() {
     if !pinned_edition("pictures of the crop") {
         return;
     }
+    if !sample().parts.is_empty() && sample().name != PICTURED_PAIR {
+        println!("pictures: none is kept of the whole of these merged tiles");
+        return;
+    }
     let vigeo = vigeo_file();
     let (lowest, top) = vigeo.zooms;
     // The whole chart at the highest of the two lowest zooms at which it
@@ -3177,6 +3228,10 @@ fn the_tiles_of_256_pixels_one_tile_too_far_east_are_noticed() {
 
 // Merged charts
 
+/// The merged charts whose tiles are shown in pictures: the whole of them,
+/// and their seam.
+const PICTURED_PAIR: &str = "washington+new-york";
+
 /// The two samples that are merged, the one that lies under the other
 /// first, or `None` when the tests are run for one chart.
 fn merged_charts(check: &str) -> Option<[&'static Sample; 2]> {
@@ -3190,11 +3245,9 @@ fn merged_charts(check: &str) -> Option<[&'static Sample; 2]> {
     }
 }
 
-/// One of the merged charts tiled by itself: the file `scripts/compare.sh`
-/// leaves beside the merged one. The chart must be of the edition the
-/// snapshot belongs to.
-fn own_file(chart: &Sample) -> VigeoFile {
-    common::file_of(chart, chart.file);
+/// Where one of the merged charts tiled by itself is: the file
+/// `scripts/compare.sh` leaves beside the merged one.
+fn own_path(chart: &Sample) -> PathBuf {
     let path = compare_folder().join(format!("vigeo-{}.pmtiles", chart.name));
     assert!(
         path.is_file(),
@@ -3202,15 +3255,115 @@ fn own_file(chart: &Sample) -> VigeoFile {
         path.display(),
         sample().name
     );
-    pmtiles_file(&path)
+    path
 }
 
-/// The merged tiles of the highest zoom against each chart's own tiles.
+/// One of the merged charts tiled by itself. The chart must be of the edition
+/// the snapshot belongs to.
+fn own_file(chart: &Sample) -> VigeoFile {
+    common::file_of(chart, chart.file);
+    pmtiles_file(&own_path(chart))
+}
+
+/// The highest zoom of one of the merged charts tiled by itself, which is its
+/// own full detail, from its file's header.
+fn own_zoom(chart: &Sample) -> u8 {
+    PmTilesReader::new_with_path(own_path(chart))
+        .unwrap()
+        .get_header()
+        .max_zoom
+}
+
+/// The zoom at which merged charts of different scales are joined, when it
+/// is above `written`, the highest zoom of the merged file: the finest of the
+/// charts' own highest zooms, read from their own files. `None` for one chart
+/// and for charts of one scale.
+fn joined_above(written: u8) -> Option<u8> {
+    let parts = sample().parts.iter();
+    let joined = parts.map(|part| own_zoom(sample_named(part))).max()?;
+    (joined > written).then_some(joined)
+}
+
+/// GDAL's tiles above the highest zoom that viGeo writes, which
+/// `scripts/compare.sh` keeps apart for merged charts whose full detail is at
+/// different zooms. `None` for any other sample.
+fn gdal_above() -> Option<PathBuf> {
+    let zooms: BTreeSet<u8> = sample()
+        .parts
+        .iter()
+        .map(|part| own_zoom(sample_named(part)))
+        .collect();
+    if zooms.len() < 2 {
+        return None;
+    }
+    let folder = compare_folder().join("gdal-above");
+    assert!(
+        folder.is_dir(),
+        "{} is missing: run scripts/compare.sh {}",
+        folder.display(),
+        sample().name
+    );
+    Some(folder)
+}
+
+/// A chart's pixels in one tile of the joined zoom, from its own tiles: its
+/// own tile at that place, or, for a chart whose full detail is at a lower
+/// zoom, the part of its own tile that lies there with each pixel repeated. A
+/// tile that the file does not have is empty. The repeating is this test's
+/// own, by plain indexing, apart from the program's.
+fn at_the_joined_zoom(file: &VigeoFile, (z, x, y): Address, whose: &str) -> Vec<u8> {
+    let inward = z - file.zooms.1;
+    let own = (file.zooms.1, x >> inward, y >> inward);
+    if !file.tiles.contains(&own) {
+        return vec![0u8; TILE * TILE * 4];
+    }
+    let pixels = decode(&(file.read)(own), &format!("{whose} {}", name(own)));
+    if inward == 0 {
+        return pixels;
+    }
+    // Where this tile's first pixel lies in its own tile taken 2^inward times
+    // as wide.
+    let side = 1u32 << inward;
+    let (left, top) = ((x % side) as usize * TILE, (y % side) as usize * TILE);
+    let mut repeated = vec![0u8; TILE * TILE * 4];
+    for row in 0..TILE {
+        for column in 0..TILE {
+            let from = (((top + row) >> inward) * TILE + ((left + column) >> inward)) * 4;
+            let to = (row * TILE + column) * 4;
+            repeated[to..to + 4].copy_from_slice(&pixels[from..from + 4]);
+        }
+    }
+    repeated
+}
+
+/// Halves a square of `side` pixels `zooms` times with viGeo's averaging, as
+/// the tiler makes each zoom from the one above.
+fn halved(mut pixels: Vec<u8>, mut side: usize, zooms: u8) -> Vec<u8> {
+    for _ in 0..zooms {
+        side /= 2;
+        let mut half = vec![0u8; side * side * 4];
+        average_half_rgba8(&pixels, side, side, &mut half);
+        pixels = half;
+    }
+    pixels
+}
+
+/// Whether any pixel has chart.
+fn has_chart(pixels: &[u8]) -> bool {
+    pixels.as_chunks::<4>().0.iter().any(|pixel| pixel[3] != 0)
+}
+
+/// The merged tiles of the highest zoom that the file has, against the charts'
+/// own tiles joined at the finest of their zooms and halved down.
 struct Merging {
+    /// The highest zoom of the merged file, and the zoom at which the charts
+    /// are joined. They are one for charts of one scale.
+    written: u8,
+    joined: u8,
     /// The tiles of the highest zoom in the merged file.
     tiles: usize,
-    /// The tiles only the merged file has, and those only a chart's own
-    /// file has.
+    /// The tiles only the merged file has, and those only the charts' own
+    /// tiles give.
     only_merged: Vec<Address>,
     only_own: Vec<Address>,
     pixels: u64,
@@ -3219,98 +3372,236 @@ struct Merging {
     different: u64,
     /// The same with the charts laid over one another the other way.
     different_the_other_way: u64,
-    /// The pixels that both charts have, and those of them in which the two
-    /// charts show something else.
+    /// The pixels of the joined zoom that both charts have, and those of
+    /// them in which the two charts show something else.
     in_both: u64,
     in_both_and_unlike: u64,
-    /// The tiles that show both charts.
+    /// The tiles of the joined zoom that show both charts.
     seam: Vec<Address>,
+    /// GDAL's tiles of the joined zoom against the charts joined there, when
+    /// the joined zoom is above the file's highest.
+    gdal: Option<GdalJoined>,
+}
+
+/// GDAL's tiles of the joined zoom against the charts' own tiles joined there.
+#[derive(Default)]
+struct GdalJoined {
+    /// The tiles that both have.
+    shared: usize,
+    /// The tiles only the joined map has, and those only GDAL has.
+    only_joined: Vec<Address>,
+    only_gdal: Vec<Address>,
+    pixels: u64,
+    different: u64,
+    tiles_that_differ: Vec<Address>,
+    /// The same with the joined map held one pixel east.
+    pixels_moved: u64,
+    different_moved: u64,
+}
+
+impl GdalJoined {
+    /// Holds one tile of the joined map against GDAL's, pixel by pixel.
+    fn compare(&mut self, tile: Address, ours: &[u8], theirs: &[u8]) {
+        let mut different = 0;
+        for (column, (at, theirs)) in (0..TILE)
+            .cycle()
+            .zip(theirs.as_chunks::<4>().0.iter().enumerate())
+        {
+            self.pixels += 1;
+            different += u64::from(!same(&ours[at * 4..][..4], theirs));
+            // Moved east, a pixel shows what was one place to its west.
+            if column > 0 {
+                self.pixels_moved += 1;
+                self.different_moved += u64::from(!same(&ours[(at - 1) * 4..][..4], theirs));
+            }
+        }
+        self.different += different;
+        if different > 0 {
+            self.tiles_that_differ.push(tile);
+        }
+    }
 }
 
 static MERGING: LazyLock<Merging> = LazyLock::new(|| {
     let [lower, upper] = merged_charts("merging").expect("the sample is merged charts");
     let merged = vigeo_file();
-    let top = merged.zooms.1;
+    let written = merged.zooms.1;
     let (lower, upper) = (own_file(lower), own_file(upper));
-    assert_eq!((lower.zooms.1, upper.zooms.1), (top, top));
+    // viGeo writes up to the lowest of the charts' own zooms, and joins them
+    // at the finest. For charts of one scale the two are the same.
+    assert_eq!(lower.zooms.1.min(upper.zooms.1), written);
+    let joined = lower.zooms.1.max(upper.zooms.1);
+    // How many zooms the joined zoom is above the file's highest, and how many
+    // of its tiles lie across one tile of the file's.
+    let up = joined - written;
+    let across = 1u32 << up;
 
-    let at_top = |file: &VigeoFile| -> BTreeSet<Address> {
-        let tiles = file.tiles.iter().filter(|tile| tile.0 == top);
-        tiles.copied().collect()
-    };
-    let (in_merged, in_lower, in_upper) = (at_top(&merged), at_top(&lower), at_top(&upper));
-    let own: BTreeSet<Address> = in_lower.union(&in_upper).copied().collect();
-    // A tile that a file does not have is empty.
-    let pixels_of = |file: &VigeoFile, tile: Address, whose: &str| -> Vec<u8> {
-        match file.tiles.contains(&tile) {
-            true => decode(&(file.read)(tile), &format!("{whose} {}", name(tile))),
-            false => vec![0u8; TILE * TILE * 4],
-        }
-    };
+    // The tiles of the file's highest zoom that the charts' own tiles reach.
+    let reached: BTreeSet<Address> = [&lower, &upper]
+        .into_iter()
+        .flat_map(|file| {
+            let own = file.zooms.1;
+            let tiles = file.tiles.iter().filter(move |tile| tile.0 == own);
+            tiles.map(move |&(z, x, y)| (written, x >> (z - written), y >> (z - written)))
+        })
+        .collect();
+    let in_merged: BTreeSet<Address> = merged
+        .tiles
+        .iter()
+        .filter(|tile| tile.0 == written)
+        .copied()
+        .collect();
+    let gdal_tiles: Option<BTreeMap<Address, PathBuf>> = gdal_above().map(|folder| {
+        let tiles = tiles_in(&folder).into_iter();
+        tiles.filter(|(tile, _)| tile.0 == joined).collect()
+    });
 
     let mut count = Merging {
+        written,
+        joined,
         tiles: in_merged.len(),
-        only_merged: in_merged.difference(&own).copied().collect(),
-        only_own: own.difference(&in_merged).copied().collect(),
+        only_merged: Vec::new(),
+        only_own: Vec::new(),
         pixels: 0,
         different: 0,
         different_the_other_way: 0,
         in_both: 0,
         in_both_and_unlike: 0,
         seam: Vec::new(),
+        gdal: gdal_tiles.as_ref().map(|_| GdalJoined::default()),
     };
-    for &tile in in_merged.union(&own) {
-        let ours = pixels_of(&merged, tile, "the merged");
-        let below = pixels_of(&lower, tile, "the lower chart's");
-        let above = pixels_of(&upper, tile, "the upper chart's");
-        let (mut from_above, mut from_below) = (false, false);
+    // The tiles of the file's highest zoom that the charts give something for,
+    // and the tiles of the joined zoom that do.
+    let mut expected_tiles = BTreeSet::new();
+    let mut joined_tiles = BTreeSet::new();
+    let side = TILE << up;
+    for &tile in reached.union(&in_merged) {
+        let ours = match merged.tiles.contains(&tile) {
+            true => decode(&(merged.read)(tile), &format!("the merged {}", name(tile))),
+            false => vec![0u8; TILE * TILE * 4],
+        };
+        // The joined map under this tile, laid over as merged, and the other
+        // way.
+        let mut right = vec![0u8; side * side * 4];
+        let mut wrong = vec![0u8; side * side * 4];
+        for (along, down) in
+            (0..across).flat_map(|down| (0..across).map(move |along| (along, down)))
+        {
+            let child = (joined, tile.1 * across + along, tile.2 * across + down);
+            let below = at_the_joined_zoom(&lower, child, "the lower chart's");
+            let above = at_the_joined_zoom(&upper, child, "the upper chart's");
+            let mut here = vec![0u8; TILE * TILE * 4];
+            let mut the_other_way = vec![0u8; TILE * TILE * 4];
+            let (mut from_above, mut from_below) = (false, false);
+            let charts = below
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(above.as_chunks::<4>().0);
+            for (index, (below, above)) in charts.enumerate() {
+                // A pixel of the upper chart where it has one, and the lower
+                // chart's otherwise. The other way, the lower chart's first.
+                let at = index * 4..index * 4 + 4;
+                here[at.clone()].copy_from_slice(if above[3] != 0 { above } else { below });
+                the_other_way[at].copy_from_slice(if below[3] != 0 { below } else { above });
+                count.in_both += u64::from(above[3] != 0 && below[3] != 0);
+                count.in_both_and_unlike +=
+                    u64::from(above[3] != 0 && below[3] != 0 && above != below);
+                from_above |= above[3] != 0;
+                from_below |= above[3] == 0 && below[3] != 0;
+            }
+            if from_above && from_below {
+                count.seam.push(child);
+            }
+            let shows = has_chart(&here);
+            if shows {
+                joined_tiles.insert(child);
+            }
+            // GDAL's tile of the joined zoom against the joined map there.
+            if let (Some(gdal_tiles), Some(gdal)) = (&gdal_tiles, &mut count.gdal) {
+                let theirs = gdal_tiles
+                    .get(&child)
+                    .map(|file| decode(&fs::read(file).unwrap(), &file.display().to_string()));
+                if shows || theirs.is_some() {
+                    let theirs = theirs.unwrap_or_else(|| vec![0u8; TILE * TILE * 4]);
+                    gdal.compare(child, &here, &theirs);
+                }
+            }
+            let (left, top) = (along as usize * TILE, down as usize * TILE);
+            for row in 0..TILE {
+                let to = ((top + row) * side + left) * 4;
+                right[to..to + TILE * 4].copy_from_slice(&here[row * TILE * 4..][..TILE * 4]);
+                wrong[to..to + TILE * 4]
+                    .copy_from_slice(&the_other_way[row * TILE * 4..][..TILE * 4]);
+            }
+        }
+
+        let right = halved(right, side, up);
+        let wrong = halved(wrong, side, up);
         let pixels = ours.as_chunks::<4>().0.iter();
-        let charts = below
+        let both = right
             .as_chunks::<4>()
             .0
             .iter()
-            .zip(above.as_chunks::<4>().0);
-        for (ours, (below, above)) in pixels.zip(charts) {
-            // A pixel of the upper chart where it has one, and the lower
-            // chart's otherwise. The other way, the lower chart's first.
-            let expected = if above[3] != 0 { above } else { below };
-            let the_other_way = if below[3] != 0 { below } else { above };
+            .zip(wrong.as_chunks::<4>().0);
+        for (ours, (right, wrong)) in pixels.zip(both) {
             count.pixels += 1;
-            count.different += u64::from(ours != expected);
-            count.different_the_other_way += u64::from(ours != the_other_way);
-            count.in_both += u64::from(above[3] != 0 && below[3] != 0);
-            count.in_both_and_unlike += u64::from(above[3] != 0 && below[3] != 0 && above != below);
-            from_above |= above[3] != 0;
-            from_below |= above[3] == 0 && below[3] != 0;
+            count.different += u64::from(ours != right);
+            count.different_the_other_way += u64::from(ours != wrong);
         }
-        if from_above && from_below {
-            count.seam.push(tile);
+        if has_chart(&right) {
+            expected_tiles.insert(tile);
         }
+    }
+    count.only_merged = in_merged.difference(&expected_tiles).copied().collect();
+    count.only_own = expected_tiles.difference(&in_merged).copied().collect();
+    if let (Some(gdal_tiles), Some(gdal)) = (&gdal_tiles, &mut count.gdal) {
+        let theirs: BTreeSet<Address> = gdal_tiles.keys().copied().collect();
+        gdal.shared = joined_tiles.intersection(&theirs).count();
+        gdal.only_joined = joined_tiles.difference(&theirs).copied().collect();
+        gdal.only_gdal = theirs.difference(&joined_tiles).copied().collect();
     }
     count
 });
 
 #[test]
-#[ignore = "needs the merged tiles: run scripts/compare.sh washington+new-york"]
+#[ignore = "needs the merged tiles: run scripts/compare.sh washington+new-york or washington+baltimore-washington-tac"]
 fn merged_tiles_are_each_charts_own_tiles_laid_over_one_another() {
     if merged_charts("merging").is_none() {
         return;
     }
     let merging = &*MERGING;
-    println!(
-        "merging: {} tiles at the highest zoom, and {} of {} pixels are not the later chart's \
-         laid over the earlier one's",
-        merging.tiles, merging.different, merging.pixels
-    );
-    println!(
-        "merging: both charts have {} of the pixels, and show something else in {} of them; \
-         laid over the other way, {} pixels would differ",
-        merging.in_both, merging.in_both_and_unlike, merging.different_the_other_way
-    );
+    if merging.joined == merging.written {
+        println!(
+            "merging: {} tiles at the highest zoom, and {} of {} pixels are not the later chart's \
+             laid over the earlier one's",
+            merging.tiles, merging.different, merging.pixels
+        );
+        println!(
+            "merging: both charts have {} of the pixels, and show something else in {} of them; \
+             laid over the other way, {} pixels would differ",
+            merging.in_both, merging.in_both_and_unlike, merging.different_the_other_way
+        );
+    } else {
+        println!(
+            "merging: {} tiles at zoom {}, the highest the file has, and {} of {} pixels are not \
+             the charts' own tiles joined at zoom {} and halved down",
+            merging.tiles, merging.written, merging.different, merging.pixels, merging.joined
+        );
+        println!(
+            "merging: at zoom {} both charts have {} of the pixels, and show something else in {} \
+             of them; laid over the other way, {} pixels of zoom {} would differ",
+            merging.joined,
+            merging.in_both,
+            merging.in_both_and_unlike,
+            merging.different_the_other_way,
+            merging.written
+        );
+    }
     assert!(merging.tiles > 0, "there are no merged tiles");
     assert!(
         merging.only_merged.is_empty() && merging.only_own.is_empty(),
-        "only the merged file has {}, only a chart's own file has {}",
+        "only the merged file has {}, only the charts' own tiles give {}",
         names(&merging.only_merged),
         names(&merging.only_own)
     );
@@ -3326,23 +3617,101 @@ fn merged_tiles_are_each_charts_own_tiles_laid_over_one_another() {
     );
 }
 
+/// GDAL's tiles of the joined zoom for the sample, or `None` with a line that
+/// says why there are none to hold against the joined map.
+fn gdal_joined(check: &str) -> Option<&'static GdalJoined> {
+    merged_charts(check)?;
+    let gdal = MERGING.gdal.as_ref();
+    if gdal.is_none() {
+        println!(
+            "{check}: passed over, the charts have their full detail at one zoom, and the \
+             comparison of the tiles covers it"
+        );
+    }
+    gdal
+}
+
 #[test]
-#[ignore = "needs both merged tile sets: run scripts/compare.sh washington+new-york"]
+#[ignore = "needs both merged tile sets: run scripts/compare.sh washington+baltimore-washington-tac"]
+fn gdals_tiles_of_the_joined_zoom_are_the_charts_own_tiles_joined() {
+    let Some(gdal) = gdal_joined("joined zoom") else {
+        return;
+    };
+    println!(
+        "joined zoom: {} tiles of zoom {} on both sides, and {} of {} pixels of GDAL's differ from \
+         the charts' own tiles joined there",
+        gdal.shared, MERGING.joined, gdal.different, gdal.pixels
+    );
+    assert!(gdal.shared > 0, "there are no tiles to compare");
+    assert!(
+        gdal.only_joined.is_empty() && gdal.only_gdal.is_empty(),
+        "only the joined map has {}, only GDAL has {}",
+        names(&gdal.only_joined),
+        names(&gdal.only_gdal)
+    );
+    assert_eq!(
+        gdal.different,
+        0,
+        "GDAL's tiles of the joined zoom differ: {}",
+        names(&gdal.tiles_that_differ)
+    );
+}
+
+#[test]
+#[ignore = "needs both merged tile sets: run scripts/compare.sh washington+baltimore-washington-tac"]
+fn a_joined_map_one_pixel_east_is_noticed() {
+    let Some(gdal) = gdal_joined("joined zoom, one pixel east") else {
+        return;
+    };
+    println!(
+        "joined zoom, one pixel east: {} of {} pixels differ from GDAL's",
+        gdal.different_moved, gdal.pixels_moved
+    );
+    assert!(
+        gdal.different_moved > 0,
+        "the comparison of the joined zoom passes with the joined map one pixel east"
+    );
+}
+
+#[test]
+#[ignore = "needs both merged tile sets: run scripts/compare.sh washington+new-york or washington+baltimore-washington-tac"]
 fn the_tiles_along_the_seam_are_gdals() {
     if merged_charts("seam").is_none() {
         return;
     }
-    let (merging, comparison) = (&*MERGING, &*COMPARISON);
+    let merging = &*MERGING;
     let seam: BTreeSet<Address> = merging.seam.iter().copied().collect();
-    let differ: Vec<Address> = comparison
-        .tiles_that_differ
-        .iter()
-        .map(|(tile, _)| *tile)
-        .chain(comparison.only_vigeo.iter().copied())
-        .filter(|tile| seam.contains(tile))
-        .collect();
+    // The tiles of the joined zoom that differ from GDAL's. Where the file
+    // has them, the comparison of the tiles found them. Where it has not,
+    // GDAL's tiles were held against the joined map.
+    let (differ, where_joined): (Vec<Address>, String) = match &merging.gdal {
+        None => {
+            let comparison = &*COMPARISON;
+            let differ = comparison
+                .tiles_that_differ
+                .iter()
+                .map(|(tile, _)| *tile)
+                .chain(comparison.only_vigeo.iter().copied())
+                .filter(|tile| seam.contains(tile))
+                .collect();
+            (differ, "the highest zoom".to_string())
+        }
+        Some(gdal) => {
+            let differ = gdal
+                .tiles_that_differ
+                .iter()
+                .copied()
+                .filter(|tile| seam.contains(tile))
+                .collect();
+            let joined = merging.joined;
+            (
+                differ,
+                format!("zoom {joined}, where the charts are joined,"),
+            )
+        }
+    };
     println!(
-        "seam: {} tiles of the highest zoom show both charts, and {} of them differ from GDAL's",
+        "seam: {} tiles of {where_joined} show both charts, and {} of them differ from GDAL's",
         seam.len(),
         differ.len()
     );
@@ -3358,16 +3727,27 @@ fn the_tiles_along_the_seam_are_gdals() {
 /// which they must fill, and one beyond both of them, which must be empty:
 /// west, south, east and north of each.
 ///
-/// The Washington chart ends on the north at the edge of its sheet, a
-/// little above 40.2 N, and New York's south border line is on 40 N and its
-/// west one on 77 W. The first box lies across the line on 40 N, from
-/// Washington's west border to near its east edge. The second lies north of
-/// Washington's sheet and west of New York's border.
+/// For the two sectionals: the Washington chart ends on the north at the edge
+/// of its sheet, a little above 40.2 N, and New York's south border line is on
+/// 40 N and its west one on 77 W. The first box lies across the line on 40 N,
+/// from Washington's west border to near its east edge. The second lies north
+/// of Washington's sheet and west of New York's border.
+///
+/// For the Washington sectional with the terminal area chart on top: the
+/// terminal area chart's body is its black frame, about 38.18 to 39.80 N and
+/// 78.34 to 75.76 W, well inside the Washington chart's body and far from its
+/// Norfolk inset. The first box holds the whole frame, with the sectional
+/// around it, and so lies across every side of the seam. The second lies west
+/// of the Washington chart's west border, on 79 W, and so west of both charts.
 fn seam_boxes() -> ([f64; 4], [f64; 4]) {
     match sample().name {
         "washington+new-york" => (
             [-78.99, 39.90, -71.90, 40.15],
             [-78.99, 40.30, -77.01, 40.40],
+        ),
+        "washington+baltimore-washington-tac" => (
+            [-78.50, 38.10, -75.60, 39.90],
+            [-79.30, 38.50, -79.05, 39.50],
         ),
         name => panic!("no seam is written down for {name}"),
     }
@@ -3402,7 +3782,7 @@ fn pixels_in(file: &VigeoFile, z: u8, [west, south, east, north]: [f64; 4]) -> (
 }
 
 #[test]
-#[ignore = "needs the merged tiles: run scripts/compare.sh washington+new-york"]
+#[ignore = "needs the merged tiles: run scripts/compare.sh washington+new-york or washington+baltimore-washington-tac"]
 fn there_is_no_gap_along_the_seam() {
     if merged_charts("seam").is_none() {
         return;
@@ -3445,6 +3825,10 @@ fn the_pictures_of_the_seam_show_the_tiles() {
     let Some([lower, upper]) = merged_charts("pictures") else {
         return;
     };
+    if sample().name != PICTURED_PAIR {
+        println!("pictures: the seam is pictured for {PICTURED_PAIR} only");
+        return;
+    }
     // Around Harrisburg, where New York's two border lines meet inside the
     // Washington chart, one zoom below full detail.
     const CENTER: (f64, f64) = (-76.9, 40.14);

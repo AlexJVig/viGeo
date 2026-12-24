@@ -36,8 +36,9 @@ jobs:
       - name: The cycle's rule for a new edition, on made-up answers
         run: scripts/cycle-new-test.sh
 
-  # viGeo against GDAL on each chart of the sample set, and on two charts
-  # merged into one set of tiles: docs/comparison.md and docs/neighbors.md.
+  # viGeo against GDAL on each chart of the sample set, and on two pairs of
+  # charts, each merged into one set of tiles, one of them a pair of two
+  # scales: docs/comparison.md and docs/neighbors.md.
   compare:
     name: GDAL comparison, ${{ matrix.chart }}
     runs-on: ubuntu-latest
@@ -54,6 +55,7 @@ jobs:
           - new-york
           - western-aleutian-islands-east
           - washington+new-york
+          - washington+baltimore-washington-tac
     steps:
       - uses: actions/checkout@v7
 
