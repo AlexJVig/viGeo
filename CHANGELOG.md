@@ -17,6 +17,35 @@ The first release of viGeo. It holds every entry below, from M0 to M20.
   that publish and the tag were still to come.
 - [docs/release.md](docs/release.md) has the steps of the release, in order.
 
+### The stranger's run from the release commit, and the dry run
+
+These are two checks, the third and the fourth step of the release, and they
+change no code. Both were made on 2026-12-24, at `main` at `6253e82`, the
+commit that holds the release commit.
+
+- **The stranger.** The workflow ran by hand, on the owner's word, with the
+  program from that commit (run 51679025344). Linux on x86-64, Linux on Arm and
+  macOS on Arm passed. Each got Rust 1.101.0, installed `vigeo 0.1.0`, and
+  tiled the Washington sectional of edition 99 into 148,954,035 bytes with the
+  SHA-256 that the README states. The zip file has the SHA-256 that the README
+  states for it. No machine fetched Rust 1.100.1 during the install.
+- **Windows** was tried, and failed at the README's second line, as in the
+  first run: the machine's Git Bash has no `unzip`. The program was built and
+  installed there. Nothing is repaired for Windows in 0.1.
+- **The dry run.** `cargo publish --dry-run --locked`, with the seven crates
+  named, on a clean tree at that commit, on the Mac, with the network. It ended
+  with exit status 0. All seven were packed, and each was built from its
+  package. Nothing was uploaded. Cargo would upload them in this order:
+  `vigeo-faa-charts`, `vigeo-format-png`, `vigeo-proj`, `vigeo-tiles`,
+  `vigeo-warp`, `vigeo-format-pmtiles`, `vigeo`. The program's package names
+  the reader at 0.1.1, and its lock file has `vigeo-core` 0.1.0 and
+  `vigeo-format-geotiff` 0.1.1 from crates.io. Each package holds its README
+  and its license file.
+
+Not checked: whether crates.io takes the two new names, whether docs.rs builds
+the six libraries, and `cargo install vigeo --locked` from crates.io. Those
+come with the publish and the stranger's run after it.
+
 ### The cycle's first full run
 
 This is a check, not a milestone, and it changes no code. On 2026-12-24 the
