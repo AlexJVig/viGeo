@@ -4,15 +4,15 @@ viGeo's tiles are checked against GDAL's on every change. This page says how
 both sides are set up, what the runs showed, and where the thresholds come
 from. The checks are in `crates/cli/tests/against_gdal.rs`.
 
-The comparison covers the seven charts of the sample set, each cropped to its
-main body: every zoom from the chart's full detail down, nearest neighbor
-resampling at full detail and averaging below it, and PNG tiles packed into
-one PMTiles file. This page describes it on the Washington sectional,
-edition 99, whose full detail is zoom 11 with tiles of 512 pixels, and whose
-lowest zoom is 5. [sample-set.md](sample-set.md) has the results for the
-other six. Two of
-the charts are also compared merged into one set of tiles:
-[neighbors.md](neighbors.md) has that.
+The comparison covers the seven charts of the sample set, each cropped to
+its main body: every zoom from the chart's full detail down, nearest
+neighbor resampling at full detail and averaging below it, and PNG tiles
+packed into one PMTiles file. This page describes it on the Washington
+sectional, edition 99, whose full detail is zoom 11 with tiles of 512
+pixels, and whose lowest zoom is 5. [sample-set.md](sample-set.md) has the
+results for the other six. Two pairs of charts are also compared merged into
+one set of tiles, one of them a pair of two scales:
+[neighbors.md](neighbors.md) has both.
 
 ## Running it
 
@@ -21,20 +21,25 @@ scripts/fetch-sample.sh washington
 scripts/compare.sh washington
 ```
 
-`compare.sh` builds viGeo, has it write `out/compare/washington/vigeo.pmtiles`,
-has GDAL make its reference tiles in `out/compare/washington/gdal`, and runs
-the checks. With another chart's name it does the same for that chart:
-`point-barrow`, `hawaiian-islands`, `baltimore-washington-tac`, `enr-l34`,
-`new-york` or `western-aleutian-islands-east`. With `washington+new-york`
-it merges those two. It needs cargo and a running Docker. In M15 it took
-1 min 26 s to 4 min 5 s for each of the seven charts, and 9 min 21 s for the
-two merged, on a Mac with eight cores that other work kept busy. The two
-Western Aleutian Islands charts took 4 to 6 minutes on 2026-12-16, with tiles
-of 256 pixels, and no cause was looked for: see "A chart that crosses the
-180° meridian". viGeo works on 8 threads in it, whatever the machine has:
-check 9 says why. It also makes viGeo's tiles of 256 pixels for check 11. CI
-runs the same script in a "GDAL comparison" job for each chart, and one for
-the two merged.
+`compare.sh` builds viGeo, has it write
+`out/compare/washington/vigeo.pmtiles`, has GDAL make its reference tiles in
+`out/compare/washington/gdal`, and runs the checks. With another chart's
+name it does the same for that chart: `point-barrow`, `hawaiian-islands`,
+`baltimore-washington-tac`, `enr-l34`, `new-york` or
+`western-aleutian-islands-east`. With `washington+new-york` it merges those
+two. With `washington+baltimore-washington-tac` it merges the Washington
+sectional with the Baltimore-Washington terminal area chart on top, two
+charts of different scales. It needs cargo and a running Docker. In M15 it
+took 1 min 26 s to 4 min 5 s for each of the seven charts, and 9 min 21 s
+for the two sectionals merged, on a Mac with eight cores that other work
+kept busy. The pair of two scales took 4 min 33 s to 5 min 48 s in three
+runs on 2026-12-24, on the same Mac, busy again. The two Western Aleutian
+Islands charts took 4 to 6 minutes on 2026-12-16, with tiles of 256 pixels,
+and no cause was looked for: see "A chart that crosses the 180° meridian".
+viGeo works on 8 threads in it, whatever the machine has: check 9 says why.
+It also makes viGeo's tiles of 256 pixels for check 11. CI runs the same
+script in a "GDAL comparison" job for each chart, and one for each of the
+two pairs.
 
 GDAL is version 3.13.3 with PROJ 9.8.1, from the container image
 `ghcr.io/osgeo/gdal:alpine-small-3.13.3`. On 2026-11-28 that tag's digest
@@ -92,8 +97,10 @@ this.
 | Tile size | 256 pixels | the size viGeo chose, 512 pixels by default |
 | Crop | none | the chart's boundary, a pixel kept when its center is inside |
 | Several charts | | each reprojected and cropped by itself, then laid over one another with `gdal raster mosaic` |
+| Charts of different scales | | the coarser one's cropped raster brought to the finer grid, each pixel repeated, before the merging |
 
-Five of these need a word. [neighbors.md](neighbors.md) has the last one.
+Six of these need a word. [neighbors.md](neighbors.md) has the one about
+several charts.
 
 **Positions.** `gdal raster tile` always interpolates positions within an
 eighth of a pixel. The number is fixed in its code, and the command has no
@@ -167,6 +174,23 @@ where its sides are straight, so that is turned off
 of the sides that run to the edge of the web map, and the crop ran for more
 than three minutes before it was stopped. Turned off, a crop takes
 seconds.
+
+**Charts of different scales.** The Washington sectional's full detail is at
+zoom 11, and the Baltimore-Washington terminal area chart's at zoom 12.
+viGeo joins the two at zoom 12, with each pixel of the sectional repeated 2
+by 2, and GDAL is made to do the same. It makes the sectional's raster at
+zoom 11 and crops it there, as for the chart by itself. Then `gdal raster
+reproject --resampling nearest --error-threshold 0` takes that raster to the
+same box at twice the width and height. An experiment on 2026-12-24, with
+GDAL's build for Arm, showed that this repeats pixels exactly: of
+1,761,607,680 pixels of the Washington raster brought to zoom 12 none
+differs from the pixel it lies in. With bilinear resampling in its place, as
+a control, 411,473,964 differ. Four times as fine, for charts two zooms
+apart, was tried on a window of 4,096 by 4,096 pixels, and none of
+268,435,456 differs. `gdal raster mosaic` then lays the two rasters over one
+another on the grid of zoom 12, and `gdal raster tile` cuts them and
+averages from there down. viGeo writes no tile of zoom 12, so `compare.sh`
+moves GDAL's tiles of that zoom to `gdal-above/`, beside `gdal/`.
 
 ## How viGeo's side is read
 
@@ -379,6 +403,26 @@ tile made from tiles that are up to 1 higher has a mean up to 1 higher, and
 GDAL can then take that mean down as well. The largest difference seen is 1
 at zoom 10 and 2 at every zoom from 9 to 5.
 
+**Charts of different scales.** For `washington+baltimore-washington-tac`
+the charts are joined at zoom 12, and viGeo writes no tile of it. So the
+file's highest zoom, 11, is itself averaged, once, from zoom 12. It is held
+as any highest zoom is all the same: no pixel may differ, and a value of a
+lower zoom may lie above GDAL's by one for each zoom below 11. That can be
+asked of this pair because the terminal area chart lies well inside the
+sectional. At zoom 11 a mean ends in one half only where the terminal area
+chart's pixels are: everywhere else the four pixels of zoom 12 are one pixel
+of the sectional, repeated. No tile there has a transparent pixel in it or
+beside it, so GDAL averages those tiles in whole numbers and takes each half
+up, as viGeo does. A pair whose finer chart reaches the edge of the map
+would need the rule counted from the zoom where the charts are joined.
+Check 10 holds GDAL's tiles of zoom 12 against the charts' own tiles, pixel
+for pixel.
+
+- Measured: 638,521 of 478,937,088 pixels differ, in 129 tiles, and no pixel
+  has chart on one side only. At zoom 11 none of 345,243,648 differs. At
+  zoom 10, 151,321 differ, by at most 1, and from zoom 9 down the largest
+  difference is 2.
+
 ### 4. Averaging
 
 This check leaves viGeo's own tiles out. It takes GDAL's tiles of each
@@ -402,6 +446,12 @@ in the tiles whose four tiles above hold a transparent pixel.
   one half that GDAL has one lower. Both also agree, tile by tile, on which
   tiles come out blank.
 - Threshold: no other difference, at any zoom.
+
+For charts of different scales GDAL's tiles of the joined zoom, in
+`gdal-above/`, are read with the others. So for the pair of two scales GDAL's
+zoom 11 is also held against viGeo's averaging of GDAL's zoom 12: all 1,317
+tiles are the same. No mean there that ends in one half lies in a tile with a
+transparent pixel above it, so GDAL takes all of them up, as viGeo does.
 
 ### 5. Snapshot
 
@@ -431,6 +481,10 @@ bytes. No pixel changed. Before the snapshots were made again, the new tiles
 were held against the old ones by their pixels, for the 56 charts of the
 cycle: 28,757,983,232 pixels in 109,703 tiles, and none differs. The
 Washington snapshot is now 1,827 tiles and a file of 148,954,035 bytes.
+
+The pair of two scales has a snapshot of its own,
+`washington-ed99-and-baltimore-washington-tac-ed6.tiles.txt`, of 1,827 tiles
+and a file of 172,143,549 bytes. Its heading names the edition of each chart.
 
 ### 6. Pictures
 
@@ -539,7 +593,8 @@ tiles of 512 pixels, so the run is not made there. The file is the same
 bytes with any number of threads, so nothing else in the comparison changes
 with it.
 
-- Measured: 185.5 MB held at most, on 8 threads.
+- Measured: 185.5 MB held at most, on 8 threads. The pair of two scales held
+  176.0 to 182.2 MB in three runs.
 - Threshold: 256 MB, and the run must have been made on 8 threads.
 
 ### 10. Merging
@@ -547,10 +602,43 @@ with it.
 For two charts merged into one set of tiles, checks 2 to 5 and 9 are made
 on the merged tiles, against GDAL's own merging of the same charts. Checks
 1, 7 and 8 belong to one chart and are passed over, because each chart has
-them in a run of its own. Three checks of the merging take their place: the
-merged tiles must be each chart's own tiles laid over one another, the
-tiles along the seam must be GDAL's, and no pixel along the seam may be
-empty. [neighbors.md](neighbors.md) has them, with their results.
+them in a run of its own. The checks of the merging take their place.
+
+`compare.sh` also tiles each chart by itself. From those files the test works
+out the merged map at the joined zoom, the finest of the two charts' highest
+zooms: each chart's tiles there, the later chart's laid over the earlier
+one's. A chart whose own full detail is at a lower zoom has each pixel of its
+tiles repeated to bring it there. The test does that with its own code, apart
+from the program's. Then:
+
+- The merged file's tiles of its highest zoom must be that map, halved down
+  with viGeo's averaging once for each zoom in between, and the same tiles
+  must be there. With the charts laid over one another the other way, pixels
+  must differ.
+- For charts of different scales, GDAL's tiles of the joined zoom, in
+  `gdal-above/`, must be that map too: the same tiles and no different pixel.
+- The tiles of the joined zoom that show both charts are counted, and none of
+  them may differ from GDAL's.
+- No pixel may be empty in a box that lies across the seam, and every pixel
+  must be empty in a box beyond both charts.
+
+For the two sectionals the joined zoom is the file's highest zoom, so the
+first check holds it tile for tile. [neighbors.md](neighbors.md) has their
+results.
+
+Measured for the pair of two scales, joined at zoom 12, with the terminal
+area chart on top:
+
+- The 1,317 tiles of zoom 11 are the charts' own tiles joined and halved
+  down: none of 345,243,648 pixels differs.
+- Both charts have 180,299,750 pixels of zoom 12, and show something else in
+  133,165,528 of them. Laid over the other way, 34,653,562 pixels of zoom 11
+  would differ.
+- GDAL has the same 5,039 tiles of zoom 12, and none of 1,320,943,616 pixels
+  differs.
+- 108 tiles of zoom 12 show both charts, and none differs from GDAL's.
+- None of 56,991,909 pixels in the box along the seam is empty, and all
+  2,728,544 pixels in the box beyond both charts are.
 
 ### 11. Tile sizes
 
@@ -572,7 +660,10 @@ edition, as the snapshot is.
 - Threshold: no pixel differs, and no tile is in one set only.
 
 For the two merged sectionals it is 3,907 tiles of 512 pixels, from 14,947
-tiles of 256, with 3 left out.
+tiles of 256, with 3 left out. For the pair of two scales it is 1,827 tiles of
+512 pixels, from 6,864 tiles of 256, with 2 left out. Its 256 set is written
+with `--max-zoom 12`, one zoom finer than the default set, since its tiles
+have the pixels of the default tiles one zoom finer.
 
 ### The checks, checked
 
@@ -581,7 +672,9 @@ four of the checks with one side moved by one pixel, and requires them to
 fail. It repeats the check of the tile sizes with the 256 set moved one tile
 east, and requires that to fail. A run for merged charts repeats the merging
 check with the charts laid over one another the other way, and requires that
-to fail.
+to fail. A run for charts of different scales also holds the merged map of
+the joined zoom one pixel east against GDAL's tiles, and requires that to
+fail.
 
 - Position, with the chart laid one pixel too far east: every position is
   1.0 pixel from GDAL's, a million times the threshold.
@@ -600,6 +693,15 @@ to fail.
 - Tile sizes, with the 256 set held one tile too far east: 245,319,978 of
   488,374,272 pixels differ, in 1,834 tiles, and 92 tiles are in one set
   only.
+- The joined zoom of the pair of two scales, with the merged map one pixel
+  east: 146,467,499 of 1,318,363,648 pixels differ from GDAL's.
+
+Once, by hand, on 2026-12-24, GDAL's side of that pair was also made the
+wrong way, with the sectional reprojected straight onto the grid of zoom 12
+in place of being repeated. Three checks failed. At zoom 11, 45,776,445 of
+345,243,648 pixels differed, by up to 255. Of zoom 12's 1,320,943,616 pixels,
+94,308,661 differed from the merged map. And all 108 tiles along the seam
+differed.
 
 ## A chart that crosses the 180° meridian
 
@@ -1220,6 +1322,10 @@ datum handling.
 ## Not compared yet
 
 - Other resampling methods, at full detail or below it.
+- The pair of two scales with GDAL's build for x86-64, which CI runs. It was
+  compared on the Mac only, with the build for Arm.
+- A pair of charts whose highest zooms are two or more apart, and a pair with
+  an IFR enroute chart. Only the pair above, one zoom apart, is compared.
 - Other tile sizes against GDAL. Only 512 pixels is compared with GDAL. The
   set of 256 pixels is held against the set of 512 (check 11), and sizes
   above 512 are not compared at all. The memory budget is promised for 256

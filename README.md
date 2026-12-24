@@ -426,7 +426,10 @@ yourself, on a server that answers byte range requests
 ## Compared with GDAL
 
 Every change to viGeo is checked against GDAL on the seven charts of the sample
-set, and on the Washington and New York sectionals merged: eight comparisons.
+set, and on two pairs of them merged: the Washington and New York sectionals,
+and the Washington sectional with the Baltimore-Washington terminal area chart,
+which is of another scale. That makes nine comparisons. The ninth is new, and
+has run on a Mac only.
 Both programs cut tiles from the same chart file, and the checks compare the
 positions, the set of tiles and every pixel. viGeo's tiles are read back out of
 the PMTiles file by an independent reader, the `pmtiles` crate. These are the
@@ -515,7 +518,7 @@ tiles of 256 pixels. CI has not run on the present form yet.
 
 | System | What was tried | Result |
 |---|---|---|
-| macOS on Arm, a Mac | All tests. The eight comparisons with GDAL. All 56 charts of the cycle's set, tiled again | In the earlier form, the same bytes as the published files, 56 of 56. Now, the same pixels as the earlier form, 56 of 56 |
+| macOS on Arm, a Mac | All tests. The nine comparisons with GDAL. All 56 charts of the cycle's set, tiled again | In the earlier form, the same bytes as the published files, 56 of 56. Now, the same pixels as the earlier form, 56 of 56 |
 | Linux on x86-64, GitHub's `ubuntu-latest` | All tests and the eight comparisons, on every change | They passed in the earlier form |
 | Linux on Arm, GitHub's `ubuntu-24.04-arm` | All tests, and Washington tiled and held against the snapshot, on every change. Also 56 charts tiled in a container, with musl | They passed in the earlier form. Then Washington took 12.2 s on 4 threads and held 56.9 MB. 56 of 56 the same bytes |
 | A web browser: the program built for `wasm32-wasip1`, run by a bare page | Washington in Chrome 159, Safari 27.3 and Firefox 140 on a Mac. Washington in Node 24.24.0 on GitHub | In the earlier form, the same SHA-256 as the desktop. One thread: 53.0 to 69.6 s in the browsers, 103.0 s in Node. In the present form only Bun ran it, on the Mac: the same SHA-256 as the desktop |

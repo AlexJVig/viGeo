@@ -232,8 +232,10 @@ tiled alone gives the same file as before and holds as much as before.
 ## Not here
 
 - A region for Alaska, and one for the terminal area charts. Nine of Alaska's
-  sectionals have their full detail one zoom lower than the others, and the
-  program refuses to merge charts whose full detail is at different zooms.
+  sectionals have their full detail one zoom lower than the others. The
+  program merges charts whose full detail is at different zooms only up to
+  the lowest of those zooms ([neighbors.md](neighbors.md)), and no region is
+  made of such charts yet.
 - A merged file with every zoom.
 - Any host for the files, and any app. A set is a GitHub release
   ([chart-cycle.md](chart-cycle.md)).
