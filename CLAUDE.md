@@ -3316,6 +3316,72 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     by hand, any change to the cycle's workflow on GitHub, any download,
     `cargo publish` and the tags of a version are asked for apart, as
     before. This record is the last commit before that push.
+- Version 0.1.1 of the reader, decided by the owner on 2026-12-24, at about
+  14:00 US Eastern time. He wrote: "Publish the new reader version to
+  crates.io". Claude prepared the version on the Mac first, published
+  nothing, and put one question to him, because a publish cannot be undone.
+  - Before that, the merge of pull request 8, which no record has yet. On
+    his "push and rebase-merge", Claude merged it at 18:47 UTC on
+    2026-12-24, with "Rebase and merge": `main` is at `e58c303`. The two
+    commits are `57f0acb` and `e58c303` there, for the branch's `d0eebb4`
+    and `54ec672`, and the files are the same. 14 of the pull request's 15
+    checks had passed, and the iOS build had got no machine, which his go
+    covered. CI then passed on `main` at `e58c303` with all 15 jobs (run
+    51646822214). The elevation job of the pull request fetched the four
+    files from the USGS anew, and each pin held, so the release files were
+    not needed there.
+  - The version, which is Claude's choice: 0.1.1 of `vigeo-format-geotiff`,
+    because the repair changed no public item, so that a caller of 0.1.0
+    needs no change. The crate has a version of its own in its manifest
+    since the commit before this record, where it took the workspace's.
+    `vigeo-core` stays at 0.1.0: nothing changed in `crates/core` since it
+    was published. The other seven crates stay as they are. The crate's
+    README, `docs/elevation.md`, `docs/release.md` and the changelog name
+    the version.
+  - Checked on the Mac, on `main` at `e58c303` with that commit: the format
+    check and the lints are clean, and 391 tests pass with 37 ignored. A dry
+    run of the publish packs 21 files and builds the package against
+    `vigeo-core` 0.1.0 as crates.io has it. For the dry run cargo read the
+    index of crates.io, and took `vigeo-core` from it if it was not on the
+    Mac already. Not checked on the Mac: the chart comparisons, because the
+    commit changes a version number and words. CI makes them on the pull
+    request.
+  - The other session. The session that built the repair told this session
+    that it had prepared no version, so nothing was made twice. It also
+    told that it had written a text for the owner, at his request, which
+    asks for a trial of the repair from `main`, with damaged files, before a
+    new version is published. Whether that trial was made is not known to
+    this session. Claude named it in the question, and recommended to
+    publish all the same: every check of the repair had passed on `main`,
+    and a 0.1.2 can follow if a trial finds more.
+  - His go. Claude asked: "Do you want me to push the branch
+    claude/reader-0.1.1 to GitHub as a pull request into main, rebase-merge
+    it when its checks have passed (also if only the iOS build got no
+    machine), and then publish vigeo-format-geotiff 0.1.1 to crates.io from
+    that commit on main?" He answered: "Yes, go ahead".
+  - Claude's reading, which is not his words: that go is for that push,
+    that pull request, its merge with "Rebase and merge", and the publish of
+    that one crate at that version. It is not for a tag, for another crate,
+    or for a later version. He has not said that Auto-fix holds for this
+    pull request, so no repair is pushed to its branch without asking. If a
+    check other than the iOS build fails, Claude does not merge and does not
+    publish, and tells him.
+  - The order, which is Claude's recommendation and which he accepted with
+    the question: the merge first, and the publish from the commit that the
+    merge puts on `main`, so that the published crate names a commit of
+    `main`. With "Rebase and merge" that commit has another id than the
+    branch's. The documents in this pull request say that the reader is on
+    crates.io at 0.1.1. That is so only from the publish on, some minutes
+    after the merge. If the publish fails, they are wrong until it is made,
+    and Claude tells him.
+  - Found, and left as it is: the program's manifest still asks for 0.1.0
+    or later of the reader. Cargo takes the newest version that fits, which
+    is 0.1.1, and the lock file has 0.1.1.
+  - Not in this record: the publish itself, and the merge of this pull
+    request. Still to ask for, each apart: any tag, any publish of another
+    crate, any later version, any download, any run of the cycle by hand
+    and any change to the cycle's workflow on GitHub. This record is the
+    last commit before the push.
 
 ## Commands
 
