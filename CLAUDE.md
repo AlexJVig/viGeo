@@ -997,6 +997,68 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     1, 2 and 3 were for those only. Until he says that it holds for this one,
     no repair is pushed to the branch without asking. What the record above
     says about nothing being pushed was true before this push.
+- The publish of two crates, decided by the owner on 2026-12-24. At about
+  11:05 US Eastern time, while the pull request was being opened, he asked:
+  "Are the new crates published?" Claude answered that they were not. He
+  wrote: "I give you the okay to publish them", and that they are wanted now.
+  Claude told him that it would put one question first, because a publish
+  cannot be undone, and recommended the two crates that the request names, at
+  the version that their manifests have. Claude asked: "Do you want me to
+  publish vigeo-core 0.1.0 and vigeo-format-geotiff 0.1.0 to crates.io from
+  commit e0f51e3, as soon as all checks of pull request 4 have passed?" He
+  answered: "Yes, publish".
+  - The checks. CI ran on pull request 4 at `e0f51e3` (run 51621426403), with
+    14 checks, and 13 passed. The new job, "GDAL comparison, elevation
+    files", passed in 53 seconds, on GitHub's `ubuntu-latest` machine. No
+    copy of the files was in its cache, so the fetch script took the four
+    from the USGS there, and the pins held. All eight chart comparisons
+    passed. The run's log was not read, because the run was not over. The
+    iOS build did not run: GitHub gave it no macOS machine, and cancelled it
+    after 15 minutes with no step started. On the two runs before, the same
+    job had passed in under 30 seconds. Claude started that one job again at
+    16:23 UTC, which changes nothing in the repo, and did not ask first.
+  - Claude held the publish, told him, and recommended to publish without
+    that check: it builds the program for iOS, it had not failed, and the
+    two crates have no code for any one system. Claude asked: "Do you want me
+    to publish vigeo-core 0.1.0 and vigeo-format-geotiff 0.1.0 to crates.io
+    now, from commit e0f51e3, without waiting for the iOS build check?" He
+    answered: "Publish now".
+  - The publish, at 16:26 UTC on 2026-12-24: `cargo publish -p vigeo-core -p
+    vigeo-format-geotiff --locked`, from a clean tree at `e0f51e3`, which was
+    the pushed tip, after a dry run of the same line. Both crates are on
+    crates.io at 0.1.0. His `cargo login` was stored on the Mac, and Claude
+    did not read or handle the token. Then a scratch program was built
+    against the two crates as crates.io has them. It read the four files
+    whole, and no sample differs from GDAL's. For that, cargo fetched the two
+    crates from crates.io to the Mac, which Claude did not ask for apart.
+  - What this changes. The plan's ninth decision had M20's publish "in its
+    turn", and named this way as the one he did not take: he took it now.
+    M14 had all nine crates go to 0.1.0 together, from M14's files. Now
+    0.1.0 of these two crates is this branch's files, which are `main` with
+    M20. A later change to either crate needs a new version number. The
+    other seven are not published again: `vigeo`, `vigeo-proj`, `vigeo-warp`,
+    `vigeo-tiles` and `vigeo-format-png` are at 0.0.2 on crates.io, with the
+    types of `vigeo-core` 0.0.2, and `vigeo-format-pmtiles` and
+    `vigeo-faa-charts` are not there. When they are published, it is from a
+    tree that has M20, and they are named one by one, because `cargo publish
+    --workspace` would stop at a crate that is there already.
+    `docs/release.md` has a note. M16 to M19 change neither of the two
+    crates.
+  - Both crates name the GitHub Pages address as their homepage, and it
+    answered 404 that day, because the page is not turned on. He was told
+    before he said yes.
+  - Claude's reading, which is not his words: he decided the publish of
+    these two crates at 0.1.0, and nothing else. No tag was made. The merge
+    of pull request 4 needs his go. Auto-fix is off for it, and he has not
+    said that it holds. This record, the changelog's paragraph and the
+    corrected lines of `docs/elevation.md` and `docs/release.md` are one
+    local commit after `e0f51e3`, and its push is asked for apart. So are the
+    upload of the four files as release files, the joining with the branches
+    of M16 to M19, any later publish and any tag.
+  - M20's "done when", as the brief has it: the bit comparison in CI passed,
+    on the pull request and not yet on `main`. Every chart comparison passed
+    there, and no snapshot changed. The crates are on crates.io. The iOS
+    build's result was still open when this was written.
 
 ## Commands
 

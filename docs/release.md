@@ -25,6 +25,13 @@ request into `main` that is not merged. The chart cycle builds viGeo from
   `vigeo-warp`. Seven of them were on crates.io at 0.0.2 since 2026-11-28.
   `vigeo-format-pmtiles` and `vigeo-faa-charts` are new there. The program
   depends on both, so both must be published for it to install.
+  (Since 2026-12-24 two of the nine are on crates.io at 0.1.0, ahead of the
+  others: `vigeo-core` and `vigeo-format-geotiff`, as they are with the
+  reading of elevation files ([elevation.md](elevation.md)). The owner said
+  so that day. The other seven are published from a tree that has those two
+  crates as published, and are named one by one, as under "If the upload
+  stops": `cargo publish --workspace` would stop at a crate that is there
+  already.)
   [crates.md](crates.md) says what each crate does.
 - **The program, from crates.io.** `cargo install vigeo --locked` is the one
   way to install it. The crates name Rust 1.100 as the lowest version, which is

@@ -23,15 +23,18 @@ viGeo has no new dependency.
 
 ## Reading a file
 
-This needs the crates `vigeo-core` and `vigeo-format-geotiff`, as they are in
-this repo. No version on crates.io has this yet. Until one has, take both
-crates from the repo, by the id of a commit:
+This needs the crates `vigeo-core` and `vigeo-format-geotiff`. Both are on
+crates.io at version 0.1.0 since 2026-12-24, and 0.1.0 is the first version
+that reads these files:
 
 ```toml
 [dependencies]
-vigeo-core = { git = "https://github.com/AlexJVig/viGeo", rev = "<commit>" }
-vigeo-format-geotiff = { git = "https://github.com/AlexJVig/viGeo", rev = "<commit>" }
+vigeo-core = "0.1.0"
+vigeo-format-geotiff = "0.1.0"
 ```
+
+The other viGeo crates on crates.io are still at 0.0.2. Their types are those
+of `vigeo-core` 0.0.2, so they do not take a reader of 0.1.0.
 
 Then:
 
@@ -172,7 +175,10 @@ On a Mac (Arm), on 2026-12-24, no bit differs in any of the four files:
 whole script took 55 s. The test was tried with one changed bit, and it
 failed. Without the variable `VIGEO_ELEVATION` it says that no file was
 compared, and passes, so `cargo test -- --include-ignored` needs no elevation
-file. CI has a job that runs both scripts. It has not run yet.
+file. CI has a job that runs both scripts. It ran for the first time on
+2026-12-24, on GitHub's `ubuntu-latest` machine, and passed in 53 s. No copy
+of the files was in its cache then, so the script fetched the four from the
+USGS there. The job's log was not read.
 
 The same test was also built for Linux on Arm (`aarch64-unknown-linux-musl`)
 and run in GDAL's container on the Mac, on GDAL's files from the run above.
@@ -239,8 +245,9 @@ projection".
 
 ## Not checked
 
-- GitHub's machines, and x86-64. Nothing was run there. Linux was run on Arm
-  only, in a container on the Mac.
+- On GitHub's machines, anything but the CI job above. Linux on Arm was run
+  in a container on the Mac only.
+- The fetch script's second source. The release files are not there yet.
 - The phones' targets. They were not built on the Mac for this.
 - In WebAssembly, the samples of the four files against GDAL, and
   `tests/memory.rs`.
