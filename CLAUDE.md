@@ -977,6 +977,26 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     as release files, any other download, the joining of this branch with
     the branches of M16 to M19, `cargo publish` and the tag are asked for
     apart, as before. Nothing is pushed.
+- The pull request for M20, asked for by the owner on 2026-12-24, at about
+  11:00 US Eastern time. Claude had asked: "Do you want me to push the branch
+  claude/m20-elevation-reader to GitHub and open a pull request into main for
+  it?" He answered with the app's "Create PR". That is his request for this
+  push: the branch `claude/m20-elevation-reader` goes to GitHub, in a pull
+  request into `main`, ready for review and not a draft.
+  - The app's request named the branch of the main checkout,
+    `claude/m19-ifr-low-one-map`, because the app does not know of the second
+    work tree. Claude's reading, which is not his words: he asked for the
+    pull request of this session's changes, which are M20's, as the question
+    had it. Nothing of M16 to M19 was pushed, and the main checkout, where
+    another session builds block 2 of M19, was not touched.
+  - Before the push, `main` on GitHub was at `46ca79d`, and no pull request
+    was open. `main` stays there, and the chart cycle builds viGeo from
+    `main`, so the pull request changes nothing that is published.
+  - He asked for the pull request, and for nothing else: the merge needs his
+    go, or he makes it himself. His decisions on Auto-fix for pull requests
+    1, 2 and 3 were for those only. Until he says that it holds for this one,
+    no repair is pushed to the branch without asking. What the record above
+    says about nothing being pushed was true before this push.
 
 ## Commands
 
