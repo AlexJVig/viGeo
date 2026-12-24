@@ -11,11 +11,16 @@ The milestone is not finished. It has two blocks. The first is the program:
 `vigeo tile` merges charts whose full detail is at different zooms. It is
 built on the Mac, and the owner accepted it on 2026-12-24: see the end of
 "The first block" below. The second is the region of the 37 low charts,
-with its overview file. It is not started, and needs the owner's go. The owner chose the milestone and accepted its plan
-on 2026-12-24, and said the same night to build the first block ("Start
-block 1"), with M14 to M18 still open. It is on the branch
-`claude/m19-ifr-low-one-map`, cut from `claude/m18-ifr-low-charts` at
-`208924e`. Nothing is pushed, and nothing in this entry has run on GitHub.
+with its overview file. It is built on the Mac too, on the owner's "Start
+block 2" of 2026-12-24, and waits for his review of the seams and the gaps:
+see "The second block" below. The milestone's "done when" also asks for a
+set that holds the overview file, and no such set has been made, because
+nothing of the milestone has run on GitHub. The owner chose the milestone
+and accepted its plan on 2026-12-24, and said the same night to build the
+first block ("Start block 1"), with M14 to M18 still open. It is on the
+branch `claude/m19-ifr-low-one-map`, cut from `claude/m18-ifr-low-charts`
+at `208924e`. Nothing is pushed, and nothing in this entry has run on
+GitHub.
 
 #### The first block
 
@@ -214,6 +219,167 @@ above too, which this part calls not reviewed. He said nothing on the two
 things that were found and left as they are, and they stay so. He accepted
 the block, and nothing else: the second block needs his go. This paragraph
 and the record are one commit more on the branch.
+
+#### The second block
+
+The region of the 37 IFR enroute low charts. Four commits: the region in
+the chart list, `cf71bfa`, the cycle's test with two regions, `be99847`, the
+check of a region for charts of different zooms, `29f0e28`, and the
+documents, `b2fe2af`. Then the commit that wrote this part.
+
+What was built:
+
+- **The region `lower-48-enroute-low`** in the chart list: the 37 low
+  charts in one order, the bottom chart first, with `overview 7`. The chart
+  printed at the larger scale lies on top, and among charts of one scale the
+  chart with the higher number. Each chart's scale was worked out from its
+  own file of edition 7: 23, 16, 14, 12, 10, 8 and 7 nautical miles to the
+  inch. `vigeo regions` prints two regions. Tests hold the order to the
+  rule, and hold that the region has every low chart and no other chart.
+- **The check of a region takes charts of different zooms.**
+  `crates/cli/tests/region.rs` asked that all the charts' files end at one
+  zoom. It now joins the charts at the finest of their zooms, with the
+  pixels of a coarser chart repeated by code of its own, lays them over one
+  another and averages down, as the program does. Each chart's pixels must
+  be opaque or see-through at its own full detail. At the seams a chart past
+  its last zoom is drawn from its last tile enlarged, as a reader shows it,
+  and the zooms run up to the one below the joined zoom: 8 to 11 for this
+  region. The share that a pixel at a seam may be see-through is 30 % for
+  this region, by the owner's decision 5, and 5 % for any other. For the
+  region `lower-48` the check prints the numbers it printed before.
+- **The cycle.** Its scripts took any number of regions already, and none
+  of them changed. `scripts/cycle-new-test.sh` got three cases with two
+  regions, and the workflow a comment with the second region's sizes.
+- **The documents.** `docs/regions.md` has a section on the low charts: the
+  three zooms of full detail, the order, the seams, the gaps, and what a
+  reader must do. `docs/chart-cycle.md` has the dry run, under "A second
+  region". The README names both regions. The brief did not change: its
+  entry for M19 has the plan's text.
+
+What was checked, on the Mac:
+
+- The format check and the lints are clean. `cargo test --workspace
+  --locked`: 366 passed, 34 ignored. With the ignored tests, in release
+  mode: 400 passed.
+- `scripts/compare.sh` for all nine samples, on the tree with every change
+  of the block's code: each passed, with 56 tests, and no snapshot changed.
+- **The overview by the program.** `vigeo tile` with the 37 charts of
+  edition 7 in the region's order and `--max-zoom 7` wrote 317 tiles, zooms
+  2 to 7, 41.0 MB, in 119.1 seconds on 8 threads, and held 212.7 MB, inside
+  the budget of 256 MB. On one thread it wrote the same file, byte for byte,
+  in 1,133.7 seconds, and held 57.8 MB. The 317 tiles are the same bytes as
+  the merged map that a scratch program made another way for the plan.
+- **The check, for both regions.** For the low charts it passed: 39,018
+  tiles of the charts at their full detail, every pixel opaque or
+  see-through. All 83,099,648 pixels of the overview's 317 tiles are the
+  charts' own tiles laid over one another and averaged. At zooms 8 to 11,
+  79,577 of 15,468,866,752 pixels are see-through where the merged map is
+  opaque, the most by 27.1 %. For the sectionals it passed with the numbers
+  that `docs/regions.md` had: 326 tiles, 53,739 tiles at zoom 11, and 2
+  pixels at the seams, by 1.6 % at most.
+- **Trials that must fail**, and do. A helper's: an overview made with L-21
+  on top, a folder with one chart's file under another's name, a folder
+  with a file missing, and the region held to 5 %, where 75,331 pixels
+  fail. Claude's own, on the check itself: its repeating made to take the
+  wrong part of a tile, and a chart past its last zoom not drawn at the
+  seams.
+- **The cycle's dry run**, in a scratch tree with a guard in front of
+  `curl`, `wget` and `gh`, which was not called: the lookup's region list,
+  `cycle-region.sh lower-48-enroute-low` in both its parts, the manifest
+  of the 37 charts with the region, a manifest with both regions, and
+  `cycle-new.sh` on it. The tiler held 220.4 MB there. `cycle-new-test.sh`
+  makes 33 checks, where it made 27. Two broken copies of `cycle-new.sh`,
+  one that reads only the first region of the lookup and one that reads
+  only the first region of the manifest, pass the test as it was and fail
+  it as it is. `docs/chart-cycle.md` says what was real in the dry run and
+  what was made up.
+- **A map page** that reads the parts as a reader would, with MapLibre GL
+  JS 5.24.1 and pmtiles 4.5.0, in the app's browser pane. Charts are drawn
+  enlarged past their last zoom, in the right place: at four views with an
+  enlarged chart the page's picture is the tiles laid over one another by a
+  program, pixel for pixel. That settles what the plan did not know of a
+  map library.
+- **Pictures**: thirteen places on seams, each pair of charts of one scale
+  that overlaps by 100 km² or more drawn both ways, and every gap.
+- A helper on Sonnet built each part: the check, the cycle's part, the map
+  page with the seam pictures, and the gaps page. Claude read each whole
+  change, ran the checks again, looked at the three pages in the browser
+  pane, and made the gaps page again with the helper's one command.
+
+Found:
+
+- **A reader must draw the low charts with exact pixels.** With the map
+  library's own setting, which smooths, a see-through line appears above
+  full detail where two frames meet edge to edge: up to 3,316 pixels of one
+  view. With `raster-resampling` set to `nearest` there is none.
+  `docs/regions.md` says so.
+- **A missing tile leaves the map "loading".** pmtiles 4.5.0 answers a tile
+  that a file does not have with no data, and MapLibre GL JS 5.24.1 then
+  never counts the map as loaded, though it draws it. A protocol that
+  answers with an empty tile puts that right, and `docs/regions.md` has it.
+  The same is to be expected for the sectionals' files, and was not tried
+  on them. The public page of `scripts/page.sh` uses the same two versions,
+  and was not looked at for it.
+- **The gaps, counted on the tiles**: 16, of 510.4 km² in all, where the
+  plan worked out 510.7 km² from the boundaries. The one that shows is a
+  strip about 600 m wide for 557 km between L-29 and L-30. The thin gaps
+  are up to 35 m wider on the tiles than the plan said. One small gap, of
+  260 pixels at zoom 12 between L-7 and L-9, is not in the plan's list.
+- **The seams' check covers zoom 11 for this region**, where the plan
+  spoke of zooms 8 to 10. Zoom 11 has no pixel that is more than 5 %
+  see-through.
+- **L-7 lies over L-4**, by the number rule, and L-4 is the one chart with
+  its full detail at zoom 12. Both are printed at 7 nautical miles to the
+  inch. The pair is on the review page, drawn both ways.
+- **Two pairs of one scale cannot be turned to any effect**: L-25 with L-35
+  and L-34 with L-35. L-36 covers all of each overlap.
+
+These are Claude's choices, and the owner has not reviewed them yet:
+
+- The share for a region stands in the test, in a table by the region's
+  name, and not in the chart list or the manifest.
+- The check was changed for every region, not for this one only, and it
+  walks down to the joined zoom everywhere.
+- The seams are checked at every zoom between the overview's top zoom and
+  the joined zoom, with a chart past its last zoom drawn enlarged.
+- The description that the cycle writes into the overview file, and the
+  release's notes, have the words they had for the sectionals.
+- No field was added to a region's entry in the manifest. A reader finds
+  each chart's last zoom in the chart's own entry.
+- On the review pages: the map starts with exact pixels, a magenta ground
+  shows what is see-through, pieces of a gap that lie close together count
+  as one gap, and pairs that overlap by less than 100 km² have no picture.
+- The advice to a reader in `docs/regions.md`: exact pixels, and an empty
+  tile for a missing one.
+
+What was not checked:
+
+- Anything on GitHub: the two region jobs, their time and disk, the
+  publishing job with two overview files and 125 charts, and the scripts on
+  Linux and with a newer bash.
+- `scripts/cycle-chart.sh` and the fetch of `scripts/cycle-region.sh`: they
+  fetch a chart. The charts' entries of the dry run were written by the last
+  step of `cycle-chart.sh`, run by itself on saved logs, and the date of the
+  edition after the next was made up.
+- A pixel of a coarser chart that is half see-through at its full detail,
+  and a tile missing from a chart's file, as trials of the check for this
+  region.
+- Any map library but MapLibre GL JS, any browser but the app's pane, and
+  any phone. The counts for smooth and exact pixels are from a few places.
+  Speed and the graphics card's memory were not measured.
+- The pictures of gaps 6, 7, 8, 9 and 12 were not looked at one by one.
+  The nine names on the ground of gap 1 were read by eye. Whether the other
+  cut would close a gap is the plan's figure, and was not measured again.
+- Any time on a quiet Mac. Other work kept it busy, with load averages
+  from 20 to 190.
+- The block's code on the phones' targets and in the browser's build.
+
+The block waits for the owner's review of the seams and the gaps, on three
+pages on the Mac that stay out of the repo, in
+`.scratch/m19/block2/review/site/`: `index.html`, the map, `seams.html` and
+`gaps.html`. The entry `m19-review` of `.claude/launch.json` serves them,
+on port 8743. They read the tile files in `out/m19/block2/` and in
+`out/enr-edition-7/`, which are to be kept until he has reviewed.
 
 ### M18 The IFR enroute low charts of the lower 48
 

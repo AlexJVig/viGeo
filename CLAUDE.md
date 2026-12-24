@@ -2282,6 +2282,101 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     workflow only if the second region needs it, `docs/regions.md`,
     `docs/chart-cycle.md`, `docs/BRIEF.md`, `README.md`, `CHANGELOG.md` and
     `CLAUDE.md`.
+- M19's second block as built, on 2026-12-24. These are Claude's findings
+  and choices, and the owner has not reviewed them yet. The block is built
+  and not accepted: it waits for his review of the seams and the gaps.
+  CHANGELOG.md has the entry, with what was checked and what was not.
+  Nothing is pushed.
+  - Four commits after the record of his go: `cf71bfa` (the region in the
+    chart list), `be99847` (the cycle's test with two regions), `29f0e28`
+    (the check of a region) and `b2fe2af` (the documents), and the commit
+    of the changelog and this record after them.
+  - What is built. The chart list has a second region,
+    `lower-48-enroute-low`: the 37 low charts in one order, the bottom
+    chart first, with `overview 7`. The chart printed at the larger scale
+    lies on top, and among charts of one scale the chart with the higher
+    number. `vigeo regions` prints both regions. The test
+    `crates/cli/tests/region.rs` takes charts whose full detail is at
+    different zooms: it joins them at the finest of those zooms, with the
+    pixels of a coarser chart repeated by code of its own, and holds this
+    region to 30 % at the seams and any other to 5 %. No script of the
+    cycle changed, because they took any number of regions already.
+    `scripts/cycle-new-test.sh` has three cases with two regions, and the
+    cycle's workflow changed in one comment. `docs/regions.md` has a
+    section on the low charts, and `docs/chart-cycle.md` a dry run with
+    the second region. The brief did not change.
+  - The verify items. Each chart's scale is worked out from its own file:
+    23, 16, 14, 12, 10, 8 and 7 nautical miles to the inch. The overview
+    of the 37 charts of edition 7, up to zoom 7: 317 tiles, 41.0 MB, made
+    in 119.1 s on 8 threads, with 212.7 MB held, and the same bytes on one
+    thread. The check passed for it against the 37 tile files: the most
+    that a pixel at a seam is see-through is 27.1 %. A map library,
+    MapLibre GL JS 5.24.1 with pmtiles 4.5.0, draws a chart enlarged past
+    its last zoom, in the right place. The region's script ran on the Mac
+    with no fetch, in a scratch tree where every chart was there, behind
+    a guard that was not called.
+  - What his review is on: three pages on the Mac, which stay out of the
+    repo, in `.scratch/m19/block2/review/site/`. `index.html` is a map
+    that reads the overview and the 37 charts' own files as a reader
+    would. `seams.html` has pictures of thirteen places on seams, and of
+    22 pairs of charts of one scale drawn both ways. `gaps.html` has every
+    gap. The entry `m19-review` of `.claude/launch.json` serves them, on
+    port 8743. They read the tile files in `out/m19/block2/` and in
+    `out/enr-edition-7/`, and the map libraries in `out/page/lib/`. All of
+    that is to be kept until he has reviewed.
+  - Found, for a reader of the tiles. With the map library's own setting,
+    which smooths, a see-through line appears above a chart's full detail
+    where two frames meet edge to edge. With `raster-resampling` set to
+    `nearest` there is none. And pmtiles 4.5.0 answers a tile that a file
+    does not have with no data, so that MapLibre GL JS 5.24.1 never counts
+    the map as loaded, though it draws it. `docs/regions.md` has both,
+    with a way round the second. The second was not tried on the
+    sectionals' files, and the public page was not looked at for it.
+  - Found, on the gaps. Counted on the tiles there are 16, of 510.4 km²
+    together, where the plan worked out 510.7 km² from the boundaries.
+    The one that shows is a strip about 600 m wide for 557 km between
+    L-29 and L-30: routes break at it, and at the fix HUDON it runs beside
+    the fix's symbol. The thin gaps are up to 35 m wider on the tiles than
+    the plan said. One small gap between L-7 and L-9, 260 pixels of zoom
+    12, is not in the plan's list. Two places of the United States at the
+    Canadian border are in no low chart of the lower 48, and are not gaps
+    between charts.
+  - Claude's choices. The order follows the accepted rule, with no pair
+    changed by hand. So L-7 lies over L-4, though L-4 is the one chart
+    with its full detail at zoom 12: both are printed at 7 nautical miles
+    to the inch. The 30 % stands in the test, in a table by the region's
+    name, and not in the chart list or the manifest. The check was changed
+    for every region, not for this one only. The seams are checked up to
+    the zoom below the joined one, with a chart past its last zoom drawn
+    enlarged: that is zoom 11 for this region, where the plan spoke of
+    zooms 8 to 10. A region's entry in the manifest got no new field. The
+    overview file's description and the release's notes have the words
+    they had for the sectionals. On the pages: exact pixels at the start,
+    a magenta ground, pieces of a gap that lie close together counted as
+    one gap, and no picture of a pair that overlaps by less than 100 km².
+    The advice to a reader in `docs/regions.md` is Claude's too.
+  - Not checked: anything on GitHub, so the two region jobs and the
+    publishing job with two overview files and 125 charts have never run.
+    The scripts on Linux and with a newer bash. A fetch from the FAA by
+    the region's script. Any map library but MapLibre GL JS, any browser
+    but the app's pane, and any phone. Whether the other cut would close
+    a gap, which is the plan's figure. Any time on a quiet Mac.
+  - The work was built by four helpers on Sonnet and checked by Claude:
+    the check, the cycle's part, the map page with the seam pictures, and
+    the gaps page. Claude read each change, ran the checks again, made two
+    trials of its own that the check must fail, looked at the three pages
+    in the browser pane, and made the gaps page again with the helper's
+    one command, which gave the same files. The helpers' reports and
+    scripts are in `.scratch/m19/block2/`.
+  - A region that is not in the published manifest counts as new. So the
+    push that puts M19 on `main` makes the schedule publish a whole set by
+    itself, as M17's does, and the question for that push says so.
+  - Still to ask for, each apart, when it comes: his review of the seams
+    and the gaps, each push, any run of the cycle by hand, any download,
+    any upload, `cargo publish` and the tag. Nothing of M19 is pushed
+    before M16, M17 and M18 are on `main`. The verify item of M17's first
+    block is still open, and by his "Not now" Claude does not ask the FAA
+    again until he says so.
 
 ## Commands
 
