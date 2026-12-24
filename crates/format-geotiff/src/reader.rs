@@ -136,6 +136,32 @@ fn lzw_fill(lzw: &mut LzwDecoder, input: &mut &[u8], out: &mut [u8]) -> Result<(
     Ok(())
 }
 
+/// The most bytes that `stored` bytes of LZW data can decode to. A code takes
+/// 9 bits or more. It stands for 3,839 bytes at most: the table has 4,096
+/// places, the first 258 are taken, and each place after them holds a string
+/// that is at most one byte longer than the longest before it.
+///
+/// The sizes of a tile and of a row come from the header, and the reader has
+/// only the file's word for them. It holds each against this number before it
+/// takes memory for it. No data can decode to more, so nothing that could be
+/// read is refused.
+fn lzw_most(stored: u32) -> u64 {
+    u64::from(stored) * 8 / 9 * 3839
+}
+
+/// Makes a work buffer `len` bytes long. Memory that the system does not give
+/// is an error here, where `Vec::resize` would end the program.
+fn set_len(buf: &mut Vec<u8>, len: u64) -> Result<(), Error> {
+    fn no_memory<E>(_: E) -> Error {
+        Error::Io(std::io::ErrorKind::OutOfMemory.into())
+    }
+    let len = usize::try_from(len).map_err(no_memory)?;
+    buf.try_reserve(len.saturating_sub(buf.len()))
+        .map_err(no_memory)?;
+    buf.resize(len, 0);
+    Ok(())
+}
+
 /// Refuses every float image but the one kind that is read: one 32-bit float a
 /// pixel. The layout, the compression and the predictor are looked at by the
 /// caller.
@@ -454,7 +480,10 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         let row_bytes = u64::from(self.width) * samples;
         let first_row = strip as u32 * strip_rows;
         let rows_in_strip = strip_rows.min(self.height - first_row);
-        if u64::from(self.byte_counts[strip]) < u64::from(rows_in_strip) * row_bytes {
+        // With the largest width and height there are, a strip's rows have
+        // more bytes than a u64 holds, and so more than any strip has.
+        let needed = u64::from(rows_in_strip).checked_mul(row_bytes);
+        if needed.is_none_or(|needed| u64::from(self.byte_counts[strip]) < needed) {
             return Err(Error::Malformed(format!(
                 "strip {strip} is shorter than its rows"
             )));
@@ -487,11 +516,21 @@ impl<R: Read + Seek> GeoTiffReader<R> {
     ) -> Result<(), Error> {
         let samples = self.samples as usize;
         let first_row = strip as u32 * strip_rows;
-        self.compressed.resize(self.byte_counts[strip] as usize, 0);
+        let stored = self.byte_counts[strip];
+        // A row is as long as the header says that the image is wide. A
+        // strip whose data cannot fill one row is refused before memory is
+        // taken for the row.
+        let row_bytes = u64::from(self.width) * u64::from(self.samples);
+        if row_bytes > lzw_most(stored) {
+            return Err(Error::Malformed(format!(
+                "strip {strip} ends before row {first_row} is complete"
+            )));
+        }
+        set_len(&mut self.compressed, u64::from(stored))?;
         self.reader
             .seek(SeekFrom::Start(u64::from(self.offsets[strip])))?;
         self.reader.read_exact(&mut self.compressed)?;
-        self.decoded.resize(self.width as usize * samples, 0);
+        set_len(&mut self.decoded, row_bytes)?;
         self.lzw.reset();
 
         let first = window.x_off as usize * samples;
@@ -524,6 +563,10 @@ impl<R: Read + Seek> GeoTiffReader<R> {
     /// Reads one tile whole, and copies the part of it that the window
     /// wants. A tile cannot be read in part when it is compressed, and
     /// tiles are small.
+    ///
+    /// A tile's size comes from the header, and can be any two numbers. A
+    /// tile whose data cannot fill that size is refused before memory is
+    /// taken for it.
     fn read_tile(
         &mut self,
         tile: usize,
@@ -532,22 +575,28 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         buf: &mut [u8],
     ) -> Result<(), Error> {
         let pixel = self.pixel_bytes();
-        let tile_bytes = tile_width as usize * tile_height as usize * pixel;
-        let stored = self.byte_counts[tile] as usize;
+        let stored = self.byte_counts[tile];
+        // The width times the height fits in a u64 whatever the two are.
+        // With the bytes of a pixel it may not, and then it is more than any
+        // tile's data can fill.
+        let tile_bytes = (u64::from(tile_width) * u64::from(tile_height)).checked_mul(pixel as u64);
+        let most = match self.compression {
+            Compression::None => u64::from(stored),
+            Compression::Lzw => lzw_most(stored),
+        };
+        let Some(tile_bytes) = tile_bytes.filter(|bytes| *bytes <= most) else {
+            return Err(Error::Malformed(match self.compression {
+                Compression::None => format!("tile {tile} is shorter than its pixels"),
+                Compression::Lzw => format!("tile {tile} ends before it is complete"),
+            }));
+        };
+        set_len(&mut self.decoded, tile_bytes)?;
         self.reader
             .seek(SeekFrom::Start(u64::from(self.offsets[tile])))?;
-        self.decoded.resize(tile_bytes, 0);
         match self.compression {
-            Compression::None => {
-                if stored < tile_bytes {
-                    return Err(Error::Malformed(format!(
-                        "tile {tile} is shorter than its pixels"
-                    )));
-                }
-                self.reader.read_exact(&mut self.decoded)?;
-            }
+            Compression::None => self.reader.read_exact(&mut self.decoded)?,
             Compression::Lzw => {
-                self.compressed.resize(stored, 0);
+                set_len(&mut self.compressed, u64::from(stored))?;
                 self.reader.read_exact(&mut self.compressed)?;
                 self.lzw.reset();
                 let mut input = &self.compressed[..];
@@ -568,13 +617,15 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         }
 
         // The tile's place in the image, and the part of it in the window.
+        // A tile at the right or at the bottom may end past the last column
+        // or row that a u32 can count, and the window ends before that.
         let across = self.width.div_ceil(tile_width) as usize;
         let tile_x = (tile % across) as u32 * tile_width;
         let tile_y = (tile / across) as u32 * tile_height;
         let x0 = window.x_off.max(tile_x);
-        let x1 = (window.x_off + window.x_size).min(tile_x + tile_width);
+        let x1 = (window.x_off + window.x_size).min(tile_x.saturating_add(tile_width));
         let y0 = window.y_off.max(tile_y);
-        let y1 = (window.y_off + window.y_size).min(tile_y + tile_height);
+        let y1 = (window.y_off + window.y_size).min(tile_y.saturating_add(tile_height));
         let wanted = (x1 - x0) as usize * pixel;
         let row_bytes = tile_width as usize * pixel;
         let skipped = (x0 - tile_x) as usize;
@@ -691,5 +742,37 @@ impl<R: Read + Seek> RasterSource for GeoTiffReader<R> {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn memory_that_cannot_be_had_is_an_error() {
+        let mut buf = vec![1, 2, 3];
+        set_len(&mut buf, 5).unwrap();
+        assert_eq!(buf, [1, 2, 3, 0, 0]);
+        set_len(&mut buf, 2).unwrap();
+        assert_eq!(buf, [1, 2]);
+
+        // More bytes than any system has. The buffer is left as it was.
+        let error = set_len(&mut buf, u64::MAX).unwrap_err();
+        let Error::Io(error) = error else {
+            panic!("{error}");
+        };
+        assert_eq!(error.kind(), std::io::ErrorKind::OutOfMemory);
+        assert_eq!(buf, [1, 2]);
+    }
+
+    #[test]
+    fn lzw_data_decodes_to_3839_bytes_a_code_at_most() {
+        // No whole code, one code, and the most that a tile can store.
+        assert_eq!(lzw_most(0), 0);
+        assert_eq!(lzw_most(1), 0);
+        assert_eq!(lzw_most(2), 3839);
+        assert_eq!(lzw_most(9), 8 * 3839);
+        assert_eq!(lzw_most(u32::MAX), 3_817_748_706 * 3839);
     }
 }

@@ -8,11 +8,12 @@ mod common;
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::fs::File;
+use std::io::Cursor;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
-use common::TestTiff;
+use common::{TestTiff, set_long};
 use vigeo_core::{RasterSource, Window};
 use vigeo_format_geotiff::GeoTiffReader;
 
@@ -125,6 +126,31 @@ fn reading_a_window_of_floats_allocates_a_small_fixed_amount() {
     // nothing else, so a window 4000 times larger costs the reader no more.
     for peak in &read_peaks {
         assert!(*peak < 32_000, "the reads allocated {read_peaks:?} bytes");
+    }
+}
+
+#[test]
+fn a_size_that_the_data_cannot_fill_takes_no_memory() {
+    let _guard = ONE_AT_A_TIME.lock().unwrap();
+
+    // One tile of floats, 16 by 16, whose header then claims 4,096 by 4,096:
+    // 64 MB. And one strip of 8 rows, whose header then claims rows of 64 MB.
+    // The reader has only the file's word for either size. It must see that
+    // the data cannot fill it before it takes memory for it.
+    let mut tile = TestTiff::float(8, 8, (16, 16)).build();
+    set_long(&mut tile, 322, 4096);
+    set_long(&mut tile, 323, 4096);
+    let mut strip = TestTiff::new(8, 8);
+    strip.rows_per_strip = 8;
+    let mut strip = strip.build();
+    set_long(&mut strip, 256, 1 << 26);
+
+    for (file, pixel) in [(tile, 4), (strip, 1)] {
+        let mut reader = GeoTiffReader::new(Cursor::new(file)).unwrap();
+        let mut buf = vec![0u8; 8 * pixel];
+        let (result, peak) = peak_during(|| reader.read_window(Window::new(0, 0, 8, 1), &mut buf));
+        assert!(result.is_err());
+        assert!(peak < 32_000, "the read allocated {peak} bytes");
     }
 }
 

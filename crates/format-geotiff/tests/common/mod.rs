@@ -480,6 +480,35 @@ pub fn elevation_key_directory() -> Vec<u16> {
     keys
 }
 
+/// Where the first image directory of a little-endian file keeps the four
+/// value bytes of a tag: the value itself, or where the values lie.
+fn value_field(file: &[u8], tag: u16) -> usize {
+    let short = |at: usize| u16::from_le_bytes(file[at..at + 2].try_into().unwrap());
+    let directory = u32::from_le_bytes(file[4..8].try_into().unwrap()) as usize;
+    let entry = (0..usize::from(short(directory)))
+        .map(|entry| directory + 2 + entry * 12)
+        .find(|at| short(*at) == tag)
+        .unwrap();
+    entry + 8
+}
+
+/// Writes another number into a tag of one LONG value, in a little-endian
+/// file as `TestTiff` builds it. This is how a test gives a file a size that
+/// its data does not have.
+pub fn set_long(file: &mut [u8], tag: u16, value: u32) {
+    let at = value_field(file, tag);
+    file[at..at + 4].copy_from_slice(&value.to_le_bytes());
+}
+
+/// Writes another number into the last value of a tag of several LONG
+/// values, such as the place of the last tile.
+pub fn set_last_long(file: &mut [u8], tag: u16, value: u32) {
+    let field = value_field(file, tag);
+    let long = |at: usize| u32::from_le_bytes(file[at..at + 4].try_into().unwrap()) as usize;
+    let at = long(field) + (long(field - 4) - 1) * 4;
+    file[at..at + 4].copy_from_slice(&value.to_le_bytes());
+}
+
 /// The Washington sectional in `testdata/`, for the tests that need the real
 /// chart. Their expected values belong to edition 99, so any other edition
 /// is refused.
