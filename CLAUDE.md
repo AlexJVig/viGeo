@@ -72,7 +72,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   `average`, down to the zoom at which the whole chart fits in one tile (5
   for a sectional). There is no option for the zoom range. On their way to
   a PMTiles file the tiles are put in order through a scratch file beside
-  it, and that ordering lives in the program.
+  it, and that ordering lives in the program. (Since M17 there is one
+  option, `--max-zoom`, for the highest zoom that is written: see below.)
 - Thresholds for the lower zooms, set in M7: a value may lie above GDAL's by
   at most one for each zoom below the highest, never below it, and never in
   the alpha. GDAL's own tiles, averaged by viGeo, must give GDAL's tiles
@@ -1460,6 +1461,85 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     edition 100, of 12/24/2026, as the next. Only that chart was asked for.
     Claude runs `scripts/cycle-look.sh` once after the change, and tells him
     what it answers for all 89 charts.
+- M17's second block: the owner's go, and what was built, on 2026-12-23.
+  Claude restated the block's goal, the files it expected to change and
+  what was to verify, by working rule 3, and asked: "Do you want me to
+  start building block 2 of M17 now, on the branch
+  claude/m17-lower-48-in-parts on the Mac, with nothing pushed?" He
+  answered: "Start block 2". Claude's reading, which is not his words: it
+  is an exception to working rule 2 for that block, as for block 1, and it
+  changes nothing of M14, M15 or M16. His limits for block 1 hold for it:
+  no push, no download of a chart file, no run of the cycle on GitHub, no
+  new dependency, nothing about a bucket, a host or a key, helpers on
+  Sonnet whose work Claude checks, and small local commits.
+  - Where it is: on the branch `claude/m17-lower-48-in-parts`, after block
+    1's commits. Ten commits, `cb8edd7` to `5938de2`, and the commit of the
+    changelog and this record after them. Nothing is pushed. The block is
+    built and not accepted: it waits for his review of the seams.
+  - What is built. The chart list has a region, `lower-48`: the 37
+    sectionals of the lower 48 states in one order, the bottom chart first,
+    with `overview 7`. `vigeo regions` prints it. `vigeo tile` has
+    `--max-zoom`. A thread keeps a chart's reader only while its blocks
+    reach the chart, so that a merge of the 37 holds 222.1 MB, where it
+    held 339.5 MB. The test `crates/cli/tests/region.rs` holds an overview
+    against the charts' own tile files by the two accepted rules.
+    `scripts/cycle-region.sh` makes and checks a region's overview, the
+    lookup, the manifest and the publishing script know the regions, and
+    the workflow has a job for each region. The manifest has a list
+    `regions`. `docs/regions.md` is new. CHANGELOG.md has the entry, with
+    what was checked and what was not.
+  - What his review is on: two pages on the Mac, which stay out of the
+    repo, in `.scratch/m17/block2/review/site/`. `index.html` is a map that
+    reads the overview and the 37 charts' own files as a reader would.
+    `seams.html` has pictures of twelve places on seams, the parts beside
+    one merged map. The entry `m17-review` of `.claude/launch.json` serves
+    them, on port 8741. They read the tile files in `out/m17/block2/`,
+    which are 7 GB, and the map libraries in `out/page/lib/`. Both are to
+    be kept until he has reviewed.
+  - These are Claude's choices, and the owner has not reviewed them yet.
+    The order itself: one rule made it, the chart whose own ground it is
+    lies on top, with a judgment by hand where one chart of a pair is
+    farther north and the other farther east. `vigeo regions` is a command
+    of its own, where the plan had `vigeo charts` print the order. The
+    overview's top zoom stands in the chart list. `--max-zoom` refuses a
+    zoom above the full detail or below the run's lowest zoom. In the
+    check, more than 5 % see-through is an alpha below 243, a chart's pixel
+    at full detail must be opaque or see-through, and the overview must run
+    from the zoom at which all the region's charts fit in one tile to the
+    region's zoom. In the cycle, the region's job fetches the charts from
+    the FAA a second time and holds each chart's entry to the chart file by
+    its SHA-256, a region's entry in the manifest has `name`, `charts` and
+    `overview` and no more, `editions.json` has `overviewMaxZoom`, the
+    job's limit is 120 minutes, and the job runs in a run by hand that does
+    not publish too. The overview file's description points to the manifest
+    for the editions and the full sheets' addresses, and its `name` is the
+    37 charts' names. The release's notes changed in one sentence and got a
+    paragraph for each region.
+  - A region that is not in the published manifest counts as new. So once
+    M17 is on `main`, the first run of the cycle on the schedule makes and
+    publishes a whole set by itself. Ask before the push that puts M17 on
+    `main`, and say so in the question.
+  - `scripts/cycle-region.sh` downloads, as `scripts/cycle-chart.sh` does:
+    it fetches each chart of the region that is not in `testdata/current/`
+    from the address in `out/current/editions.json`. On the Mac it ran in a
+    scratch tree only, where every chart was there already. Do not run it
+    without his go when a chart would be fetched. `scripts/compare.sh`
+    fetches nothing: it stops when a chart is missing, and GDAL runs from
+    the local image with no network.
+  - Not checked: anything on GitHub, so the workflow's region job has never
+    run. The scripts on Linux and with a newer bash. A fetch from the FAA
+    by the region's script. A set of 89 charts with the region. The block's
+    code on the phones' targets, and the browser's build under Node or in a
+    browser: it ran under Bun, with the same bytes. A map library other
+    than MapLibre GL JS. Any time on a quiet Mac.
+  - Found, and left as it is: the overview file's `name` is long, because
+    the program names a merged file by all its charts and has no option for
+    a name. An option would be a new feature, and is his to ask for.
+  - Still to ask for, each apart, when it comes: his review of the seams,
+    each push, any run of the cycle by hand, any download, and the version.
+    Nothing of M17 is pushed before M16 is on `main` and a set of 89 charts
+    has been published as a release. The verify item of block 1 is still
+    open.
 
 ## Commands
 
@@ -1474,6 +1554,7 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/cycle-look.sh      # the editions in effect, and when each expires
     scripts/cycle-look-test.sh # the lookup on saved answers: asks nobody
     scripts/cycle-chart.sh <chart>    # fetch one, tile it, compare it
+    scripts/cycle-region.sh <region>  # a region's overview, made and checked
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
     scripts/cycle-publish.sh <tag>    # in the workflow: fills the draft
     scripts/browser.sh         # the program for the browser, into browser/

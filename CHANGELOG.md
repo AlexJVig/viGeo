@@ -7,15 +7,20 @@ been released yet.
 
 ### M17 The lower 48 states as one map, in parts
 
-The milestone is not finished. It has two blocks, and the first is built on
-the Mac: the kind of each chart, and the days on which its edition takes
-effect and expires, in the cycle's manifest. The second block, the overview
-file and the charts' order, is not started, and needs the owner's go. The
-owner said on 2026-12-23 to build the first block, with M14, M15 and M16
-still open. It is on the branch `claude/m17-lower-48-in-parts`, cut from
-`claude/m16-terminal-area-charts` at `ddb5c32`: four commits, `522c572` to
-`6e3107a`, and the commit that wrote this entry. Nothing is pushed, and
-nothing in this entry has run on GitHub.
+The milestone is not finished. It has two blocks, and both are built on the
+Mac. The first is the kind of each chart, and the days on which its edition
+takes effect and expires, in the cycle's manifest. The owner accepted it on
+2026-12-23. The second is the overview file and the charts' order. It waits
+for the owner's review of the seams: see "The second block" below. The
+owner said on 2026-12-23 to build each block, with M14, M15 and M16 still
+open. Both are on the branch `claude/m17-lower-48-in-parts`, cut from
+`claude/m16-terminal-area-charts` at `ddb5c32`. Nothing is pushed, and
+nothing in this entry has run on GitHub. No set with what M17 adds has been
+made or published.
+
+#### The first block
+
+Four commits, `522c572` to `6e3107a`, and the commit that wrote this part.
 
 What was built:
 
@@ -127,7 +132,196 @@ The first item of "What was not checked" is still open. At 23:06 UTC on
 2026-12-23 the FAA's lookup service still gave edition 99 of the Washington
 sectional as the one in effect, and edition 100 as the next.
 
-Still to come in M17: the second block, with the owner's go.
+#### The second block
+
+The owner said "Start block 2" on 2026-12-23, after the block's goal, the
+files it was expected to change and what was to verify had been restated to
+him. It is ten commits, `cb8edd7` to `5938de2`, and the commit that wrote
+this part. Nothing is pushed.
+
+What was built:
+
+- **A region in the chart list.** `crates/faa-charts/charts.txt` has the
+  entry `region lower-48`: the 37 sectionals of the lower 48 states in one
+  order, the bottom chart first, and `overview 7`, the top zoom of the
+  region's overview file. `vigeo-faa-charts` reads it as a `Region`, and
+  `regions()` gives the built-in ones. A test holds the order. No chart's
+  entry changed.
+- **`vigeo regions`**, a new command. It prints each region on a line, with
+  tabs between three parts: the name, the overview's top zoom, and the
+  charts' short names in their order.
+- **`vigeo tile --max-zoom <zoom>`** sets the highest zoom that is written.
+  The zooms above it are made as before, because each zoom is averaged from
+  the one above, and their tiles are not written. A tile that is written
+  has the same bytes as without the option. That changes M7's line that
+  there is no option for the zoom range, as the owner accepted with the
+  plan.
+- **A merge of many charts within the memory budget.** The merge of the 37
+  held 339.5 MB, where the budget is 256 MB. What grew was readers: every
+  thread opened one for every chart and kept it for the whole run, 296 of
+  them on 8 threads, about 133 MB together. A thread now opens a chart's
+  reader when one of its blocks first reaches the chart, and lets go of it
+  at a block that does not. The same merge holds 222.1 MB, with the same
+  tiles.
+- **The check of a region**, `crates/cli/tests/region.rs`: a test that takes
+  the region, its overview file and the folder of its charts' tile files
+  from the environment, and is passed over without them. It holds the two
+  rules that the owner accepted with the plan. The overview must be the
+  charts' own tiles, laid over one another in the region's order at full
+  detail and averaged down by the test's own code, every pixel. And at the
+  zooms between the overview and full detail, where the merged map is
+  opaque, no pixel of the charts' own tiles laid over one another may be
+  more than 5 % see-through. It also holds what a reader expects of the
+  files. It reads them through the `pmtiles` crate, which the tests had
+  already.
+- **The cycle makes and checks the overview.** `scripts/cycle-look.sh`
+  writes the regions into `editions.json`. `scripts/cycle-new.sh` counts a
+  region that is not published as new. The new `scripts/cycle-region.sh`
+  fetches the region's charts, merges them with `--max-zoom`, holds the
+  tiler to 256 MB, and runs the check against the charts' tile files.
+  `scripts/cycle-manifest.sh` holds each region's entry and overview file,
+  and has `--region` for one. `scripts/cycle-publish.sh` puts the overview
+  into the draft after the charts. The workflow has a job for each region,
+  between the charts' jobs and the publishing job, and the publishing job
+  needs it.
+- **The manifest's list `regions`**, after `charts`: for each region its
+  `name`, its `charts` in the order in which a reader draws them, and
+  `overview`, with the fields of a chart's `tiles`. No field that the
+  manifest had before is renamed, removed or changed.
+- **[docs/regions.md](docs/regions.md)** is new: the parts, how a reader
+  puts them together, the order, what a seam looks like, the check and the
+  memory. [docs/chart-cycle.md](docs/chart-cycle.md) has the cycle's part.
+  The README, the program's README and docs/zoom-levels.md have the option,
+  the command and the region.
+- **Two pages for the owner's review of the seams**, which stay out of the
+  repo: a map page that reads the overview and the 37 charts' own files as
+  a reader would, and a page with pictures of twelve places on seams, the
+  parts beside one merged map.
+
+What the seams are like, as measured on edition 99. At full detail the
+charts' own tiles, laid over one another, are one merged map: none of
+12,143,721,735 pixels differs. At zooms 8, 9 and 10, on a screen, 122,095,
+194,709 and 221,751 pixels differ, by at most 84, 77 and 87 of 255, and in
+each of the twelve places they are one line of pixels along the seam. Two
+pixels in all are more see-through than in a merged map, by 1.6 %. Six
+pairs of charts have ground of both charts in their overlap, so that no
+order puts the right sheet on top everywhere there: 35,464 km², 0.34 % of
+the region, show the other sheet's print of the same ground.
+
+Claude's choices, which the owner has not reviewed:
+
+- The order itself. One rule made it: the chart whose own ground it is lies
+  on top. Where one chart of a pair is farther north and the other farther
+  east, which of the two owns the overlap was judged by hand, for two pairs
+  as side by side and for the others as stacked.
+- `vigeo regions` is a command of its own. The plan had `vigeo charts` print
+  the order. That command prints a line for each chart, which scripts read
+  by its parts, and a region's order does not fit a chart's line.
+- The overview's top zoom stands in the chart list, as `overview 7`, beside
+  the order.
+- `--max-zoom` refuses a zoom above the full detail and one below the run's
+  lowest zoom, with a message, and leaves nothing behind. The last line
+  names the zooms that were written, and counts as empty only tiles of
+  those zooms.
+- In the check: a pixel is more than 5 % see-through when its alpha is below
+  243 of 255. A chart's pixel at full detail must be opaque or see-through,
+  and nothing between. The overview must start at the zoom at which the box
+  around all the region's charts fits in one tile, and end at the region's
+  zoom. The test works on 8 threads at most.
+- In the cycle. The region's job fetches the charts from the FAA a second
+  time, and each chart's entry must name the very chart file that the
+  overview was made from, by its SHA-256. `--check` refuses an overview that
+  is not the file that `--overview` made, and a region whose charts or order
+  changed since. What the script makes is in `out/current/regions/`.
+  `editions.json` names the overview's top zoom `overviewMaxZoom`. A
+  region's entry in the manifest has three fields, and no `source` and no
+  `comparison`. The job's limit is 120 minutes. The job also runs in a run
+  by hand that does not publish.
+- A region that is not in the published manifest counts as new. So the
+  first run of the cycle after M17 is on `main` makes and publishes a whole
+  set by itself.
+- The overview file's metadata. Its description does not name each chart's
+  edition and the address of its full sheet, as a chart's own file does. It
+  says that the manifest has them. Its `name` is the 37 charts' names with
+  commas, because the program names every merged file so and has no option
+  for another name.
+- The release's notes get a paragraph for each region. Their sentence on
+  what the manifest lists was changed: it had said that every file has an
+  FAA file that it was made from.
+- The copy check in docs/chart-cycle.md, "Copying a set to another host",
+  now checks the overview files too.
+
+What was checked, on the Mac, on 2026-12-23:
+
+- The format check, the lints and all tests: 340 passed and 32 were ignored.
+- The comparison with GDAL, at the last commit of code, for the Washington
+  sectional and for the merged pair of Washington and New York: all 54
+  tests passed for each, with no pixel that differs at zoom 11. Then every
+  test with the ignored ones, on the comparison's tiles: 372 passed.
+- The memory repair. The 37 merged at every zoom, into a folder, by the
+  program from before the repair and from after it: the same 63,079 files,
+  byte for byte. After it the merge held 222.1 MB, in each of two runs. The
+  Washington sectional alone gives the file with the README's SHA-256. Each
+  of the 37 charts, tiled alone by the program after the repair, has the
+  tiles that the program before it made, byte for byte. Alone, a chart
+  held 168.1 to 193.7 MB, and 167.5 to 196.3 MB before the repair.
+- `--max-zoom`. The Washington sectional up to zoom 9 on 3 threads, and up
+  to zoom 8: the tiles of those zooms are the same files as without the
+  option. The 37 merged up to zoom 7: its 326 tiles are zooms 2 to 7 of the
+  merge with every zoom, byte for byte. A zoom of 12 and a zoom of 4 were
+  each refused for the Washington sectional, and left nothing behind. A
+  helper switched the option's filters off, and eight of the new tests
+  failed. Claude did not make that proof again.
+- The overview. Made four times, twice into a file with a description, once
+  into a file without and once into a folder, it was the same 326 tiles
+  each time. The runs held 201.4 to 210.2 MB and took 209 to 335 seconds on
+  8 threads, on a busy Mac.
+- The region's check. On the overview and the 37 charts' own tile files it
+  passes, in 13 to 29 seconds. It fails on an overview made in another
+  order (227,278 pixels differ), on an overview with a tile too few, with a
+  tile too many, and with one pixel changed by one, on a folder with one
+  chart's file missing, on a chart with a tile missing at zoom 9, and on a
+  chart with a half see-through pixel at full detail.
+- The cycle's scripts, in a scratch tree, with stand-ins for `curl` and
+  `gh`: docs/chart-cycle.md has it, under "A region in a set of
+  thirty-seven". `scripts/cycle-look-test.sh` makes 41 checks. The Mac's own
+  `out/current/` and `testdata/` had the same files after as before.
+- The program for the browser. The library crates build for
+  `wasm32-unknown-unknown`, and the program for `wasm32-wasip1`. Run under
+  Bun, it prints the same line for `regions` as the Mac's program, gives
+  the Washington sectional with the README's SHA-256, and with `--max-zoom
+  8` gives the same file as the Mac's program, byte for byte.
+- The two pages for the review, in the app's browser pane: the overview
+  below zoom 8, the charts' own files from zoom 8 up, the outlines, the
+  links to the seams, and the pictures.
+- Helpers built each part. Claude read each change and ran the checks
+  again, but for two proofs of the helpers'. One is named above, with
+  `--max-zoom`. The other could not be made again: that the test's own
+  averaging gave the 16,055 tiles of zooms 2 to 10 of the merged map, with
+  no pixel that differs. Its tool was in a work folder that Claude removed.
+  What stands in its place: the test passes on the overview that the
+  program made, and fails on one pixel changed by one.
+
+What was not checked:
+
+- Anything on GitHub. The workflow's region job has never run, and nothing
+  of the block ran on Linux, with a newer bash, with `gh` itself, or on a
+  runner's disk. How long the region's job takes there is not known.
+- `scripts/cycle-region.sh` with a chart fetched from the FAA. Its fetch ran
+  against a stand-in only. `scripts/cycle-look.sh` was not run as a whole
+  with the regions.
+- A set of 89 charts with the region. The dry run had the 37, with entries
+  made up from older ones.
+- The block's code on Android and on iOS. Neither was built. The program
+  for the browser ran under Bun only, not under Node and not in a browser.
+- A map library other than MapLibre GL JS, and a phone.
+- Times on a quiet Mac. Every time in this entry is from a busy one.
+- What the FAA answers for the next edition once the edition of 12/24/2026
+  is in effect: the first block's open item.
+
+Still to come in M17: the owner's review of the seams, and then the pushes,
+each with his go. Nothing of M17 is pushed before M16 is on `main` and a set
+of 89 charts has been published.
 
 ### M16 Terminal area charts
 

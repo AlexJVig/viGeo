@@ -614,10 +614,10 @@ over. No set with them has been published.
 ## Publishing
 
 A set is published as one GitHub release, named after the cycle:
-`charts-2026-10-29`. The release holds one PMTiles file for each chart,
-since M17 one overview file for each region, and `manifest.json`. A set that is made again within a cycle, because a chart
-was added or viGeo changed, gets a number after the date:
-`charts-2026-10-29-2`, and then `charts-2026-10-29-3`.
+`charts-2026-10-29`. The release holds one PMTiles file for each chart, since
+M17 one overview file for each region, and `manifest.json`. A set that is made
+again within a cycle, because a chart was added or viGeo changed, gets a
+number after the date: `charts-2026-10-29-2`, and then `charts-2026-10-29-3`.
 
 The release is made as a draft, which nobody else sees, and is published
 only when every file is in it. A draft that could not be finished is
