@@ -1,13 +1,15 @@
 //! The `info` command: a chart's size, georeferencing and color table.
 //!
 //! The lines that `gdalinfo` also prints (size, origin, pixel size, corner
-//! coordinates, band and color table) use `gdalinfo`'s exact layout, so the
-//! two reports can be compared line by line. The coordinate system is listed
-//! as plain parameters with GDAL's names, not as WKT.
+//! coordinates, band, "no data" value and color table) use `gdalinfo`'s
+//! exact layout, so the two reports can be compared line by line. The
+//! coordinate system is listed as plain parameters with GDAL's names, not as
+//! WKT.
 //!
 //! Each corner is given in the chart's projected coordinates and, through
 //! the inverse projection, as longitude and latitude on the chart's own
-//! geographic system.
+//! geographic system. In a file with a geographic system, such as an
+//! elevation file, the two are the same numbers.
 //!
 //! For a chart that `vigeo-faa-charts` knows by its file's name, the report
 //! ends with the chart's crop boundary: its limits and cut-outs as they are
@@ -160,13 +162,20 @@ fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) 
         // Without math for the chart's projection, the corners are listed
         // without longitude and latitude, as gdalinfo does in that case.
         let projection = reader.crs().and_then(|crs| projection_for(crs).ok());
+        // In a geographic system a position is a longitude and latitude as
+        // it is.
+        let geographic = reader.crs().is_some_and(|crs| crs.projection.is_none());
         for (name, pixel, line) in corners {
             let (x, y) = gt.apply(pixel, line);
-            let long_lat = projection.as_ref().map(|projection| {
-                let mut point = [[x, y]];
-                projection.inverse(&mut point);
-                point[0]
-            });
+            let long_lat = if geographic {
+                Some([x, y])
+            } else {
+                projection.as_ref().map(|projection| {
+                    let mut point = [[x, y]];
+                    projection.inverse(&mut point);
+                    point[0]
+                })
+            };
             writeln!(out, "{}", corner_line(name, x, y, long_lat))?;
         }
     }
@@ -184,6 +193,9 @@ fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) 
             "Band {band} Block={block_x}x{block_y} Type={}, ColorInterp={name}",
             reader.data_type().gdal_name()
         )?;
+        if let Some(value) = reader.no_data_value() {
+            writeln!(out, "  NoData Value={}", no_data_text(value))?;
+        }
     }
     if let Some(table) = reader.color_table() {
         writeln!(
@@ -196,6 +208,27 @@ fn write_info<W: Write, R: Read + Seek>(out: &mut W, reader: &GeoTiffReader<R>) 
         }
     }
     Ok(())
+}
+
+/// A "no data" value as `gdalinfo` writes it for a Float32 band: the value
+/// as a float holds it, written as C's `%.8g` writes it.
+fn no_data_text(value: f64) -> String {
+    let value = f64::from(value as f32);
+    if value.is_nan() {
+        return "nan".to_string();
+    }
+    let text = significant(value, 8);
+    // With an exponent, C drops the trailing zeros, and writes the exponent
+    // with a sign and at least two digits.
+    let Some((digits, exponent)) = text.split_once('e') else {
+        return text;
+    };
+    let digits = digits.trim_end_matches('0').trim_end_matches('.');
+    let (sign, exponent) = match exponent.strip_prefix('-') {
+        Some(exponent) => ('-', exponent),
+        None => ('+', exponent),
+    };
+    format!("{digits}e{sign}{exponent:0>2}")
 }
 
 /// Formats a number with 15 significant digits and no trailing zeros, like
@@ -227,7 +260,7 @@ fn significant(value: f64, digits: i32) -> String {
 mod tests {
     use vigeo_faa_charts::{Boundary, Chart};
 
-    use super::{g15, write_boundary};
+    use super::{g15, no_data_text, write_boundary};
 
     #[test]
     fn the_boundary_is_listed_and_then_given_as_a_polygon() {
@@ -260,6 +293,30 @@ mod tests {
              POLYGON ((1 2, 3 2, 3 4, 1 2))\n    \
              POLYGON ((5 6, 7 6, 7 8, 5 6))\n"
         );
+    }
+
+    #[test]
+    fn a_no_data_value_is_written_as_gdalinfo_writes_it() {
+        // What GDAL 3.13.3 prints for a Float32 band with each value.
+        for (value, written) in [
+            (-999999.0, "-999999"),
+            (-9999.5, "-9999.5"),
+            (0.0, "0"),
+            (-0.0, "-0"),
+            (0.1, "0.1"),
+            (1.0 / 3.0, "0.33333334"),
+            (16777217.0, "16777216"),
+            (123456789.0, "1.2345679e+08"),
+            (1e20, "1e+20"),
+            (1e-7, "1e-07"),
+            (-3.4028234663852886e38, "-3.4028235e+38"),
+            (1e39, "inf"),
+            (f64::INFINITY, "inf"),
+            (f64::NEG_INFINITY, "-inf"),
+            (f64::NAN, "nan"),
+        ] {
+            assert_eq!(no_data_text(value), written, "{value}");
+        }
     }
 
     #[test]
