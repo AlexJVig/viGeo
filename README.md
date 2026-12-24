@@ -405,13 +405,16 @@ in the new form will have tiles of 512 pixels, and smaller files: see
 These releases are tile sets, not releases of the program.
 
 A set made by this version of viGeo also holds one more file for each region.
-A region is a set of charts that are shown as one map, and there is one:
-`lower-48`, the 37 sectionals of the lower 48 states. Its file,
-`lower-48-overview.pmtiles`, holds the 37 charts merged, at the zooms 2 to 7
-only, for the view of the whole country. From zoom 8 up a reader draws the
-charts' own files over one another, in the order that the manifest's `regions`
-list gives. [docs/regions.md](docs/regions.md) says how to put the parts
-together, and what the line between two charts looks like.
+A region is a set of charts that are shown as one map, and there are two:
+`lower-48`, the 37 sectionals of the lower 48 states, and
+`lower-48-enroute-low`, the 37 IFR enroute low charts of the same states. A
+region's file, `lower-48-overview.pmtiles` or
+`lower-48-enroute-low-overview.pmtiles`, holds its 37 charts merged, at the
+zooms 2 to 7 only, for the view of the whole country. From zoom 8 up a reader
+draws the charts' own files over one another, in the order that the manifest's
+`regions` list gives. [docs/regions.md](docs/regions.md) says how to put the
+parts together, what the line between two charts looks like, and where the low
+charts leave thin gaps between their sheets.
 
 Each tile file says in its metadata which chart and edition it is, that it is
 not for navigation, what of the sheet is left out, and where the FAA's full
