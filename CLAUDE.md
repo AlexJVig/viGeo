@@ -2001,6 +2001,37 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     nothing else. The pushes of M16, of M17 and of M18's groups, any run
     of the cycle by hand, any download, `cargo publish` and the tags are
     asked for apart, as before.
+- The IFR enroute low charts as one map (M19): the owner's choice, on
+  2026-12-24, shortly before 01:00 US Eastern time. The brief ends at M18.
+  After he had merged pull request 3 he asked: "What's the next work to
+  plan?" Claude put four candidates to him, and recommended to land M16 to
+  M18 first. The others were the IFR low charts as one map, the terminal
+  area charts in the lower-48 map, and more kinds of chart. He chose "IFR
+  low charts as one map".
+  - The plan is `.scratch/m19/PLAN.md`, written that night from the repo
+    and from measurements on the Mac: the chart files of edition 7, and
+    the 37 tile files that M18 left in `out/enr-edition-7/`. No file was
+    downloaded for it. The helpers' reports are in
+    `.scratch/m19/geometry/` and `.scratch/m19/join/`. It puts nine
+    decisions to him, each with a recommendation. He has not accepted it
+    yet, the brief has no entry for M19, and nothing of it is built.
+  - What the measuring found. The 37 charts have their full detail at
+    three zooms: 10 for seven, 11 for twenty-nine and 12 for L-4. The
+    program refuses to merge such charts, so the milestone must teach it
+    that. The frames of neighbors do not always meet: with the accepted
+    boundaries a map of the 37 has 33 closed holes, 448 km² together. Most
+    are 10 to 100 m wide. The widest is between L-29 and L-30, about 610 m
+    wide for 540 km, and about 300 m of that ground is on neither sheet.
+    Claude checked on both sheets that this is no fault in a file's
+    position: a printed crossing of a meridian and the parallel of 41°N
+    lies where the georeferencing puts it. Where two frames meet edge to
+    edge, the charts' own tiles drawn over one another are up to a quarter
+    see-through in one line of pixels at the zooms below full detail, so
+    the 5 % rule of M17's check fails for these charts. And a merge of the
+    29 low charts of zoom 11 by the program as it is held 297.5 MB, over
+    the budget: each chart keeps two work buffers at their largest size on
+    each thread. With a trial change in a scratch copy it held 242.4 MB
+    and wrote the same bytes.
 
 ## Commands
 
