@@ -579,6 +579,35 @@ fn an_elevation_file_is_refused_and_nothing_is_left() {
 }
 
 #[test]
+fn a_raster_of_bytes_in_a_geographic_system_is_refused() {
+    // The reader takes such a file. The tiler has no projection for it.
+    let folder = folder("geographic");
+    let mut tiff = TestTiff::new(40, 24);
+    tiff.geographic = true;
+    let degrees = folder.join("degrees.tif");
+    fs::write(&degrees, tiff.build()).unwrap();
+    for output in ["out.pmtiles", "out"] {
+        let output = folder.join(output);
+        let run = vigeo(&["tile", degrees.to_str().unwrap(), output.to_str().unwrap()]);
+        assert_eq!(run.status.code(), Some(1));
+        assert!(run.stdout.is_empty());
+        assert_eq!(
+            String::from_utf8_lossy(&run.stderr),
+            format!(
+                "vigeo: {}: unsupported: the coordinate system is geographic, \
+                 and has no projection\n",
+                degrees.display()
+            )
+        );
+    }
+    let left: Vec<_> = fs::read_dir(&folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(left, ["degrees.tif"]);
+}
+
+#[test]
 fn a_number_of_threads_that_is_none_is_refused() {
     let folder = folder("refused");
     let chart = chart(&folder, "little.tif", 300, 300);

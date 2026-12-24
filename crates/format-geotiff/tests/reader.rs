@@ -623,6 +623,21 @@ fn the_keys_of_an_elevation_file_give_a_geographic_system() {
 }
 
 #[test]
+fn a_palette_image_may_have_a_geographic_system_too() {
+    // The kind of pixel and the kind of system go together in any way.
+    let mut tiff = TestTiff::new(8, 8);
+    tiff.geographic = true;
+    let mut reader = open(&tiff);
+    assert_eq!(reader.data_type(), DataType::Byte);
+    assert_eq!(reader.color_interp(), ColorInterp::PaletteIndex);
+    let crs = reader.crs().unwrap();
+    assert_eq!(crs.projection, None);
+    assert_eq!(crs.geographic.epsg, Some(4269));
+    let all = read(&mut reader, Window::new(0, 0, 8, 8)).unwrap();
+    assert_eq!(all, tiff.pixels);
+}
+
+#[test]
 fn a_geographic_file_without_what_it_needs_is_refused() {
     let geographic = || {
         let mut tiff = TestTiff::float(8, 8, (16, 16));
