@@ -10,7 +10,9 @@
 //! its main body: a pixel of the top zoom is kept when its center lies
 //! inside the chart's boundary, and is transparent otherwise. If the file
 //! is not the sheet that the boundary was measured on, a notice says so, and
-//! the chart is cropped all the same. Any other raster is tiled whole.
+//! the chart is cropped all the same. Any other raster of bytes is tiled
+//! whole. A file of floats, such as an elevation file, is not a chart and is
+//! refused.
 //!
 //! A raster that crosses the 180 degree meridian has a box on the web map
 //! that runs past its east edge, and is made in two layers: the part west of
@@ -45,7 +47,7 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::Instant;
 
-use vigeo_core::{Bounds, GeoTransform, Projection, RasterSource, TileSink};
+use vigeo_core::{Bounds, DataType, GeoTransform, Projection, RasterSource, TileSink};
 use vigeo_format_geotiff::GeoTiffReader;
 use vigeo_format_pmtiles::{Description, PmTilesWriter, TileType};
 use vigeo_proj::{WebMercator, projection_for};
@@ -154,6 +156,10 @@ fn layers_of(region: Option<Region>, bounds: Bounds, world: Bounds) -> Vec<Layer
 /// Opens a raster and places it on the grid.
 fn look_at(file: &Path, grid: &TileGrid) -> Result<Found, Box<dyn Error>> {
     let reader = GeoTiffReader::open(file)?;
+    // An elevation file is read, but it is no chart.
+    if reader.data_type() == DataType::Float32 {
+        return Err("the file holds 32-bit float samples, and only charts are tiled".into());
+    }
     let size = reader.size();
     let geo_transform = reader
         .geo_transform()
