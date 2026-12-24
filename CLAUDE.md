@@ -1610,6 +1610,33 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     then. Where this file says "the first cycle run that sees edition
     100", Claude reads it as the first run that gets the FAA's files of
     12/24/2026. That run has not happened.
+- The IFR enroute low charts of the lower 48 (M18): the owner's choice, on
+  2026-12-23, at about 22:15 US Eastern time. The brief ends at M17. After
+  M17's second block he wrote: "Notify me when done and we could start
+  planning the next step". Claude put four candidates to him, and
+  recommended to land what is built first: read the first run that gets
+  the files of 12/24/2026, repair the rule for a new edition, push M16 and
+  M17, and publish the versions. The others were the terminal area charts
+  as parts of the lower-48 map, a region for Alaska, and more kinds of
+  chart. He chose "More kinds of chart". Claude then asked which kinds,
+  with four families from the FAA's lookup service: the IFR low charts of
+  the lower 48, the IFR high and area charts, the IFR charts of Alaska and
+  the Pacific, and the VFR helicopter and flyway charts. He chose "IFR low,
+  lower 48 (Recommended)".
+  - The plan is `.scratch/m18/PLAN.md`, written that evening from the
+    repo, the FAA's lookup service and the headers of the FAA's chart
+    server. No chart file was downloaded for it. What the FAA answered is
+    in `.scratch/m18/faa/`. It puts nine decisions to him, each with a
+    recommendation. He has not accepted it yet, the brief has no entry for
+    M18, and nothing of it is built.
+  - What the FAA answered, on 2026-12-24 at about 03:10 UTC: 36 low charts
+    of the United States, `enr_l01.zip` to `enr_l36.zip`, with edition 6 of
+    10/29/2026 in effect and edition 7 of 12/24/2026 next. The chart server
+    has all 36 zip files of both editions. Those of 12/24/2026 are 403.5 MB
+    together, and the 35 that are new to viGeo are 384.4 MB. It also lists
+    12 high charts, 2 area zip files, 4 low and 2 high charts of Alaska
+    and 2 Pacific charts, and says that the Caribbean enroute charts are no
+    longer published.
 
 ## Commands
 
