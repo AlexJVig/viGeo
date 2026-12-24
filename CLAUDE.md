@@ -1972,6 +1972,35 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     of the owner's is not made. Claude stops and asks him. He said nothing
     on the switch that archives this session when the pull request is
     merged or closed, and Claude left it as the app set it.
+- The merge of pull request 3, made by the owner on 2026-12-24. He merged
+  it himself on GitHub, at 05:49 UTC (00:49 US Eastern time), with "Rebase
+  and merge", after CI had passed on the pull request with all 13 checks
+  (run 51518409967). He told Claude: "it got merged. What's the next work
+  to plan?" Since then `main` holds the repair of the rule for a new
+  edition, at `46ca79d`, and the chart cycle builds viGeo from it, so the
+  rule holds from the next run on the schedule. The files are those of the
+  branch at `68351db`, and each of the three commits is the same change
+  under a new id: `ca4b818`, `0951d7c` and `46ca79d`, for `00dcd9a`,
+  `b6ee98d` and `68351db`. CHANGELOG.md has both ids. GitHub removed the
+  branch. Auto-fix was for that pull request, and is over.
+  - On GitHub's machine the new test ran in CI's first job and passed. So
+    the test is checked with GitHub's bash and jq. The workflow's own step
+    of the cycle, with the warning and `pipefail`, has not run there yet:
+    the first run of the cycle after the merge is its first.
+  - M18's branch holds the repair under the old ids, by the merge
+    `192233e`. So the same changes are on `main` and on that branch under
+    two sets of ids. Once the repair is on `main`, M16's branch and M17's
+    branch each need `main` merged into them before they go there, as the
+    bullet above tells.
+  - CI started on `main` at `46ca79d` (run 51521047118) and was running
+    when this was written. At 05:50 UTC the FAA's lookup service still
+    gave the files of 10/29/2026 as the ones in effect, for the Washington
+    sectional and for the Baltimore-Washington terminal area chart, and
+    the cycle had no run after the one of 02:37 UTC.
+  - Claude's reading, which is not his words: he decided the merge, and
+    nothing else. The pushes of M16, of M17 and of M18's groups, any run
+    of the cycle by hand, any download, `cargo publish` and the tags are
+    asked for apart, as before.
 
 ## Commands
 

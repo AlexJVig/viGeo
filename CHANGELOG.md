@@ -34,6 +34,22 @@ stays at `b6db18f` until the merge, which is the owner's. CI started on
 the pull request, with 13 checks, and had not finished when this was
 written. The rest of M18 is not pushed.
 
+Added on 2026-12-24, later. CI passed on the pull request with all 13
+checks, and the new test passed in its first job, on GitHub's machine.
+The owner merged pull request 3 himself, at 05:49 UTC, with "Rebase and
+merge". `main` holds the repair since then, at `46ca79d`, with the
+branch's files under new ids:
+
+| On the branch | On `main` | Commit |
+|---|---|---|
+| `00dcd9a` | `ca4b818` | Hold a chart whose edition number went up while its date stayed |
+| `b6ee98d` | `0951d7c` | Show a lookup between two editions on the run's page, and fail with the script |
+| `68351db` | `46ca79d` | Describe the rule for a chart between two editions |
+
+M18's branch still holds the three under the branch's ids, by the merge
+`192233e`. The cycle's own step with the warning has not run on GitHub
+yet.
+
 What made it needed. Between 23:06 UTC on 2026-12-23 and 02:38 UTC on
 2026-12-24 the FAA's lookup service raised the edition numbers of the 54
 sectionals from 99 to 100, and left their date, 10/29/2026, and their
