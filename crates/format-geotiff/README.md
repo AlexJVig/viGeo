@@ -15,11 +15,11 @@ projection, is refused with a message that says what was found.
 A window is read strip by strip, or tile by tile, into a buffer you own, so
 a whole image is never held in memory.
 
-The length of a row and the size of a tile come from the file's header. A
-read holds them against the stored data first. Where the data cannot fill
-them, the read gives `Error::Malformed`, and takes no memory for the row or
-the tile. Version 0.1.0 does not do that: there, such a read can panic, or
-take as much memory as the header names.
+The length of a row and the size of a tile come from the file's header.
+Since version 0.1.1 a read holds them against the stored data first. Where
+the data cannot fill them, the read gives `Error::Malformed`, and takes no
+memory for the row or the tile. Version 0.1.0 does not do that: there, such
+a read can panic, or take as much memory as the header names.
 
 USGS 3DEP elevation files of 1 arc-second use the 32-bit float form. Each
 sample comes back with every bit kept, and `no_data_value()` gives the file's

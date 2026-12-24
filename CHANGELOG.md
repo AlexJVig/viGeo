@@ -159,6 +159,20 @@ be replaced, so the repair needs a new version of `vigeo-format-geotiff`.
 `vigeo-core` did not change. The merge of the pull request, the version and
 the publish each need the owner's go.
 
+Added on 2026-12-24, with the version. The owner said to publish the reader's
+new version ("Publish the new reader version to crates.io"). It is 0.1.1 of
+`vigeo-format-geotiff`. The repair changes no public item, so a caller of
+0.1.0 needs no change. Since this commit the crate has a version of its own
+in its manifest, where it took the workspace's. `vigeo-core` stays at 0.1.0,
+as nothing changed in it since it was published, and the other crates stay as
+they are. The crate's README, [docs/elevation.md](docs/elevation.md) and
+[docs/release.md](docs/release.md) name the version. Checked on the Mac, on
+`main` at `e58c303` with this change: the format check and the lints are
+clean, 391 tests pass with 37 ignored, and a dry run of the publish packs 21
+files and builds the package against `vigeo-core` 0.1.0 as crates.io has it.
+The chart comparisons were not run again for this on the Mac: the change is a
+version number and words. The publish itself is not in this entry.
+
 ### M20 Elevation files in the reader
 
 The milestone is built on the Mac and is not finished. Its "done when" has
