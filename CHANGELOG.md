@@ -32,6 +32,13 @@ report of what was built and checked, and accepted M20 as built ("Yes,
 accepted"). The milestone is still not finished, for the reasons above: the
 push, the upload of the four files and the publish each wait for his go.
 
+Added on 2026-12-24, at about 11:00 US Eastern time. The owner asked for a
+pull request, with the app's "Create PR". That is his request for this push:
+the branch goes to GitHub, in a pull request into `main`. `main` stays as it
+is, so nothing that is published changes. The paragraphs above are as they
+were true before that: they say "not pushed", and that nothing in the entry
+has run on GitHub. What CI gives on the pull request is not in this entry.
+
 | Commit | What it does |
 |---|---|
 | `749d82b` | Add M20 to the brief, and record the owner's acceptance of its plan |
