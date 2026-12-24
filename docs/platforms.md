@@ -557,9 +557,10 @@ worker.
 
 ### The CI jobs, tried on the Mac
 
-`.github/workflows/ci.yml` has four jobs after `compare`. Before they ran on
-GitHub, their commands were tried on the Mac, on 2026-12-18. "On GitHub",
-after this part, tells what they gave there. On the Mac:
+M13 added four jobs to `.github/workflows/ci.yml`: `browser`, `pi`, `android`
+and `ios`. Before they ran on GitHub, their commands were tried on the Mac, on
+2026-12-18. "On GitHub", after this part, tells what they gave there. On the
+Mac:
 
 - **The library crates for `wasm32-unknown-unknown`**, the build command of
   the `browser` job: tried, and the eight crates build.

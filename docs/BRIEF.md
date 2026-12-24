@@ -2,7 +2,8 @@ PROJECT BRIEF
 
 Goal and scope
 - Input: FAA raster charts as GeoTIFF. Sectionals first, then terminal area
-  and IFR enroute charts.
+  and IFR enroute charts. (Since M20 the reader crate also reads USGS 3DEP
+  elevation files, for uses outside the tiler. The tiler does not use them.)
 - Output: raster tiles on the standard web map grid, packed into one PMTiles
   file per chart or region.
 - Users: anyone who needs FAA charts as web map tiles, from a command line or
@@ -261,3 +262,19 @@ M19 The IFR enroute low charts as one map
   between, no pixel at a seam is more than 30 % see-through. The accepted
   boundaries are as they were. The owner has seen the seams and the gaps
   that the sheets leave on pages, and has accepted them.
+
+M20 Elevation files in the reader
+  Build: `vigeo-format-geotiff` reads a USGS 3DEP elevation file and gives
+  its samples as 32-bit floats, with no change to a value. Such a file is
+  an image in tiles of 512 pixels, with edge tiles that hold only a part of
+  the image. It has one band of 32-bit float samples, LZW with the
+  floating-point predictor, a geographic system in degrees, and a "no data"
+  value in tag 42113, which is given to the caller and never set to 0. Only
+  the full-resolution image is read, never an overview. `vigeo-core` gets a
+  float sample type, a band of one value, a geographic system and a "no
+  data" value. Nothing else is added to the reader. The tiler does not use
+  such a file: `vigeo tile` refuses it, and `vigeo info` prints it.
+  Done when: every sample equals GDAL's to the bit for the four files
+  USGS_1_n40w078, USGS_1_n40w079, USGS_1_n29w090 and USGS_1_n36w121, read
+  whole and in windows, in CI. Every chart passes its comparison with GDAL
+  as before, and no tile byte changed. Published on crates.io.

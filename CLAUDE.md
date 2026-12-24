@@ -5,7 +5,7 @@ map tiles. MIT-licensed, ported in part from GDAL and PROJ, and structured so
 other GDAL functions can be added later as separate crates.
 
 `docs/BRIEF.md` is the source of truth: goal, scope, requirements, pipeline,
-crate layout, test strategy and the milestones M0 to M19. Read it before any
+crate layout, test strategy and the milestones M0 to M20. Read it before any
 work. This file holds the working rules and a short form of the brief's
 conventions. Where the two differ, the brief wins. CHANGELOG.md gets an entry
 for each finished milestone, so it shows which one is current.
@@ -2540,6 +2540,334 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - The record of that decision is a local commit on the branch. It is
     not a repair, so Claude does not push it by itself. It goes to GitHub
     with the next push to the branch, and Claude told him so.
+- Elevation files in the reader (M20): the owner's request, and the plan
+  that he accepted, on 2026-12-24. That morning the owner gave Claude a
+  request, as text, for a use outside the tiler. It starts:
+  "vigeo-format-geotiff reads a USGS 3DEP elevation file and gives its
+  samples as 32-bit floats, with no change to a value." It names seven
+  points. An image in tiles of 512 pixels, "with edge tiles that hold only
+  a part of the image". One band of 32-bit float samples. LZW with
+  predictor 3, the floating-point predictor. A geographic system in
+  degrees, EPSG:4269. The "no data" value of tag 42113, "given to the
+  caller. Never set to 0". For `vigeo-core`, a float sample type, a band of
+  one value, a geographic system and a "no data" value. And: "Only the
+  full-resolution image. Overviews are never read as heights." It ends:
+  "Done when: every sample equals GDAL's to the bit for USGS_1_n40w078,
+  USGS_1_n40w079, USGS_1_n29w090 (95 % "no data") and USGS_1_n36w121
+  (3,604 samples wide, not 3,612). Published on crates.io."
+  - The plan was written that morning, from the repo, from the request,
+    and from the headers and one file list of the USGS's server. No
+    elevation file was downloaded, and no byte of one was read. The plan is
+    `.scratch/m20/PLAN.md` in the main checkout's folder, and it has the
+    request word for word. It put nine decisions to him, each with a
+    recommendation. Claude asked: "Do you accept the plan with the
+    recommended option for each of the nine decisions?" He answered: "As
+    recommended", at about 09:10 US Eastern time.
+  - The brief has an entry for M20, with the plan's text, and its line for
+    the input says that the reader also reads these files. That changes
+    the brief's scope, which had FAA charts only.
+  - Only what the request names (decision 2). Still refused, each with a
+    message: Deflate, predictor 2, BigTIFF, 16-bit and 64-bit samples, more
+    than one float band, and float samples in strips. `vigeo tile` refuses
+    an elevation file with one line, and `vigeo info` prints it, as
+    `gdalinfo` does. There are no terrain tiles, and no reprojection or
+    resampling of floats.
+  - Core's shape (decision 3): `DataType::Float32` and `ColorInterp::Gray`,
+    with GDAL's names, and `RasterSource::no_data_value()`, which gives an
+    `Option<f64>` and is none unless a source says otherwise, so that no
+    other source changes. `Crs.projection` becomes optional: none means
+    longitude and latitude in degrees. That one breaks the type. The way
+    he did not take: a new kind of `ProjectionParameters` that means "no
+    projection".
+  - A float sample reaches the caller through `read_window` as it is
+    (decision 4): 4 bytes a sample, in the machine's byte order. There is
+    no new call.
+  - The predictor is written from Adobe's note, TIFF Technical Note 3
+    (decision 5), as the reader is written from the TIFF specification.
+    Nothing is ported. If the note leaves a point open, libtiff is read,
+    and what is taken from it gets the origin header and the notice, by
+    working rule 6.
+  - The reference files (decision 6) are the four of the request, fetched
+    by a script into the git-ignored testdata folder and pinned by SHA-256.
+    The USGS replaces a file under the same address when it has new data:
+    it replaced two of the four on 2026-10-30. So the four are also kept as
+    release files on GitHub, as the FAA's sample charts are, and the script
+    falls back to them. The upload is asked for apart.
+  - What it is held to (decision 7). GDAL 3.13.3, in the pinned container,
+    writes each file's samples as raw floats. A test reads the file with
+    the reader, whole and in windows that cross tile edges, and no bit may
+    differ. The size, the position, the "no data" value and the system are
+    held against `gdalinfo`. CI gets one more job, for the four files.
+    Every chart comparison and every snapshot must pass unchanged, because
+    the reader is in the path of every chart.
+  - Where and when (decision 8): on a branch of its own, cut from `main`
+    as it is on GitHub. `crates/core` and `crates/format-geotiff` are the
+    same there as on M19's branch, so the work does not wait for M16 to M19
+    and can be a pull request of its own. It starts when the owner says so,
+    with M14 to M19 still open, which is an exception to working rule 2.
+    After it is built, the branch is merged into the top of the stack of
+    M16 to M19, as the repair of the cycle's rule was.
+  - "Published on crates.io" (decision 9): M20 ends with a version on
+    crates.io, in its turn, as every milestone does. How 0.1.0 and 0.2.0
+    are published is still open, and M20's publish joins that question.
+    Until then a user of the crate takes it from GitHub by commit id, once
+    the pull request is merged. The way he did not take: `vigeo-core` and
+    `vigeo-format-geotiff` published ahead of the other seven crates.
+  - Each of these is asked for apart, when it comes: the start, the
+    download of the four files from the USGS, which are 172.1 MB together
+    by the server's headers, each push, the upload of the four as release
+    files, any other download, `cargo publish` and the tag.
+  - Not known when he accepted, because no file was read: whether each
+    file is as the request says, whether the files give the ellipsoid's
+    size and flattening in their keys, which the reader needs because it
+    has no EPSG table, whether the USGS keeps a dated copy of the files
+    that are current now, and how long the new CI job takes. If a file is
+    not as the request says, or has no ellipsoid in its keys, the work
+    stops and comes back to him.
+  - Not in the milestone: terrain tiles, reprojection or resampling of
+    heights, hillshade, other elevation products or formats, other
+    compressions and predictors, BigTIFF, other sample types, an EPSG
+    table, and anything on a host.
+  - Claude's reading, which is not his words: the repo names no other
+    project. Its files say what the reader does, and not who asked.
+  - Where this is: the branch `claude/m20-elevation-reader`, cut from
+    `main` at `46ca79d`, in a second work tree, `.scratch/m20/work` of the
+    main checkout. This record and the brief's entry are one commit there,
+    and it changes no code. Nothing is built, and nothing is pushed. The
+    main checkout stood on M19's branch that morning, with another session
+    building block 2 of M19 in it, so this record is not in that branch's
+    copy of this file until M20's branch is merged into it. The other way
+    round, this branch's copy of this file and of the brief ends at M15,
+    with the repair of the cycle's rule: M16 to M19 are on their own
+    branches, which are not on `main`.
+  - The start, and the download, decided by the owner on 2026-12-24, at
+    about 09:25 US Eastern time. Claude restated the goal, the files it
+    expected to change and what was to verify, by working rule 3, and
+    asked: "Do you want me to start M20 now, in its own work tree, and to
+    download the four USGS elevation files (172.1 MB) into the git-ignored
+    testdata folder?" He answered: "Yes, start". So M20 is built with M14
+    to M19 still open, which is an exception to working rule 2 for M20
+    only, and it changes nothing of M14 to M19. That go is for that
+    download only: ask again before any other download. The limits, as
+    Claude restated them to him: no push, no upload, no publish, no new
+    dependency, no other download, helpers on Sonnet at extra-high effort
+    whose work Claude checks, and small local commits, in M20's work tree
+    only.
+- M20 as built, on 2026-12-24. These are Claude's findings and choices, and
+  the owner has not reviewed them yet. The milestone is built on the Mac and
+  waits for his review. It is not finished: nothing is pushed, so CI has not
+  run, and nothing is published. The work is eight commits after the two
+  records, `e066f35` to `7cba3e6`, and the commit of the changelog and this
+  record after them. CHANGELOG.md has the entry, with what was checked and
+  what was not. `docs/elevation.md` is the document for a user of the crate.
+  - What is built. `vigeo-format-geotiff` reads a file whose first image is
+    one band of 32-bit floats, in tiles with LZW and the floating-point
+    predictor, in a geographic system. It gives each sample with every bit
+    kept, 4 bytes in the machine's byte order, and the "no data" value of
+    tag 42113 apart. `vigeo-core` has `DataType::Float32`,
+    `ColorInterp::Gray`, `RasterSource::no_data_value()` and a
+    `Crs::projection` that may be none. `vigeo info` prints such a file, and
+    `vigeo tile` refuses it. `scripts/fetch-elevation.sh`,
+    `scripts/compare-elevation.sh`, the test
+    `crates/format-geotiff/tests/elevation.rs` and a job in CI hold the
+    reader against GDAL on the four files. The predictor is written from
+    Adobe's note. Nothing is ported, the notices did not change, and there
+    is no new dependency.
+  - The verify items. Each of the four files is as the request says, and
+    gives the ellipsoid in its keys. `USGS_1_n36w121.tif` is 3,604 samples a
+    side: it covers one degree and 2 samples more on each side, where the
+    others have 6 more. Why it differs is not known. GDAL gives -999999 as
+    the "no data" value, and the tag's text is read as a number. GDAL's raw
+    output is the stored samples: a helper's own decoder, in Python, gave
+    the same bytes. The bit comparison proves the predictor's byte order.
+    `USGS_1_n29w090.tif` is 95.08 % "no data", `USGS_1_n36w121.tif` has 4
+    such samples, and the other two have none.
+  - Checked on the Mac, by Claude's own run. On the four files no bit
+    differs from GDAL's: 52,128,448 samples read whole, and 1,092 windows
+    with 188,157,956 samples. Every fact agrees, and the test fails on one
+    changed bit. The same test passes when it is built for Linux on Arm and
+    run in GDAL's container. The format check and the lints are clean, and
+    328 tests pass, with 34 ignored, and all 362 pass in a release build
+    with the ignored ones. All eight comparisons of the sample set pass on
+    the finished code, each with 54 tests, and no snapshot changed.
+    `vigeo info` prints all 179 chart files on the Mac as `main`'s program
+    does. On each of the four files, 12 of its 14 lines are `gdalinfo`'s,
+    byte for byte. In wasm, under Bun, the reader's own tests pass, and
+    `vigeo info` gives the Mac's bytes for two of the files.
+  - Claude's choices in the reader. A file whose keys say that it is
+    geographic, and that also has keys of a projected system, is refused:
+    GDAL reads such a file as geographic. A palette image or a color image
+    in a geographic system is read, where it was refused, and the tiler
+    refuses it. A first image that is a reduced copy of another (bit 0 of
+    NewSubfileType) is refused, for every kind of file, charts too: none of
+    the 179 chart files on the Mac has the bit. A file counts as a float
+    image when its sample format is 3 or its samples have 32 bits, and then
+    everything else must be as in these files. A tile of no bytes is an
+    error when a read reaches it. Four refusals have other words, which the
+    changelog lists. The system's own name is none for these files, and
+    "NAD83" is the name of its geographic system.
+  - Claude's choices elsewhere. `Held` in `vigeo-warp` passes its source's
+    "no data" value on. `vigeo info` writes a "no data" value as GDAL writes
+    it for a band of 32-bit floats, for every band. The words of the refusal
+    in `vigeo tile`. The test takes the files' names from `VIGEO_ELEVATION`,
+    and passes with a note when it is not set, so that a run of every
+    ignored test needs no elevation file. It reads 273 windows of each file,
+    and holds the inverse flattening at the 15 digits that GDAL prints. The
+    tag for the release files in the fetch script,
+    `sample-elevation-2026-12-24`. The CI job keeps the four files in a
+    cache. `docs/elevation.md` says that no version on crates.io has this,
+    and shows how to take the two crates from the repo by a commit's id.
+  - Changed outside the files that the plan named: `crates/warp/src/held.rs`,
+    `README.md`, the program's README, `docs/platforms.md`, and the
+    program's tests `info_washington.rs` and `tile.rs`. Named, and not
+    changed: `geokeys.rs`, `error.rs` and the README of `vigeo-core`.
+  - A helper's download, and the owner's answer. A helper was to read
+    Adobe's TIFF Technical Note 3. The web tool failed, and the helper
+    fetched the note with `curl`: a PDF of 94,867 bytes, into
+    `.scratch/m20/h1/note/` of the main checkout, which git ignores. His go
+    was for the four elevation files only, so that broke his rule on
+    downloads. Claude told him and asked: "Do you want me to delete the PDF
+    of Adobe's note, or keep it in the scratch folder?" He answered: "Keep
+    it". A helper's brief now says: save nothing from the network, not even
+    a document.
+  - Found, and left as it is. The brief's design rule 3 says that only
+    8-bit is implemented, and its crate layout says that the reader reads
+    charts. The brief got the entry and the scope line that he accepted,
+    and nothing else, and this file has a note at each of the two places.
+    The program's help text says "a GeoTIFF" for `info` and for `tile`. A
+    "no data" value below 0.0001 may be written in another form than
+    `gdalinfo`'s, and `vigeo info` on an elevation file with a known chart's
+    name would print that chart's boundary: neither was tried. The USGS has
+    dated copies of older files in a folder `historical`. Whether it keeps
+    one of the files that are current now is still not known.
+  - Not checked: anything on GitHub, so the new CI job has never run, and
+    how long it takes is not known. The fetch script against the USGS or
+    against a release file: the four files were downloaded before the
+    script was written. x86-64. The phones' targets. The four files'
+    samples in wasm, and Node or a browser with the new code. A big-endian
+    machine. A file with an empty tile against GDAL. Other USGS products
+    than those of 1 arc-second.
+  - A chart file of a later edition whose first image had bit 0 of
+    NewSubfileType would be refused, and a run of the chart cycle would
+    fail on it and publish nothing. No chart file that was looked at has
+    the bit.
+  - The helpers' scratch folders are in `.scratch/m20/` of the main
+    checkout, `h1` to `h4`, about 600 MB together. They are outside the
+    repo. The PDF that he said to keep is in `h1/note/`.
+  - Still to ask for, each apart, when it comes: his review, the push of the
+    branch `claude/m20-elevation-reader` with a pull request into `main`,
+    the upload of the four files as release files, which the fetch script
+    names as its second source and the documents call "to be kept", any
+    other download, the joining of this branch with the branches of M16 to
+    M19, `cargo publish` and the tag.
+- M20, accepted by the owner on 2026-12-24, at about 10:45 US Eastern time.
+  He had Claude's report: what to review, the request point by point, what
+  Claude checked itself and what was not checked, Claude's choices, and what
+  was found and left as it is. Claude asked: "Do you accept M20 as built?" He
+  answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted M20 as the report
+    and the changelog show it. So the acceptance also holds for Claude's
+    choices, which the bullet above lists: the refusal of a geographic file
+    that also has keys of a projected system, the refusal of a first image
+    that is a reduced copy, for charts too, the palette image in a
+    geographic system that is read now, the tile of no bytes that is an
+    error, the change to `Held`, the other words of four refusals, and the
+    files that were changed outside the ones the plan named. What that
+    bullet says about choices that he has not reviewed, and about a
+    milestone that waits for his review, was true before that answer.
+  - The report recommended one note at each of the brief's two places that
+    are no longer whole: its third design rule and its crate layout. He said
+    nothing on that. Both lines of the brief stay as they are until he says
+    otherwise.
+  - He accepted M20 as built, and nothing else. The milestone is not
+    finished: its "done when" asks for the comparison in CI and for a
+    version on crates.io, and nothing of M20 has run on GitHub. The push of
+    the branch with a pull request into `main`, the upload of the four files
+    as release files, any other download, the joining of this branch with
+    the branches of M16 to M19, `cargo publish` and the tag are asked for
+    apart, as before. Nothing is pushed.
+- The pull request for M20, asked for by the owner on 2026-12-24, at about
+  11:00 US Eastern time. Claude had asked: "Do you want me to push the branch
+  claude/m20-elevation-reader to GitHub and open a pull request into main for
+  it?" He answered with the app's "Create PR". That is his request for this
+  push: the branch `claude/m20-elevation-reader` goes to GitHub, in a pull
+  request into `main`, ready for review and not a draft.
+  - The app's request named the branch of the main checkout,
+    `claude/m19-ifr-low-one-map`, because the app does not know of the second
+    work tree. Claude's reading, which is not his words: he asked for the
+    pull request of this session's changes, which are M20's, as the question
+    had it. Nothing of M16 to M19 was pushed, and the main checkout, where
+    another session builds block 2 of M19, was not touched.
+  - Before the push, `main` on GitHub was at `46ca79d`, and no pull request
+    was open. `main` stays there, and the chart cycle builds viGeo from
+    `main`, so the pull request changes nothing that is published.
+  - He asked for the pull request, and for nothing else: the merge needs his
+    go, or he makes it himself. His decisions on Auto-fix for pull requests
+    1, 2 and 3 were for those only. Until he says that it holds for this one,
+    no repair is pushed to the branch without asking. What the record above
+    says about nothing being pushed was true before this push.
+- The publish of two crates, decided by the owner on 2026-12-24. At about
+  11:05 US Eastern time, while the pull request was being opened, he asked:
+  "Are the new crates published?" Claude answered that they were not. He
+  wrote: "I give you the okay to publish them", and that they are wanted now.
+  Claude told him that it would put one question first, because a publish
+  cannot be undone, and recommended the two crates that the request names, at
+  the version that their manifests have. Claude asked: "Do you want me to
+  publish vigeo-core 0.1.0 and vigeo-format-geotiff 0.1.0 to crates.io from
+  commit e0f51e3, as soon as all checks of pull request 4 have passed?" He
+  answered: "Yes, publish".
+  - The checks. CI ran on pull request 4 at `e0f51e3` (run 51621426403), with
+    14 checks, and 13 passed. The new job, "GDAL comparison, elevation
+    files", passed in 53 seconds, on GitHub's `ubuntu-latest` machine. No
+    copy of the files was in its cache, so the fetch script took the four
+    from the USGS there, and the pins held. All eight chart comparisons
+    passed. The run's log was not read, because the run was not over. The
+    iOS build did not run: GitHub gave it no macOS machine, and cancelled it
+    after 15 minutes with no step started. On the two runs before, the same
+    job had passed in under 30 seconds. Claude started that one job again at
+    16:23 UTC, which changes nothing in the repo, and did not ask first.
+  - Claude held the publish, told him, and recommended to publish without
+    that check: it builds the program for iOS, it had not failed, and the
+    two crates have no code for any one system. Claude asked: "Do you want me
+    to publish vigeo-core 0.1.0 and vigeo-format-geotiff 0.1.0 to crates.io
+    now, from commit e0f51e3, without waiting for the iOS build check?" He
+    answered: "Publish now".
+  - The publish, at 16:26 UTC on 2026-12-24: `cargo publish -p vigeo-core -p
+    vigeo-format-geotiff --locked`, from a clean tree at `e0f51e3`, which was
+    the pushed tip, after a dry run of the same line. Both crates are on
+    crates.io at 0.1.0. His `cargo login` was stored on the Mac, and Claude
+    did not read or handle the token. Then a scratch program was built
+    against the two crates as crates.io has them. It read the four files
+    whole, and no sample differs from GDAL's. For that, cargo fetched the two
+    crates from crates.io to the Mac, which Claude did not ask for apart.
+  - What this changes. The plan's ninth decision had M20's publish "in its
+    turn", and named this way as the one he did not take: he took it now.
+    M14 had all nine crates go to 0.1.0 together, from M14's files. Now
+    0.1.0 of these two crates is this branch's files, which are `main` with
+    M20. A later change to either crate needs a new version number. The
+    other seven are not published again: `vigeo`, `vigeo-proj`, `vigeo-warp`,
+    `vigeo-tiles` and `vigeo-format-png` are at 0.0.2 on crates.io, with the
+    types of `vigeo-core` 0.0.2, and `vigeo-format-pmtiles` and
+    `vigeo-faa-charts` are not there. When they are published, it is from a
+    tree that has M20, and they are named one by one, because `cargo publish
+    --workspace` would stop at a crate that is there already.
+    `docs/release.md` has a note. M16 to M19 change neither of the two
+    crates.
+  - Both crates name the GitHub Pages address as their homepage, and it
+    answered 404 that day, because the page is not turned on. He was told
+    before he said yes.
+  - Claude's reading, which is not his words: he decided the publish of
+    these two crates at 0.1.0, and nothing else. No tag was made. The merge
+    of pull request 4 needs his go. Auto-fix is off for it, and he has not
+    said that it holds. This record, the changelog's paragraph and the
+    corrected lines of `docs/elevation.md` and `docs/release.md` are one
+    local commit after `e0f51e3`, and its push is asked for apart. So are the
+    upload of the four files as release files, the joining with the branches
+    of M16 to M19, any later publish and any tag.
+  - M20's "done when", as the brief has it: the bit comparison in CI passed,
+    on the pull request and not yet on `main`. Every chart comparison passed
+    there, and no snapshot changed. The crates are on crates.io. The iOS
+    build's result was still open when this was written.
 
 ## Commands
 
@@ -2559,6 +2887,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
     scripts/cycle-publish.sh <tag>    # in the workflow: fills the draft
     scripts/cycle-new-test.sh  # the rule for a new edition: asks nobody
+    scripts/fetch-elevation.sh     # four USGS elevation files into testdata/
+    scripts/compare-elevation.sh   # the reader against GDAL on those files
     scripts/browser.sh         # the program for the browser, into browser/
     scripts/browser.sh tile <chart> <output>    # the same, then run in Node
     scripts/page.sh            # the public page, into out/page/ (git ignores it)
@@ -2607,7 +2937,7 @@ own text.
 | Crate | Job |
 |---|---|
 | core | shared types and interfaces only |
-| format-geotiff | reads charts; implements "raster source" |
+| format-geotiff | reads charts, and since M20 USGS elevation files; implements "raster source" |
 | proj | projection math; implements "projection" |
 | warp | reprojection and resampling |
 | tiles | tile grid and zoom levels |
@@ -2621,6 +2951,8 @@ own text.
 1. Algorithms depend on interfaces, never on a concrete format.
 2. Reads are windowed from day one.
 3. Interfaces do not hardcode 8-bit pixels, though only 8-bit is implemented.
+   (Since M20 the reader also gives one band of 32-bit floats. Nothing else
+   takes them: the tiler refuses such a file.)
 4. FAA-specific knowledge stays in faa-charts.
 5. Where code is ported, keep GDAL's names for resampling methods and
    georeferencing conventions.

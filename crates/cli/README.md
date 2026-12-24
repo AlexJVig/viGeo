@@ -54,12 +54,12 @@ vigeo --help
 vigeo --version
 ```
 
-`info` prints a GeoTIFF's size, projection parameters, origin, pixel size,
-corner coordinates and color table or colors, in the layout of GDAL's
-`gdalinfo`. For an FAA chart that `vigeo-faa-charts` knows, it also prints the
-chart's crop boundary.
+`info` prints a GeoTIFF's size, coordinate system, origin, pixel size, corner
+coordinates, and color table, colors or "no data" value, in the layout of
+GDAL's `gdalinfo`. For an FAA chart that `vigeo-faa-charts` knows, it also
+prints the chart's crop boundary.
 
-`tile` cuts a GeoTIFF into PNG map tiles on the web map grid: the zoom that
+`tile` cuts a chart into PNG map tiles on the web map grid: the zoom that
 keeps its full detail, and every zoom below it, each averaged from the one
 above, down to the zoom at which the whole raster fits in one tile. The tiles
 are 512 pixels square, unless `--tile-size` says another size. An
@@ -69,7 +69,9 @@ output is a folder, filled as `<output>/<zoom>/<column>/<row>.png`.
 An FAA chart that `vigeo-faa-charts` knows by its file's name, such as
 `Washington SEC.tif`, is cropped to its main body: the legend, the margins
 and any inset map are left out, and the tiles are transparent there. Any
-other file is tiled whole.
+other chart file is tiled whole. A USGS 3DEP elevation file is not tiled:
+`tile` refuses it
+([`docs/elevation.md`](https://github.com/AlexJVig/viGeo/blob/main/docs/elevation.md)).
 
 Several files are merged into one set of tiles. Each is reprojected and
 cropped by itself. Where they overlap, a pixel comes from one of them, with

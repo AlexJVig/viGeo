@@ -226,11 +226,11 @@ vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
 - **Keep the FAA's file name.** viGeo finds a chart's crop boundary by the
   file's name without its ending. So `Washington SEC.tif` is the chart
   `Washington SEC`. Capital and small letters from A to Z count as the same. A
-  file with a name that viGeo does not know is tiled whole, legend and margins
-  included, and the program says so: "no boundary is known for a file named ...:
-  the whole raster is tiled". Only a chart's main body is georeferenced, so the
-  tiles then show the legend and the margins at positions where they do not
-  belong.
+  chart file with a name that viGeo does not know is tiled whole, legend and
+  margins included, and the program says so: "no boundary is known for a file
+  named ...: the whole raster is tiled". Only a chart's main body is
+  georeferenced, so the tiles then show the legend and the margins at
+  positions where they do not belong.
 - **A new edition may have a new sheet.** The sheet is the whole chart file as
   the FAA issues it: its size in pixels and the places of its four corners. The
   boundaries were measured on one edition's sheet of each chart. If your file
@@ -247,8 +247,12 @@ vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
   with the chart's name and edition, at
   <https://github.com/AlexJVig/viGeo/issues>
   ([docs/comparison.md](docs/comparison.md), check 8).
-- **`vigeo info <file>`** prints a GeoTIFF's size, georeferencing and color
-  table, and for a chart that viGeo knows, its crop boundary.
+- **`vigeo info <file>`** prints a GeoTIFF's size, georeferencing, and color
+  table or "no data" value, and for a chart that viGeo knows, its crop
+  boundary.
+- **Elevation files** (USGS 3DEP, 1 arc-second) are read by the reader crate,
+  `vigeo-format-geotiff`, and are not tiled
+  ([docs/elevation.md](docs/elevation.md)).
 - **`--threads <number>`** sets the number of threads. The file has the same
   bytes whatever the number. By itself the program takes one thread for each
   core, but no more than 16 with tiles of 256 pixels, 8 with 512, and half as
@@ -590,7 +594,8 @@ notices do not cover it.
   [neighbors.md](docs/neighbors.md), [regions.md](docs/regions.md),
   [zoom-levels.md](docs/zoom-levels.md), [speed.md](docs/speed.md),
   [platforms.md](docs/platforms.md), [chart-cycle.md](docs/chart-cycle.md),
-  [crates.md](docs/crates.md) and [release.md](docs/release.md).
+  [crates.md](docs/crates.md), [elevation.md](docs/elevation.md) and
+  [release.md](docs/release.md).
 
 To work on viGeo, clone the repo. It has a `rust-toolchain.toml` that names Rust
 1.100.1: if rustup does not install it by itself, run `rustup toolchain install`

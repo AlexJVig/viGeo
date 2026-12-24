@@ -592,6 +592,86 @@ fn tiles_of_2048_pixels_are_a_block_each_and_come_out_the_same_on_any_threads() 
 }
 
 #[test]
+fn an_elevation_file_is_refused_and_nothing_is_left() {
+    let folder = folder("elevation");
+    let little = chart(&folder, "little.tif", 300, 300);
+    // A band of floats in tiles, as an elevation file is.
+    let mut tiff = TestTiff::float(40, 24, (16, 16));
+    tiff.geographic = true;
+    tiff.no_data = Some(b"-999999\0".to_vec());
+    let heights = folder.join("heights.tif");
+    fs::write(&heights, tiff.build()).unwrap();
+    // The samples decide, not the system: floats with a chart's own system
+    // are refused too.
+    tiff.geographic = false;
+    tiff.georeferenced = true;
+    let projected = folder.join("projected.tif");
+    fs::write(&projected, tiff.build()).unwrap();
+
+    let of_the_chart = "no boundary is known for a file named little: the whole raster is tiled\n";
+    for floats in [&heights, &projected] {
+        let refusal = format!(
+            "vigeo: {}: the file holds 32-bit float samples, and only charts are tiled\n",
+            floats.display()
+        );
+        for output in ["out.pmtiles", "out"] {
+            let output = folder.join(output);
+            // By itself, and merged with a chart that is named after it or
+            // before it.
+            for (files, said) in [
+                (vec![floats], refusal.clone()),
+                (vec![floats, &little], refusal.clone()),
+                (vec![&little, floats], format!("{of_the_chart}{refusal}")),
+            ] {
+                let mut arguments = vec!["tile"];
+                arguments.extend(files.iter().map(|file| file.to_str().unwrap()));
+                arguments.push(output.to_str().unwrap());
+                let run = vigeo(&arguments);
+                assert_eq!(run.status.code(), Some(1), "{arguments:?}");
+                assert!(run.stdout.is_empty(), "{arguments:?}");
+                assert_eq!(String::from_utf8_lossy(&run.stderr), said);
+            }
+        }
+    }
+    // No tile file, no folder of tiles and no scratch file was left.
+    let mut left: Vec<_> = fs::read_dir(&folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    left.sort();
+    assert_eq!(left, ["heights.tif", "little.tif", "projected.tif"]);
+}
+
+#[test]
+fn a_raster_of_bytes_in_a_geographic_system_is_refused() {
+    // The reader takes such a file. The tiler has no projection for it.
+    let folder = folder("geographic");
+    let mut tiff = TestTiff::new(40, 24);
+    tiff.geographic = true;
+    let degrees = folder.join("degrees.tif");
+    fs::write(&degrees, tiff.build()).unwrap();
+    for output in ["out.pmtiles", "out"] {
+        let output = folder.join(output);
+        let run = vigeo(&["tile", degrees.to_str().unwrap(), output.to_str().unwrap()]);
+        assert_eq!(run.status.code(), Some(1));
+        assert!(run.stdout.is_empty());
+        assert_eq!(
+            String::from_utf8_lossy(&run.stderr),
+            format!(
+                "vigeo: {}: unsupported: the coordinate system is geographic, \
+                 and has no projection\n",
+                degrees.display()
+            )
+        );
+    }
+    let left: Vec<_> = fs::read_dir(&folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(left, ["degrees.tif"]);
+}
+
+#[test]
 fn a_number_of_threads_that_is_none_is_refused() {
     let folder = folder("refused");
     let chart = chart(&folder, "little.tif", 300, 300);
