@@ -237,7 +237,8 @@ impl<R: Read + Seek> GeoTiffReader<R> {
             );
             if !known || bits.is_empty() || bits.iter().any(|bits| *bits != 8) {
                 return Err(Error::Unsupported(format!(
-                    "only 8-bit palette images and 8-bit red, green and blue images are read; \
+                    "only 8-bit palette images, 8-bit red, green and blue images and 32-bit \
+                     float images are read; \
                      this one has {} bits per sample, {samples} samples per pixel and photometric \
                      interpretation {photometric}",
                     bits.first().copied().unwrap_or(0)
