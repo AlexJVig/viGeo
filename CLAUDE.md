@@ -5,7 +5,7 @@ map tiles. MIT-licensed, ported in part from GDAL and PROJ, and structured so
 other GDAL functions can be added later as separate crates.
 
 `docs/BRIEF.md` is the source of truth: goal, scope, requirements, pipeline,
-crate layout, test strategy and the milestones M0 to M17. Read it before any
+crate layout, test strategy and the milestones M0 to M18. Read it before any
 work. This file holds the working rules and a short form of the brief's
 conventions. Where the two differ, the brief wins. CHANGELOG.md gets an entry
 for each finished milestone, so it shows which one is current.
@@ -1637,6 +1637,62 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     12 high charts, 2 area zip files, 4 low and 2 high charts of Alaska
     and 2 Pacific charts, and says that the Caribbean enroute charts are no
     longer published.
+- M18's plan, accepted by the owner on 2026-12-23, at about 22:30 US
+  Eastern time. Claude put the plan's nine decisions to him, each with a
+  recommendation, and asked: "Do you accept the plan with the recommended
+  option for each of the nine decisions?" He answered: "As recommended".
+  What the bullet above says about a plan that is not accepted and a brief
+  with no entry was true before that answer.
+  - The brief has an entry for M18, with the plan's text.
+  - The charts are all 36 IFR enroute low charts of the United States, so
+    35 are new. The inset files that come in the same zip files are not
+    tiled.
+  - Each chart gets a tile file of its own, as L-34 has. There is no
+    merged file, no region and no order for the low charts in this
+    milestone: they are printed at several scales, and the program refuses
+    to merge charts whose full detail is at different zooms.
+  - The boundary is by the rule of L-34. A chart's body is its black
+    frame, cut down the middle of the line, as a `body` polygon. Where the
+    frame steps in around an inset, the polygon follows the step. An inset
+    or a panel inside the frame, with a line of its own, is cut out six
+    pixels outside that line. The strips of scale bars outside the frame
+    are left out. Each chart gets a `sheet` line and places measured on its
+    sheet. A sheet that fits none of this goes to the owner before it is
+    measured. The charts go in four groups, L-1 to L-9, L-10 to L-18, L-19
+    to L-27 and L-28 to L-36, and the owner reviews each group before its
+    push, on pages that stay out of the repo.
+  - The boundaries are measured on edition 7, of 12/24/2026. If L-34's
+    sheet of edition 7 differs from the one its boundary was measured on,
+    it is measured again with the first group.
+  - The sample set and CI stay as they are, with L-34. A second IFR chart
+    is proposed only if a sheet needs code that no sample covers.
+  - The memory budget is 256 MB for each chart. A chart that does not fit
+    comes back to the owner.
+  - M18 ends with a version on crates.io, the next one after M17's, for
+    all nine crates.
+  - It is built on a branch cut from M17's branch, started when the owner
+    says so, with M14 to M17 still open. Nothing of M18 is pushed before
+    M16 and M17 are on `main`. A push of a group puts its charts into the
+    cycle, and the schedule publishes a whole set after it.
+  - The rule for a new edition is repaired first, as one small change of
+    its own on a branch from `main`, so that it can be pushed apart from
+    M16, M17 and M18. A chart whose number went up while its date stayed
+    is not new, and the run says so. A test on saved answers holds it.
+  - Each of these is asked for apart, when it comes: the start of the
+    building, the download of the 35 zip files of edition 7, which are
+    384.4 MB together, each push, any run of the cycle by hand, any other
+    download, any upload of an FAA file as a release file, `cargo publish`
+    and the tag.
+  - Not known when he accepted, because no file but L-34's was read: what
+    each zip file holds, whether every chart is the kind of file that the
+    reader takes, each chart's size, turn, scale and zoom of full detail,
+    whether every body has a black frame on all sides, how many frames
+    step in or have a panel inside, the memory for each chart, the tiles'
+    size, and whether every chart passes the comparison with GDAL as it
+    is. About 1.3 GB of tiles for the 35 is an estimate from one chart.
+  - Not in the milestone: the enroute high and area charts, the charts of
+    Alaska and the Pacific, the inset files, a merged file or a region of
+    low charts, the helicopter and flyway charts, the app, and any host.
 
 ## Commands
 

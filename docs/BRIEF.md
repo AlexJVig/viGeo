@@ -231,3 +231,13 @@ M17 The lower 48 states as one map, in parts
   the merged map pixel for pixel. At the zooms between, no pixel at a seam
   is more than 5 % see-through. The owner has moved over the lower 48 on a
   map page that reads the parts.
+
+M18 The IFR enroute low charts of the lower 48
+  Build: a crop boundary for every IFR enroute low altitude chart of the
+  United States, L-1 to L-36, measured on its sheet and reviewed. Those
+  charts in the chart cycle, each as a tile file of its own, as L-34 is.
+  Before them, the cycle's rule for a new edition repaired: a chart whose
+  edition number went up while its date stayed is not new.
+  Done when: every low chart passes the comparison with GDAL, within the
+  memory budget. A run of the cycle on the schedule publishes a set that
+  holds them all.
