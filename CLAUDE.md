@@ -2963,6 +2963,167 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     are three commits of documents. It covers that push only.
   - He decided the fix of the conflicts, and nothing else. The merge of
     pull request 5 is still his, as the bullets on that pull request say.
+- The join of `main` into the branch after M20, as the session that built
+  M16 to M19 made and checked it, on 2026-12-24. That session has the
+  owner's "Yes, Auto-fix holds" for pull request 5. This record is that
+  session's.
+  - The event. At 17:00 UTC the app told that session that pull request 5
+    had conflicts with `main`, which was at `c59ffa4` since the owner had
+    merged pull request 4. M20's records have "the joining with the
+    branches of M16 to M19" among the things to ask for apart. Claude's
+    reading, which is not his words: that line was written for M20's
+    branch, before M20 was on `main`. A conflict of pull request 5 with
+    `main` is what his Auto-fix decision covers, by merging `main` into
+    the branch, and his words to the other session, "Please, fix #5's
+    conflicts", ask for the same.
+  - The join is the commit `5064d72`, with the parents `9f2b652` and
+    `c59ffa4`. Git found conflicts in four documents, and each keeps both
+    sides. This file names the milestones M0 to M20, and has the records
+    of M16 to M19 followed by those of M20. The changelog has M20's entry
+    first, then M19 to M16. The brief has M16 to M19, then M20. The README
+    lists `docs/regions.md` and `docs/elevation.md`. Git merged the code
+    by itself: both sides had changed `crates/cli/src/tile.rs`,
+    `crates/cli/tests/tile.rs` and `crates/warp/src/held.rs`. The program
+    refuses a file of floats for each chart file of a merge. The two
+    crates that were published at 0.1.0, `vigeo-core` and
+    `vigeo-format-geotiff`, are `main`'s files in the joined tree, with no
+    difference.
+  - Two sessions. That session saw the other session's join in its
+    scratch work tree, did not touch it, and wrote to it so that only one
+    would push. The two joins have the same tree, `0c0f89d`. That session
+    made the commits `9f2b652` and `5064d72` and pushed neither: the other
+    session's push of 17:13 UTC carried both, as its bullet above says.
+    That bullet is right in what it says of this session. After the pull
+    request's first push, at `e7875cd`, this session pushed nothing.
+  - Checked on the Mac, on the joined tree `0c0f89d`, from 17:03 to 17:43
+    UTC. So the checks ended after the join was pushed, and after the
+    merge. The format check and the lints are clean. 384 tests pass with
+    37 ignored, and 421 with the ignored ones.
+    `scripts/cycle-new-test.sh` makes its 33 checks, and
+    `scripts/cycle-look-test.sh` passes. `scripts/compare-elevation.sh`
+    ends with status 0. `scripts/compare.sh` passes for all nine samples,
+    each with 56 tests, and no snapshot changed. The Mac's load average
+    was about 90, so no time of these runs counts.
+  - The merge, as read on GitHub by that session: pull request 5 was
+    merged at 17:38 UTC on 2026-12-24, with a merge commit. `main` is at
+    `891c1c0`, with the parents `c59ffa4` and `86d9e14` and the tree of
+    `86d9e14`. So every commit of M16 to M19 is on `main` under the id
+    that this file and the changelog name. The owner's words for the merge
+    were to the other session, and its record has them. That session did
+    not merge. On GitHub, 14 of the pull request's 15 checks had passed at
+    `86d9e14`, and the iOS build was cancelled after 15 minutes without a
+    result. Its advice had been no merge before the first cycle run on
+    the FAA's files of 12/24/2026 had been read. He decided otherwise,
+    and it is his to decide. Auto-fix was for that pull request, and is
+    over.
+  - What the merge sets going. The chart cycle builds viGeo from `main`.
+    Its next run on the schedule finds 69 new charts and two new regions,
+    and makes a whole set by itself: 125 tile files and two overview
+    files. It publishes only if every chart and both regions pass. No run
+    of the cycle had started between the merge and 17:43 UTC. Never run
+    before: the cycle's workflow with more than 56 charts, its two region
+    jobs, and its publishing job with two overview files. The boundaries
+    of the 33 new terminal area charts and the 36 new low charts were
+    measured on the sheets of 12/24/2026. While the FAA still serves the
+    files of 10/29/2026, the sheet check holds a set back if one of those
+    sheets differs, and a run that fails sends its mail. The verify item
+    of M17's first block is still open: what the FAA's lookup answers for
+    the next edition once the files of 12/24/2026 are in effect. By his
+    "Not now" that session did not ask the FAA again.
+  - Not finished by the merge. M17 and M19 are done only when a published
+    set holds the two overview files. M16, M17, M18 and M19 each end with
+    a version on crates.io. Each run of the cycle by hand, any download,
+    any upload, `cargo publish` and the tags are asked for apart, as
+    before.
+  - This record is a local commit on the branch `claude/m19-ifr-low-one-map`
+    on the Mac, on top of `86d9e14`. It is not on GitHub. Its way to
+    `main` needs the owner's go.
+- The merge of pull request 5, made by Claude on the owner's word, on
+  2026-12-24. It is the first merge that Claude made: the owner merged pull
+  requests 1 to 4 himself. After the push of the three records, the session
+  that built M20 told him what the merge puts into the cycle, and asked: "Do
+  you want me to merge pull request 5 into main with a merge commit when
+  its 15 checks have passed?" He answered: "Yes, merge it". At `86d9e14`,
+  14 of the 15 checks passed, and the iOS build did not run: GitHub gave it
+  no macOS machine, and cancelled it after 15 minutes with no step started.
+  So Claude did not merge, told him, recommended the merge, and asked: "Do
+  you want me to merge pull request 5 into main now, with a merge commit,
+  without the iOS build check?" He answered: "Merge now".
+  - The merge, at 17:38:19 UTC (12:38 US Eastern time), with "Create a
+    merge commit", and only if the branch's tip was still `86d9e14`. Since
+    then `main` is at `891c1c0`, a merge commit with the parents `c59ffa4`
+    and `86d9e14`, and its files are those of `86d9e14`. So every commit of
+    M16 to M19 is on `main` under the id that this file and the changelog
+    name, and so are the three records that M20 still lacked there,
+    `24455c7`, `e8df60b` and `86d9e14`. Auto-fix was for that pull request,
+    and is over.
+  - Two faults in what Claude told him before the merge. Claude found both
+    after it, and told him in the report of the merge. First, Claude said
+    that the iOS build had never run on M20's code, and that it was not
+    known whether the joined code builds for iOS. That was wrong: CI ran on
+    the pull request at the join, `5064d72`, from 17:13 to 17:22 UTC, and
+    all 15 checks passed there, the iOS build among them (run 51632238725).
+    `86d9e14` differs from `5064d72` in this file and the changelog only.
+    Second, Claude recommended the merge and did not say again what the
+    record of the pull request has as Claude's advice: no merge before the
+    first cycle run on the FAA's files of 12/24/2026 has been read. Both
+    questions said that the merge puts 69 new charts and two regions into
+    the cycle, and that the first run on the schedule after it publishes a
+    whole set by itself. Neither said that the boundaries of the 69 charts
+    were measured on the editions of 12/24/2026, and that the cycle's run
+    of 11:28 UTC still got the files of 10/29/2026.
+  - What the merge does. The chart list on `main` has 125 charts and two
+    regions, and the chart cycle builds viGeo from `main`. The first run on
+    the schedule after the merge counts the 69 charts and both regions as
+    new, makes a whole set, and publishes it by itself if every chart and
+    both regions pass: 125 tile files, two overview files and the manifest.
+    The publishing job has never run with more than 56 charts, and the
+    region jobs have never run. If the FAA still serves the files of
+    10/29/2026 then, the run tiles those sheets with boundaries that were
+    measured on the next edition. The sheet check holds the set back if a
+    sheet has another size or place, and it cannot see a frame that moved
+    within a sheet. At the merge, no run of the cycle had started since
+    the one of 11:28 UTC.
+  - Claude's reading, which is not his words: he decided the merge, and
+    nothing else. M17 and M19 are finished only when a published set holds
+    the two overview files. The verify item of M17's first block is still
+    open, and by his "Not now" Claude does not ask the FAA until he says
+    so. This record is a local commit on the branch
+    `claude/record-merge-of-pr5`, cut from `main` at `891c1c0`, and its
+    push is asked for apart. So are any run of the cycle by hand, any
+    change to the cycle's workflow on GitHub, the upload of the four
+    elevation files, any download, `cargo publish` and the tags.
+  - The cycle stays on, decided by the owner on 2026-12-24, at about 12:45
+    US Eastern time. In the report of the merge Claude told him of the two
+    faults, and that the next run of the cycle may tile the sheets of
+    10/29/2026 with the newer boundaries. Claude recommended leaving the
+    cycle on, and asked: "Do you want me to switch the chart cycle's
+    workflow off on GitHub until the FAA serves the files of 12/24/2026?"
+    He answered: "Leave it on". So the cycle's workflow and its schedule
+    are as they were, and the next run on the schedule makes the set by
+    itself. Before his answer, CI had passed on `main` at `891c1c0`, with
+    all 15 jobs (run 51636130857), the iOS build among them. At 17:47 UTC
+    no run of the cycle had started since the one of 11:28 UTC.
+  - The push of these records, decided by the owner on 2026-12-24, at about
+    12:50 US Eastern time. Claude asked: "Do you want me to push the branch
+    claude/record-merge-of-pr5 to GitHub and open a pull request into main
+    for it, with the other session's record commit f2ce383 carried in it?"
+    He answered: "Yes, push it". So the branch
+    `claude/record-merge-of-pr5`, cut from `main` at `891c1c0`, goes to
+    GitHub in a pull request into `main`, ready for review and not a
+    draft, with four commits of documents: `ffac25c`, `0e0a10a`, the other
+    session's record, and this one. The other session's record is the
+    bullet above this one. Its commit `f2ce383` is `04b08e1` here, with no
+    word changed: it and Claude's record added their text at the same two
+    places, and both texts are kept whole, with that session's first. What
+    it says about a local commit that is not on GitHub was true before
+    this push. That session left the app's list of sessions after the
+    merge, and an answer to it could not be delivered.
+  - He asked for that push and that pull request, and for nothing else.
+    The merge needs his go, or he makes it himself. His decisions on
+    Auto-fix were for pull requests 1 to 5 only: until he says that it
+    holds for this one, no repair is pushed to the branch without asking.
+    This record is the last commit before that push.
 
 ## Commands
 

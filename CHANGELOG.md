@@ -296,6 +296,41 @@ the pull request is merged. What the entries below say about work that is
 not pushed was true before that push. They still hold for what has not run
 on GitHub until CI's result on the pull request has been read.
 
+`main` was joined into the branch a second time on 2026-12-24, by the
+commit `5064d72`, after M20 had gone to `main` and GitHub showed the pull
+request in conflict. Git found conflicts in four documents, and each keeps
+both sides. Git merged the code by itself. Checked on the Mac on the joined
+files: the format check and the lints are clean, 384 tests pass and 421
+with the ignored ones, the two tests of the cycle's scripts pass,
+`scripts/compare-elevation.sh` passes, and `scripts/compare.sh` passes for
+all nine samples, with no snapshot changed. Those checks ended after the
+merge. The pull request was merged that day at 17:38 UTC, with a merge
+commit: `main` is at `891c1c0`, and every commit of M16 to M19 is there
+under the id that this changelog names. On GitHub, 14 of the pull request's
+15 checks had passed, and the iOS build was cancelled after 15 minutes
+without a result. Since the merge
+the chart cycle builds viGeo with the 125 charts and the two regions. Its
+first run after the merge had not started when this was written, so the
+cycle's workflow with 125 charts, its region jobs and a set with the
+overview files are still not checked.
+
+Added on 2026-12-24, after the merge. The pull request, number 5, is merged
+since 17:38 UTC on 2026-12-24, as a merge commit, `891c1c0`, on the owner's
+word ("Merge now"). So `main` holds M16, M17, M18 and M19, and every commit
+of them is there under the id that these entries name. Before the merge,
+`main` was joined into the branch once more (`5064d72`), because M20 had
+gone to `main` first. That join had conflicts in four documents, and none
+in code. CI passed on the pull request at `5064d72` with all 15 checks: the
+nine comparisons with GDAL, the pair of two scales among them, the elevation
+files, the tests, and the builds for Android, iOS, the browser and Arm
+Linux. At `86d9e14`, which adds records only, 14
+passed, and the iOS build did not run, for want of a macOS machine. The
+chart cycle builds viGeo from `main`. Its first run on the schedule after
+the merge makes a whole set of 125 charts and two overview files, and
+publishes it by itself if every check passes. What that run gives is not in
+this entry. M17 and M19 are finished only when a published set holds the
+two overview files.
+
 #### The first block
 
 Three commits of the program, `d740c86`, `ff9c6d5` and `c6d0e4c`, then the
