@@ -1951,6 +1951,27 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - Still to ask for, each apart: the pushes of M16, of M17 and of M18's
     groups, any run of the cycle by hand, any other download, `cargo
     publish` and the tag.
+  - Auto-fix for pull request 3, decided by the owner on 2026-12-24, at
+    about 00:40 US Eastern time. Claude asked: "Do you want Auto-fix to
+    hold for pull request 3 of AlexJVig/viGeo, so that I push repairs to
+    the branch claude/cycle-new-edition-rule without asking each time?" He
+    answered: "Yes, Auto-fix holds". It is the same as for pull requests 1
+    and 2. It covers a failing CI check, a merge conflict with `main`
+    (resolved by merging `main` into the branch, never by a rebase or a
+    forced push), and a review comment on the pull request. For those,
+    Claude repairs, checks, commits and pushes to the branch
+    `claude/cycle-new-edition-rule` without asking first. This is an
+    exception to working rule 5 ("Ask me before each push"), and it holds
+    for this pull request only. It does not merge: the merge still needs
+    his go. A push to the branch that is not such a repair, every push
+    elsewhere, each run of the cycle by hand, each publish and the tag are
+    asked for apart, as before. Claude's own limit, which is Claude's
+    choice and not his words: a repair that would change what the rule
+    for a new edition decides, what a test checks, a threshold of the
+    comparison, a chart's boundary, a snapshot's checksum, or any decision
+    of the owner's is not made. Claude stops and asks him. He said nothing
+    on the switch that archives this session when the pull request is
+    merged or closed, and Claude left it as the app set it.
 
 ## Commands
 
