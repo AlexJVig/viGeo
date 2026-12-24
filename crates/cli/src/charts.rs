@@ -1,7 +1,8 @@
-//! The `charts` command: the charts the program knows, for scripts.
+//! The `charts` and `regions` commands: the charts the program knows, and
+//! the regions they make up, for scripts.
 //!
-//! One line for each chart that the list says the FAA serves, with tabs
-//! between its six parts:
+//! `charts` prints one line for each chart that the list says the FAA serves,
+//! with tabs between its six parts:
 //!
 //! 1. a short name for the chart, fit for a file name,
 //! 2. the chart file's name inside its zip file,
@@ -15,10 +16,18 @@
 //!
 //! The program asks the FAA nothing itself. `scripts/cycle-look.sh` reads
 //! these lines and does.
+//!
+//! `regions` prints one line for each region, a set of charts that are shown
+//! as one map, with tabs between its three parts:
+//!
+//! 1. the region's name,
+//! 2. the top zoom of its overview file,
+//! 3. its charts' short names, the bottom one first, with a space between
+//!    them.
 
 use std::error::Error;
 
-use vigeo_faa_charts::Chart;
+use vigeo_faa_charts::{Chart, Region};
 
 pub fn run() -> Result<(), Box<dyn Error>> {
     // Every line is made before the first is printed, so that a list with an
@@ -31,6 +40,36 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         println!("{line}");
     }
     Ok(())
+}
+
+pub fn regions() -> Result<(), Box<dyn Error>> {
+    // As with the charts, every line is made before the first is printed.
+    let charts = vigeo_faa_charts::charts();
+    let lines = vigeo_faa_charts::regions()
+        .iter()
+        .map(|region| region_line(region, &charts))
+        .collect::<Result<Vec<_>, _>>()?;
+    for line in lines {
+        println!("{line}");
+    }
+    Ok(())
+}
+
+/// A region's line. An error for a region with a chart that `charts` lacks,
+/// or does not say is served.
+fn region_line(region: &Region, charts: &[Chart]) -> Result<String, String> {
+    let Some(names) = region.short_names(charts) else {
+        return Err(format!(
+            "the region {} has a chart that is not listed as served",
+            region.name
+        ));
+    };
+    Ok(format!(
+        "{}\t{}\t{}",
+        region.name,
+        region.overview,
+        names.join(" ")
+    ))
 }
 
 /// A chart's line, or `None` for a chart that is not said to be served. An
@@ -58,9 +97,41 @@ fn line(chart: &Chart) -> Result<Option<String>, String> {
 
 #[cfg(test)]
 mod tests {
-    use vigeo_faa_charts::{Boundary, Chart, Served};
+    use vigeo_faa_charts::{Boundary, Chart, Region, Served};
 
-    use super::line;
+    use super::{line, region_line};
+
+    #[test]
+    fn a_region_is_listed_with_its_charts_short_names_in_order() {
+        let chart = |name: &str, zip: &str, short: Option<&str>| Chart {
+            name: name.to_string(),
+            served: Some(Served {
+                lookup: "vfr/sectional/chart?geoname=Some".to_string(),
+                zip: zip.to_string(),
+                short: short.map(str::to_string),
+            }),
+            sheet: None,
+            boundary: Boundary::default(),
+        };
+        let charts = [
+            chart("Some SEC", "Some_Where", None),
+            chart("Other SEC", "Two", Some("other-east")),
+        ];
+        let mut region = Region {
+            name: "some-map".to_string(),
+            overview: 7,
+            charts: vec!["Other SEC".to_string(), "Some SEC".to_string()],
+        };
+        assert_eq!(
+            region_line(&region, &charts).unwrap(),
+            "some-map\t7\tother-east some-where"
+        );
+        region.charts.push("No SEC".to_string());
+        assert_eq!(
+            region_line(&region, &charts).unwrap_err(),
+            "the region some-map has a chart that is not listed as served"
+        );
+    }
 
     #[test]
     fn a_chart_is_listed_with_what_a_script_needs_to_fetch_it() {

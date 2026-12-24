@@ -1,11 +1,12 @@
 //! The viGeo tiler program.
 //!
-//! Three commands so far: `info` reports on a GeoTIFF, and `tile` cuts it
+//! Four commands so far: `info` reports on a GeoTIFF, and `tile` cuts it
 //! into map tiles, from its full-detail zoom down to the zoom where it fits
 //! in one tile, as one PMTiles file or as a folder. `tile` also merges
 //! several GeoTIFFs into one set of tiles. `charts` lists the FAA charts
-//! the program knows, for scripts that fetch them. `--help` tells how to use
-//! the program, and `--version` which one it is.
+//! the program knows, and `regions` the sets of them that are shown as one
+//! map, both for scripts. `--help` tells how to use the program, and
+//! `--version` which one it is.
 
 mod block;
 mod charts;
@@ -30,6 +31,7 @@ Usage: vigeo info <file>
        vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
                   [--description <text>] [--attribution <text>]
        vigeo charts
+       vigeo regions
        vigeo --help
        vigeo --version
 
@@ -53,6 +55,10 @@ Commands:
                          address that asks the FAA for the edition in
                          effect, the kind of chart, and the address that
                          asks for the next edition
+  regions                List the regions, sets of charts that are shown as
+                         one map, one to a line, with tabs between the parts:
+                         the region's name, the top zoom of its overview, and
+                         its charts' short names, the bottom one first
   --help                 Print this text. The words help and -h do the same
   --version              Print the program's name and version. The words
                          version and -V do the same
@@ -123,6 +129,7 @@ fn main() -> ExitCode {
             )
         }
         ["charts"] => (None, charts::run()),
+        ["regions"] => (None, charts::regions()),
         ["help" | "--help" | "-h"] => {
             print!("{USAGE}");
             return ExitCode::SUCCESS;

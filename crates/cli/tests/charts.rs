@@ -1,6 +1,49 @@
-//! `vigeo charts`: the list a script fetches the charts by.
+//! `vigeo charts`: the list a script fetches the charts by. And `vigeo
+//! regions`: the list it merges them by.
 
 use std::process::Command;
+
+/// What a command that lists something prints, one line by one, each in its
+/// parts.
+fn listed(command: &str) -> Vec<Vec<String>> {
+    let run = Command::new(env!("CARGO_BIN_EXE_vigeo"))
+        .arg(command)
+        .output()
+        .unwrap();
+    assert!(run.status.success());
+    assert!(run.stderr.is_empty());
+    String::from_utf8(run.stdout)
+        .unwrap()
+        .lines()
+        .map(|line| line.split('\t').map(str::to_string).collect())
+        .collect()
+}
+
+#[test]
+fn the_one_region_is_listed_with_its_three_parts() {
+    let regions = listed("regions");
+    assert_eq!(regions.len(), 1);
+    let [name, overview, charts] = &regions[0][..] else {
+        panic!("{:?} does not have three parts", regions[0]);
+    };
+    assert_eq!(name, "lower-48");
+    assert_eq!(overview, "7");
+    let charts: Vec<&str> = charts.split(' ').collect();
+    assert_eq!(charts.len(), 37);
+    assert_eq!(charts[0], "brownsville");
+    assert_eq!(charts[36], "halifax");
+    let place = |chart| charts.iter().position(|name| *name == chart);
+    assert!(place("washington").unwrap() < place("new-york").unwrap());
+    // Each is the short name of a sectional that `charts` lists.
+    let list = listed("charts");
+    for chart in charts {
+        assert!(
+            list.iter()
+                .any(|line| line[0] == chart && line[4] == "sectional"),
+            "{chart}"
+        );
+    }
+}
 
 #[test]
 fn every_chart_is_listed_with_its_six_parts() {
