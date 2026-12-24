@@ -951,6 +951,32 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     names as its second source and the documents call "to be kept", any
     other download, the joining of this branch with the branches of M16 to
     M19, `cargo publish` and the tag.
+- M20, accepted by the owner on 2026-12-24, at about 10:45 US Eastern time.
+  He had Claude's report: what to review, the request point by point, what
+  Claude checked itself and what was not checked, Claude's choices, and what
+  was found and left as it is. Claude asked: "Do you accept M20 as built?" He
+  answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted M20 as the report
+    and the changelog show it. So the acceptance also holds for Claude's
+    choices, which the bullet above lists: the refusal of a geographic file
+    that also has keys of a projected system, the refusal of a first image
+    that is a reduced copy, for charts too, the palette image in a
+    geographic system that is read now, the tile of no bytes that is an
+    error, the change to `Held`, the other words of four refusals, and the
+    files that were changed outside the ones the plan named. What that
+    bullet says about choices that he has not reviewed, and about a
+    milestone that waits for his review, was true before that answer.
+  - The report recommended one note at each of the brief's two places that
+    are no longer whole: its third design rule and its crate layout. He said
+    nothing on that. Both lines of the brief stay as they are until he says
+    otherwise.
+  - He accepted M20 as built, and nothing else. The milestone is not
+    finished: its "done when" asks for the comparison in CI and for a
+    version on crates.io, and nothing of M20 has run on GitHub. The push of
+    the branch with a pull request into `main`, the upload of the four files
+    as release files, any other download, the joining of this branch with
+    the branches of M16 to M19, `cargo publish` and the tag are asked for
+    apart, as before. Nothing is pushed.
 
 ## Commands
 
