@@ -2963,6 +2963,61 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     are three commits of documents. It covers that push only.
   - He decided the fix of the conflicts, and nothing else. The merge of
     pull request 5 is still his, as the bullets on that pull request say.
+- The merge of pull request 5, made by Claude on the owner's word, on
+  2026-12-24. It is the first merge that Claude made: the owner merged pull
+  requests 1 to 4 himself. After the push of the three records, the session
+  that built M20 told him what the merge puts into the cycle, and asked: "Do
+  you want me to merge pull request 5 into main with a merge commit when
+  its 15 checks have passed?" He answered: "Yes, merge it". At `86d9e14`,
+  14 of the 15 checks passed, and the iOS build did not run: GitHub gave it
+  no macOS machine, and cancelled it after 15 minutes with no step started.
+  So Claude did not merge, told him, recommended the merge, and asked: "Do
+  you want me to merge pull request 5 into main now, with a merge commit,
+  without the iOS build check?" He answered: "Merge now".
+  - The merge, at 17:38:19 UTC (12:38 US Eastern time), with "Create a
+    merge commit", and only if the branch's tip was still `86d9e14`. Since
+    then `main` is at `891c1c0`, a merge commit with the parents `c59ffa4`
+    and `86d9e14`, and its files are those of `86d9e14`. So every commit of
+    M16 to M19 is on `main` under the id that this file and the changelog
+    name, and so are the three records that M20 still lacked there,
+    `24455c7`, `e8df60b` and `86d9e14`. Auto-fix was for that pull request,
+    and is over.
+  - Two faults in what Claude told him before the merge. Claude found both
+    after it, and told him in the report of the merge. First, Claude said
+    that the iOS build had never run on M20's code, and that it was not
+    known whether the joined code builds for iOS. That was wrong: CI ran on
+    the pull request at the join, `5064d72`, from 17:13 to 17:22 UTC, and
+    all 15 checks passed there, the iOS build among them (run 51632238725).
+    `86d9e14` differs from `5064d72` in this file and the changelog only.
+    Second, Claude recommended the merge and did not say again what the
+    record of the pull request has as Claude's advice: no merge before the
+    first cycle run on the FAA's files of 12/24/2026 has been read. Both
+    questions said that the merge puts 69 new charts and two regions into
+    the cycle, and that the first run on the schedule after it publishes a
+    whole set by itself. Neither said that the boundaries of the 69 charts
+    were measured on the editions of 12/24/2026, and that the cycle's run
+    of 11:28 UTC still got the files of 10/29/2026.
+  - What the merge does. The chart list on `main` has 125 charts and two
+    regions, and the chart cycle builds viGeo from `main`. The first run on
+    the schedule after the merge counts the 69 charts and both regions as
+    new, makes a whole set, and publishes it by itself if every chart and
+    both regions pass: 125 tile files, two overview files and the manifest.
+    The publishing job has never run with more than 56 charts, and the
+    region jobs have never run. If the FAA still serves the files of
+    10/29/2026 then, the run tiles those sheets with boundaries that were
+    measured on the next edition. The sheet check holds the set back if a
+    sheet has another size or place, and it cannot see a frame that moved
+    within a sheet. At the merge, no run of the cycle had started since
+    the one of 11:28 UTC.
+  - Claude's reading, which is not his words: he decided the merge, and
+    nothing else. M17 and M19 are finished only when a published set holds
+    the two overview files. The verify item of M17's first block is still
+    open, and by his "Not now" Claude does not ask the FAA until he says
+    so. This record is a local commit on the branch
+    `claude/record-merge-of-pr5`, cut from `main` at `891c1c0`, and its
+    push is asked for apart. So are any run of the cycle by hand, any
+    change to the cycle's workflow on GitHub, the upload of the four
+    elevation files, any download, `cargo publish` and the tags.
 
 ## Commands
 

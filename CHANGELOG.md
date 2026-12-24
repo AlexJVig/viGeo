@@ -296,6 +296,23 @@ the pull request is merged. What the entries below say about work that is
 not pushed was true before that push. They still hold for what has not run
 on GitHub until CI's result on the pull request has been read.
 
+Added on 2026-12-24, after the merge. The pull request, number 5, is merged
+since 17:38 UTC on 2026-12-24, as a merge commit, `891c1c0`, on the owner's
+word ("Merge now"). So `main` holds M16, M17, M18 and M19, and every commit
+of them is there under the id that these entries name. Before the merge,
+`main` was joined into the branch once more (`5064d72`), because M20 had
+gone to `main` first. That join had conflicts in four documents, and none
+in code. CI passed on the pull request at `5064d72` with all 15 checks: the
+nine comparisons with GDAL, the pair of two scales among them, the elevation
+files, the tests, and the builds for Android, iOS, the browser and Arm
+Linux. At `86d9e14`, which adds records only, 14
+passed, and the iOS build did not run, for want of a macOS machine. The
+chart cycle builds viGeo from `main`. Its first run on the schedule after
+the merge makes a whole set of 125 charts and two overview files, and
+publishes it by itself if every check passes. What that run gives is not in
+this entry. M17 and M19 are finished only when a published set holds the
+two overview files.
+
 #### The first block
 
 Three commits of the program, `d740c86`, `ff9c6d5` and `c6d0e4c`, then the
