@@ -209,6 +209,60 @@ M15 Tile size and tile format
   form, with the thresholds as they are. The published set is in the new
   form. The README gives the sizes before and after.
 
+M16 Terminal area charts
+  Build: a crop boundary for every terminal area chart that the FAA
+  publishes, measured on its sheet and reviewed. Those charts in the chart
+  cycle, each as a tile file of its own. The cycle's lookup made to work for
+  the charts that the FAA's service gives no address for.
+  Done when: every terminal area chart passes the comparison with GDAL. A
+  run of the cycle on the schedule publishes a set that holds them all.
+
+M17 The lower 48 states as one map, in parts
+  Build: each chart's entry in the manifest gives the chart's kind, and
+  the days on which its edition takes effect and expires. Then the
+  sectionals of the lower 48 states as one map in parts: an overview file
+  in the set, with the charts merged at the zooms up to 7, and the charts'
+  own tile files for the zooms above it, laid over one another in an order
+  that is written in the chart list and in the manifest. A set is the
+  GitHub release, as before: viGeo uploads to no host.
+  Done when: no field that the manifest had before is renamed or removed.
+  The set holds the overview file, which passed its checks within the
+  memory budget, and the manifest names it and the charts' order. At full
+  detail the charts' own files, laid over one another in that order, are
+  the merged map pixel for pixel. At the zooms between, no pixel at a seam
+  is more than 5 % see-through. The owner has moved over the lower 48 on a
+  map page that reads the parts.
+
+M18 The IFR enroute low charts of the lower 48
+  Build: a crop boundary for every IFR enroute low altitude chart of the
+  United States, L-1 to L-36, measured on its sheet and reviewed. Those
+  charts in the chart cycle, each as a tile file of its own, as L-34 is.
+  Before them, the cycle's rule for a new edition repaired: a chart whose
+  edition number went up while its date stayed is not new.
+  Done when: every low chart passes the comparison with GDAL, within the
+  memory budget. A run of the cycle on the schedule publishes a set that
+  holds them all.
+
+M19 The IFR enroute low charts as one map
+  Build: the program merges charts whose full detail is at different zooms.
+  They are joined at the finest zoom among them, with the pixels of a
+  coarser chart repeated, laid over one another with no blending, and
+  averaged down. It takes such charts when the highest zoom that is written
+  is no higher than the coarsest chart's full detail. Then the 37 low
+  charts of the lower 48 states as one map in parts, as the sectionals are:
+  an overview file in the set, with the charts merged at the zooms up to 7,
+  and the charts' own tile files for the zooms above it, in an order that
+  is written in the chart list and in the manifest. The chart printed at
+  the larger scale lies on top.
+  Done when: a pair of sample charts of two zooms passes the comparison
+  with GDAL in CI. The set holds the overview file, which passed its checks
+  within the memory budget, and the manifest names it and the charts'
+  order. The overview is the charts' own tile files, laid over one another
+  at the finest zoom and averaged down, pixel for pixel. At the zooms
+  between, no pixel at a seam is more than 30 % see-through. The accepted
+  boundaries are as they were. The owner has seen the seams and the gaps
+  that the sheets leave on pages, and has accepted them.
+
 M20 Elevation files in the reader
   Build: `vigeo-format-geotiff` reads a USGS 3DEP elevation file and gives
   its samples as 32-bit floats, with no change to a value. Such a file is

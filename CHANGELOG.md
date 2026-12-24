@@ -58,6 +58,53 @@ the pull request, the iOS build's result, and the four files as release
 files. The paragraphs above, and the lists below, are as they were true
 before the push.
 
+Added on 2026-12-24, after the merge. The owner merged pull request 4 himself
+on GitHub, at 16:49 UTC, which is 11:49 US Eastern time, with "Rebase and
+merge". At that time 13 of the pull request's 14 checks had passed at
+`da431f4`, the elevation files and all eight chart comparisons among them.
+The iOS build had not run: GitHub gave it no macOS machine, and cancelled it
+after 15 minutes with no step started, as it had at `e0f51e3`. Since then
+`main` holds M20, at `c59ffa4`, and the chart cycle builds viGeo from it. M20
+changed neither the cycle's workflow nor its scripts nor the chart list, and
+no tile byte, so the cycle makes the sets that it made before. The files on
+`main` are those of the branch at `da431f4`. Each of the 14 commits is the
+same change under a new id: `git patch-id --stable` gives the same value for
+both commits of each pair. This entry and [CLAUDE.md](CLAUDE.md) name the
+commits by the ids that they had on the branch. GitHub removed the branch,
+and the pull request's page keeps those commits. The table gives each
+commit's id on `main`. One commit of the branch was not on GitHub at the
+merge, `6a1f482`, the record of the push of `da431f4` and of Auto-fix for the
+pull request. So it is not on `main` by itself: it is `24455c7` on the branch
+of M16 to M19, and reaches `main` with that branch. Auto-fix was for that
+pull request, and is over. Claude's reading, which is not the owner's words:
+he decided the merge, and nothing else. CI ran on `main` at `c59ffa4` when
+this was written, at 16:57 UTC: 12 of its 14 jobs had passed, the elevation
+files and the seven comparisons of one chart among them, the pair of
+sectionals was running, and the iOS build was waiting for a machine. So of
+the "done when", the two crates are on crates.io, and the comparison of the
+four files passed in CI, on the pull request and on `main`. Every chart
+comparison passed on the pull request. Still open: the four files as release
+files, and the iOS build, which has not run on this code.
+
+| On the branch | On `main` | The commit |
+|---|---|---|
+| `749d82b` | `6003dd6` | Add M20 to the brief, and record the owner's acceptance of its plan |
+| `dac85ca` | `be670c5` | Record the owner's go for M20, and for the download of the four files |
+| `e066f35` | `3e44080` | Read USGS 3DEP elevation files: one band of 32-bit floats |
+| `080f7de` | `5c62c4e` | Print an elevation file in `vigeo info`, and refuse it in `vigeo tile` |
+| `899d2e4` | `5f1081b` | Hold the reader against GDAL on four USGS elevation files |
+| `b2abd15` | `84d008c` | Test a palette image in a geographic system |
+| `2bb0cf3` | `b52f600` | Pass a source's "no data" value through `Held` |
+| `d09f19f` | `550dd31` | Name float images in the refusal of other pixels |
+| `1586bee` | `b2cd097` | Document the reading of elevation files |
+| `7cba3e6` | `5e05542` | Say in docs/elevation.md that the test also ran on Linux on Arm |
+| `a7af351` | `b835f48` | Add M20 to the changelog, and record M20 as built |
+| `0a9ff67` | `1fd4d45` | Record the owner's acceptance of M20 as built |
+| `e0f51e3` | `6982581` | Record the owner's request for M20's pull request |
+| `da431f4` | `c59ffa4` | Record the publish of vigeo-core and vigeo-format-geotiff 0.1.0 |
+
+The table below is the one that this entry had before the merge.
+
 | Commit | What it does |
 |---|---|
 | `749d82b` | Add M20 to the brief, and record the owner's acceptance of its plan |
@@ -203,6 +250,1098 @@ Not checked
 - The copies of the four files as release files of the repo. They are not
   uploaded, and the fetch script names them as its second source.
 
+### M19 The IFR enroute low charts as one map
+
+The milestone is not finished. It has two blocks. The first is the program:
+`vigeo tile` merges charts whose full detail is at different zooms. It is
+built on the Mac, and the owner accepted it on 2026-12-24: see the end of
+"The first block" below. The second is the region of the 37 low charts, with
+its overview file. It is built on the Mac too, on the owner's "Start block
+2" of 2026-12-24, and he accepted it the same day, with the seams and the
+gaps: see the end of "The second block" below. The milestone's "done when"
+also asks for a set that holds the overview file, and no such set has been
+made, because nothing of the milestone has run on GitHub. The owner chose
+the milestone and accepted its plan on 2026-12-24, and said the same night
+to build the first block ("Start block 1"), with M14 to M18 still open. It
+is on the branch `claude/m19-ifr-low-one-map`, cut from
+`claude/m18-ifr-low-charts` at `208924e`. Nothing is pushed, and nothing in
+this entry has run on GitHub.
+
+`main` is joined into the branch since 2026-12-24, by the merge `87cee1e`,
+on the owner's word ("Yes, join main"), so that M16, M17, M18 and M19 can
+land together, as one pull request. `main` on GitHub held three commits
+that the branch lacked: the repair of the rule for a new edition, under the
+ids that the rebase gave it, `ca4b818`, `0951d7c` and `46ca79d`. The branch
+held the same three changes under their earlier ids, with the regions built
+on top of them. So git found conflicts in four files, `ci.yml`,
+`cycle-new.sh`, `cycle-new-test.sh` and `docs/chart-cycle.md`, and each is
+resolved with the branch's file. That is right because `main`'s files are
+those of `68351db`, with no difference, and `68351db` was in the branch. No
+file changed with the join: its tree is the tree from before it. Every
+check was run again on it, on the Mac: the format check and the lints are
+clean, 366 tests pass and 400 with the ignored ones, the two tests of the
+cycle's scripts pass, and `scripts/compare.sh` passes for all nine samples,
+with no snapshot changed. The branch is 92 commits ahead of `main`. A
+replay of those commits onto `main`, which is what "Rebase and merge" does
+on GitHub, was tried on the Mac in a work tree that was removed again: it
+stops with a conflict at the seventh commit. So a pull request from this
+branch can be merged as a merge commit, and not by a rebase. That was
+tried with git on the Mac, and not on GitHub.
+
+The branch is on GitHub since 2026-12-24, in one pull request into `main`
+for M16, M17, M18 and M19. The owner asked for it that day, with the app's
+"Create PR", after the join. `main` is not changed by it, and the chart
+cycle builds viGeo from `main`, so nothing that is published changes until
+the pull request is merged. What the entries below say about work that is
+not pushed was true before that push. They still hold for what has not run
+on GitHub until CI's result on the pull request has been read.
+
+#### The first block
+
+Three commits of the program, `d740c86`, `ff9c6d5` and `c6d0e4c`, then the
+comparison with GDAL, `23d6928`, its documents, `77b5d74`, and the commit
+that wrote this part.
+
+What was built:
+
+- **Two work buffers give their memory back.** Each chart had two buffers
+  on each thread that grew to the largest window they ever held, and stayed
+  so: the one that holds a window of the chart (`Held`), and the one that
+  gives a full-color chart its alpha (`Opaque`). Each now takes a new buffer
+  for each window, of that window's size. No tile byte changed.
+- **`repeat_rgba8` in `vigeo-warp`.** It writes the part of a tile that lies
+  under a tile one or more zooms further in, with each pixel repeated, 2 by
+  2 for each zoom. Nothing is resampled, and it holds for any tile size.
+  Halved again with `average_half_rgba8`, the result is the tile it came
+  from.
+- **`vigeo tile` merges charts of different zooms.** It refused them. Now
+  they are joined at the finest of their zooms. A coarser chart is
+  reprojected and cropped at its own zoom, as it would be alone, and each
+  of its pixels is repeated. The charts are laid over one another in the
+  order given, with nothing mixed, and the zooms below are averaged from
+  that. No tile of repeated pixels is written: `--max-zoom` must be given,
+  no higher than the lowest of the charts' zooms. Without it, or with a
+  higher one, the run is refused before any tile is made, with a message
+  that says what to give. This changes the decision of M11 that such charts
+  are refused, as the owner accepted with the plan.
+- **A block of tiles is made at the finest zoom of the charts that reach
+  it.** Where only a coarser chart lies, the block is made at that chart's
+  own zoom, and nothing is repeated there. Four equal pixels average back to
+  the pixel, so the tiles below are the same either way. A run of charts of
+  one zoom has the blocks it had, writes the same bytes and prints the same
+  lines.
+- **The comparison with GDAL for a pair of two zooms.**
+  `scripts/compare.sh washington+baltimore-washington-tac` merges the
+  Washington sectional, whose full detail is zoom 11, with the
+  Baltimore-Washington terminal area chart, whose full detail is zoom 12,
+  on top, up to zoom 11. `scripts/gdal-tiles.sh` takes `zoom=<number>` for
+  a chart whose own zoom is lower than the highest: GDAL makes and crops
+  that chart at its own zoom, repeats each pixel onto the finer grid, lays
+  the charts over one another and cuts tiles down from zoom 12. GDAL's
+  tiles of zoom 12 are kept beside the others, in `gdal-above/`. The pair
+  is the ninth sample of the tests and a ninth comparison job in CI's file.
+  No chart was added to the sample set.
+- **The checks of the merging hold for charts of two zooms.** The test
+  works out the merged map at zoom 12 from each chart's own tile file, with
+  code of its own that repeats and lays over. viGeo's tiles of zoom 11 must
+  be that map halved. GDAL's tiles of zoom 12 must be that map, pixel for
+  pixel. The checks of the two sectionals merged are what they were, with
+  the same numbers.
+- **The documents.** [docs/neighbors.md](docs/neighbors.md) has the rule for
+  charts of different scales. [docs/comparison.md](docs/comparison.md) has
+  how GDAL is set up for them, the checks and the numbers. The README, the
+  program's README and its help text no longer say that such charts are
+  refused.
+
+The verify item, settled before the comparison was built. GDAL 3.13.3, the
+build for Arm, repeats pixels exactly when `gdal raster reproject` takes a
+raster to the same box at twice the size with nearest neighbor: of
+1,761,607,680 pixels of the Washington raster none differs from the pixel
+it lies in. Six other ways gave the same. With bilinear resampling, as a
+control, 411,473,964 differ. Four times as fine was tried on a window of
+4,096 by 4,096 pixels only, and none of 268,435,456 differs.
+
+Claude's choices, which the owner has not reviewed:
+
+- The branch's name.
+- The memory rule is "a new buffer for each window". It has no number in
+  it. Three other rules were measured and held more. The buffer that
+  expands a palette (`ExpandPalette`) has the same habit at one byte a
+  pixel, and is left as it is.
+- `repeat_rgba8` is a public function of `vigeo-warp`, beside
+  `average_half_rgba8` and `lay_over_rgba8`.
+- The words of the refusal: "`<chart>` has its full detail at zoom 11 and
+  `<chart>` at zoom 12: rasters of different scales are merged only up to
+  zoom 11, so --max-zoom 11 or lower is to be given". And the line about
+  what is to do, which names the zooms for such a run: "zooms 11 to 12,
+  ... tiles of 512 pixels to try".
+- A thread keeps one tile of pixels for each coarser chart that it has
+  open, 1 MB with tiles of 512 pixels, so that the chart's tile is made
+  once for the tiles under it.
+- A chart that reaches less than a thousandth of a tile into a block has
+  no tile there by the rule that lists a chart's tiles. Where such a chart
+  is finer than the block's tiles, it is passed over in that block. That
+  agrees with the rule that a merged map is each chart's own tiles laid
+  over one another.
+- In the comparison: zoom 11 of the pair is held as any highest zoom is,
+  so no pixel may differ, though it is averaged once from zoom 12. The
+  thresholds are those of the two sectionals merged, number for number,
+  and none was changed or read anew. The form of `zoom=<number>`, the
+  folder `gdal-above/`, the two new tests, the boxes along the seam and
+  beyond it, and the snapshot's name and heading. No picture of the pair
+  is kept in the docs.
+- Outside the files that were named beforehand: in `vigeo-warp` the two
+  buffers (`held.rs`, `opaque.rs`), the new `repeat.rs`, `lib.rs` and the
+  crate's README. In the tests `common/mod.rs` and the new snapshot file.
+  And one sentence of `docs/regions.md`. `pyramid.rs` was named and did not
+  change.
+
+What was checked, on the Mac, on 2026-12-24:
+
+- The format check, the lints and all tests, on the finished tree: 360
+  passed and 34 were ignored. With the ignored ones, which need the real
+  chart, 394 passed. Nineteen of the 360 are new: of the two buffers, of
+  `repeat_rgba8`, of the blocks, and of merges of two and of three scales in
+  each order, with tiles of 512 and of 63 pixels, held against a map that
+  the test works out from each chart tiled alone. Two of the ignored ones
+  are new: GDAL's tiles of the joined zoom, as they are and held one pixel
+  east.
+- `scripts/compare.sh` for all nine samples, one after the other: each
+  passed, with 56 tests. No snapshot and no picture of the eight earlier
+  samples changed. The runs held 159.1 to 196.0 MB.
+- The pair, in that run. Structure: 1,827 tiles on both sides, zooms 5 to
+  11. Pixels: at zoom 11 none of 345,243,648 differs from GDAL's. Below it
+  638,521 differ, in 129 tiles, each higher than GDAL's by 1 at zoom 10 and
+  by at most 2 from zoom 9 down, which is what the Washington sectional
+  alone shows. Merging: none of the 345,243,648 pixels of zoom 11 is
+  anything but the charts' own tiles joined at zoom 12 and halved, and laid
+  over the other way 34,653,562 would differ. The joined zoom: GDAL has the
+  same 5,039 tiles of zoom 12, and none of 1,320,943,616 pixels differs.
+  Held one pixel east, 146,467,499 differ. 108 tiles of zoom 12 show both
+  charts, and none differs from GDAL's. GDAL's zoom 11 is viGeo's average
+  of GDAL's zoom 12 in all 1,317 tiles. Memory: 177.4 MB on 8 threads. The
+  256 set regroups into the default one with no pixel different.
+- A control by hand, once, by the helper: GDAL's side of the pair made the
+  wrong way, with the sectional sampled straight onto the grid of zoom 12
+  in place of being repeated. Three checks failed: 45,776,445 pixels of
+  zoom 11 differed, 94,308,661 of zoom 12, and all 108 tiles along the
+  seam.
+- The two sectionals merged, after the checks of the merging were written
+  anew: the same numbers as before, with 0 of 749,469,696 pixels, 8,976,581
+  the other way, and 34 tiles along the seam. GDAL's tiles for it and for
+  the Washington sectional are the same bytes as before the scripts changed.
+- The pair from the program as built: 1,827 tiles in a file of 172,143,549
+  bytes. The same bytes on 1 thread and on 8, as a folder and as a file,
+  and from the program built for the browser, run under Bun. Against the
+  sectional tiled alone up to zoom 11, 1,540 tiles are the same bytes and
+  287 differ, and those 287 are the tiles that hold a tile of the terminal
+  area chart.
+- Charts of one zoom, by the program as built against a build of `208924e`:
+  the Washington sectional, the terminal area chart, the two sectionals
+  merged, the same with tiles of 256 pixels on 3 threads, the Western
+  Aleutian Islands East chart, and the terminal area chart with
+  `--max-zoom 10`. Each wrote the same bytes and printed the same lines,
+  but for the seconds and the memory.
+- The 37 low charts of edition 7, which have their full detail at zooms 10,
+  11 and 12, merged up to zoom 10 into a folder, in the plan's draft order:
+  15,419 tiles. Each is the same bytes as the tile of the merged map that
+  the plan's scratch program made another way, from the charts' own tile
+  files. The run held 218.3 MB at most on 8 threads, and took 236 s on a
+  busy Mac.
+- Memory, before and after the buffers' change, two runs each on 8 threads.
+  The 29 low charts of zoom 11 merged up to zoom 7: 297.7 and 297.9 MB
+  before, 203.7 and 203.9 MB after. The Washington sectional: 186.9 and
+  188.3 MB before, 179.3 and 175.6 MB after. L-34: 193.8 and 198.7 MB
+  before, 153.6 and 156.8 MB after. The same bytes each time.
+
+- A helper built each part, on Sonnet, and Claude read each whole change
+  and ran the checks again. Claude wrote the stricter reading of zoom 11
+  into the test and the documents itself.
+
+What was not checked:
+
+- Anything on GitHub. The ninth comparison job has never run, and GDAL's
+  build for x86-64, which CI runs, has not made the pair.
+- A pair of charts two zooms apart against GDAL, a pair with an IFR chart
+  against GDAL, and the pair in the other order.
+- The scripts on Linux and with a newer bash.
+- `scripts/compare.sh` with `VIGEO_EDITION`, after the change. It runs the
+  same commands for one chart, by a reading of the script.
+- The merge of the 37 charts on one thread, and any time on a quiet Mac.
+- A merge of charts with a palette of different zooms, in memory: the 37
+  are in full color. The pair, which has palettes, held 182.2 MB at most.
+- The program for the phones' targets.
+
+Found, and left as it is:
+
+- The rule that lists a chart's tiles passes over a tile that the chart
+  reaches into by less than a thousandth of the tile. The rule that draws
+  does not. So in a merge of charts of one zoom, a chart that reaches into
+  a tile by between 0.5 and 0.512 of a pixel could draw one line of pixels
+  there that it does not have when tiled alone, if another chart has that
+  tile. That is so since M11. No run has shown it, and the check of the
+  merging would fail on it.
+- The README, under "Compared with GDAL", and docs/comparison.md say that
+  CI has not run on the present form of the tiles. It has, since M15 was
+  merged.
+
+The owner accepted the first block on 2026-12-24. He had the report of what
+was built, what was checked and what was not, Claude's choices, and what
+was found and left as it is. To "Do you accept block 1 of M19 as built?" he
+answered: "Yes, accepted". By Claude's reading that holds for the choices
+above too, which this part calls not reviewed. He said nothing on the two
+things that were found and left as they are, and they stay so. He accepted
+the block, and nothing else: the second block needs his go. This paragraph
+and the record are one commit more on the branch.
+
+#### The second block
+
+The region of the 37 IFR enroute low charts. Four commits: the region in
+the chart list, `cf71bfa`, the cycle's test with two regions, `be99847`, the
+check of a region for charts of different zooms, `29f0e28`, and the
+documents, `b2fe2af`. Then the commit that wrote this part.
+
+What was built:
+
+- **The region `lower-48-enroute-low`** in the chart list: the 37 low
+  charts in one order, the bottom chart first, with `overview 7`. The chart
+  printed at the larger scale lies on top, and among charts of one scale the
+  chart with the higher number. Each chart's scale was worked out from its
+  own file of edition 7: 23, 16, 14, 12, 10, 8 and 7 nautical miles to the
+  inch. `vigeo regions` prints two regions. Tests hold the order to the
+  rule, and hold that the region has every low chart and no other chart.
+- **The check of a region takes charts of different zooms.**
+  `crates/cli/tests/region.rs` asked that all the charts' files end at one
+  zoom. It now joins the charts at the finest of their zooms, with the
+  pixels of a coarser chart repeated by code of its own, lays them over one
+  another and averages down, as the program does. Each chart's pixels must
+  be opaque or see-through at its own full detail. At the seams a chart past
+  its last zoom is drawn from its last tile enlarged, as a reader shows it,
+  and the zooms run up to the one below the joined zoom: 8 to 11 for this
+  region. The share that a pixel at a seam may be see-through is 30 % for
+  this region, by the owner's decision 5, and 5 % for any other. For the
+  region `lower-48` the check prints the numbers it printed before.
+- **The cycle.** Its scripts took any number of regions already, and none
+  of them changed. `scripts/cycle-new-test.sh` got three cases with two
+  regions, and the workflow a comment with the second region's sizes.
+- **The documents.** `docs/regions.md` has a section on the low charts: the
+  three zooms of full detail, the order, the seams, the gaps, and what a
+  reader must do. `docs/chart-cycle.md` has the dry run, under "A second
+  region". The README names both regions. The brief did not change: its
+  entry for M19 has the plan's text.
+
+What was checked, on the Mac:
+
+- The format check and the lints are clean. `cargo test --workspace
+  --locked`: 366 passed, 34 ignored. With the ignored tests, in release
+  mode: 400 passed.
+- `scripts/compare.sh` for all nine samples, on the tree with every change
+  of the block's code: each passed, with 56 tests, and no snapshot changed.
+- **The overview by the program.** `vigeo tile` with the 37 charts of
+  edition 7 in the region's order and `--max-zoom 7` wrote 317 tiles, zooms
+  2 to 7, 41.0 MB, in 119.1 seconds on 8 threads, and held 212.7 MB, inside
+  the budget of 256 MB. On one thread it wrote the same file, byte for byte,
+  in 1,133.7 seconds, and held 57.8 MB. The 317 tiles are the same bytes as
+  the merged map that a scratch program made another way for the plan.
+- **The check, for both regions.** For the low charts it passed: 39,018
+  tiles of the charts at their full detail, every pixel opaque or
+  see-through. All 83,099,648 pixels of the overview's 317 tiles are the
+  charts' own tiles laid over one another and averaged. At zooms 8 to 11,
+  79,577 of 15,468,866,752 pixels are see-through where the merged map is
+  opaque, the most by 27.1 %. For the sectionals it passed with the numbers
+  that `docs/regions.md` had: 326 tiles, 53,739 tiles at zoom 11, and 2
+  pixels at the seams, by 1.6 % at most.
+- **Trials that must fail**, and do. A helper's: an overview made with L-21
+  on top, a folder with one chart's file under another's name, a folder
+  with a file missing, and the region held to 5 %, where 75,331 pixels
+  fail. Claude's own, on the check itself: its repeating made to take the
+  wrong part of a tile, and a chart past its last zoom not drawn at the
+  seams.
+- **The cycle's dry run**, in a scratch tree with a guard in front of
+  `curl`, `wget` and `gh`, which was not called: the lookup's region list,
+  `cycle-region.sh lower-48-enroute-low` in both its parts, the manifest
+  of the 37 charts with the region, a manifest with both regions, and
+  `cycle-new.sh` on it. The tiler held 220.4 MB there. `cycle-new-test.sh`
+  makes 33 checks, where it made 27. Two broken copies of `cycle-new.sh`,
+  one that reads only the first region of the lookup and one that reads
+  only the first region of the manifest, pass the test as it was and fail
+  it as it is. `docs/chart-cycle.md` says what was real in the dry run and
+  what was made up.
+- **A map page** that reads the parts as a reader would, with MapLibre GL
+  JS 5.24.1 and pmtiles 4.5.0, in the app's browser pane. Charts are drawn
+  enlarged past their last zoom, in the right place: at four views with an
+  enlarged chart the page's picture is the tiles laid over one another by a
+  program, pixel for pixel. That settles what the plan did not know of a
+  map library.
+- **Pictures**: thirteen places on seams, each pair of charts of one scale
+  that overlaps by 100 km² or more drawn both ways, and every gap.
+- A helper on Sonnet built each part: the check, the cycle's part, the map
+  page with the seam pictures, and the gaps page. Claude read each whole
+  change, ran the checks again, looked at the three pages in the browser
+  pane, and made the gaps page again with the helper's one command.
+
+Found:
+
+- **A reader must draw the low charts with exact pixels.** With the map
+  library's own setting, which smooths, a see-through line appears above
+  full detail where two frames meet edge to edge: up to 3,316 pixels of one
+  view. With `raster-resampling` set to `nearest` there is none.
+  `docs/regions.md` says so.
+- **A missing tile leaves the map "loading".** pmtiles 4.5.0 answers a tile
+  that a file does not have with no data, and MapLibre GL JS 5.24.1 then
+  never counts the map as loaded, though it draws it. A protocol that
+  answers with an empty tile puts that right, and `docs/regions.md` has it.
+  The same is to be expected for the sectionals' files, and was not tried
+  on them. The public page of `scripts/page.sh` uses the same two versions,
+  and was not looked at for it.
+- **The gaps, counted on the tiles**: 16, of 510.4 km² in all, where the
+  plan worked out 510.7 km² from the boundaries. The one that shows is a
+  strip about 600 m wide for 557 km between L-29 and L-30. The thin gaps
+  are up to 35 m wider on the tiles than the plan said. One small gap, of
+  260 pixels at zoom 12 between L-7 and L-9, is not in the plan's list.
+- **The seams' check covers zoom 11 for this region**, where the plan
+  spoke of zooms 8 to 10. Zoom 11 has no pixel that is more than 5 %
+  see-through.
+- **L-7 lies over L-4**, by the number rule, and L-4 is the one chart with
+  its full detail at zoom 12. Both are printed at 7 nautical miles to the
+  inch. The pair is on the review page, drawn both ways.
+- **Two pairs of one scale cannot be turned to any effect**: L-25 with L-35
+  and L-34 with L-35. L-36 covers all of each overlap.
+
+These are Claude's choices, and the owner has not reviewed them yet:
+
+- The share for a region stands in the test, in a table by the region's
+  name, and not in the chart list or the manifest.
+- The check was changed for every region, not for this one only, and it
+  walks down to the joined zoom everywhere.
+- The seams are checked at every zoom between the overview's top zoom and
+  the joined zoom, with a chart past its last zoom drawn enlarged.
+- The description that the cycle writes into the overview file, and the
+  release's notes, have the words they had for the sectionals.
+- No field was added to a region's entry in the manifest. A reader finds
+  each chart's last zoom in the chart's own entry.
+- On the review pages: the map starts with exact pixels, a magenta ground
+  shows what is see-through, pieces of a gap that lie close together count
+  as one gap, and pairs that overlap by less than 100 km² have no picture.
+- The advice to a reader in `docs/regions.md`: exact pixels, and an empty
+  tile for a missing one.
+
+What was not checked:
+
+- Anything on GitHub: the two region jobs, their time and disk, the
+  publishing job with two overview files and 125 charts, and the scripts on
+  Linux and with a newer bash.
+- `scripts/cycle-chart.sh` and the fetch of `scripts/cycle-region.sh`: they
+  fetch a chart. The charts' entries of the dry run were written by the last
+  step of `cycle-chart.sh`, run by itself on saved logs, and the date of the
+  edition after the next was made up.
+- A pixel of a coarser chart that is half see-through at its full detail,
+  and a tile missing from a chart's file, as trials of the check for this
+  region.
+- Any map library but MapLibre GL JS, any browser but the app's pane, and
+  any phone. The counts for smooth and exact pixels are from a few places.
+  Speed and the graphics card's memory were not measured.
+- The pictures of gaps 6, 7, 8, 9 and 12 were not looked at one by one.
+  The nine names on the ground of gap 1 were read by eye. Whether the other
+  cut would close a gap is the plan's figure, and was not measured again.
+- Any time on a quiet Mac. Other work kept it busy, with load averages
+  from 20 to 190.
+- The block's code on the phones' targets and in the browser's build.
+
+The block waits for the owner's review of the seams and the gaps, on three
+pages on the Mac that stay out of the repo, in
+`.scratch/m19/block2/review/site/`: `index.html`, the map, `seams.html` and
+`gaps.html`. The entry `m19-review` of `.claude/launch.json` serves them,
+on port 8743. They read the tile files in `out/m19/block2/` and in
+`out/enr-edition-7/`, which are to be kept until he has reviewed.
+
+The owner accepted the block on 2026-12-24, at about 10:45 US Eastern time.
+He had the report of the block: the three pages, what was built, what was
+checked and what was not, the two findings for a reader of the tiles, and
+Claude's choices. To "Do you accept block 2 of M19, with the seams and the
+gaps as the three pages show them?" he answered "Yes, accepted". So the
+order of the 37 charts, the seams and the 16 gaps are accepted as the pages
+show them. He accepted the block, and nothing else: each push is asked for
+apart. What this part says above about choices that he has not reviewed,
+and about a block that waits for his review, was true before that answer.
+This paragraph and the record are one commit more on the branch.
+
+### M18 The IFR enroute low charts of the lower 48
+
+The milestone is built on the Mac and is not finished. Its "done when" has
+two parts. Every low chart passes the comparison with GDAL, within the
+memory budget: that is met on the Mac, from the files of edition 7, for the
+36 new charts, and L-34 passes as a chart of the sample set. A run of the
+cycle on the schedule publishes a set that holds them all: that needs a
+push and a run of the cycle, and each waits for the owner's go. The owner
+chose the milestone and accepted its plan on 2026-12-23, and said the same
+evening to start, with M14 to M17 still open. He accepted the four groups
+on 2026-12-24. What is built is committed on two branches. The charts'
+branch is not pushed. The repair's branch is on GitHub since 2026-12-24,
+as pull request 3, which is the first of this entry to run there.
+
+#### The rule for a new edition
+
+Three commits, `00dcd9a`, `b6ee98d` and `68351db`, on the branch
+`claude/cycle-new-edition-rule`, cut from `main` as it is on GitHub, at
+`b6db18f`, so that the repair can be pushed apart from M16, M17 and M18. It
+is merged into M18's branch (`192233e`), where the rule also knows the
+regions and its test has cases with one (`1cf00e3`).
+
+Added on 2026-12-24. The owner said to push it ("Yes, push it"). The three
+commits are on GitHub since 05:31 UTC that day, on the branch
+`claude/cycle-new-edition-rule`, in pull request 3 into `main`. `main`
+stays at `b6db18f` until the merge, which is the owner's. CI started on
+the pull request, with 13 checks, and had not finished when this was
+written. The rest of M18 is not pushed.
+
+Added on 2026-12-24, later. CI passed on the pull request with all 13
+checks, and the new test passed in its first job, on GitHub's machine.
+The owner merged pull request 3 himself, at 05:49 UTC, with "Rebase and
+merge". `main` holds the repair since then, at `46ca79d`, with the
+branch's files under new ids:
+
+| On the branch | On `main` | Commit |
+|---|---|---|
+| `00dcd9a` | `ca4b818` | Hold a chart whose edition number went up while its date stayed |
+| `b6ee98d` | `0951d7c` | Show a lookup between two editions on the run's page, and fail with the script |
+| `68351db` | `46ca79d` | Describe the rule for a chart between two editions |
+
+M18's branch still holds the three under the branch's ids, by the merge
+`192233e`. The cycle's own step with the warning has not run on GitHub
+yet.
+
+What made it needed. Between 23:06 UTC on 2026-12-23 and 02:38 UTC on
+2026-12-24 the FAA's lookup service raised the edition numbers of the 54
+sectionals from 99 to 100, and left their date, 10/29/2026, and their
+files as they were. The cycle counted a chart as new when its name, its
+edition's number and its edition's date were not together in the published
+manifest. So the run on the schedule at 02:37 UTC took the 54 for new, and
+published the set `charts-2026-10-29-6` from the files that
+`charts-2026-10-29-5` was made from. The owner was asked whether to cancel
+that run, and said "Let it publish". That set is the first in the form of
+M15, with tiles of 512 pixels. Its manifest gives the 54 sectionals the
+number 100, which is the FAA's own answer.
+
+What was built:
+
+- **A chart is between two editions** when the set published last has it
+  with the same date and a smaller number. `scripts/cycle-new.sh` names
+  each such chart, and ends with `new=false`. A number that went down with
+  the same date is new, as before.
+- **While any chart is between two editions, nothing is new**, also not a
+  chart or a region that is new for another reason. That is Claude's
+  addition to what the owner accepted.
+- **The workflow's step shows a warning on the run's page**, and it sets
+  `pipefail`. Without it the pipe to `tee` hid a failure of the script, so
+  that a run with a manifest that is not JSON ended as if nothing were
+  new. That fault is older than the repair.
+- **`scripts/cycle-new-test.sh`** holds the rule against saved answers and
+  asks nobody. CI's first job runs it.
+- **[docs/chart-cycle.md](docs/chart-cycle.md)** has the rule, under
+  "Between two editions".
+
+What was checked, on the Mac: the test passes, with 17 checks on the
+repair's branch and 27 on M18's. Against the script as it was, the two
+cases of that night fail. On the manifests of the two published sets, with
+the newer one standing for what the FAA gave that night, the rule as it
+was names 54 charts as new, as that run did, and the rule as it is names
+the 54 as between two editions. The step's own text ran with a stand-in
+for `gh`, in seven cases.
+
+Found, and left as it is: a run by hand that asks to publish still
+publishes while a chart is between two editions. If the FAA's lookup went
+back to edition 99 of 10/29/2026, a run on the schedule would publish the
+same files once more. If the FAA left a chart between two editions, no run
+on the schedule would publish until its date changed, and only the warning
+would tell.
+
+#### The charts
+
+Seven commits, `a50df02` to `1368042`, on the branch
+`claude/m18-ifr-low-charts`, cut from `claude/m17-lower-48-in-parts` at
+`67aaa19`. The commit that wrote this entry follows them.
+
+What was built:
+
+- **The chart list has 125 charts, where it had 89.** The 36 new ones are
+  every IFR enroute low chart of the United States but L-34, which was in
+  the list. The FAA's 35 zip files for them hold 36 charts: L-6 comes as
+  two, North and South, with the names `enr-l06n` and `enr-l06s`. Each
+  chart has a `served` line, a `sheet` line, a `body` polygon and places
+  that must be gone or must be there. None has a cut-out. They are
+  measured on the files of edition 7, dated 12/24/2026.
+- **A body is the chart's black frame**, cut down the middle of the line,
+  by the rule of L-34. [docs/cropping.md](docs/cropping.md) has how a
+  frame is measured and checked, under "The IFR enroute low charts", with
+  a table of all 36.
+- **The comparison's test tells a turned sheet from one across the 180°
+  meridian** (`a50df02`). Its own rule was that the sheet's west corners lie
+  east of its east corners. L-2 lies turned by 80 degrees in its file, so
+  the test took it for a chart that crosses, and failed. The program and
+  the scripts decide from the raster's box, and were right. The test's
+  rule is now that the corners' longitudes lie more than 180 degrees
+  apart. No threshold changed. Claude made this change itself, and told
+  the owner of it with the groups.
+- **The test of the chart list has a table of the low charts**: each
+  one's corners, sheet size, zip file and short name.
+
+| Group | Charts | Commit |
+|---|---|---|
+| 1 | L-1 to L-9, with L-6 North and South | `446baf6` |
+| 2 | L-10 to L-18 | `a962292` |
+| 3 | L-19 to L-27 | `34a865a` |
+| 4 | L-28 to L-36, without L-34 | `8cac5e4` |
+
+What the sheets showed. These are Claude's findings and choices. The owner
+accepted the four groups with them on 2026-12-24, as told below.
+[docs/cropping.md](docs/cropping.md) has each with its numbers:
+
+- Every file is of the kind that L-34 is: full color, in tiles of 400
+  pixels, in one projection. The charts are printed at seven scales, from
+  7 to 23 nautical miles to the inch. Seventeen lie turned in their
+  files, by 3 to 90 degrees.
+- All 36 frames are rectangles in the file. No frame steps in around an
+  inset, as L-34's does, and nothing inside a frame is an inset or a
+  panel. So no sheet went to the owner before it was measured.
+- Boxed notes and the boxes of radio aids are printed inside the frames.
+  A search found 139 boxes, and each was looked at. They stay, as chart.
+  That is Claude's reading of the rule, which cuts out an inset or a
+  panel.
+- On eleven sides of six charts the frame's line is 10 to 14 pixels wide,
+  where the others are 9. The frame's outer size is that of a frame with
+  lines of 9 pixels, so the extra black is on the inner side. The cut
+  runs down the middle of the whole black band. That is Claude's choice.
+- L-23's sheet prints the Wilmington-Bimini inset left of the body,
+  outside the frame. It is left out with the rest of the sheet outside
+  the frame, and its own file in the zip file is not tiled, by the plan.
+  So that map is in no tile file.
+- Names of points are printed just outside the frames, most of them
+  beside a place where a route meets the frame: on 33 of the 36 charts,
+  by a count of blue print. The cut leaves them out, as it leaves out the
+  part of a label that hangs over a sectional's border line.
+- On six sides black print lies against the frame's line over 100 pixels
+  or more: a line of the chart that runs into the frame, or the line
+  under a frequency that is printed outside it. The cut runs straight on.
+
+What was checked, on the Mac:
+
+- For each of the 36 charts, `VIGEO_EDITION=enr-edition-7
+  scripts/compare.sh <chart>`: every check passed, and no pixel differs
+  from GDAL's at full detail, which is zoom 10 for seven charts, zoom 11
+  for twenty-eight and zoom 12 for L-4. No pixel is a tie. The positions
+  lie within 1.5e-10 of a chart pixel of GDAL's. The most memory of a
+  run was 209.1 MB, for L-3, of the budget of 256. The 36 tile files are
+  778,231,973 bytes together.
+- The format check and all tests on each commit, and the lints on the
+  last one of charts. On that one 341 tests passed.
+- `scripts/compare.sh` for two charts of the sample set, with the
+  corrected test: the
+  Western Aleutian Islands East chart, which does cross the meridian,
+  and L-34. Both passed every check, and neither snapshot changed.
+- Each frame, with a program that shares no code with the measuring:
+  every pixel along each side of the body as the program applies it, at
+  two readings of what is dark. On the worst side, L-9's east side, 95.6
+  percent of the places lie within three quarters of a pixel of the
+  line's middle. The program's own projection math was held against GDAL
+  at every corner of every body.
+- The measuring itself, on L-34's file of edition 6: its accepted body
+  lies within 0.558 of a pixel of the measured lines.
+- `scripts/cycle-look.sh` with 125 charts, on 2026-12-24 at 04:14 UTC. It
+  asks the FAA's lookup service only. It got an edition for each chart,
+  and the address of the one zip file for both charts of L-6.
+- L-2's tile file on a map, in the viewer.
+- The review pages, in the browser pane: the four group pages, the page
+  of notes, and the pages of L-9, L-14, L-20 and L-25.
+
+Added on 2026-12-24. The owner had the report of the four groups, with the
+review pages and with Claude's choices: L-6 as two charts, the names of
+points outside the frames left out, L-23's inset in no tile file, the cut
+down the middle of the whole band on the wider lines, the boxed notes and
+the boxes of radio aids kept, and the corrected rule of the comparison's
+test. He was asked: "Do you accept the four groups of IFR enroute low
+charts as the pages show them?" He answered: "Yes, accepted". The four
+groups are accepted, with what they added to how a sheet is measured.
+
+Added on 2026-12-24, later. L-34's sheet of edition 7, which the plan has
+measured again if it differs. The owner allowed the download of its zip
+file ("Yes, download it"), 19.1 MB, and it came whole, with the size that
+the server's headers gave. The sheet is the one that L-34's boundary was
+measured on: 24,000 by 8,000 pixels, with the same georeferencing as the
+file of edition 6, number for number. The frame's black line lies where it
+lay: on each of the seven sides of the accepted body, 97.8 percent or more
+of the places lie within three quarters of a pixel of the line's middle on
+edition 7, and 93.0 percent or more on edition 6. The search for boxes
+gives the same list on both files, with no box, and the two sheets look
+the same side by side. So L-34 keeps its boundary and was not measured
+again. `VIGEO_EDITION=enr-edition-7 scripts/compare.sh enr-l34` passed
+every check: no pixel differs from GDAL's at zoom 11, no pixel is a tie,
+the positions lie within 1.4e-10 of a chart pixel of GDAL's, and the run
+held 189.2 MB. With it, all 37 IFR enroute low charts are compared with
+GDAL on edition 7.
+
+What was not checked:
+
+- Any of it on GitHub's machines. CI has not run on the branch.
+- `scripts/cycle-chart.sh` for a new chart, which fetches, and the cycle's
+  workflow with 125 charts.
+- Any edition but the seventh, which takes effect on 12/24/2026. Of the
+  low charts, only L-34's boundary was held against two editions, the
+  sixth and the seventh.
+- The review pages are in `.scratch/`, out of the repo.
+
+Still to come in M18, each with the owner's go: the merge of the repair's
+pull request, the push of each group, which puts its charts into the
+cycle, and a version on crates.io. None of M18's charts is pushed before
+M16 and M17 are on `main`.
+
+### M17 The lower 48 states as one map, in parts
+
+The milestone is not finished. It has two blocks, and both are built on the
+Mac. The first is the kind of each chart, and the days on which its edition
+takes effect and expires, in the cycle's manifest. The owner accepted it on
+2026-12-23. The second is the overview file and the charts' order. The
+owner accepted it the same day, after his review of the seams: see "The
+second block" below. The owner said on 2026-12-23 to build each block, with
+M14, M15 and M16 still open. Both are on the branch
+`claude/m17-lower-48-in-parts`, cut from `claude/m16-terminal-area-charts`
+at `ddb5c32`. Nothing is pushed, and nothing in this entry has run on
+GitHub. No set with what M17 adds has been made or published.
+
+#### The first block
+
+Four commits, `522c572` to `6e3107a`, and the commit that wrote this part.
+
+What was built:
+
+- **Three new fields for each chart in the manifest.** `kind` is
+  `sectional`, `terminal-area` or `enroute-low`. `effectiveDate` is the
+  edition's date and `expiryDate` the date of the next edition, both
+  written as `2026-12-24`. No field that the manifest had before is renamed,
+  removed or changed.
+- **The chart list knows each chart's kind.** `Served::kind` in
+  `vigeo-faa-charts` reads it from the folder at the start of the chart's
+  `served` line: `vfr/sectional/`, `vfr/tac/`, or `enroute/` with
+  `seriesType=low`. `Served::next_lookup_address` is the address that asks
+  the FAA's lookup service for the next edition. No entry of `charts.txt`
+  changed.
+- **`vigeo charts` prints six parts for a chart, where it printed four.**
+  The kind is the fifth, and the address for the next edition the sixth.
+  The first four are as they were.
+- **The lookup asks the FAA twice for each chart.** The second question is
+  for the next edition, of which only the date is used. An answer for it may
+  have the status 200 or 404. The date is that of the entry with an address
+  of the chart's zip file, or else that of an answer with one entry and no
+  address. It must be later than the date of the edition in effect. A chart
+  with no such date fails the run, as the owner decided.
+- **`scripts/cycle-chart.sh` and `scripts/cycle-manifest.sh` carry the
+  three fields.** The first copies them into the chart's entry, and stops
+  before it fetches anything if `editions.json` has none. The second holds
+  each entry's three fields against `editions.json`, and writes no manifest
+  if an entry has others or none.
+- **[docs/chart-cycle.md](docs/chart-cycle.md)** tells of the fields, and
+  has a new section, "Copying a set to another host": how a reader finds the
+  newest set, copies every file of it, and checks each tile file with the
+  manifest's checksums. It is text only. viGeo uploads to no host, by the
+  owner's decision of 2026-12-23.
+
+Claude's choices, which the owner has not reviewed:
+
+- A `served` line of no known kind is still read by `parse`. Only the
+  built-in list is held to the three kinds, by a test, and `vigeo charts`
+  fails for a served chart of no kind.
+- An enroute chart counts as `enroute-low` only if its lookup has
+  `seriesType=low`.
+- `vigeo charts` gives the address for the next edition, so that the form
+  of the FAA's addresses stays in `vigeo-faa-charts`.
+- The rule for the next edition's date takes only the forms of answer that
+  the FAA gave on 2026-12-23. The date must be later than the date of the
+  edition in effect: an answer that names the edition in effect as the next
+  one fails the run.
+- `scripts/cycle-look.sh --entry` takes the chart's kind where it took the
+  lookup address, and the kind tells whether an address may be built. The
+  rule for the edition in effect is as it was.
+- The manifest script holds the three fields against `editions.json`, so
+  that no manifest is written from an entry of an earlier form.
+- The release's notes, the texts in a tile file and the cycle's workflow did
+  not change.
+- Outside the files that were named beforehand: `README.md`, the READMEs of
+  `vigeo` and `vigeo-faa-charts`, the program's help text and its test of
+  `charts`, and the comment at the top of `charts.txt`. Each said what
+  `vigeo charts` prints, or what a `served` line means.
+
+What was checked, on the Mac, on 2026-12-23:
+
+- The format check, the lints and all tests: 316 passed and 31 were ignored.
+  Five of them are new, and each of the three kinds is in them.
+- The Washington sectional, tiled by the program as built before the change
+  and after it: the same file, with the README's SHA-256.
+- `scripts/cycle-look-test.sh`, which asks nobody: 33 checks on saved
+  answers, one of them an answer without a date. Broken in nine ways, one at
+  a time, on a copy, the lookup failed the test each time.
+- The lookup itself, at 22:38 UTC: an entry for each of the 89 charts, each
+  with a kind, and with `expiryDate` `2026-12-24`. With the three fields
+  taken away, its result was the one from before the change.
+- A manifest made from the 56 entries that an earlier run had left on the
+  Mac, each with the three fields: with the three fields taken away, its
+  charts were those of the manifest of that earlier run. An entry without
+  the fields, or with others, made the manifest script fail.
+- The last command of `scripts/cycle-chart.sh`, which writes the entry, run
+  by itself on the values of each of those 56 entries.
+- A helper built each part, and Claude read each change and ran each check
+  again.
+
+What the FAA answered. On 2026-12-23, at 22:29 UTC, its lookup service gave
+the date of the next edition, 12/24/2026, for all 89 charts. For ten
+terminal area charts it answered with the status 404 and no address, and
+with the date. The edition of 12/24/2026 was not in effect yet.
+
+What was not checked:
+
+- What the FAA answers for the next edition once the edition of 12/24/2026
+  is in effect, and whether it then gives a date for every chart. If it
+  gives none, each run on the schedule fails until it does.
+- `scripts/cycle-chart.sh` as a whole: it fetches a chart, and was not run.
+- Any of it on GitHub's machines, on Linux, or with a newer bash. No run of
+  the cycle has made a manifest with the three fields.
+- The 33 new terminal area charts in a manifest: the Mac has no entry of the
+  cycle for them.
+
+Added on 2026-12-23, after the owner had the report. He asked what is wanted
+of the FAA, and was told: the date of the next edition for each chart, asked
+again once the edition of 12/24/2026 is in effect. He wrote: "You have my
+approval. The maps aren't relevant yet, because there's no new edition yet".
+It was not clear what that approval covers, so he was asked: "Do you accept
+block 1 of M17 as built, so that I record it as accepted in CLAUDE.md?" He
+answered: "Yes, accepted". The first block is accepted. By Claude's reading
+that holds for the choices above too, which this entry calls not reviewed.
+He accepted the block, and nothing else. This paragraph and the record are
+one commit more on the branch.
+
+The first item of "What was not checked" is still open. At 23:06 UTC on
+2026-12-23 the FAA's lookup service still gave edition 99 of the Washington
+sectional as the one in effect, and edition 100 as the next.
+
+#### The second block
+
+The owner said "Start block 2" on 2026-12-23, after the block's goal, the
+files it was expected to change and what was to verify had been restated to
+him. It is ten commits, `cb8edd7` to `5938de2`, and the commit that wrote
+this part. Nothing is pushed.
+
+What was built:
+
+- **A region in the chart list.** `crates/faa-charts/charts.txt` has the
+  entry `region lower-48`: the 37 sectionals of the lower 48 states in one
+  order, the bottom chart first, and `overview 7`, the top zoom of the
+  region's overview file. `vigeo-faa-charts` reads it as a `Region`, and
+  `regions()` gives the built-in ones. A test holds the order. No chart's
+  entry changed.
+- **`vigeo regions`**, a new command. It prints each region on a line, with
+  tabs between three parts: the name, the overview's top zoom, and the
+  charts' short names in their order.
+- **`vigeo tile --max-zoom <zoom>`** sets the highest zoom that is written.
+  The zooms above it are made as before, because each zoom is averaged from
+  the one above, and their tiles are not written. A tile that is written
+  has the same bytes as without the option. That changes M7's line that
+  there is no option for the zoom range, as the owner accepted with the
+  plan.
+- **A merge of many charts within the memory budget.** The merge of the 37
+  held 339.5 MB, where the budget is 256 MB. What grew was readers: every
+  thread opened one for every chart and kept it for the whole run, 296 of
+  them on 8 threads, about 133 MB together. A thread now opens a chart's
+  reader when one of its blocks first reaches the chart, and lets go of it
+  at a block that does not. The same merge holds 222.1 MB, with the same
+  tiles.
+- **The check of a region**, `crates/cli/tests/region.rs`: a test that takes
+  the region, its overview file and the folder of its charts' tile files
+  from the environment, and is passed over without them. It holds the two
+  rules that the owner accepted with the plan. The overview must be the
+  charts' own tiles, laid over one another in the region's order at full
+  detail and averaged down by the test's own code, every pixel. And at the
+  zooms between the overview and full detail, where the merged map is
+  opaque, no pixel of the charts' own tiles laid over one another may be
+  more than 5 % see-through. It also holds what a reader expects of the
+  files. It reads them through the `pmtiles` crate, which the tests had
+  already.
+- **The cycle makes and checks the overview.** `scripts/cycle-look.sh`
+  writes the regions into `editions.json`. `scripts/cycle-new.sh` counts a
+  region that is not published as new. The new `scripts/cycle-region.sh`
+  fetches the region's charts, merges them with `--max-zoom`, holds the
+  tiler to 256 MB, and runs the check against the charts' tile files.
+  `scripts/cycle-manifest.sh` holds each region's entry and overview file,
+  and has `--region` for one. `scripts/cycle-publish.sh` puts the overview
+  into the draft after the charts. The workflow has a job for each region,
+  between the charts' jobs and the publishing job, and the publishing job
+  needs it.
+- **The manifest's list `regions`**, after `charts`: for each region its
+  `name`, its `charts` in the order in which a reader draws them, and
+  `overview`, with the fields of a chart's `tiles`. No field that the
+  manifest had before is renamed, removed or changed.
+- **[docs/regions.md](docs/regions.md)** is new: the parts, how a reader
+  puts them together, the order, what a seam looks like, the check and the
+  memory. [docs/chart-cycle.md](docs/chart-cycle.md) has the cycle's part.
+  The README, the program's README and docs/zoom-levels.md have the option,
+  the command and the region.
+- **Two pages for the owner's review of the seams**, which stay out of the
+  repo: a map page that reads the overview and the 37 charts' own files as
+  a reader would, and a page with pictures of twelve places on seams, the
+  parts beside one merged map.
+
+What the seams are like, as measured on edition 99. At full detail the
+charts' own tiles, laid over one another, are one merged map: none of
+12,143,721,735 pixels differs. At zooms 8, 9 and 10, on a screen, 122,095,
+194,709 and 221,751 pixels differ, by at most 84, 77 and 87 of 255, and in
+each of the twelve places they are one line of pixels along the seam. Two
+pixels in all are more see-through than in a merged map, by 1.6 %. Six
+pairs of charts have ground of both charts in their overlap, so that no
+order puts the right sheet on top everywhere there: 35,464 km², 0.34 % of
+the region, show the other sheet's print of the same ground.
+
+Claude's choices, which the owner has not reviewed:
+
+- The order itself. One rule made it: the chart whose own ground it is lies
+  on top. Where one chart of a pair is farther north and the other farther
+  east, which of the two owns the overlap was judged by hand, for two pairs
+  as side by side and for the others as stacked.
+- `vigeo regions` is a command of its own. The plan had `vigeo charts` print
+  the order. That command prints a line for each chart, which scripts read
+  by its parts, and a region's order does not fit a chart's line.
+- The overview's top zoom stands in the chart list, as `overview 7`, beside
+  the order.
+- `--max-zoom` refuses a zoom above the full detail and one below the run's
+  lowest zoom, with a message, and leaves nothing behind. The last line
+  names the zooms that were written, and counts as empty only tiles of
+  those zooms.
+- In the check: a pixel is more than 5 % see-through when its alpha is below
+  243 of 255. A chart's pixel at full detail must be opaque or see-through,
+  and nothing between. The overview must start at the zoom at which the box
+  around all the region's charts fits in one tile, and end at the region's
+  zoom. The test works on 8 threads at most.
+- In the cycle. The region's job fetches the charts from the FAA a second
+  time, and each chart's entry must name the very chart file that the
+  overview was made from, by its SHA-256. `--check` refuses an overview that
+  is not the file that `--overview` made, and a region whose charts or order
+  changed since. What the script makes is in `out/current/regions/`.
+  `editions.json` names the overview's top zoom `overviewMaxZoom`. A
+  region's entry in the manifest has three fields, and no `source` and no
+  `comparison`. The job's limit is 120 minutes. The job also runs in a run
+  by hand that does not publish.
+- A region that is not in the published manifest counts as new. So the
+  first run of the cycle after M17 is on `main` makes and publishes a whole
+  set by itself.
+- The overview file's metadata. Its description does not name each chart's
+  edition and the address of its full sheet, as a chart's own file does. It
+  says that the manifest has them. Its `name` is the 37 charts' names with
+  commas, because the program names every merged file so and has no option
+  for another name.
+- The release's notes get a paragraph for each region. Their sentence on
+  what the manifest lists was changed: it had said that every file has an
+  FAA file that it was made from.
+- The copy check in docs/chart-cycle.md, "Copying a set to another host",
+  now checks the overview files too.
+
+What was checked, on the Mac, on 2026-12-23:
+
+- The format check, the lints and all tests: 340 passed and 32 were ignored.
+- The comparison with GDAL, at the last commit of code, for the Washington
+  sectional and for the merged pair of Washington and New York: all 54
+  tests passed for each, with no pixel that differs at zoom 11. Then every
+  test with the ignored ones, on the comparison's tiles: 372 passed.
+- The memory repair. The 37 merged at every zoom, into a folder, by the
+  program from before the repair and from after it: the same 63,079 files,
+  byte for byte. After it the merge held 222.1 MB, in each of two runs. The
+  Washington sectional alone gives the file with the README's SHA-256. Each
+  of the 37 charts, tiled alone by the program after the repair, has the
+  tiles that the program before it made, byte for byte. Alone, a chart
+  held 168.1 to 193.7 MB, and 167.5 to 196.3 MB before the repair.
+- `--max-zoom`. The Washington sectional up to zoom 9 on 3 threads, and up
+  to zoom 8: the tiles of those zooms are the same files as without the
+  option. The 37 merged up to zoom 7: its 326 tiles are zooms 2 to 7 of the
+  merge with every zoom, byte for byte. A zoom of 12 and a zoom of 4 were
+  each refused for the Washington sectional, and left nothing behind. A
+  helper switched the option's filters off, and eight of the new tests
+  failed. Claude did not make that proof again.
+- The overview. Made four times, twice into a file with a description, once
+  into a file without and once into a folder, it was the same 326 tiles
+  each time. The runs held 201.4 to 210.2 MB and took 209 to 335 seconds on
+  8 threads, on a busy Mac.
+- The region's check. On the overview and the 37 charts' own tile files it
+  passes, in 13 to 29 seconds. It fails on an overview made in another
+  order (227,278 pixels differ), on an overview with a tile too few, with a
+  tile too many, and with one pixel changed by one, on a folder with one
+  chart's file missing, on a chart with a tile missing at zoom 9, and on a
+  chart with a half see-through pixel at full detail.
+- The cycle's scripts, in a scratch tree, with stand-ins for `curl` and
+  `gh`: docs/chart-cycle.md has it, under "A region in a set of
+  thirty-seven". `scripts/cycle-look-test.sh` makes 41 checks. The Mac's own
+  `out/current/` and `testdata/` had the same files after as before.
+- The program for the browser. The library crates build for
+  `wasm32-unknown-unknown`, and the program for `wasm32-wasip1`. Run under
+  Bun, it prints the same line for `regions` as the Mac's program, gives
+  the Washington sectional with the README's SHA-256, and with `--max-zoom
+  8` gives the same file as the Mac's program, byte for byte.
+- The two pages for the review, in the app's browser pane: the overview
+  below zoom 8, the charts' own files from zoom 8 up, the outlines, the
+  links to the seams, and the pictures.
+- Helpers built each part. Claude read each change and ran the checks
+  again, but for two proofs of the helpers'. One is named above, with
+  `--max-zoom`. The other could not be made again: that the test's own
+  averaging gave the 16,055 tiles of zooms 2 to 10 of the merged map, with
+  no pixel that differs. Its tool was in a work folder that Claude removed.
+  What stands in its place: the test passes on the overview that the
+  program made, and fails on one pixel changed by one.
+
+What was not checked:
+
+- Anything on GitHub. The workflow's region job has never run, and nothing
+  of the block ran on Linux, with a newer bash, with `gh` itself, or on a
+  runner's disk. How long the region's job takes there is not known.
+- `scripts/cycle-region.sh` with a chart fetched from the FAA. Its fetch ran
+  against a stand-in only. `scripts/cycle-look.sh` was not run as a whole
+  with the regions.
+- A set of 89 charts with the region. The dry run had the 37, with entries
+  made up from older ones.
+- The block's code on Android and on iOS. Neither was built. The program
+  for the browser ran under Bun only, not under Node and not in a browser.
+- A map library other than MapLibre GL JS, and a phone.
+- Times on a quiet Mac. Every time in this entry is from a busy one.
+- What the FAA answers for the next edition once the edition of 12/24/2026
+  is in effect: the first block's open item.
+
+The owner accepted the second block on 2026-12-23. He had the report of
+what was built, what was checked and what was not, and the two pages for
+the review of the seams. To "Do you accept block 2 of M17 after your review
+of the seams on the two pages?" he answered: "Yes, accepted". What this
+part says above about choices that he has not reviewed, and about a review
+that the block waits for, was true before that answer.
+
+Still to come in M17: the pushes, each with his go, and a set that holds
+the overview file, made by the cycle on GitHub. Nothing of M17 is pushed
+before M16 is on `main` and a set of 89 charts has been published.
+
+### M16 Terminal area charts
+
+The milestone is built on the Mac and is not finished. Its "done when" has
+two parts. Every terminal area chart passes the comparison with GDAL: that
+is met on the Mac, from the files of edition 7, for the 33 new charts, and
+the Baltimore-Washington chart passes as a chart of the sample set. A run of
+the cycle on the schedule publishes a set that holds them all: that needs
+a push and a run of the cycle, and each waits for the owner's go. He
+accepted the five groups on 2026-12-23. What is built is committed and not
+pushed: 19 commits, `019e0ca` to `36decd0`, made on 2026-12-22 on the branch
+`claude/m16-terminal-area-charts`, on top of `f1f768b`, which is `main` on
+the Mac. The commit that wrote this entry follows them, and small
+corrections of the documents follow that one. Nothing in this entry has run
+on GitHub.
+
+What was built:
+
+- **The chart list has 89 charts, where it had 56.** The 33 new ones are
+  every terminal area chart of the FAA's 30 terminal area zip files but the
+  Baltimore-Washington chart, which was in the list. Four zip files hold two
+  charts each. Each chart has a `served` line, a `sheet` line, a `body`
+  polygon and places that must be gone or must be there. Two have cut-outs:
+  Miami, for its Florida Keys inset, and Puerto Rico-VI, for its Isla Mona
+  inset and its three route diagrams with their text panels.
+- **A body is the chart's black frame**, cut down the middle of the line.
+  [docs/cropping.md](docs/cropping.md) has how a frame is measured, under
+  "The terminal area charts", and a part for each group.
+- **The lookup builds an address that the FAA's service does not give**
+  (`ec4b5e8`). The service gave none for ten of the thirty zip files on
+  2026-12-23 UTC. `scripts/cycle-look-test.sh` holds the lookup against
+  saved answers, and CI runs it.
+
+| Group | Charts | Commit |
+|---|---|---|
+| 1 | Boston, New York, Philadelphia, Pittsburgh, Charlotte, Atlanta | `caeca6f` |
+| 2 | Cleveland, Detroit, Cincinnati, Chicago, St Louis, Kansas City, Minneapolis-St Paul, Memphis, New Orleans | `399aaa5` |
+| 3, and two of 5 | Dallas-Ft Worth, Houston, Tampa, Orlando, Miami, Anchorage, Fairbanks | `0190386` |
+| 4 | Denver, Colorado Springs, Salt Lake City, Las Vegas, Phoenix, Los Angeles, San Diego, San Francisco, Seattle, Portland | `db3b3e0` |
+| 5, its third chart | Puerto Rico-VI | `d701b75` |
+
+What the owner decided on the way, on 2026-12-22: the white boxes with the
+key of ground tints are kept ("Keep the boxes"), and each route diagram of
+Puerto Rico-VI is cut out with its text panel as one piece ("Way C1").
+
+What the sheets showed. The owner accepted the five groups with these on
+2026-12-23, as told below.
+[docs/cropping.md](docs/cropping.md) has each with its numbers:
+
+- The south side of Seattle's frame is a curve, along the parallel of
+  46°45'N. The body follows it, in 12 straight pieces. That is new in how a
+  sheet is measured.
+- The east and west sides of Colorado Springs's frame run along meridians
+  and slant by 85 pixels in the file. Cincinnati's and Anchorage's frames
+  are not rectangles in the file either.
+- A frame's line is not everywhere as straight as the line fitted to it. On
+  fourteen stretches it lies 0.61 to 1.00 of a pixel off, and the body
+  stays the fitted straight line. That is Claude's choice.
+- On 17 of the 136 sides a row of pixels at one edge of the line is dark at
+  one reading and not at the other, which moves the line's middle by half a
+  pixel. The body uses the reading that the accepted Baltimore-Washington
+  boundary was held against.
+- Print of the chart lies over a frame's line in places, and some reaches
+  into the margin. The cut runs straight through.
+- On Las Vegas the chart's tints are missing along a strip and a band
+  inside the body, which are white with the chart's print across them.
+  Both are kept as chart. What they come from is not known.
+- Charlotte's box of ground tints has a thin black line on three sides.
+  The owner said "Keep the boxes" on Claude's words that no box has one,
+  and it is kept.
+- Miami's inset was measured twice: a check of every pixel of the first
+  cut-out's sides found it a pixel off on two sides.
+- On Puerto Rico-VI the cut runs six pixels outside the white of a text
+  panel, which has no black line. The six is Claude's choice. The names of
+  the three diagrams are printed outside the cut-outs, and stay.
+
+What was checked, on the Mac:
+
+- For each of the 33 charts, `VIGEO_EDITION=tac-edition-7
+  scripts/compare.sh <chart>`: every check passed, and no pixel differs
+  from GDAL's at full detail, which is zoom 12 for 31 charts and zoom 11
+  for Anchorage and Fairbanks. No pixel is a tie. A helper made each run,
+  and Claude made each again.
+- The format check, the lints and all tests on each commit of charts. On
+  the last one 311 tests passed and 31 were ignored.
+- `scripts/compare.sh baltimore-washington-tac` after each group: the
+  sample chart's snapshot did not change.
+- Each frame, with programs that share no code with the measuring: every
+  column and row of every side, the body's corners turned into longitudes
+  and latitudes again, and the body as the program applies it.
+- The 33 tile files are 1,487,330,871 bytes together. The most memory of a
+  run was 193.7 MB, of the budget of 256.
+
+Added on 2026-12-23. The owner read the review pages. He was asked whether
+he accepts the five groups as the pages show them, and answered: "I
+reviewed everything from your htmls". He named nothing to change, and did
+not say that he accepts them. So he was asked once more: "May I record the
+five groups as accepted, with my choices as the pages show them (straight
+sides, the reading at 110, Seattle's curve, Charlotte's box kept, six
+pixels outside the white on Puerto Rico-VI)?" He answered: "Yes, accepted".
+The five groups are accepted, with what they added to how a sheet is
+measured.
+
+Between his two answers the lookup was run with all 89 charts, at about
+16:15 UTC, from the branch: `scripts/cycle-look.sh` got an edition for each
+chart, the sixth of 10/29/2026 for the 34 terminal area charts, which was
+the one in effect.
+The FAA's service gave no address for ten of them, the same ten as for the
+seventh edition, and the script built each. Each of the ten answered with
+status 200 and a zip file's length, by its headers. No file was fetched.
+
+What was not checked:
+
+- Any of it on GitHub's machines. CI has not run on the branch.
+- `scripts/cycle-chart.sh` for a new chart, and the cycle's workflow with
+  89 charts. Its publishing job took 13 minutes and 34 seconds for the 56
+  charts on 2026-12-18, and its limit is 45.
+- Any edition but the seventh, which takes effect on 12/24/2026.
+- The review pages are in `.scratch/`, out of the repo.
+
+Still to come in M16, each with the owner's go: the push of each group,
+which puts its charts into the cycle, and a version on crates.io.
+
 ### M15 Tile size and tile format
 
 The milestone is built on the Mac and is not finished. Its "done when" has
@@ -224,6 +1363,56 @@ building viGeo from M14's files, and nothing that is published changes. The
 paragraph above is as it was true before that: it says "not pushed", and that
 nothing in the entry has run on GitHub. What CI gives on the pull request is
 not in this entry.
+
+Added on 2026-12-22, after the merge. The owner merged pull request 2 himself
+on GitHub, at 00:23 UTC on 2026-12-23, which is 19:23 US Eastern time on
+2026-12-22, with "Rebase and merge". At that time 12 of the 13 checks of the
+pull request had passed, at commit `fcf8891`, the eight comparisons with GDAL
+among them (seven charts and the pair), and the iOS build was waiting for a
+machine. Since then `main` holds M15, at `b6db18f`, and the chart cycle builds
+viGeo from it. Of the files that the cycle uses, M15 changed the program, with
+its tile size and its PNG writer, and `scripts/compare.sh` and
+`scripts/gdal-tiles.sh`. It changed neither the cycle's workflow nor the
+cycle's own scripts nor the chart list. So the first run on the schedule that
+finds a new edition makes the set in M15's form and publishes it by itself.
+The plan had two runs by hand before that, one that does not publish and one
+that publishes with the owner's go. Neither has been made. The files on `main`
+are those of the branch at `fcf8891`. Each of the 18 commits is the same
+change under a new id: `git patch-id --stable` gives the same value for both
+commits of each pair. This entry and [CLAUDE.md](CLAUDE.md) name the commits
+by the ids that they had on the branch. GitHub removed the branch, and the
+pull request's page keeps those commits. The table gives each commit's id on
+`main`. One commit of the branch was not on GitHub at the merge, `b020ddb`,
+the record that Auto-fix holds for the pull request. It is on `main` as
+`4e9ef1b`, on the Mac only when this was written. Auto-fix was for that pull
+request, and is over. Claude's reading, which is not the owner's words: he
+decided the merge, and nothing else. Every later step is asked for apart, as
+before. CI ran on `main` at `b6db18f` when this was written, at 00:32 UTC: 12
+of its 13 jobs had passed, the eight comparisons with GDAL among them, and the
+iOS build was still waiting for a machine. So the part of the "done when"
+that the whole sample set passes the comparison in CI in the new form is met.
+The published set is not in the new form yet.
+
+| On the branch | On `main` | The commit |
+|---|---|---|
+| `8498e03` | `2bd255f` | Record that the owner said to start building M15, and where it is built |
+| `06c11aa` | `5c04200` | Let the tests' PNG readers take a palette and full color without alpha |
+| `4bed7ec` | `d987eff` | Write each image as the smallest of three kinds of PNG |
+| `ca20344` | `5f7509d` | Give GDAL's side the tile size that viGeo chose |
+| `9289b6a` | `067e175` | Size a block and the most threads by the tile size |
+| `86c9ad4` | `a8d21a0` | Make tiles of 512 pixels the default |
+| `c3b2716` | `f0d9c84` | Check that tiles of 256 pixels are the default tiles regrouped |
+| `93339c4` | `87e5f16` | Compare with GDAL at the default tile size, 512 pixels |
+| `99402c8` | `2ac88d7` | Remake the pictures of the docs from the tiles of 512 pixels |
+| `867f190` | `82092b8` | Give the sample chart's new tile file in the README |
+| `bddd23c` | `a1d9196` | Give GDAL viGeo's tile size in the benchmark, and say the threads that ran |
+| `824ba24` | `46ebffa` | Move the pages to tiles of 512 pixels |
+| `00899a5` | `33bca24` | Give the sizes before and after in the README, and the rule for threads |
+| `d222edf` | `d74d7ae` | Move the docs of the comparison and the sample set to tiles of 512 pixels |
+| `30de8c2` | `9484758` | Record M15's memory and sizes, and mark what is of the earlier form |
+| `b8216f8` | `d130ccd` | Make the benchmark against GDAL again, with tiles of 512 pixels |
+| `b607f39` | `bfa8c95` | Write M15 into the changelog and the working rules |
+| `fcf8891` | `b6db18f` | Record the pull request that the owner asked for |
 
 The owner chose this milestone on 2026-12-22 and accepted its plan that day
 ("As recommended"), with eight decisions, each as recommended. The plan's

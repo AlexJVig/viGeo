@@ -5,10 +5,10 @@ map tiles. MIT-licensed, ported in part from GDAL and PROJ, and structured so
 other GDAL functions can be added later as separate crates.
 
 `docs/BRIEF.md` is the source of truth: goal, scope, requirements, pipeline,
-crate layout, test strategy and the milestones M0 to M15 and M20. Read it
-before any work. This file holds the working rules and a short form of the
-brief's conventions. Where the two differ, the brief wins. CHANGELOG.md gets
-an entry for each finished milestone, so it shows which one is current.
+crate layout, test strategy and the milestones M0 to M20. Read it before any
+work. This file holds the working rules and a short form of the brief's
+conventions. Where the two differ, the brief wins. CHANGELOG.md gets an entry
+for each finished milestone, so it shows which one is current.
 
 This is the owner's own open-source project. Only the rules in this file and
 the brief apply. Keep it apart from every other project on this machine, both
@@ -72,7 +72,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   `average`, down to the zoom at which the whole chart fits in one tile (5
   for a sectional). There is no option for the zoom range. On their way to
   a PMTiles file the tiles are put in order through a scratch file beside
-  it, and that ordering lives in the program.
+  it, and that ordering lives in the program. (Since M17 there is one
+  option, `--max-zoom`, for the highest zoom that is written: see below.)
 - Thresholds for the lower zooms, set in M7: a value may lie above GDAL's by
   at most one for each zoom below the highest, never below it, and never in
   the alpha. GDAL's own tiles, averaged by viGeo, must give GDAL's tiles
@@ -150,7 +151,8 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   comes from one chart, with no blending: the chart named later lies on
   top, as in GDAL. The lower zooms are averaged from the merged top zoom.
   Charts whose full detail is at different zooms are refused with a
-  message.
+  message. (Since M19 they are merged up to the lowest of those zooms, with
+  `--max-zoom`: see below.)
 - The neighbor is the New York sectional, of the edition dated 10/29/2026.
   It is the sixth chart of the sample set, with every check of its own. It
   is cut at its two border lines, 77°W and 40°N, and the file's last
@@ -659,6 +661,53 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     his decision: no merge before the first cycle run that sees edition 100
     has been read, and before a run of the cycle by hand from the branch
     that does not publish has passed.
+  - Auto-fix for pull request 2, decided by the owner on 2026-12-22, at
+    about 19:05 US Eastern time. The app showed Auto-fix as on for the pull
+    request when it was opened. Claude had not turned it on, and his
+    decision for pull request 1 was for that one only. So Claude asked: "Do
+    you want Auto-fix to hold for pull request 2 of AlexJVig/viGeo, so that
+    I push repairs to the branch claude/m15-tile-size-format without asking
+    each time?" He answered: "Yes, Auto-fix holds". It is the same as for
+    pull request 1. It covers a failing CI check, a merge conflict with
+    `main` (resolved by merging `main` into the branch, never by a rebase
+    or a forced push), and a review comment on the pull request. For those,
+    Claude repairs, checks, commits and pushes to the branch
+    `claude/m15-tile-size-format` without asking first. This is an
+    exception to working rule 5 ("Ask me before each push"), and it holds
+    for this pull request only. It does not merge: the merge still needs
+    his go. A push to the branch that is not such a repair, every push
+    elsewhere, each run of the cycle by hand, each publish, the tag and the
+    page are asked for apart, as before. Claude's own limit, which is
+    Claude's choice and not his words: a repair that would change a
+    threshold of the comparison, a chart's boundary, what a test checks, a
+    snapshot's checksum, or any decision of the owner's is not made. Claude
+    stops and asks him. That holds above all for the snapshots: if a
+    machine on GitHub gives other bytes than the Mac, that is a finding for
+    him, and not a snapshot to remake.
+  - The merge, made by the owner on 2026-12-22. He merged pull request 2
+    himself on GitHub, at 00:23 UTC on 2026-12-23 (19:23 US Eastern time on
+    2026-12-22), with "Rebase and merge". Since then `main` holds M15, at
+    `b6db18f`, and the chart cycle builds viGeo from it. The files are those
+    of the branch at `fcf8891`, and each of the 18 commits is the same
+    change under a new id. The ids that this file and the changelog name
+    for M15 are the branch's: CHANGELOG.md has both ids for each commit.
+    GitHub removed the branch, and the pull request's page keeps its
+    commits. What the bullets above, and "M15 as built" below, say about
+    `main` as M14 left it, about work that is not pushed and about a merge
+    that waits was true before the merge. Auto-fix was for that pull
+    request, and is over. The first run of the cycle on the schedule that
+    finds a new edition, which is due with edition 100 on 12/24/2026, makes
+    the set in M15's form and publishes it by itself. The plan's two runs by
+    hand, one that does not publish and one that publishes with his go, have
+    not been made. CI ran on `main` at `b6db18f`: 12 of its 13 jobs had
+    passed by 00:32 UTC, all eight comparisons with GDAL among them, and the
+    iOS build was waiting for a machine. Claude's reading, which is not his
+    words: he decided the merge, and nothing else. A run of the cycle by
+    hand, the change to 0.2.0 with `cargo publish`, the tag and the page are
+    asked for apart, as before, and so are M14's publish and tag. 0.1.0 was
+    to be published from M14's files. Those are `main` at `21f30c8`, the
+    last commit before M15's. How that is done now is open, and it is his
+    to decide.
 - M15 as built, on 2026-12-22. These are Claude's choices, and the owner has
   not reviewed them yet. The milestone is not finished. Steps 1 to 8 of the
   plan are built, in 16 commits, `8498e03` to `b8216f8`, and the commit of
@@ -725,12 +774,1772 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - Still to ask for, each apart, when it comes: the push of the branch
     (CI runs on a pull request and on `main` only, so a pull request is
     what makes CI run; he asked for it the same evening, see above), any
-    later push to the branch, a run of the cycle by hand from the branch that
+    later push to the branch that is not a repair under Auto-fix (see
+    above), a run of the cycle by hand from the branch that
     does not publish, M15 on `main`, the run of the cycle that publishes,
     the change to 0.2.0 with `cargo publish`, the tag and the page.
     Claude's advice, not yet his decision: M15 stays off `main` until the
     first cycle run that sees edition 100 has been read, and until the run
     that does not publish has passed.
+- Terminal area charts (M16). The brief ended at M15. On 2026-12-22 the
+  owner asked: "Is there an M16 step to plan? If so, could we start planning
+  here?" Claude put four candidates to him, and he chose this one ("Terminal
+  area charts"). The others were regions with a host that a web page can
+  read, what 0.1 left, and files that are smaller still. The plan was
+  written that evening, from the repo, the FAA's lookup service and the
+  headers of the FAA's chart server. No chart file was downloaded for it.
+  It put nine decisions to him, each with a recommendation. Claude asked:
+  "Do you accept the plan with the recommended option for each of the nine
+  decisions?" He answered: "As recommended". The plan is
+  `.scratch/m16/PLAN.md`, and what the FAA answered is beside it.
+  - The brief has an entry for M16, with the plan's text.
+  - The charts are every terminal area chart in the FAA's 30 terminal area
+    zip files. The flyway charts that come in the same zip files are not
+    tiled.
+  - Each chart gets a tile file of its own, as a sectional does. No
+    terminal area chart is merged with a sectional in this milestone.
+  - A chart's body is its black frame, cut down the line's middle, as on
+    the Baltimore-Washington chart. An inset or a panel inside the frame is
+    cut out six pixels outside its black line, and blank paper inside the
+    frame is cut out. Each chart gets a `sheet` line, and places measured
+    on its sheet. A sheet that fits none of this goes to the owner before
+    it is measured. The charts go in groups, and the owner reviews each
+    group before its push, on pages that stay out of the repo, as for the
+    sectionals. What a group adds to the rules goes into `docs/cropping.md`
+    and to him with the group.
+  - The boundaries are measured on edition 7, dated 12/24/2026. The FAA's
+    server had it for all 30 on 2026-12-23 UTC, before it took effect.
+  - The lookup. On 2026-12-23 UTC the FAA's lookup service gave no address
+    for ten of the thirty: Dallas-Ft Worth, Kansas City, Las Vegas,
+    Minneapolis-St Paul, New Orleans, Puerto Rico-VI, Salt Lake City, San
+    Diego, San Francisco and St Louis. It answered 404, with the edition's
+    number and date and an empty address, and the files were on the chart
+    server. The cause is not known. When the service gives no address,
+    `scripts/cycle-look.sh` is to build it from the edition's date, the
+    kind's folder and the zip file's name. The address counts only once the
+    chart has been fetched from it, as before.
+  - The sample set and CI stay as they are, with the one terminal area
+    chart. A second one is proposed only if a sheet needs code that no
+    sample covers.
+  - M16 ends with a version on crates.io, the next one after M15's, for all
+    nine crates, because the boundaries are part of the program.
+  - The start. The download, the survey and the measuring may start when
+    the owner says so, with M14 and M15 still open, on a branch. Nothing of
+    M16 is pushed before the first cycle run that sees edition 100 has been
+    read.
+  - The start, and the download, decided by the owner on 2026-12-22, the
+    evening he accepted the plan. Claude asked: "Do you want me to start M16
+    now and download the 30 terminal area zip files of edition 7 (851 MB)
+    from the FAA into the git-ignored testdata folder?" He answered: "Yes,
+    start". So M16 is built with M14 and M15 still open, which is an
+    exception to working rule 2 for M16 only, and it changes nothing of
+    M14 or M15. That go is for that download only: ask again before any
+    other download.
+  - Where M16 is built, which is Claude's choice: on the branch
+    `claude/m16-terminal-area-charts`, cut from `main` on the Mac at
+    `f1f768b`. The chart cycle builds viGeo from `main`, so a chart reaches
+    the cycle only when its group goes to `main`, with his go. The zip
+    files are in `testdata/tac-edition-7/`, one folder for each zip file.
+  - Each of these is asked for apart, when it comes: the download of the
+    30 zip files of edition 7, which are 851.4 MB together, each push, any
+    run of the cycle by hand, `cargo publish` and the tag, any other
+    download, and any upload of an FAA file as a release file. A push of a
+    group puts its charts into the cycle, and the schedule publishes a
+    whole new set after it.
+  - Not known when he accepted, because no file was fetched: what each zip
+    holds, and so how many charts there are, whether every chart is of the
+    kind the reader takes, whether every body has a black frame on four
+    sides, each chart's zoom of full detail and memory, and the tiles'
+    size. About 1.6 GB of tiles for the 30 zip files is an estimate from
+    one chart. That three zip files hold two terminal area charts each is
+    from Claude's memory, and was not checked.
+  - Not in the milestone: the flyway charts, helicopter charts, the Grand
+    Canyon chart, the Caribbean charts, the IFR charts, a file for a
+    region, and a host for the tiles.
+- M16's survey, made on 2026-12-22, after the download. These are Claude's
+  findings and choices, and the owner has not reviewed them yet. Nothing is
+  measured, tiled or compared. `.scratch/m16/NOTES.md` has the survey, with
+  a table that has a row for each chart.
+  - The 30 zip files came whole, 851.4 MB, each with the size the server's
+    headers gave. They hold 34 terminal area charts, not 33: four zip files
+    hold two each. Anchorage-Fairbanks holds Anchorage and Fairbanks,
+    Denver holds Denver and Colorado Springs, Seattle holds Seattle and
+    Portland, and Tampa-Orlando holds Tampa and Orlando. So 33 charts are
+    new, and the cycle would have 89. They also hold 21 flyway charts, and
+    two pictures with no position, which are not charts to tile.
+  - All 34 are of the kind the reader takes: 8-bit with a palette, Lambert
+    Conformal Conic, about 21.17 m a pixel.
+  - Every body has a black frame on all four sides. That is from a count of
+    dark pixels along rows and columns, and from pictures where the count
+    did not make out a side. 33 frames are rectangles on the sheet. A side
+    may slant in the file, by up to about 30 pixels along its length. The
+    frame of Colorado Springs runs along meridians and parallels at whole
+    minutes: 105°31'W, 103°29'W, 39°16'N and 37°48'N. (The measuring found
+    otherwise for Colorado Springs, and found a curved side on Seattle:
+    see "M16's measuring" below.)
+  - Maps inside the body: the Florida Keys inset on Miami, with a stepped
+    outline, and on Puerto Rico-VI the Isla Mona inset and three route
+    diagrams with text panels beside them.
+  - A white box with the key of ground tints is printed inside the body of
+    23 of the 34 charts, with no black line around it: Atlanta,
+    Baltimore-Washington, Boston, Charlotte, Cincinnati, Cleveland, Colorado
+    Springs, Dallas-Ft Worth, Denver, Kansas City, Las Vegas, Los Angeles,
+    Memphis, Miami, New Orleans, Orlando, Philadelphia, Phoenix, Pittsburgh,
+    Portland, Puerto Rico-VI, St Louis and Tampa. On the other 11 it is in
+    the margin. The accepted boundary of the Baltimore-Washington chart
+    keeps its box, with no cut-out, and neither the chart list, the docs nor
+    the changelog name it. Bethel,
+    Cold Bay and Seward keep a tint key too, on their strips, as the owner
+    accepted with the fifth group. The plan's rule cuts a panel at its black
+    line, and these boxes have none. (Not so for Charlotte's box: see
+    "M16's measuring" below.)
+  - The boxes are kept, decided by the owner on 2026-12-22. Claude asked:
+    "Do you want the white boxes with the key of ground tints kept on every
+    terminal area chart, as on the Baltimore-Washington chart today?" He
+    answered: "Keep the boxes". So no chart gets a cut-out for its box, and
+    the accepted Baltimore-Washington boundary stays as it is. Claude's
+    reading, which is not his words: the decision is for the key of ground
+    tints. A white panel of another kind, such as the text panels beside
+    Puerto Rico-VI's route diagrams, still goes to him.
+  - By arithmetic, and not by a run: full detail is zoom 11 for Anchorage
+    and Fairbanks, and zoom 12 for the other 32.
+  - The groups, which are Claude's choice: 1, Boston, New York,
+    Philadelphia, Pittsburgh, Charlotte and Atlanta. 2, Cleveland, Detroit,
+    Cincinnati, Chicago, St Louis, Kansas City, Minneapolis-St Paul, Memphis
+    and New Orleans. 3, Dallas-Ft Worth, Houston, Tampa, Orlando and Miami.
+    4, Denver, Colorado Springs, Salt Lake City, Las Vegas, Phoenix, Los
+    Angeles, San Diego, San Francisco, Seattle and Portland. 5, Anchorage,
+    Fairbanks and Puerto Rico-VI.
+  - Claude's choice for Colorado Springs: four limits at those whole
+    minutes, as a sectional's border lines have, in place of a `body`
+    polygon, checked against the lines. It goes to the owner with group 4.
+    (Dropped after the measuring: it gets a `body` polygon. See below.)
+  - Puerto Rico-VI goes to the owner with pictures before it is measured:
+    the text panels beside its route diagrams have no black line of their
+    own that Claude could see, so the plan's rule does not say where to cut
+    them.
+
+- M16's measuring, and the first group as built, on 2026-12-22. These are
+  Claude's findings and choices, and the owner has not reviewed them yet.
+  `docs/cropping.md` has how a frame is measured, under "The terminal area
+  charts", and `.scratch/m16/NOTES.md` has the rest.
+  - The first group is in the chart list, on the branch, in two commits,
+    `caeca6f` and `1ed63e0`: Boston, New York, Philadelphia, Pittsburgh,
+    Charlotte and Atlanta. The list has 62 charts. Nothing is pushed, so
+    the cycle on GitHub does not have them. Each of the six was tiled from
+    its file of edition 7 and compared with GDAL on the Mac
+    (`VIGEO_EDITION=tac-edition-7 scripts/compare.sh <chart>`): every check
+    passed, with no pixel that differs at zoom 12, and the sample chart's
+    snapshot did not change. Not checked: the six on GitHub's machines,
+    `scripts/cycle-chart.sh` for them, a real run of the lookup with them,
+    and the cycle's workflow with more than 56 charts.
+  - The frames of the 33 new charts are measured, but for Seattle's south
+    side. Helpers measured them, with a script that follows the black line
+    at a station every 25 pixels and fits a straight line to each side.
+    Claude checked each frame with programs of its own, which share no code
+    with that script. The numbers in the measuring and in the checks are
+    Claude's choice. The script, the checks and the pages for the owner's
+    review are in `.scratch/m16/`, and stay out of the repo.
+  - Charlotte's box of ground tints has a thin black line along its north,
+    east and south sides. The survey had said that no box has one, and the
+    owner said "Keep the boxes" on those words. Claude keeps Charlotte's
+    box, by his decision as he worded it, and tells him. The other 22 boxes
+    have no line on any side, by a count on each sheet.
+  - Colorado Springs gets a `body` polygon like the others, not four
+    limits. Its west side is on 105°31'W, within a fifth of a pixel. Its
+    east side lies 1.4 pixels west of 103°29'W along its whole length. Its
+    north and south sides are straight on the sheet, and the parallels bow
+    23 pixels away from them at the middle.
+  - Seattle's south side is a curve: its black line follows the parallel
+    of 46°45'N. The other three sides are straight. Claude's reading: the
+    plan's rule holds, and the body follows the line. It goes to the owner
+    with group 4, as an addition to how a sheet is measured.
+  - The survey's rough place for a side was wrong three times: Miami's
+    south side and Anchorage's, where it was a line of the scale bars, 30
+    pixels below the frame, and Cincinnati's north side. The measuring has
+    three tests against a wrong line, which are in `docs/cropping.md`.
+  - On six sides two readings of the line differ by half a pixel: Detroit
+    north and south, Memphis north and south, Salt Lake City east and
+    Portland west. The line has a row of gray pixels at one edge, which
+    counts as the line when dark is 110 or less, and not when it is 90 or
+    less. The boundary uses 110, the reading that the accepted
+    Baltimore-Washington boundary was held against. (A later count over
+    every side found 17 such sides: see "M16's fourth group" below.)
+  - A `served` line's zip name is written as the FAA's lookup service
+    gives it, and for a chart that the service gives no address for, as
+    the FAA's server answered to, because `scripts/cycle-look.sh` builds
+    the address from that name.
+  - The charts of a two-chart zip file get the third word on their
+    `served` lines, as the two Western Aleutian Islands charts have. For
+    the comparison on the Mac, `testdata/tac-edition-7/` has links for
+    them: `tampa-tac`, `orlando-tac`, `anchorage-tac`, `fairbanks-tac`,
+    `colorado-springs-tac` and `portland-tac`.
+  - Miami's Florida Keys inset is measured: a black line with six corners,
+    cut out six pixels outside it. Along one of its sides the line is
+    black for a short stretch and is printed in blue for the rest, and the
+    cut runs straight on. It goes to the owner with a picture, with
+    group 3.
+  - Puerto Rico-VI is not measured beyond its frame. A page shows four
+    ways to cut out its three route diagrams and their text panels, and
+    the owner decides. Claude's advice: each diagram with its text panel
+    as one piece.
+  - Puerto Rico-VI's route diagrams, decided by the owner on 2026-12-22.
+    The chart has three route diagrams inside its frame. Each has a white
+    text panel beside it, and the panels have no black line. Claude put
+    four ways to him: A, each diagram and each panel cut out by itself.
+    B, the diagrams only, with the panels kept. C1, each diagram with its
+    panel as one piece, and the strip of chart between them too. C2, all
+    three diagrams and panels as one block. Claude recommended C1 and
+    asked: "Which way do you want for the route diagrams and text panels
+    on the Puerto Rico-VI chart: A, B, C1 or C2?" He answered: "Way C1".
+    Claude's reading, which is not his words: the Isla Mona inset is cut
+    out six pixels outside its black line, by the plan's rule. The box
+    with the key of ground tints stays, by his "Keep the boxes". The
+    boxed notes that are printed on the chart's own ground stay, as
+    chart. Where a piece's side is a diagram's black line, the cut runs
+    six pixels outside it. Where it is the edge of a panel's white, how
+    far outside the cut runs is Claude's choice, and goes to him with
+    the chart's page.
+  - The second group is in the chart list too, on the branch, in commit
+    `399aaa5`: Cleveland, Detroit, Cincinnati, Chicago, St Louis, Kansas
+    City, Minneapolis-St Paul, Memphis and New Orleans. The list has 71
+    charts. Each of the nine was tiled from its file of edition 7 and
+    compared with GDAL on the Mac, by a helper and again by Claude: every
+    check passed, with no pixel that differs at zoom 12, and the sample
+    chart's snapshot did not change. `docs/cropping.md` has the group, under
+    "The second group". The same is not checked as for the first group.
+    Nothing is pushed.
+  - What the second group's sheets showed, which the owner has not seen
+    yet. Cincinnati's frame is not a rectangle in the file: its north side
+    slants by 31.21 pixels and its south side by 3.03 the other way, and
+    each side is a straight line. Print of the chart lies over the frame's
+    line in places, and some of it reaches past the line into the margin:
+    a symbol on Detroit's south side and one on Memphis's west side. The
+    cut runs straight through, and the part outside is left out, as with a
+    label that hangs over a sectional's border line. That is Claude's
+    reading of the plan's rule.
+  - A fault in what Claude wrote for the first group, corrected with the
+    second: `docs/cropping.md` said that the lines of two sides meet at a
+    corner and stop there. On Baltimore-Washington, Boston, Detroit,
+    Cincinnati and Kansas City the west line goes on below the south-west
+    corner, as the west edge of the first box of the scale bars. A picture
+    of each of the five corners shows the chart ending at the measured
+    south side. No boundary changed.
+  - Still to ask for, each apart, when it comes: the push of each group,
+    which waits for his review of it and for the first cycle run that sees
+    edition 100, any run of the cycle by hand, any other download,
+    `cargo publish` and the tag.
+- M16's third group, and Anchorage and Fairbanks, as built on 2026-12-22.
+  These are Claude's findings and choices, and the owner has not reviewed
+  them yet. `docs/cropping.md` has them, under "The third group", "The
+  fifth group" and "Stretches off the middle".
+  - Seven more charts are in the chart list, on the branch, in commit
+    `0190386`: Dallas-Ft Worth, Houston, Tampa, Orlando and Miami, which
+    are the third group, and Anchorage and Fairbanks, two of the three
+    charts of the fifth. The list has 78 charts. The documents are commit
+    `7d5e0ba`. Each of the seven was tiled from its file of edition 7 and
+    compared with GDAL on the Mac, by a helper and again by Claude: every
+    check passed, with no pixel that differs at full detail, and the
+    sample chart's snapshot did not change. Full detail is zoom 12 for the
+    five, and zoom 11 for Anchorage and Fairbanks, as the survey's
+    arithmetic had it. The same is not checked as for the first group.
+    Nothing is pushed.
+  - Miami's Florida Keys inset was measured twice. The first measuring ran
+    the cut-out level along the inset's north and south sides. Claude's
+    check of every pixel of the cut-out's sides found that the inset's
+    black line steps by one pixel on each of them, so that the cut ran
+    five pixels outside the line along 1,099 columns of the north side and
+    1,316 of the south side. A straight line was then fitted to the line's
+    outer edge on those two sides, as the accepted rule has it for a panel
+    that lies turned, and the cut-out runs six pixels outside the fitted
+    lines. The first version was never committed. Strips of chart lie
+    between the cut-out and the frame's east and south sides, 53 and 48
+    pixels wide, and are kept.
+  - What the seven sheets showed besides. On Orlando the ground round
+    Disney World is printed white, inside a blue ring, with the chart's
+    roads, lakes and obstructions on it: Claude kept it as chart, by a
+    look at a picture, and it is no panel. Anchorage's frame is not a
+    rectangle in the file: its east side slants by 19.28 pixels and its
+    west side by 4.69, the same way. On Anchorage and Fairbanks the
+    frame's west line goes on below the south-west corner, as the edge of
+    the scale bars' boxes, as on five charts before.
+  - Stretches off the middle. A third look took every side of the charts
+    measured so far in stretches of 250 columns or rows. Colorado Springs
+    and Seattle were not in it yet. On twelve stretches the frame's line
+    lies 0.61 to 0.81 of a pixel from the fitted line at the median: five
+    on the first group's charts (Boston, Charlotte and Philadelphia), four
+    on the second's (Cincinnati and Detroit), two on Dallas-Ft Worth and
+    one on Anchorage, where the east line steps by two pixels and the
+    slant asks for one. On two of them the cut runs beside the line's
+    black at many places: at 193 of 248 rows of Philadelphia's west side,
+    where the line is one pixel wide, and at 115 of 483 rows of
+    Anchorage's east side, at most 0.29 of a pixel from the black.
+    Claude's choice: the frames stay as the fitted straight lines, because
+    the measuring lets a station lie up to a pixel from its line. Nine of
+    the twelve are on charts of groups 1 and 2, which are committed and
+    which he has not reviewed yet. They go to him on the groups' pages.
+  - Puerto Rico-VI's four cut-outs are measured by way C1, and its entry
+    is prepared as text, in `.scratch/m16/group5/puerto-rico/c1/`. Along a
+    diagram's black line the cut runs six pixels outside the line, and
+    along the edge of a panel's white six pixels outside the white. The
+    six for the white is Claude's choice. A piece is the diagram with its
+    strip, joined with the panel, and where the two parts' cuts differ at
+    an end, the cut steps there. It is not in the chart list yet. (It is
+    in the list since the commit named below.)
+- M16's fourth group, and Puerto Rico-VI, as built on 2026-12-22. These
+  are Claude's findings and choices, and the owner has not reviewed them
+  yet. `docs/cropping.md` has them, under "The fourth group", "The fifth
+  group" and "Two readings of a line".
+  - Eleven more charts are in the chart list, on the branch, in two
+    commits, `db3b3e0` and `d701b75`: Denver, Colorado Springs, Salt Lake
+    City, Las Vegas, Phoenix, Los Angeles, San Diego, San Francisco,
+    Seattle and Portland, which are the fourth group, and Puerto Rico-VI,
+    the third chart of the fifth. The list has 89 charts, and all 34
+    terminal area charts are in it. The documents are commit `dfa4f9e`.
+    Each of the eleven was tiled from its file of edition 7 and compared
+    with GDAL on the Mac, by a helper and again by Claude: every check
+    passed, with no pixel that differs at zoom 12, and the sample chart's
+    snapshot did not change. The same is not checked as for the first
+    group. Nothing is pushed.
+  - Seattle's south side is a curve, and the body follows it: a parabola
+    fitted to the line's stations, and 12 straight pieces with their
+    corners on it. That is an addition to how a sheet is measured, and it
+    goes to him with the group.
+  - Colorado Springs has a `body` polygon. Its east and west sides run
+    along meridians and slant by 85.65 and 85.33 pixels in the file. The
+    survey's "up to about 30 pixels" was wrong for it. The west end of its
+    north side is the largest stretch off the middle: a whole pixel, over
+    250 columns.
+  - On Denver the printed parallel of 39°15'N runs inside the south side
+    of the frame, 8 to 36 pixels from it, and the printed meridian of
+    103°45'W inside the east side, 20 to 106 pixels from it. The frame is
+    the outer line. A helper's note had the parallel meet the frame.
+    Claude's arithmetic and pictures corrected that before it reached a
+    document.
+  - Las Vegas has a strip and a band without tint inside its body, with
+    the chart's lines and print across them. The strip is 36 or 37 columns
+    wide and runs down the sheet from row 1037 to nine rows from the
+    frame's south side. The band runs east from the strip's top end to
+    ten columns from the frame's east side. They are the west and north
+    edges of the south-east part of the body, about 1,130 columns by
+    4,980 rows. They are kept as chart. What they come from is not known.
+    Claude's first count, and the review page's first, had found the
+    strip on its last 1,300 rows only.
+  - Two readings of a line, on more sides than was said. A count over all
+    136 sides finds 17 on which a row of pixels at one edge of the frame's
+    line is dark at 110 or less and not at 90 or less, so that the two
+    readings put the line's middle half a pixel apart. The documents had
+    named four, on Detroit and Memphis, and this file six. The boundary
+    uses the reading at 110, as before, and no boundary changed. Eleven of
+    the seventeen are on charts of groups 2 and 3, which are committed.
+    Read at 90, four of the fourteen stretches off the middle lie less
+    than six tenths off.
+  - Puerto Rico-VI is cut by way C1, with four cut-outs: the Isla Mona
+    inset and the three pieces. Along a panel's white the cut runs six
+    pixels outside the white, which is Claude's choice. The names of the
+    three diagrams are printed above them, outside the cut-outs, and stay
+    on the tiles above the holes. That goes to him with the chart's page.
+  - The test of the terminal area charts holds a list of corner counts for
+    each chart's cut-outs, where it held one number.
+  - CHANGELOG.md has the entry for M16, with what was checked and what
+    was not. Still open in M16: his review of the five groups, on the
+    pages, the version, each push, a real run of the lookup, and the
+    cycle's workflow with 89 charts. (His review and the run of the
+    lookup came on 2026-12-23: see below.)
+- M16, the owner's review of the pages, on 2026-12-23. Claude told him
+  that the pages of all five groups were ready, listed what the pages put
+  to him to judge, and asked: "Do you accept the five groups of terminal
+  area charts as the pages show them?" He answered: "I reviewed everything
+  from your htmls". Claude's reading, which is not his words: he has read
+  the pages of the five groups, and he named nothing to change. He did not
+  say that he accepts the groups, and he gave no answer on the items that
+  the pages put to him: the straight sides, the two readings of a line,
+  Seattle's curve, Charlotte's box, and the six pixels outside the white
+  of Puerto Rico-VI's panels. So no group was recorded as accepted then,
+  and Claude asked him once more, in one question. He accepted the groups
+  the same day: see below. Nothing is pushed.
+  - The lookup with 89 charts, run by Claude that day at about 16:15 UTC,
+    from the branch. `scripts/cycle-look.sh` asks the FAA's lookup service
+    only, and fetches no chart. It got an edition for each of the 89
+    charts: the sixth, of 10/29/2026, for the 34 terminal area charts,
+    which was the one in effect. The service gave no address for ten of
+    them, the same ten as for the seventh edition, and the script built
+    each. Each of the ten built addresses answered with status 200 and a
+    zip file's length, by its headers. No file was fetched.
+  - The cycle on GitHub, read that day: its runs on the schedule passed,
+    the last one at 11:28 UTC, with no new edition yet. The publishing job
+    took 13 minutes and 34 seconds for the 56 charts on 2026-12-18, and
+    its limit is 45. With 89 charts it has not run.
+  - The boundaries are measured on the seventh edition, which takes
+    effect on 12/24/2026. Until then the FAA serves the sixth. A push of a
+    group before that day would have the cycle tile the sixth edition's
+    files, and the sheet check would hold back any whose sheet differs.
+- The terminal area charts, accepted by the owner on 2026-12-23: the five
+  groups, which are the 33 new charts. Claude asked: "May I record the five
+  groups as accepted, with my choices as the pages show them (straight
+  sides, the reading at 110, Seattle's curve, Charlotte's box kept, six
+  pixels outside the white on Puerto Rico-VI)?" He answered: "Yes,
+  accepted". With the groups he accepted what they added to how a sheet is
+  measured, which is in `docs/cropping.md`, under "The terminal area
+  charts". A frame's side is a straight line fitted to the black line, cut
+  down its middle, and it stays straight on the fourteen stretches where
+  the line lies 0.61 to 1.00 of a pixel off it. Where two readings of a
+  line differ by half a pixel, the boundary uses the reading at 110. A side
+  whose black line is a curve is followed: Seattle's south side.
+  Charlotte's box with the key of ground tints is kept, with the black line
+  it has. On Puerto Rico-VI the cut runs six pixels outside the white of a
+  text panel. The numbers in these rules are Claude's choice.
+  - Claude's reading, which is not his words: he accepted the boundaries of
+    the 33 charts as the pages show them. So the acceptance also holds for
+    what the pages put to him besides the five items of the question:
+    Miami's Florida Keys inset, the strip and the band without tint on Las
+    Vegas, the boxed note on San Francisco, the white ground round Disney
+    World on Orlando, and the names of Puerto Rico-VI's three diagrams,
+    which stay on the tiles above the holes.
+  - What the M16 bullets above say about choices that he has not reviewed,
+    and about things that go to him with a group, was true before that
+    answer.
+  - He accepted the boundaries, and nothing else. Each push, any run of the
+    cycle by hand, the version on crates.io with `cargo publish` and the
+    tag, and any other download are asked for apart, as before. Nothing of
+    M16 is pushed before the first cycle run that sees edition 100 has been
+    read. Nothing is pushed.
+- The set on a host, and a first region (M17). The brief ended at M16. On
+  2026-12-23 the owner asked: "Is it pushed? Any next milestone?" Claude
+  put four candidates to him, and he chose this one ("Regions with a
+  host"). The others were what 0.1 left, files that are smaller still, and
+  more kinds of chart. The same day he told what a web app that reads the
+  tiles needs from the set and from its host, and that the host is a
+  Cloudflare R2 bucket. The plan was written that day, from that, from the
+  providers' own pages, from the FAA's lookup service and from a merge of
+  37 sectionals on the Mac. No chart file was downloaded for it. It put ten
+  decisions to him, each with a recommendation. Claude asked: "Do you
+  accept the plan with the recommended option for each of the ten
+  decisions?" He answered: "As recommended". That plan is
+  `.scratch/m17/PLAN-first.md`, and the helpers' results are beside it.
+  (He changed it the same day: see the next bullet. The lines below are
+  the first plan as he accepted it. Of them, the upload, the folder for a
+  set and the fixed address, the two sets that are kept, the three steps
+  of turning the upload on and the one file for the region are gone.)
+  - The brief has an entry for M17, with the plan's text. (Since the
+    second plan it has that plan's text.)
+  - It goes in two blocks: first the set on the host, then the sectionals of
+    the lower 48 states as one tile file. He reviews block 1 before block 2
+    starts.
+  - The cycle's publishing job uploads each set to a storage bucket, beside
+    the GitHub release, which stays. The repo names no bucket: the
+    endpoint, the bucket's name and its public address are repository
+    variables, and the access key is a repository secret. The owner makes
+    the key, limited to that bucket, and stores it himself. Claude never
+    handles it. The program itself does not learn cloud storage, which the
+    brief has as not in scope: the upload is the workflow's, with an S3
+    tool.
+  - A set lies in a folder named as its release is without `charts-`. A
+    tile file never changes under its address. `manifest.json` at the
+    bucket's root is the newest set's manifest, with each file's path
+    naming its folder, and is the one fixed address. It is written last,
+    after a check of the set at its public address.
+  - The job keeps the newest two sets in the bucket and removes the others.
+  - Each chart's entry in the manifest gets `kind`, `effectiveDate` and
+    `expiryDate`. The last is the date of the next edition, from the FAA's
+    lookup service. A chart for which the FAA gives none fails the run. No
+    field that the manifest has today is renamed or removed.
+  - The upload is turned on in three steps, each with his go: a run by hand
+    that uploads and does not switch, then a run that switches, then the
+    schedule.
+  - The first region is the lower 48 states: 37 sectionals as one file,
+    beside the charts' own files, named in a new list `regions[]` of the
+    manifest. Alaska and a region of terminal area charts come later.
+  - Where two charts overlap, one order decides, written in the chart list
+    and held by a test. It follows his choice for Washington and New York,
+    the chart whose own ground it is, for every pair that allows it. He
+    reviews the seams on pages before the region is published. If he
+    rejects them, each chart gets the lines of its own ground for merging.
+  - A region is checked against the charts' own tile files, which GDAL has
+    checked in the same run, and each lower zoom against the zoom above.
+    The merged pair stays in CI against GDAL's mosaic.
+  - The memory budget stays 256 MB for a region. What does not fit comes
+    back to him.
+  - Measured for the plan on the Mac, from the files of edition 99: the 37
+    sectionals merged, with the program as it is and in a draft order, are
+    one file of 6,447.8 MB, with zooms 2 to 11, made in 345 s on 8 threads.
+    The program held 345.1 MB at most, which is over the budget. 92 pairs
+    of the 37 overlap, and no order puts the chart whose own ground it is
+    on top everywhere: with the best one found, 35,464 km², 0.34 % of the
+    region, show the other chart. Nine of Alaska's fifteen sectionals that
+    do not cross the 180° meridian have their full detail one zoom lower
+    than the other six, so the program refuses to merge them.
+  - Each of these is asked for apart, when it comes: the start of the
+    building, each push, the run that uploads and does not switch, the run
+    that switches, the schedule taking it over, any download, and the
+    version. Nothing of M17 is pushed before M16 is on `main` and a set of
+    89 charts has been published as a release.
+  - Not known when he accepted: whether the bucket's public address answers
+    a request for a range with the headers a web page needs, how long an
+    upload of 11 GB takes from a runner, which S3 tool a runner has, how
+    much disk a runner really has (the region needs about 15.5 GB at its
+    peak, and 14 GB is guaranteed), what grows in memory with the number of
+    charts, and what the app does with a region file. Everything about the
+    hosts is from reading, and nothing was tried live.
+  - Not in the milestone: a region for Alaska, a region of terminal area
+    charts, the app, a domain for the bucket, and any host but the bucket.
+  - This record and the brief's entry are one commit on the branch
+    `claude/m16-terminal-area-charts`, where the work tree stood. It
+    changes no code. Where M17 is built is settled when he says to start.
+- M17 changed: no upload, and the lower 48 in parts. All of it on
+  2026-12-23, after the owner had accepted the first plan. Claude had
+  restated block 1 and named "an S3 tool" for the upload. He said: "What
+  do you mean by S3 tool? And why do you need access from viGeo to the
+  bucket? It's not up to you to serve it. viGeo is just a public tool that
+  is used by other sessions." Claude told him that it takes those words as
+  his decision: the upload is out of viGeo. Claude also told him that a
+  GitHub release file may be at most 2 GiB, so that viGeo has no place to
+  publish one file of 6.45 GB. He asked: "Is the merged map really
+  essential, to us?" Claude answered that it is not. He said: "What a
+  dilemma... I guess for maximum utility, a user WOULD want to zoom out
+  seamlessly and then zoom in again in another end of the country. But
+  then, even if we keep the merged continental map, having the user
+  download 6 gigs each time... maybe the right approach would be to serve
+  the user on a zoomed out view with a less detailed map?" Claude proposed
+  a small overview file for the zoomed-out view, and the charts' own files
+  for the detail. He said: "In that case, I'm tilting towards saving it in
+  parts. And just plan it so that transitions between parts are seamless."
+  The plan was written again that day, with a measurement of the seams of
+  all 37 sectionals. It put four decisions to him, each with a
+  recommendation. Claude asked: "Do you accept the plan with the
+  recommended option for each of the four decisions?" He answered: "As
+  recommended". The plan is `.scratch/m17/PLAN.md`.
+  - The brief's entry for M17 has the second plan's text, under the name
+    "The lower 48 states as one map, in parts".
+  - Gone from M17: the upload to a bucket, the folder for each set and the
+    fixed address, the removal of old sets, and the three steps of turning
+    the upload on. A set is the GitHub release, as before. Claude's
+    reading, which is not his words: viGeo holds no key and names no
+    bucket and no host, and putting a set on a host is for a session of
+    the project that serves the tiles. Do not plan access to a host into
+    viGeo again.
+  - The parts (decision 1): an overview file,
+    `lower-48-overview.pmtiles`, which holds the 37 sectionals merged, at
+    the zooms up to the overview's top zoom, and the charts' own tile
+    files, unchanged, for the zooms above it. There is no merged file
+    with every zoom. The way he did not take: the merged map cut into
+    files by area, each with every zoom.
+  - The overview's top zoom is 7 (decision 2). Measured from edition 99:
+    zooms 2 to 7 are 118 MB. With zoom 8 it would be 418 MB.
+  - What a set is held to, in each run that publishes (decision 3). The
+    overview must be the charts' own tile files, laid over one another in
+    the order at full detail and averaged down by the test's own code,
+    pixel for pixel. At zooms 8 to 10, where the merged map is opaque, no
+    pixel of the charts' own files laid over one another may be more than
+    5 % see-through. The one line of pixels along a seam, which has
+    another color mix than a merged map at those zooms, is accepted. The
+    5 % is Claude's choice.
+  - `vigeo tile` gets the option `--max-zoom` (decision 4): the zooms
+    above it are made as before, for the averaging, and are not written.
+    That changes M7's line that there is no option for the zoom range.
+  - Carried over from the first plan, as he accepted it: two blocks, and
+    his review of block 1 before block 2 starts. `kind`, `effectiveDate`
+    and `expiryDate` for each chart, with no field renamed or removed, and
+    a run that fails when the FAA gives no date of the next edition. The
+    lower 48 first. One order for the charts, in the chart list, held by a
+    test. The memory budget of 256 MB, and what does not fit comes back to
+    him. What is new for these: the order goes into the manifest too, in
+    `regions[]`, with the overview's entry. And his review of the seams,
+    before the region is published, is on a map page on the Mac that reads
+    the parts as a reader would, and on pictures.
+  - Measured for the second plan on the Mac, from the files of edition 99,
+    with a scratch program that lays tiles over one another as a map
+    library does (`.scratch/m17/seam/`): the 37 charts' own tiles, in the
+    best order that was found, against the 37 merged in that order. At
+    zoom 11 all 12,143,721,735 pixels are the same. At zooms 5 to 10,
+    16,309 to 221,732 pixels a zoom differ, along the seams, by up to 102
+    of 255 in a color. Four pixels in all are see-through where the merged
+    map is not, by 1.6 % at most. That merge held 339.5 MB, which is over
+    the budget.
+  - Each of these is asked for apart, when it comes: the start of the
+    building, each push, any run of the cycle by hand, any download, and
+    the version. Nothing of M17 is pushed before M16 is on `main` and a
+    set of 89 charts has been published as a release. No key, no bucket
+    and no host setting is needed from him.
+  - Not known when he accepted: what the FAA answers for the next edition
+    on the day an edition changes, how long the region's job takes on a
+    runner, what grows in memory with the number of charts, and how a map
+    library shows the parts.
+  - Not in the milestone: any host, the app, a merged file with every
+    zoom, a region for Alaska, and a region of terminal area charts.
+- M17's first block: the owner's go, and what was built, on 2026-12-23.
+  He wrote: "Build block 1 of milestone M17 of viGeo, then stop for my
+  review", and "This message is my go to start block 1 now, with M14, M15
+  and M16 still open." His message gave the goal, the files and the checks,
+  as his OK for them by working rule 3. It covers block 1 only: block 2
+  needs his go. So block 1 is an exception to working rule 2 for that
+  block, and it changes nothing of M14, M15 or M16. His limits for the job:
+  no push, no download of a chart file, no run of the cycle on GitHub, no
+  new dependency, and "Nothing about a bucket, a host or a key: that is out
+  of viGeo by my decision." Those last words are his own, where this file
+  had them as Claude's reading before.
+  - Where it is built, by his words: on the branch
+    `claude/m17-lower-48-in-parts`, cut from the branch
+    `claude/m16-terminal-area-charts` at `ddb5c32`. `main` is not touched.
+    Block 1 is four commits, `522c572` to `6e3107a`, and the commit of the
+    changelog and this record after them. Nothing is pushed.
+  - What is built. Each chart's entry in the manifest gets `kind`
+    (`sectional`, `terminal-area` or `enroute-low`), `effectiveDate` and
+    `expiryDate`, the dates written as `2026-12-24`. `vigeo charts` prints
+    six parts, where it printed four: the kind is the fifth, and the address
+    that asks for the next edition the sixth. `scripts/cycle-look.sh` asks
+    the FAA's lookup service twice for each chart. No field that the
+    manifest had before is renamed, removed or changed, and no tile byte
+    changed. `docs/chart-cycle.md` has the fields, and a new section,
+    "Copying a set to another host", as text only. CHANGELOG.md has the
+    entry, with what was checked and what was not.
+  - These are Claude's choices, and the owner has not reviewed them yet. A
+    `served` line of no known kind is still read by `parse`: only the
+    built-in list is held to the three kinds, by a test, and `vigeo charts`
+    fails for a served chart of no kind. An enroute chart is `enroute-low`
+    only if its lookup has `seriesType=low`. The address for the next
+    edition comes from `vigeo-faa-charts`, as `Served::next_lookup_address`,
+    and not from the script. For the next edition an answer with the status
+    200 or 404 is taken, for every kind of chart. Its date is that of the
+    entry with an address of the chart's zip file, or else that of an answer
+    with one entry and no address. The date must be later than the date of
+    the edition in effect. `scripts/cycle-look.sh --entry` takes the kind
+    where it took the lookup address, and the kind tells whether an address
+    may be built. The manifest script holds an entry's three fields against
+    `editions.json`. The release's notes, the texts in a tile file and the
+    cycle's workflow did not change.
+  - Changed outside the files that his message named: `README.md`, the
+    READMEs of `vigeo` and `vigeo-faa-charts`, the help text in
+    `crates/cli/src/main.rs`, `crates/cli/tests/charts.rs`, and the comment
+    at the top of `crates/faa-charts/charts.txt`. Each said what `vigeo
+    charts` prints or what a `served` line means. No entry of `charts.txt`
+    changed.
+  - The verify item. On 2026-12-23, at 22:29 UTC, the FAA's lookup service
+    gave the date of the next edition, 12/24/2026, for all 89 charts. For
+    the ten terminal area charts that get no address it answered 404, with
+    the date. The edition of 12/24/2026 was not in effect then. So what the
+    service answers for `edition=next` once that edition is in effect is
+    not known yet, and neither is whether it then gives a date for every
+    chart. Ask it again after the change: `scripts/cycle-look.sh` asks the
+    lookup service only. If the service gives no date for a chart, or names
+    the edition in effect as the next one, each run on the schedule fails
+    until it gives one, by his decision that such a chart fails the run.
+  - Not checked: `scripts/cycle-chart.sh` as a whole, because it fetches a
+    chart. Its last command was run by itself on saved values. Nothing ran
+    on GitHub, on Linux or with a newer bash. The 33 new terminal area
+    charts were in no manifest, because the Mac has no entry of the cycle
+    for them.
+  - The work was built by three helpers on Sonnet and checked by Claude, as
+    he asked. The helpers' checks, and what the FAA answered, are in
+    `.scratch/m17/block1/`.
+  - Still to ask for, each apart, when it comes: his review of block 1, the
+    start of block 2, each push, any run of the cycle by hand, any download,
+    and the version. Nothing of M17 is pushed before M16 is on `main` and a
+    set of 89 charts has been published as a release.
+- M17's first block, accepted by the owner on 2026-12-23. After the report
+  he asked: "What do you want of the FAA, say again?" Claude told him: the
+  date of the next edition for each chart, and that the lookup is run again
+  once the edition of 12/24/2026 is in effect. He wrote: "You have my
+  approval. The maps aren't relevant yet, because there's no new edition
+  yet". Claude was not sure what that approval covers, recorded nothing,
+  and asked: "Do you accept block 1 of M17 as built, so that I record it as
+  accepted in CLAUDE.md?" He answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted block 1 as the
+    report and the changelog show it. So the acceptance also holds for
+    Claude's choices, which the bullet above lists, and for the files that
+    were changed outside the ones his message named. What that bullet says
+    about choices that he has not reviewed was true before that answer.
+  - He accepted block 1, and nothing else. Block 2 needs his go, and before
+    it is coded its goal, its files and what is to verify are restated to
+    him, by working rule 3. Each push, any run of the cycle by hand, any
+    download and the version are asked for apart, as before. Nothing of M17
+    is pushed before M16 is on `main` and a set of 89 charts has been
+    published as a release. Nothing is pushed.
+  - The verify item is still open. Claude's reading of his second sentence,
+    which is not his words: the question to the FAA waits for the new
+    edition. At 23:06 UTC on 2026-12-23 the FAA's lookup service still gave
+    edition 99 of the Washington sectional as the one in effect, and
+    edition 100, of 12/24/2026, as the next. Only that chart was asked for.
+    Claude runs `scripts/cycle-look.sh` once after the change, and tells him
+    what it answers for all 89 charts.
+- M17's second block: the owner's go, and what was built, on 2026-12-23.
+  Claude restated the block's goal, the files it expected to change and
+  what was to verify, by working rule 3, and asked: "Do you want me to
+  start building block 2 of M17 now, on the branch
+  claude/m17-lower-48-in-parts on the Mac, with nothing pushed?" He
+  answered: "Start block 2". Claude's reading, which is not his words: it
+  is an exception to working rule 2 for that block, as for block 1, and it
+  changes nothing of M14, M15 or M16. His limits for block 1 hold for it:
+  no push, no download of a chart file, no run of the cycle on GitHub, no
+  new dependency, nothing about a bucket, a host or a key, helpers on
+  Sonnet whose work Claude checks, and small local commits.
+  - Where it is: on the branch `claude/m17-lower-48-in-parts`, after block
+    1's commits. Ten commits, `cb8edd7` to `5938de2`, and the commit of the
+    changelog and this record after them. Nothing is pushed. The block is
+    built and not accepted: it waits for his review of the seams.
+  - What is built. The chart list has a region, `lower-48`: the 37
+    sectionals of the lower 48 states in one order, the bottom chart first,
+    with `overview 7`. `vigeo regions` prints it. `vigeo tile` has
+    `--max-zoom`. A thread keeps a chart's reader only while its blocks
+    reach the chart, so that a merge of the 37 holds 222.1 MB, where it
+    held 339.5 MB. The test `crates/cli/tests/region.rs` holds an overview
+    against the charts' own tile files by the two accepted rules.
+    `scripts/cycle-region.sh` makes and checks a region's overview, the
+    lookup, the manifest and the publishing script know the regions, and
+    the workflow has a job for each region. The manifest has a list
+    `regions`. `docs/regions.md` is new. CHANGELOG.md has the entry, with
+    what was checked and what was not.
+  - What his review is on: two pages on the Mac, which stay out of the
+    repo, in `.scratch/m17/block2/review/site/`. `index.html` is a map that
+    reads the overview and the 37 charts' own files as a reader would.
+    `seams.html` has pictures of twelve places on seams, the parts beside
+    one merged map. The entry `m17-review` of `.claude/launch.json` serves
+    them, on port 8741. They read the tile files in `out/m17/block2/`,
+    which are 7 GB, and the map libraries in `out/page/lib/`. Both are to
+    be kept until he has reviewed.
+  - These are Claude's choices, and the owner has not reviewed them yet.
+    The order itself: one rule made it, the chart whose own ground it is
+    lies on top, with a judgment by hand where one chart of a pair is
+    farther north and the other farther east. `vigeo regions` is a command
+    of its own, where the plan had `vigeo charts` print the order. The
+    overview's top zoom stands in the chart list. `--max-zoom` refuses a
+    zoom above the full detail or below the run's lowest zoom. In the
+    check, more than 5 % see-through is an alpha below 243, a chart's pixel
+    at full detail must be opaque or see-through, and the overview must run
+    from the zoom at which all the region's charts fit in one tile to the
+    region's zoom. In the cycle, the region's job fetches the charts from
+    the FAA a second time and holds each chart's entry to the chart file by
+    its SHA-256, a region's entry in the manifest has `name`, `charts` and
+    `overview` and no more, `editions.json` has `overviewMaxZoom`, the
+    job's limit is 120 minutes, and the job runs in a run by hand that does
+    not publish too. The overview file's description points to the manifest
+    for the editions and the full sheets' addresses, and its `name` is the
+    37 charts' names. The release's notes changed in one sentence and got a
+    paragraph for each region.
+  - A region that is not in the published manifest counts as new. So once
+    M17 is on `main`, the first run of the cycle on the schedule makes and
+    publishes a whole set by itself. Ask before the push that puts M17 on
+    `main`, and say so in the question.
+  - `scripts/cycle-region.sh` downloads, as `scripts/cycle-chart.sh` does:
+    it fetches each chart of the region that is not in `testdata/current/`
+    from the address in `out/current/editions.json`. On the Mac it ran in a
+    scratch tree only, where every chart was there already. Do not run it
+    without his go when a chart would be fetched. `scripts/compare.sh`
+    fetches nothing: it stops when a chart is missing, and GDAL runs from
+    the local image with no network.
+  - Not checked: anything on GitHub, so the workflow's region job has never
+    run. The scripts on Linux and with a newer bash. A fetch from the FAA
+    by the region's script. A set of 89 charts with the region. The block's
+    code on the phones' targets, and the browser's build under Node or in a
+    browser: it ran under Bun, with the same bytes. A map library other
+    than MapLibre GL JS. Any time on a quiet Mac.
+  - Found, and left as it is: the overview file's `name` is long, because
+    the program names a merged file by all its charts and has no option for
+    a name. An option would be a new feature, and is his to ask for.
+  - Still to ask for, each apart, when it comes: his review of the seams,
+    each push, any run of the cycle by hand, any download, and the version.
+    Nothing of M17 is pushed before M16 is on `main` and a set of 89 charts
+    has been published as a release. The verify item of block 1 is still
+    open.
+- M17's second block, accepted by the owner on 2026-12-23, at about 21:50
+  US Eastern time. He had Claude's report of the block: what to review,
+  what was built, what was checked and what was not, the memory finding,
+  and Claude's choices. The report named the two pages for the review of
+  the seams, and the six pairs of charts in which no order is right
+  everywhere. Claude asked: "Do you accept block 2 of M17 after your review
+  of the seams on the two pages?" He answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted block 2 as the
+    report and the changelog show it. So the acceptance holds for the
+    order of the 37 charts and for the seams as the two pages show them,
+    with the one line of pixels along a seam at zooms 8 to 10 and the six
+    pairs. It also holds for Claude's choices, which the bullet above
+    lists: `vigeo regions` as a command of its own, the overview's top zoom
+    in the chart list, what `--max-zoom` refuses, the check's extra rules,
+    the cycle's design, and the overview file's description and name. What
+    that bullet says about choices that he has not reviewed, and about a
+    block that is not accepted, was true before that answer.
+  - He accepted block 2, and nothing else. M17 is not finished: its "done
+    when" asks for a set that holds the overview file, and no such set has
+    been made, because nothing of M17 has run on GitHub. Each push, any run
+    of the cycle by hand, any download and the version are asked for apart,
+    as before. Nothing of M17 is pushed before M16 is on `main` and a set of
+    89 charts has been published as a release. The push that puts M17 on
+    `main` makes the schedule publish a whole set by itself, and the
+    question for that push says so. Nothing is pushed.
+  - The review's tile files in `out/m17/` are 36 GB of scratch, and the
+    review is over. They are Claude's to remove, and the owner was told.
+  - The verify item of block 1 is still open.
+- The FAA's edition numbers on 2026-12-24, and the set
+  `charts-2026-10-29-6`. Between 23:06 UTC on 2026-12-23 and 02:38 UTC on
+  2026-12-24 the FAA's lookup service changed the edition numbers of the 54
+  sectionals, and nothing else. It gave edition 100 of 10/29/2026 as the
+  one in effect, where it had given 99, and edition 101 of 12/24/2026 as
+  the next, where it had given 100. The dates and the files' addresses
+  stayed. The terminal area charts and the enroute chart stayed at edition
+  6 of 10/29/2026. Claude asked for all 89 charts at 03:01 UTC, with the
+  lookup only.
+  - What the cycle did. `scripts/cycle-new.sh` counts a chart as new when
+    its name, its edition's number and its edition's date are not together
+    in the published manifest. So the run on the schedule that started at
+    02:37 UTC, from `main` at `b6db18f`, counted the 54 sectionals as new.
+    All 56 charts passed the comparison with GDAL, and the publishing job
+    started at 02:51 UTC.
+  - The owner's decision. Claude saw the run while it looked at the FAA for
+    the planning, and told him at about 02:57 UTC, with two ways: let the
+    run publish, which Claude recommended, or cancel it and switch the
+    workflow off until the FAA's dates change. Claude asked: "Do you want
+    me to cancel the cycle's run 51493153703 on GitHub now, before it
+    publishes the release charts-2026-10-29-6?" He answered: "Let it
+    publish". Claude did nothing on GitHub, and only read.
+  - The set. `charts-2026-10-29-6` was published at 03:07 UTC on
+    2026-12-24: 56 tile files and the manifest, 9.51 GB. It is made from
+    the FAA's files of 10/29/2026, the same files as `charts-2026-10-29-5`.
+    It is the first published set in M15's form, with tiles of 512 pixels.
+    Its manifest names the 54 sectionals as edition 100 of 10/29/2026.
+    Claude's reading, which is not his words: the number is the FAA's own
+    answer, and it is wrong for these files, which are edition 99's. The
+    date is right.
+  - So M15's set in the new form was published by the schedule. The plan's
+    two runs by hand, one that does not publish and one that publishes with
+    his go, were not made.
+  - Open, and his to decide: a repair of the rule for a new edition, so
+    that a number that goes up without its date does not publish a set, and
+    whether `charts-2026-10-29-6` is deleted or corrected once a set of
+    12/24/2026 is published. The next change of edition is due on
+    2/18/2027.
+  - Not known: when the FAA's dates change, and what the lookup gives
+    then. Where this file says "the first cycle run that sees edition
+    100", Claude reads it as the first run that gets the FAA's files of
+    12/24/2026. That run has not happened.
+- The IFR enroute low charts of the lower 48 (M18): the owner's choice, on
+  2026-12-23, at about 22:15 US Eastern time. The brief ends at M17. After
+  M17's second block he wrote: "Notify me when done and we could start
+  planning the next step". Claude put four candidates to him, and
+  recommended to land what is built first: read the first run that gets
+  the files of 12/24/2026, repair the rule for a new edition, push M16 and
+  M17, and publish the versions. The others were the terminal area charts
+  as parts of the lower-48 map, a region for Alaska, and more kinds of
+  chart. He chose "More kinds of chart". Claude then asked which kinds,
+  with four families from the FAA's lookup service: the IFR low charts of
+  the lower 48, the IFR high and area charts, the IFR charts of Alaska and
+  the Pacific, and the VFR helicopter and flyway charts. He chose "IFR low,
+  lower 48 (Recommended)".
+  - The plan is `.scratch/m18/PLAN.md`, written that evening from the
+    repo, the FAA's lookup service and the headers of the FAA's chart
+    server. No chart file was downloaded for it. What the FAA answered is
+    in `.scratch/m18/faa/`. It puts nine decisions to him, each with a
+    recommendation. He has not accepted it yet, the brief has no entry for
+    M18, and nothing of it is built.
+  - What the FAA answered, on 2026-12-24 at about 03:10 UTC: 36 low charts
+    of the United States, `enr_l01.zip` to `enr_l36.zip`, with edition 6 of
+    10/29/2026 in effect and edition 7 of 12/24/2026 next. The chart server
+    has all 36 zip files of both editions. Those of 12/24/2026 are 403.5 MB
+    together, and the 35 that are new to viGeo are 384.4 MB. It also lists
+    12 high charts, 2 area zip files, 4 low and 2 high charts of Alaska
+    and 2 Pacific charts, and says that the Caribbean enroute charts are no
+    longer published.
+- M18's plan, accepted by the owner on 2026-12-23, at about 22:30 US
+  Eastern time. Claude put the plan's nine decisions to him, each with a
+  recommendation, and asked: "Do you accept the plan with the recommended
+  option for each of the nine decisions?" He answered: "As recommended".
+  What the bullet above says about a plan that is not accepted and a brief
+  with no entry was true before that answer.
+  - The brief has an entry for M18, with the plan's text.
+  - The charts are all 36 IFR enroute low charts of the United States, so
+    35 are new. The inset files that come in the same zip files are not
+    tiled.
+  - Each chart gets a tile file of its own, as L-34 has. There is no
+    merged file, no region and no order for the low charts in this
+    milestone: they are printed at several scales, and the program refuses
+    to merge charts whose full detail is at different zooms.
+  - The boundary is by the rule of L-34. A chart's body is its black
+    frame, cut down the middle of the line, as a `body` polygon. Where the
+    frame steps in around an inset, the polygon follows the step. An inset
+    or a panel inside the frame, with a line of its own, is cut out six
+    pixels outside that line. The strips of scale bars outside the frame
+    are left out. Each chart gets a `sheet` line and places measured on its
+    sheet. A sheet that fits none of this goes to the owner before it is
+    measured. The charts go in four groups, L-1 to L-9, L-10 to L-18, L-19
+    to L-27 and L-28 to L-36, and the owner reviews each group before its
+    push, on pages that stay out of the repo.
+  - The boundaries are measured on edition 7, of 12/24/2026. If L-34's
+    sheet of edition 7 differs from the one its boundary was measured on,
+    it is measured again with the first group.
+  - The sample set and CI stay as they are, with L-34. A second IFR chart
+    is proposed only if a sheet needs code that no sample covers.
+  - The memory budget is 256 MB for each chart. A chart that does not fit
+    comes back to the owner.
+  - M18 ends with a version on crates.io, the next one after M17's, for
+    all nine crates.
+  - It is built on a branch cut from M17's branch, started when the owner
+    says so, with M14 to M17 still open. Nothing of M18 is pushed before
+    M16 and M17 are on `main`. A push of a group puts its charts into the
+    cycle, and the schedule publishes a whole set after it.
+  - The rule for a new edition is repaired first, as one small change of
+    its own on a branch from `main`, so that it can be pushed apart from
+    M16, M17 and M18. A chart whose number went up while its date stayed
+    is not new, and the run says so. A test on saved answers holds it.
+  - Each of these is asked for apart, when it comes: the start of the
+    building, the download of the 35 zip files of edition 7, which are
+    384.4 MB together, each push, any run of the cycle by hand, any other
+    download, any upload of an FAA file as a release file, `cargo publish`
+    and the tag.
+  - Not known when he accepted, because no file but L-34's was read: what
+    each zip file holds, whether every chart is the kind of file that the
+    reader takes, each chart's size, turn, scale and zoom of full detail,
+    whether every body has a black frame on all sides, how many frames
+    step in or have a panel inside, the memory for each chart, the tiles'
+    size, and whether every chart passes the comparison with GDAL as it
+    is. About 1.3 GB of tiles for the 35 is an estimate from one chart.
+  - Not in the milestone: the enroute high and area charts, the charts of
+    Alaska and the Pacific, the inset files, a merged file or a region of
+    low charts, the helicopter and flyway charts, the app, and any host.
+  - The start, and the download, decided by the owner on 2026-12-23, at
+    about 22:40 US Eastern time, the evening he accepted the plan. Claude
+    restated the goal, the files it expected to change and what was to
+    verify, by working rule 3, and asked: "Do you want me to start M18
+    now, with the repair first, and to download the 35 zip files of
+    edition 7 of the IFR low charts (384.4 MB) from the FAA into the
+    git-ignored testdata folder?" He answered: "Yes, start". So M18 is
+    built with M14 to M17 still open, which is an exception to working
+    rule 2 for M18 only, and it changes nothing of M14 to M17. That go is
+    for that download only: ask again before any other download. L-34's
+    zip file of edition 7 is not among the 35.
+  - Where M18 is built, which is Claude's choice: the charts on the branch
+    `claude/m18-ifr-low-charts`, cut from `claude/m17-lower-48-in-parts`
+    at `67aaa19`. The repair of the rule for a new edition on the branch
+    `claude/cycle-new-edition-rule`, cut from `main` as it is on GitHub,
+    at `b6db18f`. The zip files go to `testdata/enr-edition-7/`, one
+    folder for each chart. Nothing is pushed.
+- M18's first steps as built, on 2026-12-23: the repair of the rule for a
+  new edition, and the download. These are Claude's findings and choices,
+  and the owner has not reviewed them yet. Nothing is pushed.
+  - The repair is three commits on the branch `claude/cycle-new-edition-rule`,
+    on top of `b6db18f`: `00dcd9a`, `b6ee98d` and `68351db`. That branch is
+    checked out in a second work tree, `.scratch/m18/repair`. It is merged
+    into the branch `claude/m18-ifr-low-charts` (`192233e`), where the script
+    also knows the regions, and the test has five cases with a region there
+    (`1cf00e3`). `docs/chart-cycle.md` has the rule, under "Between two
+    editions".
+  - The rule: a chart is between two editions when the set published last
+    has it with the same date and a smaller number. `scripts/cycle-new.sh`
+    names each such chart and ends with `new=false`. Claude's additions to
+    what the owner accepted: while any chart is between two editions,
+    nothing at all is new, also not a chart or a region that is new for
+    another reason. A number that went down with the same date is new, as
+    before. The workflow's step shows a warning on the run's page. That step
+    now sets `pipefail`: without it the pipe to `tee` hid a failure of the
+    script, and with a manifest that is not JSON the run ended as if nothing
+    were new. That fault is older than the repair. `scripts/cycle-new-test.sh`
+    is new, and CI's first job runs it.
+  - Checked on the Mac: the test passes, with 17 checks on the repair's
+    branch and 27 on the M18 branch. Against the script as it was, the two
+    cases of that night fail. On the manifests of the two published sets,
+    with `charts-2026-10-29-6` standing for what the FAA gave that night and
+    `charts-2026-10-29-5` as the set published last, the rule as it was names
+    54 charts as new, as that run did, and the rule as it is names the 54 as
+    between two editions. The step's own text ran with a stand-in for `gh`,
+    in seven cases. For this Claude read the manifest of
+    `charts-2026-10-29-5` from GitHub, a file of 88 kB of the repo's own
+    release.
+  - Not checked: anything on GitHub, a newer bash, and jq on GitHub's
+    machine.
+  - Found, and left as it is: a run by hand that asks to publish still
+    publishes while a chart is between two editions. If the FAA's lookup
+    went back to edition 99 of 10/29/2026, a run on the schedule would
+    publish the same files once more, with the number 99. If the FAA left a
+    chart between two editions, no run on the schedule would publish until
+    its date changed, and only the warning would tell.
+  - A helper on Sonnet built the repair, and Claude read its whole change,
+    ran its checks again, and added the stricter test, `pipefail`, the two
+    trials above and the part of the document that tells of them.
+  - The push of the repair is asked for apart. It needs neither M16 nor M17.
+  - The download: the 35 zip files came whole, 384.4 MB, each with the size
+    that the server's headers gave. They are in `testdata/enr-edition-7/`,
+    one folder for each zip file, `enr-l01` to `enr-l36`.
+  - They hold 36 charts, not 35. `enr_l06.zip` holds two, `ENR_L06N.tif`
+    and `ENR_L06S.tif`. `enr_l23.zip` holds its chart and an inset file,
+    `ENR_L23_WILM_INSET.tif`, which is not tiled. So 36 charts are new, and
+    the cycle would have 125.
+  - All 36 files are of the kind that L-34 is: full color, in tiles of 400
+    pixels, in the projection `US_IFR`. They are printed at 7, 8, 10, 12,
+    14, 16 and 23 nautical miles to the inch. Tiled whole, with no
+    boundary, full detail is zoom 10 for seven of them, zoom 11 for
+    twenty-eight and zoom 12 for one, L-4. Each held 172.5 to 209.5 MB,
+    and the 36 make 1,010.8 MB of tiles. Nineteen lie level in their
+    files, and the other seventeen are turned by 3 to 90 degrees.
+- M18's survey, measuring and four groups as built, on 2026-12-23. These
+  are Claude's findings and choices, and the owner has not reviewed them
+  yet. `docs/cropping.md` has them, under "The IFR enroute low charts", and
+  `.scratch/m18/NOTES.md` has the rest. CHANGELOG.md has the entry for M18,
+  with what was checked and what was not. Nothing is pushed.
+  - The 36 charts are in the chart list, on the branch
+    `claude/m18-ifr-low-charts`, in four commits, one for each group:
+    `446baf6`, `a962292`, `34a865a` and `8cac5e4`. The list has 125 charts: 54
+    sectionals, 34 terminal area charts and 37 IFR enroute low charts. The
+    documents are commit `e820042`, and a correction of them follows it.
+  - The survey. All 36 frames are rectangles in the file. No frame steps
+    in around an inset, as L-34's does, and nothing inside a frame is an
+    inset or a panel. So no sheet went to the owner before it was measured.
+    A helper measured each frame, and proved its tools on L-34's accepted
+    boundary, on edition 6. Claude checked each frame with programs of its
+    own, which share no code with the helper's: every pixel along each side
+    of the body as the program applies it, and a search for boxes inside
+    each frame. The search found 139 boxes, and Claude looked at each: all
+    are boxes of radio aids or notes. The numbers in the measuring and in
+    the checks are Claude's choice.
+  - Each of the 36 was tiled from its file of edition 7 and compared with
+    GDAL on the Mac (`VIGEO_EDITION=enr-edition-7 scripts/compare.sh
+    <chart>`): every check passed, with no pixel that differs at full
+    detail and no tie. Full detail is zoom 10 for seven charts, zoom 11 for
+    twenty-eight and zoom 12 for L-4. The runs held 164.4 to 209.1 MB, and
+    the 36 tile files are 778 MB together. For that comparison
+    `testdata/enr-edition-7/` has two links, `enr-l06n` and `enr-l06s`.
+  - A fault in the comparison's test, which L-2 showed, and which Claude
+    corrected itself, in commit `a50df02`. The test had a rule of its own for a
+    sheet across the 180° meridian: the sheet's west corners lie east of
+    its east corners. L-2 lies turned by 80 degrees in its file, so the
+    test took it for a chart that crosses, and failed. The program and the
+    scripts decide from the raster's box, and were right. The test's rule
+    is now that the corners' longitudes lie more than 180 degrees apart.
+    It is in `crates/cli/tests/against_gdal.rs` and in
+    `docs/comparison.md`. No threshold changed. It is a change to what a
+    test checks, so it goes to the owner with the report. After
+    it, `scripts/compare.sh` passed again for the Western Aleutian Islands
+    East chart, which does cross, and for L-34, and neither snapshot
+    changed.
+  - Claude's choices, which go to him with the pages. L-6 is two charts of
+    the list, with the short names `enr-l06n` and `enr-l06s`. The boxed
+    notes and the boxes of radio aids inside a frame stay, as chart: the
+    accepted rule cuts out an inset or a panel, and a note is neither, by
+    Claude's reading. On eleven sides of six charts the frame's line is 10
+    to 14 pixels wide, with the extra black on the inner side, and the cut
+    runs down the middle of the whole black band. L-23's sheet prints the
+    Wilmington-Bimini inset left of the body, outside the frame: it is left
+    out, and its own file is not tiled, so that map is in no tile file.
+    Names of points are printed just outside the frames, most of them
+    beside a place where a route meets the frame, on 33 of the 36 charts
+    by a count of blue print: the cut leaves them out, as it leaves out the
+    part of a label that hangs over a sectional's border line. A chart's
+    places lie 8 pixels inside and outside the middle of the frame's line.
+  - The lookup with 125 charts, run by Claude on 2026-12-24 at 04:14 UTC,
+    from the branch. `scripts/cycle-look.sh` asks the FAA's lookup service
+    only, and fetches no chart. It got an edition for each of the 125
+    charts: edition 6 of 10/29/2026 for the 37 low charts, with 12/24/2026
+    as the date of the next. Both charts of L-6 got the address of their
+    one zip file. The sectionals were still edition 100 of 10/29/2026. So
+    the FAA's dates had not changed, and the verify item of M17's first
+    block is still open.
+  - The pages for his review are in `.scratch/m18/review/`, out of the
+    repo: `group1.html` to
+    `group4.html`, a page for each chart, and `notes.html`. The entry
+    `m18-review` of `.claude/launch.json` serves them, on port 8742, and
+    `.scratch/m18/tool/review.py` builds them again. A helper built them,
+    and Claude looked at them in the browser pane.
+  - Not checked: anything on GitHub, `scripts/cycle-chart.sh` for a new
+    chart, the cycle's workflow with 125 charts, and L-34's sheet of
+    edition 7, whose zip file is not downloaded.
+  - Still to ask for, each apart, when it comes: his review of the four
+    groups, the push of the repair, the push of each group, the download
+    of L-34's zip file of edition 7, any run of the cycle by hand, any
+    other download, `cargo publish` and the tag. Nothing of M18 is pushed
+    before M16 and M17 are on `main`.
+- The IFR enroute low charts, accepted by the owner on 2026-12-24, at about
+  00:05 US Eastern time: the four groups, which are the 36 new charts. He
+  had Claude's report: what was built and checked, the review pages, and a
+  list of Claude's choices. Claude asked: "Do you accept the four groups of
+  IFR enroute low charts as the pages show them?" He answered: "Yes,
+  accepted". With the groups he accepted what they added to how a sheet is
+  measured, which is in `docs/cropping.md`, under "The IFR enroute low
+  charts". L-6 is two charts of the list, North and South. Names of points
+  that are printed just outside a frame are left out. L-23's
+  Wilmington-Bimini inset, which is printed outside the frame, is left out,
+  and is in no tile file. Where a frame's line is 10 to 14 pixels wide, the
+  cut runs down the middle of the whole black band. The boxed notes and the
+  boxes of radio aids inside a frame stay, as chart. The numbers in these
+  rules are Claude's choice.
+  - Claude's reading, which is not his words: he accepted the boundaries
+    of the 36 charts as the pages show them. So the acceptance also holds
+    for the sixth item of the report's list, the corrected rule of the
+    comparison's test for a sheet across the 180° meridian (`a50df02`), and
+    for what the pages put to him besides: the six sides where print lies
+    against a frame's line and the cut runs straight on, and the places 8
+    pixels inside and outside the line.
+  - What the M18 bullets above say about choices that he has not reviewed
+    was true before that answer.
+  - He accepted the boundaries, and nothing else. The push of the repair,
+    each push of a group, any run of the cycle by hand, any download, the
+    version on crates.io with `cargo publish` and the tag are asked for
+    apart, as before. Nothing of M18 is pushed before M16 and M17 are on
+    `main`. Nothing is pushed.
+  - Still open in M18: L-34's sheet of edition 7. Its zip file is not
+    downloaded, and by the plan L-34 is measured again if that sheet
+    differs from the one its boundary was measured on.
+- L-34's sheet of edition 7: the owner's go for the download, and what was
+  found, on 2026-12-24, at about 00:15 US Eastern time. Claude asked: "Do
+  you want me to download L-34's zip file of edition 7 (19.1 MB) from the
+  FAA into the git-ignored testdata folder?" He answered: "Yes, download
+  it". That go is for that download only: ask again before any other
+  download. The zip file came whole, 19,117,259 bytes, the size that the
+  server's headers gave, into `testdata/enr-edition-7/enr-l34/`. It holds
+  the chart file and the file of the Boston inset, which is not tiled.
+  - The sheet is the one that L-34's boundary was measured on: 24,000 by
+    8,000 pixels, with the same georeferencing as the file of edition 6,
+    number for number. So by the plan L-34 is not measured again, and its
+    entry in the chart list did not change.
+  - The sheet check cannot see a frame that moved inside a sheet, so Claude
+    checked that too, with its own programs of M18, on both files. On
+    edition 7 the accepted body runs down the middle of the frame's black
+    line on all seven sides, the step around the Boston inset among them:
+    97.8 % or more of each side's places lie within three quarters of a
+    pixel of the line's middle, and 93.0 % or more on edition 6. The search
+    for boxes gives the same list on both files, with no box. Claude looked
+    at both sheets whole, side by side. These checks and their numbers are
+    Claude's choice.
+  - `VIGEO_EDITION=enr-edition-7 scripts/compare.sh enr-l34` passed every
+    check on the Mac: no pixel differs from GDAL's at zoom 11, no tie, and
+    189.2 MB held. So all 37 IFR enroute low charts are compared with GDAL
+    on edition 7. `docs/cropping.md` has the check, under "L-34 on edition
+    7", and `docs/chart-cycle.md` and the changelog have the comparison.
+  - What the bullet above says about L-34's sheet as still open was true
+    before this. Nothing is open in M18's measuring. Still to ask for, each
+    apart: the push of the repair, each push of a group, any run of the
+    cycle by hand, any other download, `cargo publish` and the tag. Nothing
+    is pushed.
+  - At 05:19 UTC on 2026-12-24 the FAA's lookup service still gave the
+    files of 10/29/2026 as the ones in effect, for the Washington sectional
+    and for the low charts, and the cycle on GitHub had no run after the
+    one of 02:37 UTC. So the first run on the FAA's files of 12/24/2026 has
+    not happened, and the verify item of M17's first block is still open.
+- The push of the repair of the rule for a new edition, decided by the
+  owner on 2026-12-24, at about 00:30 US Eastern time. Claude recommended
+  it, because the FAA was changing over: if it raised the edition numbers
+  of the terminal area charts or the low charts before their dates, the
+  cycle as it is on `main` would publish one more whole set of the old
+  files. Claude asked: "Do you want me to push the branch
+  claude/cycle-new-edition-rule to GitHub and open a pull request into main
+  for it?" He answered: "Yes, push it". So the three commits of the repair,
+  `00dcd9a`, `b6ee98d` and `68351db`, are on GitHub since 05:31 UTC on
+  2026-12-24, on the branch `claude/cycle-new-edition-rule`, in pull
+  request 3 into `main`, ready for review and not a draft. Before the push
+  `main` on GitHub was still at `b6db18f`, and the repair's test passed
+  once more on the Mac, with 17 checks.
+  - He asked for that push and that pull request, and for nothing else.
+    `main` stays at `b6db18f`, and the chart cycle builds viGeo from
+    `main`, so the rule takes effect only with the merge. The merge needs
+    his go, or he makes it himself. Claude's advice, not yet his decision:
+    merge it as a merge commit, not squashed and not rebased, because
+    M18's branch holds these three commits by their ids (the merge
+    `192233e`), and the changelog names them. After a merge by rebase or
+    by squash the same changes are on `main` under new ids, as after pull
+    requests 1 and 2, and the changelog then gets both ids.
+  - What the repair meets later, tried in memory with `git merge-tree` and
+    with nothing changed: M16's branch and the repair both add a step at
+    the same place of `.github/workflows/ci.yml`, and M17's branch and the
+    repair both change that file, `scripts/cycle-new.sh` and
+    `docs/chart-cycle.md`. So once the repair is on `main`, M16's branch
+    and M17's branch each need `main` merged into them before they go
+    there. M18's branch has that joining already (`192233e` and
+    `1cf00e3`).
+  - Auto-fix. The app showed Auto-fix as on for pull request 3 when it was
+    opened, and that it archives this session when the pull request is
+    merged or closed. Claude had turned neither on, and his decisions for
+    pull requests 1 and 2 were for those only. So Claude asked him whether
+    Auto-fix holds for pull request 3. Until he says so, no repair is
+    pushed to that branch without asking.
+  - CI started on the pull request: 13 checks. At 05:33 UTC one had passed
+    and twelve were running. It is "not checked" until it has been read.
+  - Still to ask for, each apart: the pushes of M16, of M17 and of M18's
+    groups, any run of the cycle by hand, any other download, `cargo
+    publish` and the tag.
+  - Auto-fix for pull request 3, decided by the owner on 2026-12-24, at
+    about 00:40 US Eastern time. Claude asked: "Do you want Auto-fix to
+    hold for pull request 3 of AlexJVig/viGeo, so that I push repairs to
+    the branch claude/cycle-new-edition-rule without asking each time?" He
+    answered: "Yes, Auto-fix holds". It is the same as for pull requests 1
+    and 2. It covers a failing CI check, a merge conflict with `main`
+    (resolved by merging `main` into the branch, never by a rebase or a
+    forced push), and a review comment on the pull request. For those,
+    Claude repairs, checks, commits and pushes to the branch
+    `claude/cycle-new-edition-rule` without asking first. This is an
+    exception to working rule 5 ("Ask me before each push"), and it holds
+    for this pull request only. It does not merge: the merge still needs
+    his go. A push to the branch that is not such a repair, every push
+    elsewhere, each run of the cycle by hand, each publish and the tag are
+    asked for apart, as before. Claude's own limit, which is Claude's
+    choice and not his words: a repair that would change what the rule
+    for a new edition decides, what a test checks, a threshold of the
+    comparison, a chart's boundary, a snapshot's checksum, or any decision
+    of the owner's is not made. Claude stops and asks him. He said nothing
+    on the switch that archives this session when the pull request is
+    merged or closed, and Claude left it as the app set it.
+- The merge of pull request 3, made by the owner on 2026-12-24. He merged
+  it himself on GitHub, at 05:49 UTC (00:49 US Eastern time), with "Rebase
+  and merge", after CI had passed on the pull request with all 13 checks
+  (run 51518409967). He told Claude: "it got merged. What's the next work
+  to plan?" Since then `main` holds the repair of the rule for a new
+  edition, at `46ca79d`, and the chart cycle builds viGeo from it, so the
+  rule holds from the next run on the schedule. The files are those of the
+  branch at `68351db`, and each of the three commits is the same change
+  under a new id: `ca4b818`, `0951d7c` and `46ca79d`, for `00dcd9a`,
+  `b6ee98d` and `68351db`. CHANGELOG.md has both ids. GitHub removed the
+  branch. Auto-fix was for that pull request, and is over.
+  - On GitHub's machine the new test ran in CI's first job and passed. So
+    the test is checked with GitHub's bash and jq. The workflow's own step
+    of the cycle, with the warning and `pipefail`, has not run there yet:
+    the first run of the cycle after the merge is its first.
+  - M18's branch holds the repair under the old ids, by the merge
+    `192233e`. So the same changes are on `main` and on that branch under
+    two sets of ids. Once the repair is on `main`, M16's branch and M17's
+    branch each need `main` merged into them before they go there, as the
+    bullet above tells.
+  - CI started on `main` at `46ca79d` (run 51521047118) and was running
+    when this was written. At 05:50 UTC the FAA's lookup service still
+    gave the files of 10/29/2026 as the ones in effect, for the Washington
+    sectional and for the Baltimore-Washington terminal area chart, and
+    the cycle had no run after the one of 02:37 UTC.
+  - Claude's reading, which is not his words: he decided the merge, and
+    nothing else. The pushes of M16, of M17 and of M18's groups, any run
+    of the cycle by hand, any download, `cargo publish` and the tags are
+    asked for apart, as before.
+- The IFR enroute low charts as one map (M19): the owner's choice, on
+  2026-12-24, shortly before 01:00 US Eastern time. The brief ends at M18.
+  After he had merged pull request 3 he asked: "What's the next work to
+  plan?" Claude put four candidates to him, and recommended to land M16 to
+  M18 first. The others were the IFR low charts as one map, the terminal
+  area charts in the lower-48 map, and more kinds of chart. He chose "IFR
+  low charts as one map".
+  - The plan is `.scratch/m19/PLAN.md`, written that night from the repo
+    and from measurements on the Mac: the chart files of edition 7, and
+    the 37 tile files that M18 left in `out/enr-edition-7/`. No file was
+    downloaded for it. The helpers' reports are in
+    `.scratch/m19/geometry/` and `.scratch/m19/join/`. It puts nine
+    decisions to him, each with a recommendation. He has not accepted it
+    yet, the brief has no entry for M19, and nothing of it is built.
+  - What the measuring found. The 37 charts have their full detail at
+    three zooms: 10 for seven, 11 for twenty-nine and 12 for L-4. The
+    program refuses to merge such charts, so the milestone must teach it
+    that. The frames of neighbors do not always meet: with the accepted
+    boundaries a map of the 37 has 33 closed holes, 448 km² together. Most
+    are 10 to 100 m wide. The widest is between L-29 and L-30, about 610 m
+    wide for 540 km, and about 300 m of that ground is on neither sheet.
+    Claude checked on both sheets that this is no fault in a file's
+    position: a printed crossing of a meridian and the parallel of 41°N
+    lies where the georeferencing puts it. Where two frames meet edge to
+    edge, the charts' own tiles drawn over one another are up to a quarter
+    see-through in one line of pixels at the zooms below full detail, so
+    the 5 % rule of M17's check fails for these charts. And a merge of the
+    29 low charts of zoom 11 by the program as it is held 297.5 MB, over
+    the budget: each chart keeps two work buffers at their largest size on
+    each thread. With a trial change in a scratch copy it held 242.4 MB
+    and wrote the same bytes.
+- M19's plan, accepted by the owner on 2026-12-24, at about 01:30 US
+  Eastern time. Claude put the plan's nine decisions to him, each with a
+  recommendation, with what the measuring had found, and asked: "Do you
+  accept the plan with the recommended option for each of the nine
+  decisions?" He answered: "As recommended". What the bullet above says
+  about a plan that is not accepted and a brief with no entry was true
+  before that answer.
+  - The brief has an entry for M19, with the plan's text.
+  - The parts (decision 1): as for the sectionals. A new region in the
+    chart list, `lower-48-enroute-low`, with the 37 low charts in one
+    order. A new file in a set, `lower-48-enroute-low-overview.pmtiles`:
+    the 37 merged, at the low zooms. The charts' own files stay as they
+    are, and a reader uses them above the overview. The manifest's
+    `regions` gets the second entry, with the same three fields. There is
+    no merged file with every zoom.
+  - How charts of different zooms are joined (decision 2): at the finest
+    zoom among them. A chart whose full detail is coarser counts with each
+    of its pixels repeated, 2 by 2 or 4 by 4. The charts are laid over one
+    another in the order, with no blending, and the lower zooms are
+    averaged from that. `vigeo tile` takes such charts when `--max-zoom`
+    is no higher than the coarsest chart's full detail, so that it never
+    writes a tile of repeated pixels. Without that it refuses them, as
+    before, and says what to give. This changes M11's line that charts
+    whose full detail is at different zooms are refused.
+  - The order (decision 3): the chart printed at the larger scale lies on
+    top. Among charts of one scale, the chart with the higher number lies
+    on top. The order stands in the chart list and in the manifest. He
+    reviews the seams on pages before the region is published, and a pair
+    that looks wrong is changed by hand.
+  - The overview's top zoom is 7 (decision 4), as for the sectionals.
+    Measured for the plan: 41 MB. With zoom 8 it would be 110 MB.
+  - The seams at zooms 8 to 10 (decision 5): where two frames meet edge to
+    edge, one line of pixels of the charts' own tiles, drawn over one
+    another, is up to a quarter see-through. That is accepted. The check's
+    rule for this region is "no pixel more than 30 % see-through", in
+    place of 5 %, which stays for the sectionals. The 30 % is Claude's
+    choice.
+  - The gaps (decision 6): the accepted boundaries stay, and the map has
+    the gaps that the sheets leave. He sees each of them on the review
+    pages. The way he did not take: a cut at the outer edge of each
+    frame's line.
+  - What it is held to (decision 7). Against GDAL, in CI: a pair of charts
+    of two zooms from the sample set as it is,
+    `washington+baltimore-washington-tac`, the terminal area chart on top,
+    merged up to zoom 11, with the thresholds of the merged pair of today.
+    It is a ninth comparison job, and no chart is added to the sample set.
+    In each run of the cycle that publishes: M17's check, for the new
+    region, with the coarser charts repeated, and the rule of decision 5.
+  - Memory (decision 8): the budget stays 256 MB for a region. The program
+    gives back the two work buffers, which changes no pixel. What does not
+    fit after that comes back to him.
+  - Where and when (decision 9): on a branch cut from M18's branch,
+    started when he says so, with M14 to M18 still open. Two blocks, the
+    program and then the region, and he reviews block 1 before block 2
+    starts. Nothing of M19 is pushed before M16, M17 and M18 are on
+    `main`. M19 ends with a version on crates.io, the next one after
+    M18's, for all nine crates.
+  - Each of these is asked for apart, when it comes: the start of the
+    building, each push, any run of the cycle by hand, any download, any
+    upload, `cargo publish` and the tag. The push that puts M19 on `main`
+    makes the schedule publish a whole set by itself, because a new region
+    counts as new, and the question for that push says so.
+  - Not known when he accepted: how long a merge of charts of different
+    zooms takes and what it holds in memory, whether GDAL repeats pixels
+    exactly when it brings a raster to a grid twice as fine, how a map
+    library shows the parts when charts have three zooms of full detail,
+    how long the region's job takes on a runner, and what the app does
+    with a second region over the same ground. The sizes and the seam
+    numbers are from a scratch program. It was held against `vigeo tile`
+    for the charts of one zoom, where every tile was the same, byte for
+    byte. The joining of charts of different zooms was not held against
+    anything.
+  - Not in the milestone: a merged file with every zoom, the terminal
+    area charts in the lower-48 map, a region for Alaska, the enroute high
+    and area charts, a change to any accepted boundary, the app, and any
+    host.
+- M19's first block: the owner's go, on 2026-12-24, at about 02:00 US
+  Eastern time. That night he sent the brief of M17's first block once
+  more, the one that had started that block on 2026-12-23. Claude built
+  nothing from it, because the block is built and accepted, and told him
+  so. Claude ran `scripts/cycle-look.sh` once, from 06:38 to 06:40 UTC: the
+  FAA still gave the files of 10/29/2026 as the ones in effect, for all 125
+  charts, with 12/24/2026 as the date of the next edition for each. Claude
+  asked: "Do you want me to ask the FAA's lookup service again after 09:01
+  UTC today, and tell you what it answers for all charts?" He answered:
+  "Not now". So the verify item of M17's first block stays open, and Claude
+  does not ask the FAA again until he says so.
+  - He then asked: "Any way to continue without it, for now?", and wrote:
+    "My goal is to really push the development forward, for now". Claude
+    named block 1 of M19 as the work that needs nothing from the FAA,
+    restated its goal, the files it expected to change and what was to
+    verify, by working rule 3, and asked: "Do you want me to start building
+    block 1 of M19 now, on the new branch on the Mac, with nothing pushed?"
+    He answered: "Start block 1".
+  - Claude's reading, which is not his words: it is an exception to working
+    rule 2 for that block, as for the blocks of M17, and it changes nothing
+    of M14 to M18. It covers block 1 only: block 2 needs his go, after his
+    review of block 1, as the plan has it. Claude had told him that block 2
+    could follow without that stop if he said so, and he did not say so.
+  - The limits, as Claude restated them to him: no push, no download, no
+    run on GitHub, no new dependency, only the charts already on the Mac,
+    helpers on Sonnet at extra-high effort whose work Claude checks, and
+    small local commits.
+  - Where it is built, which is Claude's choice: on the branch
+    `claude/m19-ifr-low-one-map`, cut from `claude/m18-ifr-low-charts` at
+    `208924e`.
+- M19's first block as built, on 2026-12-24. These are Claude's findings and
+  choices, and the owner has not reviewed them yet. The block waits for his
+  review, and block 2 is not started. CHANGELOG.md has the entry, with what
+  was checked and what was not. Nothing is pushed.
+  - Five commits after the record of his go: `d740c86` (the two buffers),
+    `ff9c6d5` (`repeat_rgba8` in `vigeo-warp`), `c6d0e4c` (the joining),
+    `23d6928` (the comparison with GDAL) and `77b5d74` (the documents), and
+    the commit of the changelog and this record after them.
+  - What is built. `vigeo tile` merges charts whose full detail is at
+    different zooms, when `--max-zoom` is given and is no higher than the
+    lowest of those zooms. Without it, or with a higher one, the run is
+    refused before any tile is made, with a message that says what to give.
+    The charts are joined at the finest of their zooms. A coarser chart is
+    reprojected and cropped at its own zoom, and each pixel is repeated. A
+    block of tiles is made at the finest zoom of the charts that reach it.
+    A run of charts of one zoom writes the same bytes and prints the same
+    lines as before. The two work buffers take a new buffer for each
+    window, and no tile byte changed.
+  - The verify item on GDAL is settled: GDAL 3.13.3, the build for Arm,
+    repeats pixels exactly when `gdal raster reproject` takes a raster to
+    the same box at twice the size with nearest neighbor. None of
+    1,761,607,680 pixels differed.
+  - The comparison. `scripts/compare.sh washington+baltimore-washington-tac`
+    is the ninth sample and a ninth comparison job in CI's file.
+    `scripts/gdal-tiles.sh` takes `zoom=<number>` for a chart whose own zoom
+    is lower than the highest: GDAL makes and crops it at its own zoom, then
+    repeats each pixel. GDAL's tiles of zoom 12, which viGeo does not write,
+    go to `gdal-above/` beside `gdal/`. The test works out the merged map
+    at zoom 12 from each chart's own tile file, with code of its own.
+    viGeo's zoom 11 must be that map halved, and GDAL's zoom 12 must be that
+    map, pixel for pixel.
+  - The thresholds are those of the two sectionals merged, number for
+    number. Zoom 11 of the pair is held as any highest zoom is: no pixel may
+    differ, though it is averaged once from zoom 12. Claude had first told
+    the owner of a looser reading, with zoom 11 allowed to lie above GDAL's
+    by one. The run showed no differing pixel at zoom 11, and the looser
+    reading was dropped before it was committed. The strict one can be asked
+    of this pair because the terminal area chart lies well inside the
+    sectional. `docs/comparison.md` says so, under check 3.
+  - Checked on the Mac, by Claude's own run on the finished tree: the format
+    check and the lints clean, 360 tests passed and 34 ignored, 394 with the
+    ignored ones, and `scripts/compare.sh` for all nine samples, each with
+    56 tests. No snapshot and no picture of the eight earlier samples
+    changed. For the pair: no pixel of zoom 11 differs from GDAL's, none of
+    the 1,320,943,616 pixels of GDAL's zoom 12 differs from the charts' own
+    tiles joined there, and the run held 177.4 MB. The pair is the same
+    bytes on 1 thread and on 8, and from the browser's build under Bun.
+  - The 37 low charts of edition 7 merged up to zoom 10, in the plan's draft
+    order: 15,419 tiles, each the same bytes as the merged map that the
+    plan's scratch program made another way. The run held 218.3 MB on 8
+    threads. So what the plan did not know of memory is known for zoom 10:
+    it fits the budget. A merge of the 29 charts of zoom 11 up to zoom 7
+    held 297.7 MB before the buffers' change and 203.7 MB after it.
+  - Claude's choices: the memory rule, which has no number in it.
+    `repeat_rgba8` as a public function of `vigeo-warp`. The words of the
+    refusal and of the line about what is to do. One kept tile of pixels for
+    each coarser chart on each thread. A chart that reaches less than a
+    thousandth of a tile into a block, and is finer than the block's tiles,
+    is passed over there. In the comparison: the form of `zoom=<number>`,
+    the folder `gdal-above/`, the two new tests, the boxes along the seam,
+    the snapshot's name, and no picture of the pair in the docs.
+  - Changed outside the files that Claude named to him beforehand: in
+    `vigeo-warp` `held.rs`, `opaque.rs`, the new `repeat.rs`, `lib.rs` and
+    the crate's README, in the tests `common/mod.rs` and the new snapshot
+    file, and one sentence of `docs/regions.md`. `pyramid.rs` was named and
+    did not change.
+  - Not checked: anything on GitHub, so the ninth job has never run. GDAL's
+    build for x86-64 with the pair. A pair two zooms apart against GDAL.
+    The scripts on Linux and with a newer bash. `scripts/compare.sh` with
+    `VIGEO_EDITION` after the change. Any time on a quiet Mac.
+  - Found, and left as it is. The rule that lists a chart's tiles passes
+    over a tile that the chart reaches into by less than a thousandth of
+    the tile, and the rule that draws does not. So in a merge of charts of
+    one zoom a chart could draw one line of pixels in a tile that it does
+    not have alone. That is so since M11, no run has shown it, and the check
+    of the merging would fail on it. `ExpandPalette` keeps its buffer at
+    its largest size, at one byte a pixel. The README and
+    `docs/comparison.md` still say that CI has not run on M15's form of the
+    tiles, which it has since M15 was merged.
+  - The work was built by four helpers on Sonnet and checked by Claude. The
+    helpers' reports and scripts are in `.scratch/m19/block1/`.
+  - Still to ask for, each apart, when it comes: his review of block 1, the
+    start of block 2, each push, any run of the cycle by hand, any download,
+    any upload, `cargo publish` and the tag. Nothing of M19 is pushed before
+    M16, M17 and M18 are on `main`. The verify item of M17's first block is
+    still open, and by his "Not now" Claude does not ask the FAA again until
+    he says so.
+- M19's first block, accepted by the owner on 2026-12-24, at about 09:00 US
+  Eastern time. He had Claude's report of the block: what to review, what
+  was built, what Claude checked itself and what was not checked, Claude's
+  choices, and what was found and left as it is. Claude asked: "Do you
+  accept block 1 of M19 as built?" He answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted block 1 as the
+    report and the changelog show it. So the acceptance also holds for
+    Claude's choices, which the bullet above lists: zoom 11 of the pair
+    held to "no pixel may differ", `repeat_rgba8` as a public function of
+    `vigeo-warp`, the words of the refusal, no picture of the pair in the
+    docs, the chart that is passed over in a block that it barely reaches,
+    and the files that were changed outside the ones named to him. What
+    that bullet says about choices that he has not reviewed, and about a
+    block that waits for his review, was true before that answer.
+  - He said nothing on the two things that were found and left as they
+    are: the line of pixels that a chart could draw in a merge of charts of
+    one zoom, and the lines of the README and of `docs/comparison.md` that
+    say that CI has not run on M15's form of the tiles. Both stay as they
+    are until he says otherwise.
+  - He accepted block 1, and nothing else. Block 2, the region of the 37
+    low charts, needs his go, and before it is coded its goal, its files
+    and what is to verify are restated to him, by working rule 3. Each
+    push, any run of the cycle by hand, any download, any upload, `cargo
+    publish` and the tag are asked for apart, as before. Nothing of M19 is
+    pushed before M16, M17 and M18 are on `main`. Nothing is pushed. The
+    verify item of M17's first block is still open, and by his "Not now"
+    Claude does not ask the FAA again until he says so.
+  - The cycle on GitHub, read by Claude at about 14:00 UTC on 2026-12-24.
+    Its run on the schedule of 11:28 UTC, the first from `main` at
+    `46ca79d`, passed and published nothing. Its log shows all 56 charts
+    with the date 10/29/2026, the line `new=false`, and no warning. So the
+    repaired step of the rule for a new edition has run on GitHub once,
+    with nothing new. The first run on the FAA's files of 12/24/2026 has
+    not happened. Claude read the run's log, and did not ask the FAA.
+- M19's second block: the owner's go, on 2026-12-24, at about 09:00 US
+  Eastern time, just after he had accepted block 1. Claude restated the
+  block's goal, its six steps, the files it expected to change and what was
+  to verify, by working rule 3, and asked: "Do you want me to start building
+  block 2 of M19 now, on the branch claude/m19-ifr-low-one-map on the Mac,
+  with nothing pushed?" He answered: "Start block 2".
+  - Claude's reading, which is not his words: it is an exception to working
+    rule 2 for that block, as for block 1, and it changes nothing of M14 to
+    M18. Block 2 ends with his review of the seams and the gaps on pages,
+    as the plan has it.
+  - The limits, as Claude restated them to him: no push, no download, no
+    run on GitHub, no new dependency, and nothing asked of the FAA. Helpers
+    on Sonnet at extra-high effort, whose work Claude checks. Small local
+    commits. `scripts/cycle-region.sh` fetches a chart that is not there, so
+    it runs only where every chart is there already.
+  - The files that Claude named to him: `crates/faa-charts/charts.txt` and
+    that crate's code and tests, `crates/cli/tests/region.rs` and the tests
+    of `vigeo regions`, the scripts `cycle-region.sh`, `cycle-manifest.sh`,
+    `cycle-publish.sh` and `cycle-look.sh` with their tests, the cycle's
+    workflow only if the second region needs it, `docs/regions.md`,
+    `docs/chart-cycle.md`, `docs/BRIEF.md`, `README.md`, `CHANGELOG.md` and
+    `CLAUDE.md`.
+- M19's second block as built, on 2026-12-24. These are Claude's findings
+  and choices, and the owner has not reviewed them yet. The block is built
+  and not accepted: it waits for his review of the seams and the gaps.
+  CHANGELOG.md has the entry, with what was checked and what was not.
+  Nothing is pushed.
+  - Four commits after the record of his go: `cf71bfa` (the region in the
+    chart list), `be99847` (the cycle's test with two regions), `29f0e28`
+    (the check of a region) and `b2fe2af` (the documents), and the commit
+    of the changelog and this record after them.
+  - What is built. The chart list has a second region,
+    `lower-48-enroute-low`: the 37 low charts in one order, the bottom
+    chart first, with `overview 7`. The chart printed at the larger scale
+    lies on top, and among charts of one scale the chart with the higher
+    number. `vigeo regions` prints both regions. The test
+    `crates/cli/tests/region.rs` takes charts whose full detail is at
+    different zooms: it joins them at the finest of those zooms, with the
+    pixels of a coarser chart repeated by code of its own, and holds this
+    region to 30 % at the seams and any other to 5 %. No script of the
+    cycle changed, because they took any number of regions already.
+    `scripts/cycle-new-test.sh` has three cases with two regions, and the
+    cycle's workflow changed in one comment. `docs/regions.md` has a
+    section on the low charts, and `docs/chart-cycle.md` a dry run with
+    the second region. The brief did not change.
+  - The verify items. Each chart's scale is worked out from its own file:
+    23, 16, 14, 12, 10, 8 and 7 nautical miles to the inch. The overview
+    of the 37 charts of edition 7, up to zoom 7: 317 tiles, 41.0 MB, made
+    in 119.1 s on 8 threads, with 212.7 MB held, and the same bytes on one
+    thread. The check passed for it against the 37 tile files: the most
+    that a pixel at a seam is see-through is 27.1 %. A map library,
+    MapLibre GL JS 5.24.1 with pmtiles 4.5.0, draws a chart enlarged past
+    its last zoom, in the right place. The region's script ran on the Mac
+    with no fetch, in a scratch tree where every chart was there, behind
+    a guard that was not called.
+  - What his review is on: three pages on the Mac, which stay out of the
+    repo, in `.scratch/m19/block2/review/site/`. `index.html` is a map
+    that reads the overview and the 37 charts' own files as a reader
+    would. `seams.html` has pictures of thirteen places on seams, and of
+    22 pairs of charts of one scale drawn both ways. `gaps.html` has every
+    gap. The entry `m19-review` of `.claude/launch.json` serves them, on
+    port 8743. They read the tile files in `out/m19/block2/` and in
+    `out/enr-edition-7/`, and the map libraries in `out/page/lib/`. All of
+    that is to be kept until he has reviewed.
+  - Found, for a reader of the tiles. With the map library's own setting,
+    which smooths, a see-through line appears above a chart's full detail
+    where two frames meet edge to edge. With `raster-resampling` set to
+    `nearest` there is none. And pmtiles 4.5.0 answers a tile that a file
+    does not have with no data, so that MapLibre GL JS 5.24.1 never counts
+    the map as loaded, though it draws it. `docs/regions.md` has both,
+    with a way round the second. The second was not tried on the
+    sectionals' files, and the public page was not looked at for it.
+  - Found, on the gaps. Counted on the tiles there are 16, of 510.4 km²
+    together, where the plan worked out 510.7 km² from the boundaries.
+    The one that shows is a strip about 600 m wide for 557 km between
+    L-29 and L-30: routes break at it, and at the fix HUDON it runs beside
+    the fix's symbol. The thin gaps are up to 35 m wider on the tiles than
+    the plan said. One small gap between L-7 and L-9, 260 pixels of zoom
+    12, is not in the plan's list. Two places of the United States at the
+    Canadian border are in no low chart of the lower 48, and are not gaps
+    between charts.
+  - Claude's choices. The order follows the accepted rule, with no pair
+    changed by hand. So L-7 lies over L-4, though L-4 is the one chart
+    with its full detail at zoom 12: both are printed at 7 nautical miles
+    to the inch. The 30 % stands in the test, in a table by the region's
+    name, and not in the chart list or the manifest. The check was changed
+    for every region, not for this one only. The seams are checked up to
+    the zoom below the joined one, with a chart past its last zoom drawn
+    enlarged: that is zoom 11 for this region, where the plan spoke of
+    zooms 8 to 10. A region's entry in the manifest got no new field. The
+    overview file's description and the release's notes have the words
+    they had for the sectionals. On the pages: exact pixels at the start,
+    a magenta ground, pieces of a gap that lie close together counted as
+    one gap, and no picture of a pair that overlaps by less than 100 km².
+    The advice to a reader in `docs/regions.md` is Claude's too.
+  - Not checked: anything on GitHub, so the two region jobs and the
+    publishing job with two overview files and 125 charts have never run.
+    The scripts on Linux and with a newer bash. A fetch from the FAA by
+    the region's script. Any map library but MapLibre GL JS, any browser
+    but the app's pane, and any phone. Whether the other cut would close
+    a gap, which is the plan's figure. Any time on a quiet Mac.
+  - The work was built by four helpers on Sonnet and checked by Claude:
+    the check, the cycle's part, the map page with the seam pictures, and
+    the gaps page. Claude read each change, ran the checks again, made two
+    trials of its own that the check must fail, looked at the three pages
+    in the browser pane, and made the gaps page again with the helper's
+    one command, which gave the same files. The helpers' reports and
+    scripts are in `.scratch/m19/block2/`.
+  - A region that is not in the published manifest counts as new. So the
+    push that puts M19 on `main` makes the schedule publish a whole set by
+    itself, as M17's does, and the question for that push says so.
+  - Still to ask for, each apart, when it comes: his review of the seams
+    and the gaps, each push, any run of the cycle by hand, any download,
+    any upload, `cargo publish` and the tag. Nothing of M19 is pushed
+    before M16, M17 and M18 are on `main`. The verify item of M17's first
+    block is still open, and by his "Not now" Claude does not ask the FAA
+    again until he says so.
+- M19's second block, accepted by the owner on 2026-12-24, at about 10:45
+  US Eastern time. He had Claude's report of the block: what to review,
+  with the three pages open in the browser pane, what was built, what
+  Claude checked itself, the two findings for a reader of the tiles,
+  Claude's choices, and what was not checked. Claude asked: "Do you accept
+  block 2 of M19, with the seams and the gaps as the three pages show
+  them?" He answered: "Yes, accepted".
+  - Claude's reading, which is not his words: he accepted block 2 as the
+    report and the changelog show it. So the acceptance holds for the
+    order of the 37 low charts, with no pair changed by hand and L-7 over
+    L-4, for the seams as the pages show them, with the faint line at
+    zooms 8 to 10, and for the 16 gaps, the strip between L-29 and L-30
+    among them. It also holds for Claude's choices, which the bullet above
+    lists: the 30 % in the test by the region's name, the check changed
+    for every region, the seams checked up to zoom 11, no new field in a
+    region's entry of the manifest, the words of the overview file's
+    description and of the release's notes, how the pages count a gap, and
+    the advice to a reader in `docs/regions.md`. What that bullet says
+    about choices that he has not reviewed, and about a block that is not
+    accepted, was true before that answer.
+  - He accepted block 2, and nothing else. M19 is not finished: its "done
+    when" asks for a set that holds the overview file, and no such set has
+    been made, because nothing of M19 has run on GitHub. Each push, any
+    run of the cycle by hand, any download, any upload, `cargo publish`
+    and the tag are asked for apart, as before. Nothing of M19 is pushed
+    before M16, M17 and M18 are on `main`. The push that puts M19 on
+    `main` makes the schedule publish a whole set by itself, and the
+    question for that push says so. Nothing is pushed.
+  - He said nothing on the two findings for a reader of the tiles: the
+    exact pixels, and the empty tile for a missing one. They are in
+    `docs/regions.md`, and nothing in viGeo changes for them.
+  - The review is over. Its pages in `.scratch/m19/block2/review/` and
+    its tile files in `out/m19/block2/`, 1.4 GB, are scratch. Claude told
+    him that it can remove the dry run's 1.2 GB of them, and he gave no
+    answer on that, so they stay until he says.
+  - The cycle on GitHub, read by Claude at 15:50 UTC on 2026-12-24: no run
+    after the one of 11:28 UTC, and the newest set is still
+    `charts-2026-10-29-6`. So the first run on the FAA's files of
+    12/24/2026 has not happened. Claude read GitHub only, and did not ask
+    the FAA. The verify item of M17's first block is still open.
+- `main` joined into the branch that holds M16 to M19, decided by the owner
+  on 2026-12-24, at about 11:00 US Eastern time. After he had accepted
+  block 2 of M19, Claude told him that `main` does not join the branch
+  cleanly, because the repair of the rule for a new edition is on `main`
+  under new commit ids, and recommended to prepare the landing on the Mac.
+  Claude asked: "Do you want me to join main into the branch
+  claude/m19-ifr-low-one-map on the Mac now, with nothing pushed, so that
+  M16 to M19 are ready to land as one pull request?" He answered: "Yes,
+  join main".
+  - What was done. The merge `87cee1e` on the branch
+    `claude/m19-ifr-low-one-map`, with `main` as it is on GitHub, at
+    `46ca79d`, as its second parent. Git found conflicts in four files:
+    `.github/workflows/ci.yml`, `scripts/cycle-new.sh`,
+    `scripts/cycle-new-test.sh` and `docs/chart-cycle.md`. Each is
+    resolved with the branch's file. That is right because `main`'s files
+    are those of `68351db`, with no difference, and `68351db` was in the
+    branch already, by the merge `192233e`. No file changed with the join:
+    the tree of `87cee1e` is the tree of the commit before it. The branch
+    is 92 commits ahead of `main`, and a second join, tried in memory, is
+    clean.
+  - Checked again on the Mac, on `87cee1e`: the format check and the lints
+    are clean, 366 tests pass with 34 ignored, 400 with the ignored ones,
+    `scripts/cycle-new-test.sh` makes its 33 checks and
+    `scripts/cycle-look-test.sh` passes, and `scripts/compare.sh` passes
+    for all nine samples, each with 56 tests, with no snapshot changed.
+  - Found: a pull request from this branch cannot be merged with "Rebase
+    and merge", which is how he merged pull requests 1, 2 and 3. Claude
+    tried the replay with git on the Mac, in a work tree that was removed
+    again: it stops with a conflict at the seventh of the commits,
+    `ec4b5e8`, in `ci.yml`. It was not tried on GitHub. "Create a merge
+    commit" keeps every commit under the id that this file and the
+    changelog name. A squash would work too, and would put all 92 commits
+    on `main` as one, under one new id.
+  - Claude's reading, which is not his words: he said to join `main` on
+    the Mac, and nothing else. He did not decide the push, the pull
+    request or how it is merged. One pull request for the four milestones
+    is Claude's recommendation. It differs from the plans, which have a
+    push for each group of charts: it would put the 33 terminal area
+    charts, the 36 low charts and the two regions into the cycle at once.
+    That is his to decide with the push.
+  - What holds as before. Each push is asked for apart. By the plans that
+    he accepted, nothing of M16 is pushed before the first cycle run on
+    the FAA's files of 12/24/2026 has been read, and that run has not
+    happened. A pull request that is not merged publishes nothing, because
+    the cycle builds viGeo from `main`: for M14 he asked for the pull
+    request first, and the wait moved to the merge. The merge would make
+    the schedule publish a whole set by itself, with 125 charts and two
+    overview files, and the question for it says so. Nothing is pushed.
+- The pull request for M16 to M19, asked for by the owner on 2026-12-24,
+  at about 11:35 US Eastern time, with the app's "Create PR". He had
+  Claude's report of the join: that every check passes on the joined
+  branch, that "Rebase and merge" will not work for it, and Claude's
+  recommendation to open the pull request now and not to merge it yet.
+  Claude had asked: "Do you want me to push the branch
+  claude/m19-ifr-low-one-map to GitHub and open one pull request into main
+  for M16 to M19, which is not to be merged yet?" His answer was the app's
+  "Create PR", for a pull request that is ready for review and not a
+  draft. That is his request for this push: the branch
+  `claude/m19-ifr-low-one-map` goes to GitHub, in one pull request into
+  `main`. This record is the last commit before that push.
+  - Claude had told him in that report that the push departs from one line
+    of the plans he accepted: nothing of M16 is pushed before the first
+    cycle run on the FAA's files of 12/24/2026 has been read. Claude's
+    reading, which is not his words: his request is the owner saying
+    otherwise for this push, as for M14's pull request, and the wait moves
+    to the merge. It also settles that M16 to M19 go to GitHub as one pull
+    request, and not group by group.
+  - He asked for the pull request, and for nothing else. `main` stays at
+    `46ca79d`, and the chart cycle builds viGeo from `main`, so the pull
+    request changes nothing that is published. The merge needs his go, or
+    he makes it himself. It must be "Create a merge commit": a replay of
+    the commits stops with a conflict, so "Rebase and merge" will not
+    work, and a squash would put every commit on `main` as one. Claude's
+    advice, not yet his decision: no merge before the first cycle run on
+    the FAA's files of 12/24/2026 has been read.
+  - What the merge will do, to be said again in the question for it: it
+    puts 69 new charts and two regions into the cycle at once, and the
+    first run on the schedule after it makes and publishes a whole set by
+    itself, with 125 charts and two overview files. The publishing job has
+    never run with more than 56 charts, and the region jobs have never
+    run.
+  - Auto-fix. His decisions for pull requests 1, 2 and 3 were for those
+    only. Until he says that it holds for this one, no repair is pushed to
+    the branch without asking. Every later push to the branch, each run of
+    the cycle by hand, any download, any upload, `cargo publish` and the
+    tags are asked for apart, as before.
+  - What the bullets above say about work that is not pushed was true
+    before this push. CI on GitHub is "not checked" until it has been
+    read.
+  - The pull request is number 5 of AlexJVig/viGeo, opened at about 16:37
+    UTC on 2026-12-24, with the branch at `e7875cd`. GitHub showed it as
+    mergeable, with no conflict. CI started on it with 14 checks.
+  - Auto-fix for pull request 5, decided by the owner on 2026-12-24, at
+    about 11:40 US Eastern time. The app showed Auto-fix as off for the
+    pull request when it was opened, and as set to archive this session
+    when the pull request is merged or closed. Claude had set neither.
+    Claude asked: "Do you want Auto-fix to hold for pull request 5 of
+    AlexJVig/viGeo, so that I push repairs to the branch
+    claude/m19-ifr-low-one-map without asking each time?" He answered:
+    "Yes, Auto-fix holds". The app showed Auto-fix as on with his answer.
+    Claude did not set that switch. It is the same as for pull requests 1,
+    2 and 3. It covers a failing CI check, a merge conflict with `main`
+    (resolved by merging `main` into the branch, never by a rebase or a
+    forced push), and a review comment on the pull request. For those,
+    Claude repairs, checks, commits and pushes to the branch
+    `claude/m19-ifr-low-one-map` without asking first. This is an
+    exception to working rule 5 ("Ask me before each push"), and it holds
+    for this pull request only. It does not merge: the merge still needs
+    his go. A push to the branch that is not such a repair, every push
+    elsewhere, each run of the cycle by hand, any download, any upload,
+    each publish and the tags are asked for apart, as before. Claude's own
+    limit, which is Claude's choice and not his words: a repair that would
+    change a threshold of the comparison, a chart's boundary, a region's
+    order, what a test checks, a snapshot's checksum, or any decision of
+    the owner's is not made. Claude stops and asks him. That holds above
+    all for the snapshots and for the ninth comparison, which runs on
+    GitHub for the first time: if a machine on GitHub gives other bytes or
+    other pixels than the Mac, that is a finding for him, and not a
+    snapshot or a threshold to change. He said nothing on the switch that
+    archives this session, and Claude left it as the app set it.
+  - The record of that decision is a local commit on the branch. It is
+    not a repair, so Claude does not push it by itself. It goes to GitHub
+    with the next push to the branch, and Claude told him so.
 - Elevation files in the reader (M20): the owner's request, and the plan
   that he accepted, on 2026-12-24. That morning the owner gave Claude a
   request, as text, for a use outside the tiler. It starts:
@@ -1059,6 +2868,101 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     on the pull request and not yet on `main`. Every chart comparison passed
     there, and no snapshot changed. The crates are on crates.io. The iOS
     build's result was still open when this was written.
+- The push of that record, and Auto-fix for pull request 4, both decided by
+  the owner on 2026-12-24, at about 11:35 US Eastern time.
+  - The push. Claude asked: "Do you want me to push the one new commit,
+    da431f4, to the branch claude/m20-elevation-reader of pull request 4?" He
+    answered: "Yes, push it". The commit went to the branch at 16:34 UTC.
+    That go was for that one commit. The push started the 14 checks again, at
+    `da431f4`, which changes documents only. The job that Claude had started
+    again for the iOS build of `e0f51e3` had still got no machine, and Claude
+    cancelled it. So the iOS build never ran at `e0f51e3`, the commit that
+    the two crates were published from. What the bullet above says about a
+    push that is asked for apart was true before this.
+  - Auto-fix. Claude asked: "Do you want Auto-fix to hold for pull request 4
+    of AlexJVig/viGeo, so that I push repairs to the branch
+    claude/m20-elevation-reader without asking each time?" He answered: "Yes,
+    Auto-fix holds". It is the same as for pull requests 1, 2 and 3. It
+    covers a failing CI check, a merge conflict with `main` (resolved by
+    merging `main` into the branch, never by a rebase or a forced push), and
+    a review comment on the pull request. For those, Claude repairs, checks,
+    commits and pushes to the branch `claude/m20-elevation-reader` without
+    asking first. This is an exception to working rule 5 ("Ask me before each
+    push"), and it holds for this pull request only. It does not merge: the
+    merge still needs his go. A push to the branch that is not such a repair,
+    every push elsewhere, each upload, each publish and any tag are asked for
+    apart, as before.
+  - Claude's own limit, which is Claude's choice and not his words: a repair
+    that would change what the reader gives for a file, what a test checks, a
+    threshold of the comparison, a chart's boundary, a snapshot's checksum,
+    the pinned checksum of an elevation file, or any decision of the owner's
+    is not made. Claude stops and asks him. That holds above all for the two
+    crates as published: a fault in them is a finding for him, and a new
+    version is his to decide.
+  - This record is a local commit, after `da431f4`. A repair's push would
+    carry it to GitHub with the repair. He said nothing on the switch that
+    archives the session when the pull request is merged or closed, and
+    Claude left it as the app set it.
+- The merge of pull request 4, made by the owner on 2026-12-24. He merged
+  it himself on GitHub, at 16:49 UTC (11:49 US Eastern time), with "Rebase
+  and merge", and told Claude: "I did merge #4". Since then `main` holds
+  M20, at `c59ffa4`, and the chart cycle builds viGeo from it. M20 changed
+  neither the cycle's workflow nor its scripts nor the chart list, and no
+  tile byte, so the cycle makes the sets that it made before.
+  - The files on `main` are those of the branch at `da431f4`, and each of
+    the 14 commits is the same change under a new id. The ids that this
+    file and the changelog name for M20 are the branch's: CHANGELOG.md has
+    both ids for each commit. GitHub removed the branch, and the pull
+    request's page keeps its commits. Auto-fix was for that pull request,
+    and is over.
+  - At the merge, 13 of the pull request's 14 checks had passed at
+    `da431f4`, the elevation files and all eight chart comparisons among
+    them. The iOS build had not run: GitHub gave it no macOS machine, and
+    cancelled it after 15 minutes with no step started, as at `e0f51e3`.
+    So the iOS build has not run on M20's code. On `main` at `c59ffa4`, at
+    16:57 UTC, 12 of the 14 jobs had passed, the elevation files among
+    them. The pair of sectionals was running, and the iOS build was
+    waiting for a machine.
+  - One commit of the branch was not on GitHub at the merge: `6a1f482`,
+    the record in the bullet above. So it is not on `main` by itself. It
+    is `24455c7` on the branch of M16 to M19, and reaches `main` with that
+    branch.
+  - Of M20's "done when": the two crates are on crates.io, and the
+    comparison of the four files passed in CI, on the pull request and on
+    `main`. Every chart comparison passed on the pull request, and no
+    snapshot changed.
+  - Claude's reading, which is not his words: he decided the merge, and
+    nothing else. Still to ask for, each apart: the upload of the four
+    files as release files, any later publish, any tag and any other
+    download.
+- The conflicts of pull request 5 after that merge, and what the owner
+  told the session that built M20, on 2026-12-24. With M20 on `main`,
+  pull request 5 had conflicts with `main`, in four documents. He told
+  that session: "M16 Couldn't merge", then "I did merge #4 but #5 has
+  conflicts (PR)", then "Please, fix #5's conflicts", and then "You have
+  my approval for a push once conflicts are resolved. Just go".
+  - Two sessions made the same join, each by itself. The session that
+    built M20 made it in a scratch work tree, on no branch. The session
+    that built M16 to M19 made it in the main folder, where the branch is
+    checked out: the app had woken it with the conflict, under Auto-fix
+    for pull request 5. The two joins have the same files, byte for byte.
+    The join commit on the branch is that session's, `5064d72`, and its
+    own record says how it was made and checked.
+  - On his "Please, fix #5's conflicts", the session that built M20
+    pushed `5064d72` to the branch at 17:13 UTC. It pushed the other
+    session's commit and not its own, so that the branch on the Mac and
+    the branch on GitHub stayed the same. Before that push the joined
+    files had passed the format check, the lints, all tests (384 passed,
+    37 ignored) and the Washington comparison in that session. The other
+    session's comparisons on the Mac were still running. GitHub then
+    showed the pull request as mergeable, and started its 15 checks.
+  - Claude's reading of "a push once conflicts are resolved", which is not
+    his words: the push of the join was his by "Please, fix #5's
+    conflicts", and this later go is for the one push that Claude had told
+    him it would ask for: this bullet and the two bullets above it, which
+    are three commits of documents. It covers that push only.
+  - He decided the fix of the conflicts, and nothing else. The merge of
+    pull request 5 is still his, as the bullets on that pull request say.
 
 ## Commands
 
@@ -1069,9 +2973,12 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     scripts/compare.sh         # both tile sets, then the GDAL comparison
     scripts/compare.sh <chart> # the same for another chart of the sample set
     scripts/compare.sh washington+new-york    # two charts merged
+    scripts/compare.sh washington+baltimore-washington-tac    # two scales merged
     scripts/benchmark.sh [<runs>]    # viGeo against GDAL, time and memory
-    scripts/cycle-look.sh      # the editions the FAA has in effect
+    scripts/cycle-look.sh      # the editions in effect, and when each expires
+    scripts/cycle-look-test.sh # the lookup on saved answers: asks nobody
     scripts/cycle-chart.sh <chart>    # fetch one, tile it, compare it
+    scripts/cycle-region.sh <region>  # a region's overview, made and checked
     scripts/cycle-manifest.sh  # the set's manifest, if the set is complete
     scripts/cycle-publish.sh <tag>    # in the workflow: fills the draft
     scripts/cycle-new-test.sh  # the rule for a new edition: asks nobody
@@ -1114,7 +3021,9 @@ own text.
 4. Reproject from the chart's projection to the web map grid (Web Mercator).
 5. Cut tiles at the chart's full-detail zoom level. (Since M11, several
    charts go through steps 1 to 5 each by itself, and a tile that more
-   than one reaches is theirs laid over one another.)
+   than one reaches is theirs laid over one another. Since M19, charts
+   whose full detail is at different zooms are joined at the finest of
+   them, with the pixels of a coarser chart repeated.)
 6. Build the zoomed-out levels by downsampling.
 7. Pack everything into PMTiles.
 

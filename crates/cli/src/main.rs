@@ -1,11 +1,12 @@
 //! The viGeo tiler program.
 //!
-//! Three commands so far: `info` reports on a GeoTIFF, and `tile` cuts it
+//! Four commands so far: `info` reports on a GeoTIFF, and `tile` cuts it
 //! into map tiles, from its full-detail zoom down to the zoom where it fits
 //! in one tile, as one PMTiles file or as a folder. `tile` also merges
 //! several GeoTIFFs into one set of tiles. `charts` lists the FAA charts
-//! the program knows, for scripts that fetch them. `--help` tells how to use
-//! the program, and `--version` which one it is.
+//! the program knows, and `regions` the sets of them that are shown as one
+//! map, both for scripts. `--help` tells how to use the program, and
+//! `--version` which one it is.
 
 mod block;
 mod charts;
@@ -29,7 +30,9 @@ const USAGE: &str = "\
 Usage: vigeo info <file>
        vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
                   [--description <text>] [--attribution <text>]
+                  [--max-zoom <zoom>]
        vigeo charts
+       vigeo regions
        vigeo --help
        vigeo --version
 
@@ -41,16 +44,23 @@ Commands:
                          zoom, and every zoom below it down to the one where
                          it fits in one tile. An FAA chart that is known by
                          its file's name is cropped to its main body, without
-                         legend, margins and insets. Several files of one
-                         scale are merged into one set of tiles: where they
-                         overlap, a file named later lies over one named
-                         earlier. An output whose name ends in .pmtiles
-                         becomes one PMTiles file. Any other output is a
-                         folder, filled as <output>/<zoom>/<column>/<row>.png
+                         legend, margins and insets. Several files are merged
+                         into one set of tiles: where they overlap, a file
+                         named later lies over one named earlier. Files of
+                         different scales need --max-zoom. An output whose
+                         name ends in .pmtiles becomes one PMTiles file. Any
+                         other output is a folder, filled as
+                         <output>/<zoom>/<column>/<row>.png
   charts                 List the FAA charts the program knows, one to a
                          line, with tabs between the parts: a short name,
-                         the chart file's name, its zip file's name, and the
-                         address that asks the FAA for the edition in effect
+                         the chart file's name, its zip file's name, the
+                         address that asks the FAA for the edition in
+                         effect, the kind of chart, and the address that
+                         asks for the next edition
+  regions                List the regions, sets of charts that are shown as
+                         one map, one to a line, with tabs between the parts:
+                         the region's name, the top zoom of its overview, and
+                         its charts' short names, the bottom one first
   --help                 Print this text. The words help and -h do the same
   --version              Print the program's name and version. The words
                          version and -V do the same
@@ -67,6 +77,12 @@ Options for tile:
                          metadata
   --attribution <text>   Whose work the tiles show, kept in the same
                          metadata. A map viewer shows it on the map
+  --max-zoom <zoom>      The highest zoom to write. The zooms above it are made
+                         all the same, for the averaging, and are not written.
+                         It is at least the lowest zoom of the run and at most
+                         its full-detail zoom, which is the default. Files
+                         whose full detail is at different zooms are merged
+                         only with it, at most the lowest of those zooms
 
 The output is not certified for navigation.
 ";
@@ -115,12 +131,14 @@ fn main() -> ExitCode {
                     &paths,
                     Path::new(output),
                     options.tile_size.unwrap_or(TileGrid::DEFAULT_TILE_SIZE),
+                    options.max_zoom,
                     options.threads,
                     &about,
                 ),
             )
         }
         ["charts"] => (None, charts::run()),
+        ["regions"] => (None, charts::regions()),
         ["help" | "--help" | "-h"] => {
             print!("{USAGE}");
             return ExitCode::SUCCESS;
@@ -150,6 +168,7 @@ struct TileOptions<'a> {
     threads: Option<usize>,
     description: Option<&'a str>,
     attribution: Option<&'a str>,
+    max_zoom: Option<u8>,
 }
 
 /// What `tile` is given: the files, the output and the options. The names
@@ -188,6 +207,9 @@ fn tile_options<'a>(options: &[&'a str]) -> Option<TileOptions<'a>> {
             }
             ["--attribution", text] if read.attribution.is_none() && !text.is_empty() => {
                 read.attribution = Some(text);
+            }
+            ["--max-zoom", zoom] if read.max_zoom.is_none() => {
+                read.max_zoom = Some(zoom.parse().ok()?);
             }
             _ => return None,
         }
@@ -268,6 +290,20 @@ mod tests {
             tile_options(&["--tile-size", "64", "--threads", "12"]),
             Some(options(Some(64), Some(12)))
         );
+        assert_eq!(
+            tile_options(&["--max-zoom", "7"]),
+            Some(TileOptions {
+                max_zoom: Some(7),
+                ..TileOptions::default()
+            })
+        );
+        assert_eq!(
+            tile_options(&["--threads", "2", "--max-zoom", "0", "--tile-size", "256"]),
+            Some(TileOptions {
+                max_zoom: Some(0),
+                ..options(Some(256), Some(2))
+            })
+        );
         // The two texts are taken as they are, dashes and all.
         assert_eq!(
             tile_options(&[
@@ -283,6 +319,7 @@ mod tests {
                 threads: Some(2),
                 description: Some("A chart, edition 99."),
                 attribution: Some("--the FAA"),
+                max_zoom: None,
             })
         );
     }
@@ -303,6 +340,13 @@ mod tests {
             &["--description"],
             &["--description", ""],
             &["--attribution", "one", "--attribution", "two"],
+            &["--max-zoom"],
+            &["--max-zoom", ""],
+            &["--max-zoom", "-1"],
+            &["--max-zoom", "7.5"],
+            &["--max-zoom", "seven"],
+            &["--max-zoom", "256"],
+            &["--max-zoom", "7", "--max-zoom", "8"],
         ] {
             assert_eq!(tile_options(options), None, "{options:?}");
         }

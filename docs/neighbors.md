@@ -21,8 +21,9 @@ map of Norfolk.
 3. Where the upper chart has no pixel, because the place is outside its
    boundary or in one of its cut-outs, the lower chart shows.
 4. The lower zooms are averaged from the merged top zoom, as for one chart.
-5. The charts must have their full detail at the same zoom. A sectional
-   and a terminal area chart do not, and are refused with a message.
+5. Charts of different scales have their full detail at different zooms.
+   They are merged only up to the lowest of those zooms, which `--max-zoom`
+   must give: see "Charts of different scales" below.
 
 GDAL merges rasters the same way. `gdal raster mosaic`, `gdalbuildvrt` and
 `gdalwarp` were tried on two small rasters: in all three the raster named
@@ -145,14 +146,48 @@ Before M15, with tiles of 256 pixels, the two gave 14,950 tiles over zooms 5
 to 12, 11,043 of them at zoom 12, in a file of 622 MB. Tiled alone they gave
 6,866 and 8,531.
 
+## Charts of different scales
+
+The Washington sectional has its full detail at zoom 11, and the
+Baltimore-Washington terminal area chart at zoom 12. They are merged like
+this, with the terminal area chart named second, so that it lies on top:
+
+```sh
+vigeo tile "Washington SEC.tif" "Baltimore-Washington TAC.tif" out/both.pmtiles --max-zoom 11
+```
+
+The rule:
+
+1. Each chart is reprojected and cropped at its own zoom, as it would be
+   alone.
+2. The charts are joined at the finest of their zooms, zoom 12 here. Each
+   pixel of a coarser chart is repeated to bring it there, 2 by 2 for each
+   zoom in between. Repeating mixes nothing.
+3. There the charts are laid over one another in the order they are named,
+   and the zooms below are averaged from that.
+4. No tile of repeated pixels is written. `--max-zoom` must be given, no higher
+   than the lowest of the charts' own zooms, or the run is refused with a
+   message that says what to give.
+
+So the merged file of these two has zooms 5 to 11, and at zoom 11 each pixel
+is the mean of four pixels of zoom 12: the terminal area chart's where it
+reaches, and the sectional's repeated elsewhere.
+
+The comparison with GDAL covers this pair as
+`washington+baltimore-washington-tac`. GDAL reprojects and crops the
+sectional at zoom 11 and repeats its pixels on the grid of zoom 12, then lays
+the two rasters over one another and cuts tiles down from zoom 12.
+[comparison.md](comparison.md) has the setup, the checks and the numbers.
+
 ## Not covered yet
 
 - More than two charts. The program takes any number, and two have been
   checked.
 - The order. It is the order the charts are named in. Choosing it by rule
   belongs with the chart cycle (M12).
-- Charts of different scales, such as a terminal area chart over a
-  sectional.
+- Charts two zooms apart, and an IFR enroute chart in a pair of two
+  scales, compared with GDAL. Only the pair above is compared, and its zooms
+  are one apart.
 - How far apart the two sheets draw the same ground. Lines that cross the
   seam look continuous within a few pixels at full detail. Four ways of
   measuring it were tried and none gave a clear number, because the sheets

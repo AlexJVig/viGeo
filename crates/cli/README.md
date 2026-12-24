@@ -47,7 +47,9 @@ are checked against GDAL.
 vigeo info <file>
 vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
                               [--description <text>] [--attribution <text>]
+                              [--max-zoom <zoom>]
 vigeo charts
+vigeo regions
 vigeo --help
 vigeo --version
 ```
@@ -71,15 +73,28 @@ other chart file is tiled whole. A USGS 3DEP elevation file is not tiled:
 `tile` refuses it
 ([`docs/elevation.md`](https://github.com/AlexJVig/viGeo/blob/main/docs/elevation.md)).
 
-Several files of one scale are merged into one set of tiles. Each is
-reprojected and cropped by itself. Where they overlap, a pixel comes from
-one of them, with nothing mixed: the file named later lies over the one
-named earlier. Files whose full detail is at different zooms are refused.
+Several files are merged into one set of tiles. Each is reprojected and
+cropped by itself. Where they overlap, a pixel comes from one of them, with
+nothing mixed: the file named later lies over the one named earlier.
+
+Files of different scales, such as a sectional and a terminal area chart, have
+their full detail at different zooms. They are merged only up to the lowest
+of those zooms, which `--max-zoom` must give. They are joined at the highest
+of the zooms, where each pixel of a file of coarser scale counts as 2 by 2
+pixels, or 4 by 4, and the zooms are averaged from that. No tile of repeated
+pixels is written. Without `--max-zoom`, or with a higher one, the run is
+refused.
 
 A PMTiles file's metadata holds the name of the chart, or the names of
 several with commas between them. `--description` and `--attribution` add
 a text each, under those two keys, which map viewers show. A folder of
 tiles has no metadata, so the two are refused for one.
+
+`--max-zoom` sets the highest zoom that is written. The zooms above it are
+made all the same, for the averaging, but their tiles are not written. The
+tiles that are written are the same bytes as without the option. The zoom
+must be at least the lowest zoom of the run and at most its full-detail zoom,
+or the lowest full-detail zoom of files of different scales.
 
 While a PMTiles file is being written, its tiles wait in a scratch file
 beside it, `<output>.scratch`, which grows as large as the output and is
@@ -96,9 +111,17 @@ whatever the number of threads. The last line `tile` prints says how long it
 took and how much memory it held at most.
 
 `charts` lists the FAA charts that `vigeo-faa-charts` knows where to fetch,
-one to a line, with tabs between four parts: a short name, the chart file's
-name, the name of the FAA's zip file without its ending, and the address at
-which the FAA's lookup service gives the chart's edition in effect.
+one to a line, with tabs between six parts: a short name, the chart file's
+name, the name of the FAA's zip file without its ending, the address at which
+the FAA's lookup service gives the chart's edition in effect, the kind of chart
+(`sectional`, `terminal-area` or `enroute-low`), and the address at which the
+service gives the next edition.
+
+`regions` lists the regions that `vigeo-faa-charts` knows, one to a line, with
+tabs between three parts: the region's name, the highest zoom of its overview
+file, and the short names of its charts with spaces between them, in the order
+in which they lie over one another, the bottom one first. A region is a set of
+charts that are shown as one map.
 
 ## Status
 

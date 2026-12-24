@@ -1479,3 +1479,1513 @@ kept -177.19999 51.00114 the chart north of the south border line
 kept -177.18484 53.20639 the chart south of the frame line
 kept -172.48184 52.04977 the chart's third column from the east edge, where it is printed to the edge
 kept -177.23735 52.10399 the middle of the chart's body
+
+chart Boston TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -70.71741 42.87528 the margin north of the frame
+gone -69.57701 42.05664 the margin east of the frame
+gone -70.72646 41.25507 the margin south of the frame
+gone -71.86709 42.06369 the margin west of the frame
+gone -72.07317 42.06224 the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -71.86529 42.06370 the chart inside the frame's west side
+kept -69.57881 42.05666 the chart inside the frame's east side
+kept -70.71742 42.87395 the chart inside the frame's north side
+kept -70.72645 41.25642 the chart inside the frame's south side
+kept -70.72199 42.06554 the middle of the body
+kept -71.82937 42.44708 the key of ground tints
+
+chart New York TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -73.77229 41.26714 the margin north of the frame
+gone -72.65109 40.73618 the margin east of the frame
+gone -73.77572 40.21985 the margin south of the frame
+gone -74.89701 40.74044 the margin west of the frame
+gone -75.28136 40.73693 the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -74.89525 40.74045 the chart inside the frame's west side
+kept -72.65286 40.73620 the chart inside the frame's east side
+kept -73.77229 41.26580 the chart inside the frame's north side
+kept -73.77572 40.22119 the chart inside the frame's south side
+kept -73.77402 40.74359 the middle of the body
+
+chart Philadelphia TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -75.24619 40.50406 the margin north of the frame
+gone -74.51126 39.93861 the margin east of the frame
+gone -75.24986 39.37878 the margin south of the frame
+gone -75.98483 39.93978 the margin west of the frame
+gone -76.19957 39.93942 the title banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -75.98309 39.93979 the chart inside the frame's west side
+kept -74.51300 39.93862 the chart inside the frame's east side
+kept -75.24619 40.50272 the chart inside the frame's north side
+kept -75.24985 39.38013 the chart inside the frame's south side
+kept -75.24804 39.94149 the middle of the body
+kept -75.94081 39.88714 the key of ground tints
+
+chart Pittsburgh TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -80.22090 41.00369 the margin north of the frame
+gone -79.48034 40.48398 the margin east of the frame
+gone -80.22208 39.96973 the margin south of the frame
+gone -80.96266 40.48498 the margin west of the frame
+gone -81.16479 40.48367 the title banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -80.96090 40.48499 the chart inside the frame's west side
+kept -79.48209 40.48399 the chart inside the frame's east side
+kept -80.22090 41.00235 the chart inside the frame's north side
+kept -80.22207 39.97107 the chart inside the frame's south side
+kept -80.22149 40.48679 the middle of the body
+kept -80.91147 40.68457 the key of ground tints
+
+chart Charlotte TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -80.95722 35.90207 the margin north of the frame
+gone -80.09275 35.23991 the margin east of the frame
+gone -80.95817 34.58607 the margin south of the frame
+gone -81.82266 35.24106 the margin west of the frame
+gone -82.00362 35.23979 the edition's dates west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -81.82103 35.24107 the chart inside the frame's west side
+kept -80.09438 35.23992 the chart inside the frame's east side
+kept -80.95722 35.90073 the chart inside the frame's north side
+kept -80.95817 34.58741 the chart inside the frame's south side
+kept -80.95770 35.24386 the middle of the body
+kept -81.78115 34.95052 the key of ground tints
+
+chart Atlanta TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -84.45019 34.31271 the margin north of the frame
+gone -83.60060 33.64414 the margin east of the frame
+gone -84.44814 32.98102 the margin south of the frame
+gone -85.29770 33.64233 the margin west of the frame
+gone -85.47333 33.64063 the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept. The place inside the west side is on the
+# white of that box too, which stands against the frame there.
+kept -85.29610 33.64235 the key of ground tints inside the frame's west side
+kept -83.60220 33.64415 the chart inside the frame's east side
+kept -84.45019 34.31138 the chart inside the frame's north side
+kept -84.44814 32.98235 the chart inside the frame's south side
+kept -84.44916 33.64655 the middle of the body
+kept -85.25809 33.61564 the key of ground tints
+
+chart Cleveland TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge. The margin
+# point west of the frame is on the navy banner, which touches the frame's
+# line there.
+gone -81.84507 41.90453 the margin north of the frame
+gone -81.09393 41.38426 the margin east of the frame
+gone -81.84757 40.87036 the margin south of the frame
+gone -82.59875 41.38617 the margin west of the frame
+gone -82.80991 41.38494 the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -82.59697 41.38618 the chart inside the frame's west side
+kept -81.09571 41.38428 the chart inside the frame's east side
+kept -81.84507 41.90319 the chart inside the frame's north side
+kept -81.84756 40.87170 the chart inside the frame's south side
+kept -81.84633 41.38756 the middle of the body
+kept -82.56832 41.57999 the key of ground tints
+
+chart Detroit TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -83.33244 42.86095 the margin north of the frame
+gone -82.38654 42.24279 the margin east of the frame
+gone -83.33399 41.63349 the margin south of the frame
+gone -84.27993 42.24477 the margin west of the frame
+gone -84.67537 42.24099 the blank paper beside the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -84.27812 42.24478 the chart inside the frame's west side
+kept -82.38835 42.24280 the chart inside the frame's east side
+kept -83.33244 42.85961 the chart inside the frame's north side
+kept -83.33399 41.63483 the chart inside the frame's south side
+kept -83.33322 42.24744 the middle of the body
+
+chart Cincinnati TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -84.61656 40.07635 the margin north of the frame
+gone -83.70692 39.27174 the margin east of the frame
+gone -84.62710 38.47736 the margin south of the frame
+gone -85.53689 39.27496 the margin west of the frame
+gone -85.72680 39.27528 the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -85.53517 39.27496 the chart inside the frame's west side
+kept -83.70865 39.27176 the chart inside the frame's east side
+kept -84.61656 40.07501 the chart inside the frame's north side
+kept -84.62709 38.47870 the chart inside the frame's south side
+kept -84.62189 39.27693 the middle of the body
+kept -85.50377 39.16458 the key of ground tints
+
+chart Chicago TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge. The margin
+# point west of the frame is on the navy banner, which touches the frame's
+# line there.
+gone -88.01411 42.49123 the margin north of the frame
+gone -87.25633 41.97266 the margin east of the frame
+gone -88.01376 41.45835 the margin south of the frame
+gone -88.77153 41.97249 the margin west of the frame
+gone -88.96866 41.97108 the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -88.76974 41.97251 the chart inside the frame's west side
+kept -87.25812 41.97267 the chart inside the frame's east side
+kept -88.01411 42.48990 the chart inside the frame's north side
+kept -88.01376 41.45969 the chart inside the frame's south side
+kept -88.01393 41.97494 the middle of the body
+
+chart St Louis TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge. The margin
+# point west of the frame is on the navy banner, which touches the frame's
+# line there.
+gone -90.34969 39.22203 the margin north of the frame
+gone -89.62634 38.70186 the margin east of the frame
+gone -90.35018 38.18481 the margin south of the frame
+gone -91.07353 38.70048 the margin west of the frame
+gone -91.26304 38.69970 the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -91.07181 38.70049 the chart inside the frame's west side
+kept -89.62805 38.70187 the chart inside the frame's east side
+kept -90.34969 39.22069 the chart inside the frame's north side
+kept -90.35018 38.18615 the chart inside the frame's south side
+kept -90.34994 38.70343 the middle of the body
+kept -91.04293 38.91609 the key of ground tints
+
+chart Kansas City TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -94.98962 39.99921 the margin north of the frame
+gone -94.07480 39.36432 the margin east of the frame
+gone -94.98980 38.73662 the margin south of the frame
+gone -95.90463 39.36447 the margin west of the frame
+gone -96.09552 39.36285 the blank paper between the notes and the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -95.90290 39.36449 the chart inside the frame's west side
+kept -94.07653 39.36433 the chart inside the frame's east side
+kept -94.98962 39.99787 the chart inside the frame's north side
+kept -94.98980 38.73797 the chart inside the frame's south side
+kept -94.98971 39.36797 the middle of the body
+kept -95.86450 39.39565 the key of ground tints
+
+chart Minneapolis-St Paul TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge. The margin
+# point west of the frame is on the navy banner, which touches the frame's
+# line there.
+gone -93.24087 45.38500 the margin north of the frame
+gone -92.45164 44.86796 the margin east of the frame
+gone -93.24364 44.35759 the margin south of the frame
+gone -94.03292 44.87027 the margin west of the frame
+gone -94.24618 44.86899 the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -94.03104 44.87028 the chart inside the frame's west side
+kept -92.45351 44.86798 the chart inside the frame's east side
+kept -93.24087 45.38367 the chart inside the frame's north side
+kept -93.24363 44.35893 the chart inside the frame's south side
+kept -93.24226 44.87156 the middle of the body
+
+chart Memphis TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -89.99119 35.71157 the margin north of the frame
+gone -89.12442 35.05370 the margin east of the frame
+gone -89.99192 34.40400 the margin south of the frame
+gone -90.85872 35.05462 the margin west of the frame
+gone -91.05233 35.05288 the blank paper between the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -90.85709 35.05464 the chart inside the frame's west side
+kept -89.12605 35.05372 the chart inside the frame's east side
+kept -89.99120 35.71023 the chart inside the frame's north side
+kept -89.99192 34.40534 the chart inside the frame's south side
+kept -89.99156 35.05757 the middle of the body
+kept -90.83174 35.36171 the key of ground tints
+
+chart New Orleans TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge. The margin
+# point west of the frame is on the navy banner, which touches the frame's
+# line there.
+gone -90.47156 30.58553 the margin north of the frame
+gone -89.66069 30.07122 the margin east of the frame
+gone -90.46933 29.56097 the margin south of the frame
+gone -91.28016 30.06837 the margin west of the frame
+gone -91.44832 30.06676 the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -91.27863 30.06839 the chart inside the frame's west side
+kept -89.66222 30.07122 the chart inside the frame's east side
+kept -90.47156 30.58420 the chart inside the frame's north side
+kept -90.46934 29.56230 the chart inside the frame's south side
+kept -90.47044 30.07293 the middle of the body
+kept -89.69248 29.95460 the key of ground tints
+
+chart Dallas-Ft Worth TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -97.05014 33.67363 the margin north of the frame
+gone -95.88729 32.85797 the margin east of the frame
+gone -97.05019 32.05577 the margin south of the frame
+gone -98.21304 32.85779 the margin west of the frame
+gone -98.39374 32.85578 the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -98.21145 32.85781 the chart inside the frame's west side
+kept -95.88887 32.85799 the chart inside the frame's east side
+kept -97.05014 33.67229 the chart inside the frame's north side
+kept -97.05019 32.05711 the chart inside the frame's south side
+kept -97.05016 32.86416 the middle of the body
+kept -98.20576 33.06821 the key of ground tints
+
+chart Houston TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -95.32917 30.51035 the margin north of the frame
+gone -94.51993 29.79702 the margin east of the frame
+gone -95.33072 29.09260 the margin south of the frame
+gone -96.13998 29.79837 the margin west of the frame
+gone -96.30607 29.79708 the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -96.13846 29.79838 the chart inside the frame's west side
+kept -94.52145 29.79703 the chart inside the frame's east side
+kept -95.32917 30.50902 the chart inside the frame's north side
+kept -95.33072 29.09392 the chart inside the frame's south side
+kept -95.32995 29.80084 the middle of the body
+
+chart Tampa TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -82.46242 28.59782 the margin north of the frame
+gone -81.83388 27.94232 the margin east of the frame
+gone -82.46489 27.29387 the margin south of the frame
+gone -83.09348 27.94420 the margin west of the frame
+gone -83.25522 27.94332 the edition's notice west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -83.09199 27.94421 the chart inside the frame's west side
+kept -81.83536 27.94233 the chart inside the frame's east side
+kept -82.46243 28.59650 the chart inside the frame's north side
+kept -82.46489 27.29519 the chart inside the frame's south side
+kept -82.46367 27.94520 the middle of the body
+kept -83.07149 27.62356 the key of ground tints
+
+chart Orlando TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -81.08542 29.19060 the margin north of the frame
+gone -80.14757 28.50838 the margin east of the frame
+gone -81.08342 27.83395 the margin south of the frame
+gone -82.02123 28.50631 the margin west of the frame
+gone -82.34207 28.50248 the blank paper west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -82.01974 28.50633 the chart inside the frame's west side
+kept -80.14906 28.50839 the chart inside the frame's east side
+kept -81.08542 29.18927 the chart inside the frame's north side
+kept -81.08342 27.83527 the chart inside the frame's south side
+kept -81.08441 28.51161 the middle of the body
+kept -80.22054 28.09053 the key of ground tints
+
+chart Miami TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -80.25129 26.76746 the margin north of the frame
+gone -79.32751 25.93920 the margin east of the frame
+gone -80.24853 25.11961 the margin south of the frame
+gone -81.17226 25.93697 the margin west of the frame
+gone -81.33454 25.93503 the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -81.17081 25.93698 the chart inside the frame's west side
+kept -79.32896 25.93921 the chart inside the frame's east side
+kept -80.25128 26.76614 the chart inside the frame's north side
+kept -80.24854 25.12092 the chart inside the frame's south side
+kept -80.24990 25.94232 the middle of the body
+kept -81.12938 26.08710 the key of ground tints
+# The Florida Keys inset's places. The cut-out runs six chart pixels outside
+# the inset's black line. The points that must be gone are the middle of the
+# inset and the middle of its lower-left part, which lie on its tint, and
+# points on the outermost pixel of its black line: the middle of each side,
+# the north side of the lower-left part on its black stretch and on its blue
+# stretch, the west side of the upper part, and the six corners of the line.
+# The points that must be there lie thirteen and a half chart pixels outside
+# the line, which is seven chart pixels or more beyond the cut-out, at the
+# middle of each side, of the lower-left part's north side and of the upper
+# part's west side.
+gone -79.74659 25.29669 the middle of the Florida Keys inset
+gone -80.08345 25.26802 the middle of the Florida Keys inset's lower-left part
+gone -79.66643 25.47684 the north side of the Florida Keys inset's frame
+gone -79.34655 25.30114 the east side of the Florida Keys inset's frame
+gone -79.76313 25.13003 the south side of the Florida Keys inset's frame
+gone -80.17842 25.26800 the west side of the Florida Keys inset's frame
+gone -80.17194 25.40563 the north side of the Florida Keys inset's lower-left part, on its black line
+gone -80.08339 25.40564 the north side of the Florida Keys inset's lower-left part, on its blue line
+gone -79.98820 25.44167 the west side of the Florida Keys inset's upper part
+gone -79.98815 25.47777 the north-west corner of the Florida Keys inset's upper part
+gone -79.34493 25.47488 the north-east corner of the Florida Keys inset's frame
+gone -79.34817 25.12770 the south-east corner of the Florida Keys inset's frame
+gone -80.17832 25.13064 the south-west corner of the Florida Keys inset's frame
+gone -80.17853 25.40563 the north-west corner of the Florida Keys inset's lower-left part
+gone -79.98826 25.40556 the inner corner of the Florida Keys inset's frame, where its two parts meet
+kept -79.66642 25.47946 the chart north of the Florida Keys inset
+kept -79.34368 25.30112 the chart east of the Florida Keys inset
+kept -79.76315 25.12741 the chart south of the Florida Keys inset
+kept -80.18130 25.26800 the chart west of the Florida Keys inset
+kept -80.08339 25.40826 the chart north of the Florida Keys inset's lower-left part
+kept -79.99109 25.44167 the chart west of the Florida Keys inset's upper part
+
+chart Anchorage TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -150.07621 61.67355 the margin north of the frame
+gone -148.33217 61.10378 the margin east of the frame
+gone -150.08599 60.56696 the margin south of the frame
+gone -151.83079 61.11449 the margin west of the frame
+gone -152.44903 61.10707 the blank paper between the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -151.82804 61.11452 the chart inside the frame's west side
+kept -148.33492 61.10382 the chart inside the frame's east side
+kept -150.07623 61.67222 the chart inside the frame's north side
+kept -150.08597 60.56829 the chart inside the frame's south side
+kept -150.08118 61.12033 the middle of the body
+
+chart Fairbanks TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -147.53874 65.26135 the margin north of the frame
+gone -145.74579 64.70693 the margin east of the frame
+gone -147.54201 64.17596 the margin south of the frame
+gone -149.33514 64.70867 the margin west of the frame
+gone -150.02121 64.69889 the blank paper between the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -149.33203 64.70871 the chart inside the frame's west side
+kept -145.74890 64.70697 the chart inside the frame's east side
+kept -147.53874 65.26002 the chart inside the frame's north side
+kept -147.54201 64.17729 the chart inside the frame's south side
+kept -147.54041 64.71868 the middle of the body
+
+chart Puerto Rico-VI TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -65.87682 18.79125 the margin north of the frame
+gone -64.24224 18.21115 the margin east of the frame
+gone -65.87767 17.64318 the margin south of the frame
+gone -67.51227 18.21336 the margin west of the frame
+gone -67.66091 18.21247 the blank paper between the legend and the title west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -67.51086 18.21337 the chart inside the frame's west side
+kept -64.24364 18.21116 the chart inside the frame's east side
+kept -65.87682 18.78991 the chart inside the frame's north side
+kept -65.87767 17.64453 the chart inside the frame's south side
+kept -65.87725 18.21747 the middle of the body
+kept -67.48127 18.72523 the key of ground tints
+# The places of the Isla Mona inset and of the three route pieces. The cut-out
+# of an inset or a diagram runs six chart pixels outside its black line, and
+# that of a text panel runs six outside its white. The points that must be
+# gone are the middle of each inset, diagram and text panel, a point on the
+# strip between a diagram and its panel, points on the outermost pixel of each
+# black line (the middle of each side and the corners), and points three and a
+# half chart pixels outside each line and each edge of the white, which lie
+# inside the cut-out. The points that must be there lie thirteen and a half
+# chart pixels outside the line or the white, which is seven and a half beyond
+# the cut-out, at the middle of each side and on each side of the strip.
+# The Isla Mona inset.
+gone -67.39939 18.09858 the middle of the Isla Mona inset
+gone -67.39992 18.18952 the north side of the Isla Mona inset's frame
+gone -67.30710 18.09905 the east side of the Isla Mona inset's frame
+gone -67.39887 18.00763 the south side of the Isla Mona inset's frame
+gone -67.49168 18.09808 the west side of the Isla Mona inset's frame
+gone -67.49244 18.18901 the north-west corner of the Isla Mona inset's frame
+gone -67.30739 18.18999 the north-east corner of the Isla Mona inset's frame
+gone -67.30641 18.00810 the south-east corner of the Isla Mona inset's frame
+gone -67.49132 18.00713 the south-west corner of the Isla Mona inset's frame
+gone -67.39992 18.19028 the chart just outside the north side of the Isla Mona inset's frame
+gone -67.30630 18.09905 the chart just outside the east side of the Isla Mona inset's frame
+gone -67.39886 18.00687 the chart just outside the south side of the Isla Mona inset's frame
+gone -67.49249 18.09807 the chart just outside the west side of the Isla Mona inset's frame
+kept -67.39993 18.19220 the chart north of the Isla Mona inset
+kept -67.30429 18.09906 the chart east of the Isla Mona inset
+kept -67.39885 18.00495 the chart south of the Isla Mona inset
+kept -67.49449 18.09806 the chart west of the Isla Mona inset
+# The LOW OFFSHORE ROUTES piece.
+gone -65.53801 18.66928 the middle of the Low Offshore Routes diagram
+gone -65.53738 18.76933 the north side of the Low Offshore Routes diagram's frame
+gone -65.34955 18.66865 the east side of the Low Offshore Routes diagram's frame
+gone -65.53843 18.56941 the south side of the Low Offshore Routes diagram's frame
+gone -65.72626 18.66978 the west side of the Low Offshore Routes diagram's frame
+gone -65.72613 18.76983 the north-west corner of the Low Offshore Routes diagram's frame
+gone -65.34885 18.76870 the north-east corner of the Low Offshore Routes diagram's frame
+gone -65.35005 18.56858 the south-east corner of the Low Offshore Routes diagram's frame
+gone -65.72680 18.56971 the south-west corner of the Low Offshore Routes diagram's frame
+gone -65.53738 18.77010 the chart just outside the north side of the Low Offshore Routes diagram's frame
+gone -65.34875 18.66673 the chart just outside the east side of the Low Offshore Routes diagram's frame
+gone -65.72707 18.66767 the chart just outside the west side of the Low Offshore Routes diagram's frame
+gone -65.53709 18.53739 the Low Offshore Routes text panel
+gone -65.53843 18.56711 the strip between the Low Offshore Routes diagram and its panel
+gone -65.34934 18.53617 the chart just outside the east edge of the Low Offshore Routes text panel
+gone -65.53796 18.50728 the chart just outside the south edge of the Low Offshore Routes text panel
+gone -65.72645 18.53693 the chart just outside the west edge of the Low Offshore Routes text panel
+kept -65.53738 18.77202 the chart north of the Low Offshore Routes diagram
+kept -65.34674 18.66672 the chart east of the Low Offshore Routes diagram
+kept -65.72908 18.66768 the chart west of the Low Offshore Routes diagram
+kept -65.34733 18.53617 the chart east of the Low Offshore Routes text panel
+kept -65.53796 18.50537 the chart south of the Low Offshore Routes text panel
+kept -65.72846 18.53693 the chart west of the Low Offshore Routes text panel
+kept -65.34724 18.56665 the chart east of the strip between the Low Offshore Routes diagram and its panel
+kept -65.72942 18.56741 the chart west of the strip between the Low Offshore Routes diagram and its panel
+# The KEMMO ROUTE piece.
+gone -65.14415 18.67989 the middle of the Kemmo Route diagram
+gone -65.14420 18.77074 the north side of the Kemmo Route diagram's frame
+gone -64.97721 18.67963 the east side of the Kemmo Route diagram's frame
+gone -65.14410 18.58902 the south side of the Kemmo Route diagram's frame
+gone -65.31110 18.68004 the west side of the Kemmo Route diagram's frame
+gone -65.31141 18.77089 the north-west corner of the Kemmo Route diagram's frame
+gone -64.97719 18.77048 the north-east corner of the Kemmo Route diagram's frame
+gone -64.97722 18.58876 the south-east corner of the Kemmo Route diagram's frame
+gone -65.31118 18.58898 the south-west corner of the Kemmo Route diagram's frame
+gone -65.14420 18.77151 the chart just outside the north side of the Kemmo Route diagram's frame
+gone -64.97641 18.67752 the chart just outside the east side of the Kemmo Route diagram's frame
+gone -65.31191 18.67832 the chart just outside the west side of the Kemmo Route diagram's frame
+gone -65.14399 18.56544 the Kemmo Route text panel
+gone -65.14411 18.58691 the strip between the Kemmo Route diagram and its panel
+gone -64.97572 18.56479 the chart just outside the east edge of the Kemmo Route text panel
+gone -65.14407 18.54512 the chart just outside the south edge of the Kemmo Route text panel
+gone -65.31226 18.56598 the chart just outside the west edge of the Kemmo Route text panel
+kept -65.14419 18.77343 the chart north of the Kemmo Route diagram
+kept -64.97440 18.67751 the chart east of the Kemmo Route diagram
+kept -65.31392 18.67832 the chart west of the Kemmo Route diagram
+kept -64.97371 18.56478 the chart east of the Kemmo Route text panel
+kept -65.14408 18.54320 the chart south of the Kemmo Route text panel
+kept -65.31427 18.56599 the chart west of the Kemmo Route text panel
+kept -64.97442 18.58626 the chart east of the strip between the Kemmo Route diagram and its panel
+kept -65.31380 18.58746 the chart west of the strip between the Kemmo Route diagram and its panel
+# The SUNNY & ECCHO ROUTES piece.
+gone -64.78229 18.64462 the middle of the Sunny & Eccho Routes diagram
+gone -64.79389 18.73151 the north side of the Sunny & Eccho Routes diagram's frame
+gone -64.62588 18.63479 the east side of the Sunny & Eccho Routes diagram's frame
+gone -64.72175 18.53945 the south side of the right part of the Sunny & Eccho Routes diagram's frame
+gone -64.81690 18.56485 the step of the Sunny & Eccho Routes diagram's frame
+gone -64.88975 18.58973 the south side of the left part of the Sunny & Eccho Routes diagram's frame
+gone -64.96261 18.66078 the west side of the Sunny & Eccho Routes diagram's frame
+gone -64.96248 18.73228 the north-west corner of the Sunny & Eccho Routes diagram's frame
+gone -64.62530 18.73082 the north-east corner of the Sunny & Eccho Routes diagram's frame
+gone -64.62627 18.53894 the south-east corner of the Sunny & Eccho Routes diagram's frame
+gone -64.81743 18.53992 the south-east corner of the step of the Sunny & Eccho Routes diagram's frame
+gone -64.81657 18.58977 the north-west corner of the step of the Sunny & Eccho Routes diagram's frame
+gone -64.96274 18.58947 the south-west corner of the Sunny & Eccho Routes diagram's frame
+gone -64.78845 18.73225 the chart just outside the north side of the Sunny & Eccho Routes diagram's frame
+gone -64.71633 18.53865 the chart just outside the south side of the right part of the Sunny & Eccho Routes diagram's frame
+gone -64.81770 18.56485 the chart just outside the step of the Sunny & Eccho Routes diagram's frame
+gone -64.88976 18.58896 the chart just outside the south side of the left part of the Sunny & Eccho Routes diagram's frame
+gone -64.96342 18.66079 the chart just outside the west side of the Sunny & Eccho Routes diagram's frame
+gone -64.44092 18.65670 the Sunny & Eccho Routes text panel
+gone -64.61985 18.63476 the strip between the Sunny & Eccho Routes diagram and its panel
+gone -64.43930 18.77534 the chart just outside the north edge of the Sunny & Eccho Routes text panel
+gone -64.26676 18.65517 the chart just outside the east edge of the Sunny & Eccho Routes text panel
+gone -64.44214 18.53785 the chart just outside the south edge of the Sunny & Eccho Routes text panel
+gone -64.61369 18.75414 the chart just outside the west edge of the Sunny & Eccho Routes text panel
+kept -64.78844 18.73417 the chart north of the Sunny & Eccho Routes diagram
+kept -64.71634 18.53673 the chart south of the right part of the Sunny & Eccho Routes diagram
+kept -64.81971 18.56486 the chart west of the step of the Sunny & Eccho Routes diagram
+kept -64.88977 18.58704 the chart south of the left part of the Sunny & Eccho Routes diagram
+kept -64.96543 18.66080 the chart west of the Sunny & Eccho Routes diagram
+kept -64.43928 18.77726 the chart north of the Sunny & Eccho Routes text panel
+kept -64.26475 18.65516 the chart east of the Sunny & Eccho Routes text panel
+kept -64.44215 18.53593 the chart south of the Sunny & Eccho Routes text panel
+kept -64.61570 18.75415 the chart west of the Sunny & Eccho Routes text panel
+kept -64.61925 18.73328 the chart north of the strip between the Sunny & Eccho Routes diagram and its panel
+kept -64.62046 18.53622 the chart south of the strip between the Sunny & Eccho Routes diagram and its panel
+
+chart Denver TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -104.65469 40.57174 the margin north of the frame
+gone -103.73348 39.90444 the margin east of the frame
+gone -104.65893 39.24767 the margin south of the frame
+gone -105.58022 39.90792 the margin west of the frame
+gone -105.77115 39.90636 the edition's dates west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -105.57848 39.90793 the chart inside the frame's west side
+kept -103.73523 39.90446 the chart inside the frame's east side
+kept -104.65470 40.57040 the chart inside the frame's north side
+kept -104.65892 39.24901 the chart inside the frame's south side
+kept -104.65683 39.90980 the middle of the body
+kept -105.53934 40.09244 the key of ground tints
+
+chart Colorado Springs TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -104.50019 39.27165 the margin north of the frame
+gone -103.48281 38.53320 the margin east of the frame
+gone -104.50015 37.80369 the margin south of the frame
+gone -105.51753 38.53321 the margin west of the frame
+gone -105.90048 38.52920 the blank paper west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept. The places at the middle of the north
+# side, the middle of the south side and the middle of the body lie 100 chart
+# pixels west of the middle, because a meridian is printed in black there.
+kept -105.51582 38.53321 the chart inside the frame's west side
+kept -103.48452 38.53320 the chart inside the frame's east side
+kept -104.52486 39.27030 the chart inside the frame's north side
+kept -104.52431 37.80503 the chart inside the frame's south side
+kept -104.52458 38.53767 the middle of the body
+kept -105.47590 38.68324 the key of ground tints
+
+chart Salt Lake City TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -111.96604 41.42082 the margin north of the frame
+gone -111.03279 40.76810 the margin east of the frame
+gone -111.96898 40.12501 the margin south of the frame
+gone -112.90230 40.77070 the margin west of the frame
+gone -113.10201 40.76925 the blank paper between the notes and the index map west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -112.90053 40.77071 the chart inside the frame's west side
+kept -111.03455 40.76812 the chart inside the frame's east side
+kept -111.96604 41.41948 the chart inside the frame's north side
+kept -111.96898 40.12635 the chart inside the frame's south side
+kept -111.96753 40.77306 the middle of the body
+
+chart Las Vegas TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -114.74221 36.73519 the margin north of the frame
+gone -113.87139 36.21203 the margin east of the frame
+gone -114.74701 35.70113 the margin south of the frame
+gone -115.61793 36.21731 the margin west of the frame
+gone -115.98341 36.21497 the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -115.61628 36.21732 the chart inside the frame's west side
+kept -113.87304 36.21205 the chart inside the frame's east side
+kept -114.74222 36.73385 the chart inside the frame's north side
+kept -114.74700 35.70247 the chart inside the frame's south side
+kept -114.74463 36.21807 the middle of the body
+kept -115.57971 35.98283 the key of ground tints
+
+chart Phoenix TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -112.01918 34.08814 the margin north of the frame
+gone -111.17420 33.43328 the margin east of the frame
+gone -112.01884 32.78534 the margin south of the frame
+gone -112.86381 33.43298 the margin west of the frame
+gone -113.21074 33.42966 the blank paper between the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -112.86222 33.43300 the chart inside the frame's west side
+kept -111.17579 33.43329 the chart inside the frame's east side
+kept -112.01918 34.08680 the chart inside the frame's north side
+kept -112.01884 32.78668 the chart inside the frame's south side
+kept -112.01901 33.43642 the middle of the body
+kept -112.85710 33.92688 the key of ground tints
+
+chart Los Angeles TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -117.97138 34.52351 the margin north of the frame
+gone -116.79988 33.96299 the margin east of the frame
+gone -117.97186 33.41607 the margin south of the frame
+gone -119.14337 33.96359 the margin west of the frame
+gone -119.67813 33.95668 the diagram west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -119.14177 33.96361 the chart inside the frame's west side
+kept -116.80149 33.96300 the chart inside the frame's east side
+kept -117.97138 34.52217 the chart inside the frame's north side
+kept -117.97186 33.41741 the chart inside the frame's south side
+kept -117.97162 33.96959 the middle of the body
+kept -119.09966 33.77865 the key of ground tints
+
+chart San Diego TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -117.13436 33.61516 the margin north of the frame
+gone -116.29262 33.05541 the margin east of the frame
+gone -117.13405 32.50277 the margin south of the frame
+gone -117.97579 33.05546 the margin west of the frame
+gone -118.49894 33.05050 the blank paper above the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -117.97420 33.05548 the chart inside the frame's west side
+kept -116.29421 33.05542 the chart inside the frame's east side
+kept -117.13436 33.61383 the chart inside the frame's north side
+kept -117.13405 32.50410 the chart inside the frame's south side
+kept -117.13421 33.05872 the middle of the body
+
+chart San Francisco TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -122.26708 38.19279 the margin north of the frame
+gone -121.37709 37.59821 the margin east of the frame
+gone -122.26691 37.01026 the margin south of the frame
+gone -123.15689 37.59780 the margin west of the frame
+gone -123.52559 37.59435 the banner west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -123.15520 37.59782 the chart inside the frame's west side
+kept -121.37877 37.59823 the chart inside the frame's east side
+kept -122.26708 38.19144 the chart inside the frame's north side
+kept -122.26691 37.01160 the chart inside the frame's south side
+kept -122.26699 37.60148 the middle of the body
+
+chart Seattle TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -122.36318 48.06456 the margin north of the frame
+gone -121.53795 47.40606 the margin east of the frame
+gone -122.36536 46.74956 the margin south of the frame
+gone -123.19062 47.40671 the margin west of the frame
+gone -123.42293 47.40556 the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, and the middle of the body.
+kept -123.18867 47.40672 the chart inside the frame's west side
+kept -121.53990 47.40607 the chart inside the frame's east side
+kept -122.36318 48.06324 the chart inside the frame's north side
+kept -122.36536 46.75089 the chart inside the frame's south side
+kept -122.36428 47.40893 the middle of the body
+
+chart Portland TAC
+# Measured on edition 7. The margin points are three and a half chart pixels
+# outside the middle of the frame's line, at the middle of each side. The last
+# point is halfway between the frame and the sheet's west edge.
+gone -122.62905 46.01822 the margin north of the frame
+gone -122.06936 45.60861 the margin east of the frame
+gone -122.62881 45.20060 the margin south of the frame
+gone -123.18849 45.60817 the margin west of the frame
+gone -123.43728 45.60679 the blank paper under the notes west of the frame
+# Three and a half chart pixels inside the middle of the frame's line on each
+# side, the middle of the body, and a place on the white of the box with the
+# key of ground tints, which is kept.
+kept -123.18659 45.60818 the chart inside the frame's west side
+kept -122.07126 45.60862 the chart inside the frame's east side
+kept -122.62905 46.01689 the chart inside the frame's north side
+kept -122.62881 45.20194 the chart inside the frame's south side
+kept -122.62893 45.60960 the middle of the body
+kept -123.14797 45.43981 the key of ground tints
+
+chart ENR_L01
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -124.83985 45.21801 the margin west of the frame
+gone -123.59169 49.32722 the margin north of the frame
+gone -121.27074 46.92339 the margin east of the frame
+gone -122.61725 42.81270 the margin south of the frame
+gone -124.92737 46.06474 the strip of the sheet above the frame, in the file
+gone -121.23100 46.07665 the strip of the sheet below the frame, in the file
+gone -123.05675 42.44657 the part of the sheet left of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -124.83231 45.21814 the chart inside the frame's west side
+kept -123.59161 49.32196 the chart inside the frame's north side
+kept -121.27849 46.92347 the chart inside the frame's east side
+kept -122.61725 42.81805 the chart inside the frame's south side
+kept -123.07936 46.08378 the middle of the body
+
+chart ENR_L02
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -124.17540 39.11745 the margin west of the frame
+gone -123.66253 42.93017 the margin north of the frame
+gone -121.19093 40.96484 the margin east of the frame
+gone -121.81935 37.16022 the margin south of the frame
+gone -124.37360 39.87035 the strip of the sheet above the frame, in the file
+gone -121.02453 40.20725 the strip of the sheet below the frame, in the file
+gone -122.16694 36.75690 the part of the sheet left of the frame, in the file
+gone -123.29200 43.33680 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -124.16858 39.11823 the chart inside the frame's west side
+kept -123.66151 42.92487 the chart inside the frame's north side
+kept -121.19796 40.96423 the chart inside the frame's east side
+kept -121.82015 37.16555 the chart inside the frame's south side
+kept -122.70295 40.05068 the middle of the body
+
+chart ENR_L03
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -119.38648 37.53278 the margin north-east of the frame
+gone -118.37415 33.37269 the margin south-east of the frame
+gone -121.31560 34.92724 the margin south-west of the frame
+gone -122.52240 39.06169 the margin north-west of the frame
+gone -118.90394 36.76931 the strip of the sheet above the frame, in the file
+gone -121.81058 35.67928 the strip of the sheet below the frame, in the file
+gone -122.35344 39.53433 the part of the sheet left of the frame, in the file
+gone -118.55393 32.90835 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -119.39263 37.53057 the chart inside the frame's north-east side
+kept -118.37670 33.37759 the chart inside the frame's south-east side
+kept -121.30973 34.92954 the chart inside the frame's south-west side
+kept -122.51936 39.05688 the chart inside the frame's north-west side
+kept -120.36811 36.23357 the middle of the body
+
+chart ENR_L04
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -118.38927 34.81122 the margin north of the frame
+gone -114.62852 33.60535 the margin east of the frame
+gone -117.08461 32.48474 the margin south of the frame
+gone -120.82534 33.60419 the margin west of the frame
+gone -117.57673 34.77529 the strip of the sheet above the frame, in the file
+gone -117.87277 32.52439 the strip of the sheet below the frame, in the file
+gone -121.53193 33.93191 the part of the sheet left of the frame, in the file
+gone -114.30069 33.27757 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -118.38985 34.80655 the chart inside the frame's north side
+kept -114.63405 33.60602 the chart inside the frame's east side
+kept -117.08397 32.48938 the chart inside the frame's south side
+kept -120.81977 33.60384 the chart inside the frame's west side
+kept -117.72695 33.64897 the middle of the body
+
+chart ENR_L05
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -112.48693 34.51824 the margin north of the frame
+gone -107.66615 33.08274 the margin east of the frame
+gone -110.67034 31.30684 the margin south of the frame
+gone -115.42892 32.60592 the margin west of the frame
+gone -111.45999 34.52968 the strip of the sheet above the frame, in the file
+gone -111.65511 31.30300 the strip of the sheet below the frame, in the file
+gone -116.95713 33.01208 the part of the sheet left of the frame, in the file
+gone -107.17495 32.63469 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -112.48726 34.51155 the chart inside the frame's north side
+kept -107.67405 33.08337 the chart inside the frame's east side
+kept -110.66987 31.31348 the chart inside the frame's south side
+kept -115.42103 32.60586 the chart inside the frame's west side
+kept -111.55961 32.91425 the middle of the body
+
+chart ENR_L06N
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -105.73772 34.65866 the margin north of the frame
+gone -101.30627 33.83870 the margin east of the frame
+gone -103.59661 31.70325 the margin south of the frame
+gone -107.92563 32.42977 the margin west of the frame
+gone -104.85436 34.79303 the strip of the sheet above the frame, in the file
+gone -104.44713 31.57971 the strip of the sheet below the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -105.73677 34.65201 the chart inside the frame's north side
+kept -101.31427 33.83824 the chart inside the frame's east side
+kept -103.59735 31.70988 the chart inside the frame's south side
+kept -107.91785 32.43071 the chart inside the frame's west side
+kept -104.64646 33.18454 the middle of the body
+
+chart ENR_L06S
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -105.41548 31.54637 the margin north of the frame
+gone -102.97418 30.59911 the margin east of the frame
+gone -104.09528 28.54166 the margin south of the frame
+gone -106.48617 29.45884 the margin west of the frame
+gone -104.94450 31.64284 the strip of the sheet above the frame, in the file
+gone -104.54916 28.44971 the strip of the sheet below the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -105.41459 31.53975 the chart inside the frame's north side
+kept -102.98183 30.59853 the chart inside the frame's east side
+kept -104.09603 28.54824 the chart inside the frame's south side
+kept -106.47866 29.45967 the chart inside the frame's west side
+kept -104.74284 30.04334 the middle of the body
+
+chart ENR_L07
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -118.61247 36.06620 the margin north of the frame
+gone -114.05796 35.79905 the margin east of the frame
+gone -116.38942 34.13945 the margin south of the frame
+gone -120.84771 34.31314 the margin west of the frame
+gone -117.71163 36.22725 the strip of the sheet above the frame, in the file
+gone -117.26825 33.98960 the strip of the sheet below the frame, in the file
+gone -121.29420 34.52821 the part of the sheet left of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -118.61147 36.06158 the chart inside the frame's north side
+kept -114.06368 35.79847 the chart inside the frame's east side
+kept -116.39026 34.14408 the chart inside the frame's south side
+kept -120.84217 34.31406 the chart inside the frame's west side
+kept -117.48661 35.10794 the middle of the body
+
+chart ENR_L08
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -111.06540 37.09204 the margin north of the frame
+gone -105.12901 36.60832 the margin east of the frame
+gone -108.13072 34.29925 the margin south of the frame
+gone -113.89481 34.62895 the margin west of the frame
+gone -109.89448 37.30514 the strip of the sheet above the frame, in the file
+gone -109.26009 34.10528 the strip of the sheet below the frame, in the file
+gone -114.53993 34.93088 the part of the sheet left of the frame, in the file
+gone -104.51179 36.25253 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -111.06393 37.08544 the chart inside the frame's north side
+kept -105.13728 36.60757 the chart inside the frame's east side
+kept -108.13188 34.30587 the chart inside the frame's south side
+kept -113.88689 34.63033 the chart inside the frame's west side
+kept -109.57042 35.70448 the middle of the body
+
+chart ENR_L09
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -115.25573 40.92645 the margin north of the frame
+gone -105.61986 39.91119 the margin east of the frame
+gone -110.81705 36.88977 the margin south of the frame
+gone -120.08105 37.49730 the margin west of the frame
+gone -113.30913 41.18600 the strip of the sheet above the frame, in the file
+gone -112.65816 36.67176 the strip of the sheet below the frame, in the file
+gone -121.01198 37.93287 the part of the sheet left of the frame, in the file
+gone -104.77125 39.35756 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -115.25404 40.91716 the chart inside the frame's north side
+kept -105.63205 39.91090 the chart inside the frame's east side
+kept -110.81808 36.89912 the chart inside the frame's south side
+kept -120.06947 37.49907 the chart inside the frame's west side
+kept -112.97327 38.92951 the middle of the body
+
+chart ENR_L10
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -101.71127 41.19038 the margin north of the frame
+gone -94.33276 39.97957 the margin east of the frame
+gone -98.47618 37.55323 the margin south of the frame
+gone -105.65362 38.51308 the margin west of the frame
+gone -100.19578 41.32696 the strip of the sheet above the frame, in the file
+gone -99.91596 37.43893 the strip of the sheet below the frame, in the file
+gone -107.06450 38.86741 the part of the sheet left of the frame, in the file
+gone -93.62842 39.48415 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -101.71048 41.18236 the chart inside the frame's north side
+kept -94.34322 39.97963 the chart inside the frame's east side
+kept -98.47656 37.56128 the chart inside the frame's south side
+kept -105.64344 38.51403 the chart inside the frame's west side
+kept -100.05201 39.38340 the middle of the body
+
+chart ENR_L11
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -116.01662 44.26477 the margin north of the frame
+gone -106.10748 42.59864 the margin east of the frame
+gone -111.85380 39.95160 the margin south of the frame
+gone -121.46860 41.17317 the margin west of the frame
+gone -113.94872 44.39190 the strip of the sheet above the frame, in the file
+gone -113.79416 39.85932 the strip of the sheet below the frame, in the file
+gone -122.39993 41.66677 the part of the sheet left of the frame, in the file
+gone -105.29712 41.98889 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -116.01599 44.25544 the chart inside the frame's north side
+kept -106.12014 42.59920 the chart inside the frame's east side
+kept -111.85384 39.96099 the chart inside the frame's south side
+kept -121.45625 41.17419 the chart inside the frame's west side
+kept -113.86885 42.12851 the middle of the body
+
+chart ENR_L12
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -101.37746 45.35909 the margin north of the frame
+gone -92.41764 43.50763 the margin east of the frame
+gone -97.75647 40.95748 the margin south of the frame
+gone -106.48401 42.44255 the margin west of the frame
+gone -99.48518 45.43473 the strip of the sheet above the frame, in the file
+gone -99.52741 40.90749 the strip of the sheet below the frame, in the file
+gone -108.20011 42.91285 the part of the sheet left of the frame, in the file
+gone -91.61684 42.88408 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -101.37728 45.34977 the chart inside the frame's north side
+kept -92.43045 43.50842 the chart inside the frame's east side
+kept -97.75615 40.96686 the chart inside the frame's south side
+kept -106.47139 42.44320 the chart inside the frame's west side
+kept -99.50701 43.17499 the middle of the body
+
+chart ENR_L13
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -114.90604 49.26624 the margin north of the frame
+gone -102.76198 47.18260 the margin east of the frame
+gone -109.91212 44.32168 the margin south of the frame
+gone -121.64805 45.79073 the margin west of the frame
+gone -112.34229 49.38467 the strip of the sheet above the frame, in the file
+gone -112.28045 44.24893 the strip of the sheet below the frame, in the file
+gone -122.79293 46.34804 the part of the sheet left of the frame, in the file
+gone -101.80738 46.46662 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -114.90544 49.25571 the chart inside the frame's north side
+kept -102.77747 47.18362 the chart inside the frame's east side
+kept -109.91185 44.33236 the chart inside the frame's south side
+kept -121.63292 45.79191 the chart inside the frame's west side
+kept -112.31009 46.82567 the middle of the body
+
+chart ENR_L14
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -97.61603 49.09957 the margin north of the frame
+gone -88.24548 47.00501 the margin east of the frame
+gone -94.02793 44.63312 the margin south of the frame
+gone -103.19053 46.34256 the margin west of the frame
+gone -95.60368 49.12243 the strip of the sheet above the frame, in the file
+gone -95.90094 44.63420 the strip of the sheet below the frame, in the file
+gone -104.99025 46.85070 the part of the sheet left of the frame, in the file
+gone -87.44008 46.36126 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -97.61638 49.09035 the chart inside the frame's north side
+kept -88.25894 47.00620 the chart inside the frame's east side
+kept -94.02709 44.64244 the chart inside the frame's south side
+kept -103.17711 46.34290 the chart inside the frame's west side
+kept -95.75767 46.88522 the middle of the body
+
+chart ENR_L15
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -101.48205 38.13408 the margin north of the frame
+gone -94.91817 37.15284 the margin east of the frame
+gone -98.62041 35.11594 the margin south of the frame
+gone -105.03790 35.88695 the margin west of the frame
+gone -100.13509 38.25339 the strip of the sheet above the frame, in the file
+gone -99.91331 35.01486 the strip of the sheet below the frame, in the file
+gone -105.65465 36.23973 the part of the sheet left of the frame, in the file
+gone -94.34999 36.74340 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -101.48144 38.12739 the chart inside the frame's north side
+kept -94.92655 37.15285 the chart inside the frame's east side
+kept -98.62073 35.12263 the chart inside the frame's south side
+kept -105.02972 35.88769 the chart inside the frame's west side
+kept -100.02174 36.63344 the middle of the body
+
+chart ENR_L16
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -91.45630 38.26232 the margin north of the frame
+gone -85.73188 36.77317 the margin east of the frame
+gone -89.27805 35.02712 the margin south of the frame
+gone -94.92702 36.33772 the margin west of the frame
+gone -90.23761 38.26961 the strip of the sheet above the frame, in the file
+gone -90.44405 35.03024 the strip of the sheet below the frame, in the file
+gone -96.01615 36.74069 the part of the sheet left of the frame, in the file
+gone -85.22063 36.32000 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -91.45663 38.25561 the chart inside the frame's north side
+kept -85.74018 36.77385 the chart inside the frame's east side
+kept -89.27754 35.03380 the chart inside the frame's south side
+kept -94.91873 36.33772 the chart inside the frame's west side
+kept -90.34311 36.64924 the middle of the body
+
+chart ENR_L17
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -98.09704 35.13877 the margin north of the frame
+gone -92.48018 33.99187 the margin east of the frame
+gone -95.73432 32.04767 the margin south of the frame
+gone -101.24756 33.02719 the margin west of the frame
+gone -96.93256 35.21647 the strip of the sheet above the frame, in the file
+gone -96.85248 31.98333 the strip of the sheet below the frame, in the file
+gone -102.31985 33.36696 the part of the sheet left of the frame, in the file
+gone -91.94896 33.57166 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -98.09676 35.13208 the chart inside the frame's north side
+kept -92.48821 33.99205 the chart inside the frame's east side
+kept -95.73439 32.05434 the chart inside the frame's south side
+kept -101.23965 33.02765 the chart inside the frame's west side
+kept -96.89167 33.59792 the middle of the body
+
+chart ENR_L18
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -88.75594 35.00578 the margin north of the frame
+gone -82.71380 33.32452 the margin east of the frame
+gone -86.53006 31.71313 the margin south of the frame
+gone -92.51483 33.17972 the margin west of the frame
+gone -87.45901 34.97601 the strip of the sheet above the frame, in the file
+gone -87.77229 31.75413 the strip of the sheet below the frame, in the file
+gone -93.54587 33.60474 the part of the sheet left of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -88.75650 34.99910 the chart inside the frame's north side
+kept -82.72169 33.32542 the chart inside the frame's east side
+kept -86.52934 31.71976 the chart inside the frame's south side
+kept -92.50689 33.17953 the chart inside the frame's west side
+kept -87.61897 33.36312 the middle of the body
+
+chart ENR_L19
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -99.56517 31.95873 the margin north of the frame
+gone -93.54386 30.89090 the margin east of the frame
+gone -96.99414 28.92369 the margin south of the frame
+gone -102.90071 29.79372 the margin west of the frame
+gone -98.32273 32.05569 the strip of the sheet above the frame, in the file
+gone -98.18975 28.84330 the strip of the sheet below the frame, in the file
+gone -103.46079 30.15478 the part of the sheet left of the frame, in the file
+gone -93.02778 30.47830 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -99.56478 31.95207 the chart inside the frame's north side
+kept -93.55157 30.89101 the chart inside the frame's east side
+kept -96.99431 28.93031 the chart inside the frame's south side
+kept -102.89314 29.79429 the chart inside the frame's west side
+kept -98.25488 30.44639 the middle of the body
+
+chart ENR_L20
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -98.79653 28.87989 the margin north of the frame
+gone -93.59906 27.79338 the margin east of the frame
+gone -96.58457 25.85007 the margin south of the frame
+gone -101.69027 26.78117 the margin west of the frame
+gone -97.72328 28.96436 the strip of the sheet above the frame, in the file
+gone -97.61858 25.77856 the strip of the sheet below the frame, in the file
+gone -102.22425 27.14559 the part of the sheet left of the frame, in the file
+gone -92.64111 27.37488 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -98.79622 28.87327 the chart inside the frame's north side
+kept -93.60648 27.79349 the chart inside the frame's east side
+kept -96.58469 25.85662 the chart inside the frame's south side
+kept -101.68296 26.78165 the chart inside the frame's west side
+kept -97.66990 27.36732 the middle of the body
+
+chart ENR_L21
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -91.59605 31.50149 the margin north of the frame
+gone -81.17768 27.97342 the margin east of the frame
+gone -87.74413 24.18033 the margin south of the frame
+gone -97.88920 27.01926 the margin west of the frame
+gone -89.32532 31.52147 the strip of the sheet above the frame, in the file
+gone -89.81784 24.19643 the strip of the sheet below the frame, in the file
+gone -99.08819 27.90020 the part of the sheet left of the frame, in the file
+gone -78.12100 26.57339 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -91.59672 31.48618 the chart inside the frame's north side
+kept -81.19458 27.97572 the chart inside the frame's east side
+kept -87.74283 24.19527 the chart inside the frame's south side
+kept -97.87230 27.01974 the chart inside the frame's west side
+kept -89.58277 27.83847 the middle of the body
+
+chart ENR_L22
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -89.62100 31.92123 the margin north of the frame
+gone -83.19527 30.23616 the margin east of the frame
+gone -87.20130 28.64837 the margin south of the frame
+gone -93.56681 30.08392 the margin west of the frame
+gone -88.24842 31.89400 the strip of the sheet above the frame, in the file
+gone -88.51817 28.68934 the strip of the sheet below the frame, in the file
+gone -82.74057 29.77643 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -89.62146 31.91457 the chart inside the frame's north side
+kept -83.20285 30.23702 the chart inside the frame's east side
+kept -87.20066 28.65496 the chart inside the frame's south side
+kept -93.55918 30.08381 the chart inside the frame's west side
+kept -88.38604 30.28859 the middle of the body
+
+chart ENR_L23
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -80.69492 27.47714 the margin north of the frame
+gone -76.21886 25.57627 the margin east of the frame
+gone -79.32271 24.15736 the margin south of the frame
+gone -83.78645 25.91034 the margin west of the frame
+gone -79.70152 27.38248 the strip of the sheet above the frame, in the file
+gone -80.27743 24.25495 the strip of the sheet below the frame, in the file
+gone -84.90053 26.43045 the Wilmington-Bimini inset, which is printed left of the frame, in the file
+gone -75.82895 25.09467 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -80.69608 27.47063 the chart inside the frame's north side
+kept -76.22593 25.57762 the chart inside the frame's east side
+kept -79.32149 24.16378 the chart inside the frame's south side
+kept -83.77925 25.90954 the chart inside the frame's west side
+kept -79.99497 25.81460 the middle of the body
+
+chart ENR_L24
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -83.16168 30.51165 the margin west of the frame
+gone -81.03022 34.93066 the margin north of the frame
+gone -79.23900 31.92223 the margin east of the frame
+gone -81.38897 27.56690 the margin south of the frame
+gone -83.07595 31.46167 the strip of the sheet above the frame, in the file
+gone -79.37147 30.97518 the strip of the sheet below the frame, in the file
+gone -81.97226 26.77344 the part of the sheet left of the frame, in the file
+gone -80.45390 35.31850 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -83.15407 30.51078 the chart inside the frame's west side
+kept -81.03146 34.92404 the chart inside the frame's north side
+kept -79.24670 31.92338 the chart inside the frame's east side
+kept -81.38787 27.57342 the chart inside the frame's south side
+kept -81.21806 31.23460 the middle of the body
+
+chart ENR_L25
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -83.34518 36.77482 the margin north of the frame
+gone -79.52666 35.48539 the margin east of the frame
+gone -82.08038 34.41629 the margin south of the frame
+gone -85.88444 35.61724 the margin west of the frame
+gone -82.51231 36.72144 the strip of the sheet above the frame, in the file
+gone -82.88744 34.47298 the strip of the sheet below the frame, in the file
+gone -86.24121 35.93247 the part of the sheet left of the frame, in the file
+gone -79.20154 35.14977 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -83.34592 36.77017 the chart inside the frame's north side
+kept -79.53232 35.48618 the chart inside the frame's east side
+kept -82.07958 34.42092 the chart inside the frame's south side
+kept -85.87872 35.61677 the chart inside the frame's west side
+kept -82.70273 35.59675 the middle of the body
+
+chart ENR_L26
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -82.80943 38.93373 the margin north of the frame
+gone -78.43056 37.55700 the margin east of the frame
+gone -81.33841 36.54290 the margin south of the frame
+gone -85.70559 37.80832 the margin west of the frame
+gone -81.85529 38.86492 the strip of the sheet above the frame, in the file
+gone -82.26190 36.61574 the strip of the sheet below the frame, in the file
+gone -78.10120 37.21763 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -82.81024 38.92907 the chart inside the frame's north side
+kept -78.43636 37.55785 the chart inside the frame's east side
+kept -81.33754 36.54754 the chart inside the frame's south side
+kept -85.69970 37.80784 the chart inside the frame's west side
+kept -82.06174 37.74051 the middle of the body
+
+chart ENR_L27
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -90.29166 41.36094 the margin north of the frame
+gone -83.66231 39.74466 the margin east of the frame
+gone -87.79647 38.08515 the margin south of the frame
+gone -94.34689 39.47278 the margin west of the frame
+gone -88.87389 41.34826 the strip of the sheet above the frame, in the file
+gone -89.14966 38.11070 the strip of the sheet below the frame, in the file
+gone -94.93753 39.88227 the part of the sheet left of the frame, in the file
+gone -83.14304 39.28200 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -90.29212 41.35425 the chart inside the frame's north side
+kept -83.67093 39.74549 the chart inside the frame's east side
+kept -87.79580 38.09184 the chart inside the frame's south side
+kept -94.33823 39.47274 the chart inside the frame's west side
+kept -89.01494 39.73015 the middle of the body
+
+chart ENR_L28
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -88.92432 44.43344 the margin north of the frame
+gone -82.73665 42.81239 the margin east of the frame
+gone -86.67093 41.15780 the margin south of the frame
+gone -92.78659 42.58781 the margin west of the frame
+gone -87.59106 44.41351 the strip of the sheet above the frame, in the file
+gone -87.94059 41.18807 the strip of the sheet below the frame, in the file
+gone -93.39508 43.00390 the part of the sheet left of the frame, in the file
+gone -81.64225 42.28675 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -88.92495 44.42678 the chart inside the frame's north side
+kept -82.74565 42.81329 the chart inside the frame's east side
+kept -86.67012 41.16447 the chart inside the frame's south side
+kept -92.77754 42.58765 the chart inside the frame's west side
+kept -87.77005 42.80255 the middle of the body
+
+chart ENR_L29
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -80.64219 40.90675 the margin north of the frame
+gone -76.18662 39.44739 the margin east of the frame
+gone -79.20308 38.49008 the margin south of the frame
+gone -83.65453 39.83576 the margin west of the frame
+gone -79.66331 40.82042 the strip of the sheet above the frame, in the file
+gone -80.14946 38.58024 the strip of the sheet below the frame, in the file
+gone -84.02267 40.15823 the part of the sheet left of the frame, in the file
+gone -75.85943 39.10173 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -80.64317 40.90212 the chart inside the frame's north side
+kept -76.19255 39.44835 the chart inside the frame's east side
+kept -79.20205 38.49471 the chart inside the frame's south side
+kept -83.64849 39.83517 the chart inside the frame's west side
+kept -79.91025 39.70088 the middle of the body
+
+chart ENR_L30
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -79.77635 43.02717 the margin north of the frame
+gone -75.20215 41.53583 the margin east of the frame
+gone -78.32349 40.60351 the margin south of the frame
+gone -82.89685 41.97870 the margin west of the frame
+gone -78.76760 42.93403 the strip of the sheet above the frame, in the file
+gone -79.29760 40.70079 the strip of the sheet below the frame, in the file
+gone -83.27304 42.30296 the part of the sheet left of the frame, in the file
+gone -74.86999 41.18784 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -79.77742 43.02256 the chart inside the frame's north side
+kept -75.20824 41.53684 the chart inside the frame's east side
+kept -78.32237 40.60812 the chart inside the frame's south side
+kept -82.89062 41.97808 the chart inside the frame's west side
+kept -79.03697 41.81826 the middle of the body
+
+chart ENR_L31
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -83.39887 47.31016 the margin north of the frame
+gone -76.40724 44.35760 the margin east of the frame
+gone -81.68928 43.09190 the margin south of the frame
+gone -88.75958 45.76130 the margin west of the frame
+gone -81.76605 47.06669 the strip of the sheet above the frame, in the file
+gone -83.22357 43.33924 the strip of the sheet below the frame, in the file
+gone -90.09761 46.43773 the part of the sheet left of the frame, in the file
+gone -75.91720 43.71632 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -83.40188 47.30247 the chart inside the frame's north side
+kept -76.41778 44.36024 the chart inside the frame's east side
+kept -81.68627 43.09962 the chart inside the frame's south side
+kept -88.74840 45.75970 the chart inside the frame's west side
+kept -82.51600 45.20861 the middle of the body
+
+chart ENR_L32
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -73.54183 46.98635 the margin north of the frame
+gone -62.89135 46.33450 the margin east of the frame
+gone -68.40343 43.15327 the margin south of the frame
+gone -78.54239 43.38118 the margin west of the frame
+gone -71.42789 47.31995 the strip of the sheet above the frame, in the file
+gone -70.39999 42.86659 the strip of the sheet below the frame, in the file
+gone -80.36640 43.62144 the part of the sheet left of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -73.53926 46.97723 the chart inside the frame's north side
+kept -62.90474 46.33382 the chart inside the frame's east side
+kept -68.40514 43.16255 the chart inside the frame's south side
+kept -78.52995 43.38346 the chart inside the frame's west side
+kept -70.89613 45.09935 the middle of the body
+
+chart ENR_L33
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -73.95457 42.81631 the margin north of the frame
+gone -69.91328 42.56091 the margin east of the frame
+gone -71.81283 40.90010 the margin south of the frame
+gone -75.76077 41.09499 the margin west of the frame
+gone -73.17455 42.97344 the strip of the sheet above the frame, in the file
+gone -72.57248 40.75088 the strip of the sheet below the frame, in the file
+gone -76.26106 41.29783 the part of the sheet left of the frame, in the file
+gone -68.64415 42.42440 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -73.95323 42.81173 the chart inside the frame's north side
+kept -69.91953 42.56013 the chart inside the frame's east side
+kept -71.81399 40.90471 the chart inside the frame's south side
+kept -75.75473 41.09607 the chart inside the frame's west side
+kept -72.86864 41.86338 the middle of the body
+
+chart ENR_L35
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -78.63621 35.86934 the margin north-west of the frame
+gone -75.20065 37.00349 the margin north-east of the frame
+gone -75.83682 34.87767 the margin south-east of the frame
+gone -79.16642 33.72806 the margin south-west of the frame
+gone -78.09361 36.27064 the strip of the sheet above the frame, in the file
+gone -76.38102 34.48782 the strip of the sheet below the frame, in the file
+gone -79.67806 33.74388 the part of the sheet left of the frame, in the file
+gone -74.07713 37.31469 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -78.63258 35.86569 the chart inside the frame's north-west side
+kept -75.20533 37.00067 the chart inside the frame's north-east side
+kept -75.84027 34.88140 the chart inside the frame's south-east side
+kept -79.16209 33.73103 the chart inside the frame's south-west side
+kept -77.22714 35.38225 the middle of the body
+
+chart ENR_L36
+# Measured on edition 7. The margin points are eight chart pixels outside
+# the middle of the frame's line, at 0.37 of the way along each side. The
+# others are in the middle of the parts of the sheet that lie round the
+# frame.
+gone -79.81402 36.77351 the margin north-west of the frame
+gone -75.83194 39.36747 the margin north-east of the frame
+gone -76.40315 36.67888 the margin south-east of the frame
+gone -80.22394 34.07176 the margin south-west of the frame
+gone -79.21694 37.44552 the strip of the sheet above the frame, in the file
+gone -77.01920 36.02208 the strip of the sheet below the frame, in the file
+gone -75.28414 39.42638 the part of the sheet right of the frame, in the file
+# Eight chart pixels inside the middle of the frame's line on each side, and
+# the middle of the body.
+kept -79.80941 36.77064 the chart inside the frame's north-west side
+kept -75.83585 39.36389 the chart inside the frame's north-east side
+kept -76.40762 36.68189 the chart inside the frame's south-east side
+kept -80.22052 34.07548 the chart inside the frame's south-west side
+kept -78.10744 36.73905 the middle of the body

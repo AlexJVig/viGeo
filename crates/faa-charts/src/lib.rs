@@ -5,15 +5,20 @@
 //! and notes around it, and sometimes an inset map printed over it. Only
 //! the chart's main body is georeferenced. A [`Boundary`] says which part
 //! of a file is that body. A [`Served`] says how to ask the FAA for the
-//! chart's edition in effect. The crate asks nothing itself: it has no
-//! network code. A [`Sheet`] says how large the file was that the boundary
-//! was measured on, and where it lay, so that a later edition's file can be
-//! held against it.
+//! chart's edition in effect and for the next one, and what [`Kind`] of
+//! chart it is. The crate asks nothing itself: it has no network code. A
+//! [`Sheet`] says how large the file was that the boundary was measured on,
+//! and where it lay, so that a later edition's file can be held against it.
 //!
 //! The charts are kept in `charts.txt`, which is built into the crate and
 //! explains its own format. [`chart_named`] finds a chart by the name of
 //! its file, [`charts`] gives the whole list, and [`parse`] reads the same
 //! format from any text.
+//!
+//! The list also holds regions. A [`Region`] is a set of charts that are
+//! shown as one map, with the order in which they lie over one another.
+//! [`regions`] gives the built-in ones, and [`parse_with_regions`] reads the
+//! charts and the regions of any text.
 //!
 //! Positions are longitudes and latitudes in degrees on the chart's own
 //! geographic system, with west and south negative.
@@ -26,6 +31,9 @@ const CHARTS: &str = include_str!("../charts.txt");
 /// The FAA's lookup service for chart editions. It answers without
 /// credentials.
 const LOOKUP_SERVICE: &str = "https://external-api.faa.gov/apra";
+
+/// The highest zoom that a region's overview may reach.
+const MOST_ZOOM: u8 = 30;
 
 /// One chart of the list.
 #[derive(Clone, Debug, PartialEq)]
@@ -40,7 +48,8 @@ pub struct Chart {
     pub boundary: Boundary,
 }
 
-/// Where the FAA serves a chart.
+/// Where the FAA serves a chart. The folder at the start of the lookup also
+/// says what kind of chart it is.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Served {
     /// The part of the address of the FAA's lookup service that names the
@@ -68,6 +77,35 @@ impl Served {
         )
     }
 
+    /// The address that asks the FAA's lookup service for the edition that
+    /// comes after the one in effect. The answer is JSON, with that
+    /// edition's number and date.
+    pub fn next_lookup_address(&self) -> String {
+        format!("{LOOKUP_SERVICE}/{}&edition=next&format=tiff", self.lookup)
+    }
+
+    /// What kind of chart it is, from the folder at the start of
+    /// [`lookup`](Served::lookup): `vfr/sectional/` for a sectional,
+    /// `vfr/tac/` for a terminal area chart, and `enroute/` with
+    /// `seriesType=low` in the query for an IFR enroute low chart. `None`
+    /// for any other folder, and for an enroute chart of another series.
+    pub fn kind(&self) -> Option<Kind> {
+        let low = || {
+            self.lookup
+                .split_once('?')
+                .is_some_and(|(_, query)| query.split('&').any(|part| part == "seriesType=low"))
+        };
+        if self.lookup.starts_with("vfr/sectional/") {
+            Some(Kind::Sectional)
+        } else if self.lookup.starts_with("vfr/tac/") {
+            Some(Kind::TerminalArea)
+        } else if self.lookup.starts_with("enroute/") && low() {
+            Some(Kind::EnrouteLow)
+        } else {
+            None
+        }
+    }
+
     /// A short name for the chart, fit for a file name or a command line:
     /// the name the list gives, or else the zip file's name in lower case,
     /// with dashes for underscores. For example `baltimore-washington-tac`.
@@ -75,6 +113,29 @@ impl Served {
         match &self.short {
             Some(short) => short.clone(),
             None => self.zip.to_ascii_lowercase().replace('_', "-"),
+        }
+    }
+}
+
+/// What kind of chart a chart is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// A sectional chart.
+    Sectional,
+    /// A terminal area chart.
+    TerminalArea,
+    /// An IFR enroute low chart.
+    EnrouteLow,
+}
+
+impl Kind {
+    /// The kind in one word, fit for a file: `sectional`, `terminal-area`
+    /// or `enroute-low`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Kind::Sectional => "sectional",
+            Kind::TerminalArea => "terminal-area",
+            Kind::EnrouteLow => "enroute-low",
         }
     }
 }
@@ -143,6 +204,41 @@ impl fmt::Display for Sheet {
     }
 }
 
+/// A set of charts that are shown as one map.
+///
+/// The charts lie over one another in the order of [`charts`](Region::charts):
+/// the first lies at the bottom, and each later one over those before it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Region {
+    /// The region's name: lower case letters, digits and dashes, starting
+    /// with a letter. For example `lower-48`.
+    pub name: String,
+    /// The top zoom of the region's overview file, a file that holds the
+    /// region's charts merged, at the low zooms. From 0 to 30.
+    pub overview: u8,
+    /// The names of the region's charts, the bottom one first. Each is the
+    /// name of a chart of the list, as [`Chart::name`] has it.
+    pub charts: Vec<String>,
+}
+
+impl Region {
+    /// The short names of the region's charts, the bottom one first, as
+    /// [`Served::short_name`] gives them for the charts of `list`. `None` if
+    /// `list` lacks one of the region's charts, or does not say where one is
+    /// served. A region lacks nothing in the list that was read with it.
+    pub fn short_names(&self, list: &[Chart]) -> Option<Vec<String>> {
+        self.charts
+            .iter()
+            .map(|name| {
+                let chart = list
+                    .iter()
+                    .find(|chart| chart.name.eq_ignore_ascii_case(name))?;
+                Some(chart.served.as_ref()?.short_name())
+            })
+            .collect()
+    }
+}
+
 /// The part of a chart file that is the chart's main body.
 ///
 /// It is the area between up to four limits and, if one is given, within
@@ -200,9 +296,28 @@ pub fn chart_named(name: &str) -> Option<Chart> {
         .find(|chart| chart.name.eq_ignore_ascii_case(name))
 }
 
-/// Reads a chart list in the format that `charts.txt` describes.
+/// The regions that are built into the crate.
+pub fn regions() -> Vec<Region> {
+    parse_with_regions(CHARTS)
+        .expect("a test reads the built-in list")
+        .1
+}
+
+/// Reads a chart list in the format that `charts.txt` describes, and gives
+/// its charts. Its regions are read too, so that a mistake in one is an
+/// error, but [`parse_with_regions`] is what gives them.
 pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
+    parse_with_regions(text).map(|(charts, _)| charts)
+}
+
+/// Reads a chart list in the format that `charts.txt` describes, and gives
+/// its charts and its regions, each in the order of the text.
+pub fn parse_with_regions(text: &str) -> Result<(Vec<Chart>, Vec<Region>), Error> {
     let mut charts: Vec<Chart> = Vec::new();
+    let mut regions: Vec<Draft> = Vec::new();
+    // Whether the lines that follow belong to the last region, and not to
+    // the last chart.
+    let mut in_region = false;
     for (index, line) in text.lines().enumerate() {
         let fail = |message: String| Error {
             line: index + 1,
@@ -232,7 +347,33 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
                 sheet: None,
                 boundary: Boundary::default(),
             });
+            in_region = false;
             continue;
+        }
+        if word == "region" {
+            region_name(rest).map_err(fail)?;
+            if regions.iter().any(|region| region.name == rest) {
+                return Err(fail(format!("the region {rest} is listed twice")));
+            }
+            regions.push(Draft {
+                line: index + 1,
+                name: rest.to_string(),
+                overview: None,
+                charts: Vec::new(),
+            });
+            in_region = true;
+            continue;
+        }
+        if in_region && let Some(region) = regions.last_mut() {
+            region.read(word, rest, index + 1).map_err(fail)?;
+            continue;
+        }
+        if word == "overview" || word == "charts" {
+            return Err(fail(if charts.is_empty() {
+                format!("\"{word}\" comes before any region")
+            } else {
+                format!("\"{word}\" is a region's line, not a chart's")
+            }));
         }
         let Some(chart) = charts.last_mut() else {
             return Err(fail(format!("\"{word}\" comes before any chart")));
@@ -313,7 +454,115 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
             _ => return Err(fail(format!("\"{word}\" is not a word of this format"))),
         }
     }
-    Ok(charts)
+    let regions = regions
+        .into_iter()
+        .map(|region| region.finish(&charts))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((charts, regions))
+}
+
+/// A region as far as it has been read. Its charts are looked up when the
+/// whole text has been read, because their entries may come after it.
+struct Draft {
+    /// The line it starts on.
+    line: usize,
+    name: String,
+    overview: Option<u8>,
+    /// Each chart's name as the region has it, and the line it is on.
+    charts: Vec<(String, usize)>,
+}
+
+impl Draft {
+    /// Reads one line of the region's entry.
+    fn read(&mut self, word: &str, rest: &str, line: usize) -> Result<(), String> {
+        match word {
+            "overview" => {
+                if self.overview.replace(zoom(rest)?).is_some() {
+                    return Err("the overview is given twice".to_string());
+                }
+            }
+            "charts" => {
+                for name in rest.split(',').map(str::trim) {
+                    if name.is_empty() {
+                        return Err("\"charts\" needs names of charts, with commas between them"
+                            .to_string());
+                    }
+                    if self
+                        .charts
+                        .iter()
+                        .any(|(other, _)| other.eq_ignore_ascii_case(name))
+                    {
+                        return Err(format!("the chart {name} is named twice in the region"));
+                    }
+                    self.charts.push((name.to_string(), line));
+                }
+            }
+            "served" | "sheet" | "west" | "south" | "east" | "north" | "body" | "cutout" => {
+                return Err(format!("\"{word}\" is a chart's line, not a region's"));
+            }
+            _ => return Err(format!("\"{word}\" is not a word of this format")),
+        }
+        Ok(())
+    }
+
+    /// The region, once `charts` holds every chart of the text.
+    fn finish(self, charts: &[Chart]) -> Result<Region, Error> {
+        let fail = |line: usize, message: String| Error { line, message };
+        let Some(overview) = self.overview else {
+            let message = format!("the region {} has no overview", self.name);
+            return Err(fail(self.line, message));
+        };
+        if self.charts.len() < 2 {
+            let message = format!("the region {} needs two charts or more", self.name);
+            return Err(fail(self.line, message));
+        }
+        let mut names = Vec::with_capacity(self.charts.len());
+        for (name, line) in self.charts {
+            let Some(chart) = charts
+                .iter()
+                .find(|chart| chart.name.eq_ignore_ascii_case(&name))
+            else {
+                return Err(fail(line, format!("the chart {name} is not in the list")));
+            };
+            // A region's files are named by its charts' short names.
+            if chart.served.is_none() {
+                let message = format!(
+                    "the chart {} has no \"served\" line, which a region's chart needs",
+                    chart.name
+                );
+                return Err(fail(line, message));
+            }
+            names.push(chart.name.clone());
+        }
+        Ok(Region {
+            name: self.name,
+            overview,
+            charts: names,
+        })
+    }
+}
+
+/// Checks a region's name: lower case letters, digits and dashes, starting
+/// with a letter.
+fn region_name(text: &str) -> Result<(), String> {
+    if text.is_empty() {
+        return Err("a region needs a name".to_string());
+    }
+    let lower = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
+    if !text.starts_with(|c: char| c.is_ascii_lowercase()) || !text.chars().all(lower) {
+        return Err(format!(
+            "the region's name \"{text}\" is not lower case letters, digits and dashes, starting with a letter"
+        ));
+    }
+    Ok(())
+}
+
+/// The top zoom of an overview file.
+fn zoom(text: &str) -> Result<u8, String> {
+    match text.parse::<u8>() {
+        Ok(zoom) if zoom <= MOST_ZOOM => Ok(zoom),
+        _ => Err(format!("\"{text}\" is not a zoom from 0 to {MOST_ZOOM}")),
+    }
 }
 
 /// Where a chart is served: the lookup, the zip file's name and, if there is
@@ -417,7 +666,10 @@ fn corners(text: &str, what: &str) -> Result<Vec<[f64; 2]>, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Boundary, Chart, Served, Sheet, chart_named, charts, parse};
+    use super::{
+        Boundary, Chart, Kind, Region, Served, Sheet, chart_named, charts, parse,
+        parse_with_regions, regions,
+    };
 
     #[test]
     fn the_built_in_list_has_the_washington_sectional() {
@@ -480,7 +732,7 @@ mod tests {
                 "{name}"
             );
         }
-        assert_eq!(charts().len(), 56);
+        assert_eq!(charts().len(), 125);
     }
 
     #[test]
@@ -643,6 +895,199 @@ mod tests {
     }
 
     #[test]
+    fn the_built_in_list_has_the_terminal_area_charts() {
+        // The terminal area charts beyond the sample chart. Each has a body of
+        // its own, which is its black frame, and nothing else, as the
+        // Baltimore-Washington chart has, but for the Florida Keys inset on
+        // Miami, which is cut out, and the inset and three route diagrams on
+        // Puerto Rico-VI, which are cut out too. The numbers are those of the
+        // entries in charts.txt, which were measured on edition 7 of each
+        // chart: the body's corners, the corners of each cut-out it has, in
+        // the order of the entry, the sheet's size in pixels, and the name of
+        // the FAA's zip file, written as the FAA's lookup service gives it.
+        type Row = (
+            &'static str,
+            usize,
+            &'static [usize],
+            (u32, u32),
+            &'static str,
+        );
+        let table: &[Row] = &[
+            ("Boston TAC", 70, &[], (12478, 8969), "Boston_TAC"),
+            ("New York TAC", 58, &[], (12027, 6222), "New_York_TAC"),
+            (
+                "Philadelphia TAC",
+                48,
+                &[],
+                (10203, 8515),
+                "PHILADELPHIA_TAC",
+            ),
+            ("Pittsburgh TAC", 46, &[], (9554, 6136), "PITTSBURGH_TAC"),
+            ("Charlotte TAC", 58, &[], (9019, 7544), "CHARLOTTE_TAC"),
+            ("Atlanta TAC", 58, &[], (9035, 7641), "ATLANTA_TAC"),
+            ("Cleveland TAC", 46, &[], (9605, 6234), "CLEVELAND_TAC"),
+            ("Detroit TAC", 56, &[], (10503, 7502), "Detroit_TAC"),
+            ("Cincinnati TAC", 64, &[], (9019, 8784), "CINCINNATI_TAC"),
+            ("Chicago TAC", 46, &[], (9015, 6068), "Chicago_TAC"),
+            ("St Louis TAC", 46, &[], (9141, 6329), "St_Louis_TAC"),
+            ("Kansas City TAC", 58, &[], (11054, 7662), "Kansas_City_TAC"),
+            (
+                "Minneapolis-St Paul TAC",
+                46,
+                &[],
+                (10696, 6151),
+                "Minneapolis-St_Paul_TAC",
+            ),
+            ("Memphis TAC", 58, &[], (11132, 7597), "MEMPHIS_TAC"),
+            ("New Orleans TAC", 52, &[], (10513, 6098), "New_Orleans_TAC"),
+            (
+                "Dallas-Ft Worth TAC",
+                76,
+                &[],
+                (12011, 8738),
+                "Dallas-Ft_Worth_TAC",
+            ),
+            ("Houston TAC", 60, &[], (9067, 8140), "Houston_TAC"),
+            ("Tampa TAC", 52, &[], (8995, 7747), "TAMPA-ORLANDO_TAC"),
+            ("Orlando TAC", 66, &[], (11839, 7806), "TAMPA-ORLANDO_TAC"),
+            ("Miami TAC", 72, &[26], (10552, 8984), "MIAMI_TAC"),
+            (
+                "Anchorage TAC",
+                60,
+                &[],
+                (13546, 6067),
+                "ANCHORAGE-FAIRBANKS_TAC",
+            ),
+            (
+                "Fairbanks TAC",
+                58,
+                &[],
+                (11259, 6092),
+                "ANCHORAGE-FAIRBANKS_TAC",
+            ),
+            (
+                "Puerto Rico-VI TAC",
+                90,
+                &[8, 18, 16, 25],
+                (17871, 6195),
+                "Puerto_Rico-VI_TAC",
+            ),
+            ("Denver TAC", 58, &[], (9027, 8704), "DENVER_TAC"),
+            ("Colorado Springs TAC", 66, &[], (11710, 8603), "DENVER_TAC"),
+            (
+                "Salt Lake City TAC",
+                58,
+                &[],
+                (10489, 7619),
+                "Salt_Lake_City_TAC",
+            ),
+            ("Las Vegas TAC", 52, &[], (10565, 6251), "Las_Vegas_TAC"),
+            ("Phoenix TAC", 58, &[], (10518, 7548), "PHOENIX_TAC"),
+            ("Los Angeles TAC", 66, &[], (16501, 6040), "Los_Angeles_TAC"),
+            ("San Diego TAC", 54, &[], (12103, 6175), "San_Diego_TAC"),
+            (
+                "San Francisco TAC",
+                56,
+                &[],
+                (10493, 7265),
+                "San_Francisco_TAC",
+            ),
+            ("Seattle TAC", 52, &[], (9306, 7708), "SEATTLE_TAC"),
+            ("Portland TAC", 36, &[], (6056, 7626), "SEATTLE_TAC"),
+        ];
+        for &(name, corners, cutout, size, zip) in table {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = &chart.boundary;
+            assert_eq!(
+                boundary.body.as_ref().map(Vec::len),
+                Some(corners),
+                "{name}"
+            );
+            // The cut-outs, as many as the entry has, each with this many
+            // corners, in the order of the entry.
+            let cutouts: Vec<usize> = boundary.cutouts.iter().map(Vec::len).collect();
+            assert_eq!(cutouts, cutout, "{name}");
+            assert_eq!(
+                (boundary.west, boundary.south, boundary.east, boundary.north),
+                (None, None, None, None),
+                "{name}"
+            );
+            let sheet = chart.sheet.as_ref().expect(name);
+            assert_eq!((sheet.width, sheet.height), size, "{name}");
+            let served = chart.served.as_ref().expect(name);
+            assert_eq!(served.zip, zip, "{name}");
+        }
+    }
+
+    #[test]
+    fn the_built_in_list_has_the_ifr_enroute_low_charts() {
+        // Each has a body of its own and nothing else, as L-34 has: the
+        // black frame, which is a rectangle in the file, with each side in
+        // pieces of 400 pixels at most. L-6 comes as two charts in one zip
+        // file. These are each chart's name, the corners of its body, the
+        // size of the sheet it was measured on, its zip file and its short
+        // name.
+        for (name, corners, size, zip, short) in [
+            ("ENR_L01", 136, (22000, 8000), "enr_l01", "enr-l01"),
+            ("ENR_L02", 126, (22000, 8000), "enr_l02", "enr-l02"),
+            ("ENR_L03", 136, (24000, 8000), "enr_l03", "enr-l03"),
+            ("ENR_L04", 126, (24000, 8000), "enr_l04", "enr-l04"),
+            ("ENR_L05", 117, (24000, 8000), "enr_l05", "enr-l05"),
+            ("ENR_L06N", 106, (14000, 8000), "enr_l06", "enr-l06n"),
+            ("ENR_L06S", 76, (8000, 8000), "enr_l06", "enr-l06s"),
+            ("ENR_L07", 136, (22000, 8000), "enr_l07", "enr-l07"),
+            ("ENR_L08", 126, (22000, 8000), "enr_l08", "enr-l08"),
+            ("ENR_L09", 136, (24000, 8000), "enr_l09", "enr-l09"),
+            ("ENR_L10", 126, (24000, 8000), "enr_l10", "enr-l10"),
+            ("ENR_L11", 137, (24000, 8000), "enr_l11", "enr-l11"),
+            ("ENR_L12", 126, (24000, 8000), "enr_l12", "enr-l12"),
+            ("ENR_L13", 136, (24000, 8000), "enr_l13", "enr-l13"),
+            ("ENR_L14", 126, (24000, 8000), "enr_l14", "enr-l14"),
+            ("ENR_L15", 136, (24000, 8000), "enr_l15", "enr-l15"),
+            ("ENR_L16", 127, (24000, 8000), "enr_l16", "enr-l16"),
+            ("ENR_L17", 126, (24000, 8000), "enr_l17", "enr-l17"),
+            ("ENR_L18", 137, (24000, 8000), "enr_l18", "enr-l18"),
+            ("ENR_L19", 136, (24000, 8000), "enr_l19", "enr-l19"),
+            ("ENR_L20", 126, (24000, 8000), "enr_l20", "enr-l20"),
+            ("ENR_L21", 116, (24000, 8000), "enr_l21", "enr-l21"),
+            ("ENR_L22", 146, (24000, 8000), "enr_l22", "enr-l22"),
+            ("ENR_L23", 122, (24000, 8000), "enr_l23", "enr-l23"),
+            ("ENR_L24", 126, (24000, 8000), "enr_l24", "enr-l24"),
+            ("ENR_L25", 126, (22000, 8000), "enr_l25", "enr-l25"),
+            ("ENR_L26", 136, (22000, 8000), "enr_l26", "enr-l26"),
+            ("ENR_L27", 136, (24000, 8000), "enr_l27", "enr-l27"),
+            ("ENR_L28", 126, (24000, 8000), "enr_l28", "enr-l28"),
+            ("ENR_L29", 136, (24000, 8000), "enr_l29", "enr-l29"),
+            ("ENR_L30", 136, (24000, 8000), "enr_l30", "enr-l30"),
+            ("ENR_L31", 126, (24000, 8000), "enr_l31", "enr-l31"),
+            ("ENR_L32", 136, (24000, 8000), "enr_l32", "enr-l32"),
+            ("ENR_L33", 116, (24000, 8000), "enr_l33", "enr-l33"),
+            ("ENR_L35", 116, (24000, 8000), "enr_l35", "enr-l35"),
+            ("ENR_L36", 146, (24000, 8000), "enr_l36", "enr-l36"),
+        ] {
+            let chart = chart_named(name).expect("the chart is listed");
+            let boundary = &chart.boundary;
+            assert_eq!(
+                boundary.body.as_ref().map(Vec::len),
+                Some(corners),
+                "{name}"
+            );
+            assert!(boundary.cutouts.is_empty(), "{name}");
+            assert_eq!(
+                (boundary.west, boundary.south, boundary.east, boundary.north),
+                (None, None, None, None),
+                "{name}"
+            );
+            let sheet = chart.sheet.as_ref().expect(name);
+            assert_eq!((sheet.width, sheet.height), size, "{name}");
+            let served = chart.served.as_ref().expect(name);
+            assert_eq!(served.zip, zip, "{name}");
+            assert_eq!(served.short_name(), short, "{name}");
+            assert_eq!(served.kind(), Some(Kind::EnrouteLow), "{name}");
+        }
+    }
+
+    #[test]
     fn every_built_in_chart_says_where_the_faa_serves_it() {
         let short_names: Vec<String> = charts()
             .iter()
@@ -652,7 +1097,8 @@ mod tests {
             })
             .collect();
         // The names the scripts have for the sample charts, which come
-        // first, and for the sectionals added after them.
+        // first, for the sectionals added after them, and for the terminal
+        // area charts after those.
         assert_eq!(
             short_names,
             [
@@ -711,7 +1157,76 @@ mod tests {
                 "cold-bay",
                 "dutch-harbor",
                 "western-aleutian-islands-west",
-                "western-aleutian-islands-east"
+                "western-aleutian-islands-east",
+                "boston-tac",
+                "new-york-tac",
+                "philadelphia-tac",
+                "pittsburgh-tac",
+                "charlotte-tac",
+                "atlanta-tac",
+                "cleveland-tac",
+                "detroit-tac",
+                "cincinnati-tac",
+                "chicago-tac",
+                "st-louis-tac",
+                "kansas-city-tac",
+                "minneapolis-st-paul-tac",
+                "memphis-tac",
+                "new-orleans-tac",
+                "dallas-ft-worth-tac",
+                "houston-tac",
+                "tampa-tac",
+                "orlando-tac",
+                "miami-tac",
+                "anchorage-tac",
+                "fairbanks-tac",
+                "puerto-rico-vi-tac",
+                "denver-tac",
+                "colorado-springs-tac",
+                "salt-lake-city-tac",
+                "las-vegas-tac",
+                "phoenix-tac",
+                "los-angeles-tac",
+                "san-diego-tac",
+                "san-francisco-tac",
+                "seattle-tac",
+                "portland-tac",
+                "enr-l01",
+                "enr-l02",
+                "enr-l03",
+                "enr-l04",
+                "enr-l05",
+                "enr-l06n",
+                "enr-l06s",
+                "enr-l07",
+                "enr-l08",
+                "enr-l09",
+                "enr-l10",
+                "enr-l11",
+                "enr-l12",
+                "enr-l13",
+                "enr-l14",
+                "enr-l15",
+                "enr-l16",
+                "enr-l17",
+                "enr-l18",
+                "enr-l19",
+                "enr-l20",
+                "enr-l21",
+                "enr-l22",
+                "enr-l23",
+                "enr-l24",
+                "enr-l25",
+                "enr-l26",
+                "enr-l27",
+                "enr-l28",
+                "enr-l29",
+                "enr-l30",
+                "enr-l31",
+                "enr-l32",
+                "enr-l33",
+                "enr-l35",
+                "enr-l36",
             ]
         );
         let served = chart_named("Washington SEC").unwrap().served.unwrap();
@@ -725,6 +1240,86 @@ mod tests {
             "https://external-api.faa.gov/apra/enroute/chart?geoname=US&seriesType=low&edition=current&format=tiff"
         );
         assert_eq!(served.zip, "enr_l34");
+    }
+
+    #[test]
+    fn a_served_line_says_what_kind_of_chart_it_is_by_its_folder() {
+        let kind = |lookup: &str| {
+            let charts = parse(&format!("chart A\nserved {lookup} Z")).unwrap();
+            charts[0].served.as_ref().unwrap().kind()
+        };
+        assert_eq!(
+            kind("vfr/sectional/chart?geoname=One"),
+            Some(Kind::Sectional)
+        );
+        assert_eq!(kind("vfr/tac/chart?geoname=One"), Some(Kind::TerminalArea));
+        // The series may stand anywhere in the query.
+        for lookup in [
+            "enroute/chart?geoname=US&seriesType=low",
+            "enroute/chart?seriesType=low&geoname=US",
+        ] {
+            assert_eq!(kind(lookup), Some(Kind::EnrouteLow), "{lookup}");
+        }
+        // A folder that is not known, a folder that does not come first, and
+        // an enroute chart of another series, or of none. Each is read all
+        // the same.
+        for lookup in [
+            "kind/chart?geoname=One",
+            "a?b",
+            "old/vfr/tac/chart?geoname=One",
+            "vfr/helicopter/chart?geoname=One",
+            "enroute/chart?geoname=US&seriesType=high",
+            "enroute/chart?geoname=US&seriesType=lower",
+            "enroute/chart?geoname=US",
+            "enroute/seriesType=low/chart?geoname=US",
+        ] {
+            assert_eq!(kind(lookup), None, "{lookup}");
+        }
+    }
+
+    #[test]
+    fn each_kind_has_the_word_that_goes_into_files() {
+        assert_eq!(Kind::Sectional.name(), "sectional");
+        assert_eq!(Kind::TerminalArea.name(), "terminal-area");
+        assert_eq!(Kind::EnrouteLow.name(), "enroute-low");
+    }
+
+    #[test]
+    fn every_served_built_in_chart_is_of_the_kind_that_its_name_says() {
+        let mut kinds = Vec::new();
+        for chart in charts() {
+            let Some(served) = &chart.served else {
+                continue;
+            };
+            let kind = if chart.name.ends_with(" SEC") {
+                Kind::Sectional
+            } else if chart.name.ends_with(" TAC") {
+                Kind::TerminalArea
+            } else {
+                assert!(chart.name.starts_with("ENR_L"), "{}", chart.name);
+                Kind::EnrouteLow
+            };
+            assert_eq!(served.kind(), Some(kind), "{}", chart.name);
+            kinds.push(kind);
+        }
+        let count = |kind| kinds.iter().filter(|&&each| each == kind).count();
+        assert_eq!(count(Kind::Sectional), 54);
+        assert_eq!(count(Kind::TerminalArea), 34);
+        assert_eq!(count(Kind::EnrouteLow), 37);
+    }
+
+    #[test]
+    fn the_next_edition_is_asked_for_at_an_address_of_its_own() {
+        let served = chart_named("Washington SEC").unwrap().served.unwrap();
+        assert_eq!(
+            served.next_lookup_address(),
+            "https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=next&format=tiff"
+        );
+        let served = chart_named("ENR_L34").unwrap().served.unwrap();
+        assert_eq!(
+            served.next_lookup_address(),
+            "https://external-api.faa.gov/apra/enroute/chart?geoname=US&seriesType=low&edition=next&format=tiff"
+        );
     }
 
     #[test]
@@ -1016,6 +1611,337 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
             assert_eq!(error.line, line, "{text}");
             assert!(error.message.contains(part), "{text}: {}", error.message);
             assert!(error.to_string().starts_with(&format!("line {line}: ")));
+        }
+    }
+
+    #[test]
+    fn the_built_in_list_has_the_region_of_the_lower_48_states() {
+        let regions = regions();
+        assert_eq!(regions.len(), 2);
+        assert_eq!(regions[0].name, "lower-48");
+        assert_eq!(regions[0].overview, 7);
+        // The bottom one first, in the order that the owner accepted.
+        assert_eq!(
+            regions[0].charts,
+            [
+                "Brownsville SEC",
+                "Miami SEC",
+                "Los Angeles SEC",
+                "San Francisco SEC",
+                "Las Vegas SEC",
+                "Denver SEC",
+                "Phoenix SEC",
+                "El Paso SEC",
+                "San Antonio SEC",
+                "Houston SEC",
+                "New Orleans SEC",
+                "Jacksonville SEC",
+                "Albuquerque SEC",
+                "Dallas-Ft Worth SEC",
+                "Memphis SEC",
+                "Atlanta SEC",
+                "Charlotte SEC",
+                "Wichita SEC",
+                "Kansas City SEC",
+                "St Louis SEC",
+                "Cincinnati SEC",
+                "Washington SEC",
+                "Klamath Falls SEC",
+                "Seattle SEC",
+                "Salt Lake City SEC",
+                "Great Falls SEC",
+                "Cheyenne SEC",
+                "Billings SEC",
+                "Omaha SEC",
+                "Chicago SEC",
+                "Detroit SEC",
+                "New York SEC",
+                "Twin Cities SEC",
+                "Green Bay SEC",
+                "Lake Huron SEC",
+                "Montreal SEC",
+                "Halifax SEC",
+            ]
+        );
+    }
+
+    #[test]
+    fn washington_lies_below_new_york_in_the_lower_48() {
+        let region = &regions()[0];
+        let place = |name: &str| {
+            let found = region.charts.iter().position(|chart| chart == name);
+            found.expect(name)
+        };
+        assert!(place("Washington SEC") < place("New York SEC"));
+    }
+
+    #[test]
+    fn the_sectionals_outside_the_lower_48_are_alaskas_and_hawaiis() {
+        let charts = charts();
+        let region = &regions()[0];
+        let sectional =
+            |chart: &Chart| chart.served.as_ref().and_then(Served::kind) == Some(Kind::Sectional);
+        for name in &region.charts {
+            let chart = charts.iter().find(|chart| &chart.name == name);
+            assert!(sectional(chart.expect(name)), "{name}");
+        }
+        let mut outside: Vec<&str> = charts
+            .iter()
+            .filter(|chart| sectional(chart) && !region.charts.contains(&chart.name))
+            .map(|chart| chart.name.as_str())
+            .collect();
+        outside.sort_unstable();
+        assert_eq!(
+            outside,
+            [
+                "Anchorage SEC",
+                "Bethel SEC",
+                "Cape Lisburne SEC",
+                "Cold Bay SEC",
+                "Dawson SEC",
+                "Dutch Harbor SEC",
+                "Fairbanks SEC",
+                "Hawaiian Islands SEC",
+                "Juneau SEC",
+                "Ketchikan SEC",
+                "Kodiak SEC",
+                "McGrath SEC",
+                "Nome SEC",
+                "Point Barrow SEC",
+                "Seward SEC",
+                "Western Aleutian Islands East SEC",
+                "Western Aleutian Islands West SEC",
+            ]
+        );
+        let sectionals = charts.iter().filter(|chart| sectional(chart)).count();
+        assert_eq!(sectionals, region.charts.len() + outside.len());
+    }
+
+    #[test]
+    fn the_built_in_list_has_the_region_of_the_enroute_low_charts() {
+        let regions = regions();
+        let region = &regions[1];
+        assert_eq!(region.name, "lower-48-enroute-low");
+        assert_eq!(region.overview, 7);
+        // The bottom one first: the chart printed at the larger scale lies on
+        // top, and among charts of one scale the one with the higher number.
+        // The scales are 23, 16, 14, 12, 10, 8 and 7 nautical miles to the
+        // inch, one to a line here.
+        let by_scale: [&[&str]; 7] = [
+            &["ENR_L21"],
+            &["ENR_L13"],
+            &["ENR_L09", "ENR_L11", "ENR_L12", "ENR_L14", "ENR_L32"],
+            &["ENR_L10", "ENR_L31"],
+            &[
+                "ENR_L05", "ENR_L06N", "ENR_L06S", "ENR_L08", "ENR_L15", "ENR_L16", "ENR_L17",
+                "ENR_L18", "ENR_L19", "ENR_L20", "ENR_L22", "ENR_L23", "ENR_L24", "ENR_L27",
+                "ENR_L28",
+            ],
+            &["ENR_L01", "ENR_L02", "ENR_L03"],
+            &[
+                "ENR_L04", "ENR_L07", "ENR_L25", "ENR_L26", "ENR_L29", "ENR_L30", "ENR_L33",
+                "ENR_L34", "ENR_L35", "ENR_L36",
+            ],
+        ];
+        assert_eq!(region.charts, by_scale.concat());
+        // Among charts of one scale the names go up, and with them the
+        // numbers.
+        for charts in by_scale {
+            assert!(charts.is_sorted(), "{charts:?}");
+        }
+    }
+
+    #[test]
+    fn every_enroute_low_chart_is_in_its_region_and_nothing_else_is() {
+        let charts = charts();
+        let region = &regions()[1];
+        let low =
+            |chart: &Chart| chart.served.as_ref().and_then(Served::kind) == Some(Kind::EnrouteLow);
+        for name in &region.charts {
+            let chart = charts.iter().find(|chart| &chart.name == name);
+            assert!(low(chart.expect(name)), "{name}");
+        }
+        let mut listed: Vec<&str> = charts
+            .iter()
+            .filter(|chart| low(chart))
+            .map(|chart| chart.name.as_str())
+            .collect();
+        listed.sort_unstable();
+        let mut named: Vec<&str> = region.charts.iter().map(String::as_str).collect();
+        named.sort_unstable();
+        assert_eq!(named, listed);
+        assert_eq!(named.len(), 37);
+        // No chart is in both regions.
+        let other = &regions()[0];
+        assert!(
+            region
+                .charts
+                .iter()
+                .all(|name| !other.charts.contains(name))
+        );
+    }
+
+    #[test]
+    fn a_region_gives_its_charts_short_names_in_order() {
+        let charts = charts();
+        let region = &regions()[0];
+        let names = region.short_names(&charts).expect("each chart is served");
+        assert_eq!(names.len(), 37);
+        assert_eq!(names[..3], ["brownsville", "miami", "los-angeles"]);
+        assert_eq!(names[34..], ["lake-huron", "montreal", "halifax"]);
+        // A chart that shares its zip file with another has a short name of
+        // its own, and the region gives that one.
+        let low = regions()[1]
+            .short_names(&charts)
+            .expect("each chart is served");
+        assert_eq!(low.len(), 37);
+        assert_eq!(low[..3], ["enr-l21", "enr-l13", "enr-l09"]);
+        assert_eq!(low[10..12], ["enr-l06n", "enr-l06s"]);
+        assert_eq!(low[34..], ["enr-l34", "enr-l35", "enr-l36"]);
+        // A list that lacks a chart of the region gives no names, and neither
+        // does one that does not say where the charts are served.
+        assert_eq!(region.short_names(&charts[..1]), None);
+        let mut unserved = charts.clone();
+        for chart in &mut unserved {
+            chart.served = None;
+        }
+        assert_eq!(region.short_names(&unserved), None);
+    }
+
+    #[test]
+    fn a_region_is_read_whether_its_charts_come_before_or_after_it() {
+        let text = "\
+chart A SEC
+served kind/chart?geoname=A A_Zip
+region two-of-2
+overview 0
+charts b sec, A SEC
+charts C SEC
+chart B SEC
+served kind/chart?geoname=B Zip b-name
+chart C SEC
+served kind/chart?geoname=C C_Zip
+region other
+charts A SEC, C SEC
+overview 30
+";
+        let (charts, regions) = parse_with_regions(text).unwrap();
+        let names: Vec<&str> = charts.iter().map(|chart| chart.name.as_str()).collect();
+        assert_eq!(names, ["A SEC", "B SEC", "C SEC"]);
+        // A chart is named as its own entry names it, whatever the case the
+        // region has.
+        assert_eq!(
+            regions,
+            vec![
+                Region {
+                    name: "two-of-2".to_string(),
+                    overview: 0,
+                    charts: vec![
+                        "B SEC".to_string(),
+                        "A SEC".to_string(),
+                        "C SEC".to_string(),
+                    ],
+                },
+                Region {
+                    name: "other".to_string(),
+                    overview: 30,
+                    charts: vec!["A SEC".to_string(), "C SEC".to_string()],
+                },
+            ]
+        );
+        assert_eq!(
+            regions[0].short_names(&charts).unwrap(),
+            ["b-name", "a-zip", "c-zip"]
+        );
+        assert_eq!(parse(text).unwrap(), charts);
+        assert_eq!(parse_with_regions("").unwrap(), (vec![], vec![]));
+    }
+
+    #[test]
+    fn a_mistake_in_a_region_is_reported_with_its_line() {
+        // Two charts that a region can name, on the first four lines.
+        let two = "chart A\nserved a?b A\nchart B\nserved a?b B\n";
+        let after_two = [
+            (
+                "region r\noverview 7\ncharts A, C",
+                7,
+                "the chart C is not in the list",
+            ),
+            ("region r\noverview 7\ncharts A, A", 7, "named twice"),
+            (
+                "region r\noverview 7\ncharts A, B\ncharts a",
+                8,
+                "named twice",
+            ),
+            (
+                "chart C\nregion r\noverview 7\ncharts A, C",
+                8,
+                "no \"served\" line",
+            ),
+            (
+                "region r\noverview 7\ncharts A, B\nregion r",
+                8,
+                "listed twice",
+            ),
+            ("region", 5, "needs a name"),
+            ("region Lower", 5, "starting with a letter"),
+            ("region 48-lower", 5, "starting with a letter"),
+            ("region -r", 5, "starting with a letter"),
+            ("region lower 48", 5, "starting with a letter"),
+            ("region lower_48", 5, "starting with a letter"),
+            ("region r\ncharts A, B", 5, "has no overview"),
+            ("region r\noverview 7\noverview 7", 7, "given twice"),
+            ("region r\noverview seven", 6, "not a zoom"),
+            ("region r\noverview 31", 6, "not a zoom"),
+            ("region r\noverview -1", 6, "not a zoom"),
+            ("region r\noverview 7.5", 6, "not a zoom"),
+            ("region r\noverview 7 8", 6, "not a zoom"),
+            ("region r\noverview", 6, "not a zoom"),
+            ("region r\noverview 7", 5, "two charts or more"),
+            ("region r\noverview 7\ncharts A", 5, "two charts or more"),
+            ("region r\noverview 7\ncharts", 7, "needs names of charts"),
+            (
+                "region r\noverview 7\ncharts A,, B",
+                7,
+                "needs names of charts",
+            ),
+            (
+                "region r\noverview 7\ncharts A, B,",
+                7,
+                "needs names of charts",
+            ),
+            ("overview 7", 5, "a region's line, not a chart's"),
+            ("charts A, B", 5, "a region's line, not a chart's"),
+            ("region r\nnorthwest 3", 6, "not a word"),
+        ];
+        let mut cases: Vec<(String, usize, &str)> = after_two
+            .into_iter()
+            .map(|(rest, line, part)| (format!("{two}{rest}"), line, part))
+            .collect();
+        // Before any entry.
+        cases.push(("overview 7".to_string(), 1, "before any region"));
+        cases.push(("# none\n\ncharts A, B".to_string(), 3, "before any region"));
+        // A chart's lines, in a region.
+        for chart_line in [
+            "served a?b c",
+            "sheet 3 2, 1 2, 3 4, 5 6, 7 8",
+            "west 1",
+            "south 1",
+            "east 1",
+            "north 1",
+            "body 1 2, 3 4, 5 6",
+            "cutout 1 2, 3 4, 5 6",
+        ] {
+            let text = format!("{two}region r\n{chart_line}");
+            cases.push((text, 6, "a chart's line, not a region's"));
+        }
+        for (text, line, part) in cases {
+            let error = parse_with_regions(&text).expect_err(&text);
+            assert_eq!(error.line, line, "{text}");
+            assert!(error.message.contains(part), "{text}: {}", error.message);
+            assert!(error.to_string().starts_with(&format!("line {line}: ")));
+            // The charts alone are not given either.
+            assert_eq!(parse(&text), Err(error), "{text}");
         }
     }
 }

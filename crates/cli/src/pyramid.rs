@@ -14,6 +14,10 @@
 //! The tiles leave in the order they are made, a parent after its children.
 //! That is not ID order.
 //!
+//! A pyramid can be told the highest zoom that it writes. A tile above that
+//! zoom is not encoded and does not reach the sink, but its pixels go into
+//! the averaging like any other's.
+//!
 //! A pyramid can also be built in two storeys. One pyramid is made for each
 //! block of tiles, down to the block's own tile, and the pixels of that
 //! tile are kept. A pyramid below takes the blocks' tiles as they are,
@@ -34,9 +38,10 @@ const BPP: usize = 4;
 /// What a pyramid wrote.
 #[derive(Debug, Default)]
 pub struct Counts {
-    /// The tiles of each zoom, and their bytes.
+    /// The tiles of each zoom that is written, and their bytes.
     pub zooms: BTreeMap<u8, (u64, u64)>,
-    /// The tiles of the lower zooms that came out with nothing in them.
+    /// The tiles of the lower zooms that came out with nothing in them, of
+    /// the zooms that are written.
     pub empty: u64,
 }
 
@@ -73,6 +78,8 @@ pub struct Pyramid<K> {
     sink: K,
     tile_size: usize,
     min_zoom: u8,
+    /// The highest zoom that is written.
+    max_zoom: u8,
     /// The unfinished tile of each zoom, by zoom.
     pending: Vec<Option<Pending>>,
     /// The ID of the last tile taken at each zoom, by zoom.
@@ -102,6 +109,7 @@ where
             sink,
             tile_size,
             min_zoom,
+            max_zoom: vigeo_tiles::MAX_ZOOM,
             pending: (0..zooms).map(|_| None).collect(),
             last: vec![None; zooms],
             spare: Vec::new(),
@@ -122,15 +130,24 @@ where
         }
     }
 
+    /// The same pyramid, writing no tile above `max_zoom`. Such a tile is not
+    /// encoded and does not reach the sink. Its pixels still go into the
+    /// zooms below it, so the tiles that are written are the same.
+    pub fn writing_up_to(self, max_zoom: u8) -> Self {
+        Pyramid { max_zoom, ..self }
+    }
+
     /// Takes one tile's pixels: red, green, blue and alpha, row by row.
     ///
     /// The tiles of one zoom must come in PMTiles ID order, and a tile with
     /// nothing in it is not given at all.
     pub fn add(&mut self, tile: TileCoord, pixels: &[u8]) -> Result<(), Box<dyn Error>> {
         self.in_order(tile)?;
-        let size = self.tile_size as u32;
-        let png = encode_rgba8(size, size, pixels)?;
-        self.write(tile, &png)?;
+        if tile.z() <= self.max_zoom {
+            let size = self.tile_size as u32;
+            let png = encode_rgba8(size, size, pixels)?;
+            self.write(tile, &png)?;
+        }
         self.keep(tile, pixels)
     }
 
@@ -239,7 +256,9 @@ where
             .iter()
             .all(|pixel| pixel[3] == 0);
         let result = if blank {
-            self.counts.empty += 1;
+            if pending.parent.z() <= self.max_zoom {
+                self.counts.empty += 1;
+            }
             Ok(())
         } else {
             self.add(pending.parent, &pixels)
@@ -398,6 +417,128 @@ mod tests {
                 .map(|&(z, x, y)| tile_id(tile(z, x, y)))
                 .collect();
             assert!(ids.is_sorted(), "zoom {z}");
+        }
+    }
+
+    #[test]
+    fn tiles_above_the_highest_zoom_written_are_left_out_and_the_rest_are_the_same() {
+        const SIZE: usize = 4;
+        // A ragged patch of zoom 4, each tile with colors of its own.
+        let top = in_id_order(4, |x, y| (3..11).contains(&x) && y < 9 && (x, y) != (6, 2));
+        let pixels_of = |tile: TileCoord| -> Vec<u8> {
+            (0..SIZE * SIZE)
+                .flat_map(|index| {
+                    let seed = tile.x() * 31 + tile.y() * 17 + index as u32 * 7;
+                    [(seed % 251) as u8, (seed % 239) as u8, 7, 255]
+                })
+                .collect()
+        };
+        let run = |max_zoom: Option<u8>| {
+            let recorder = Recorder::default();
+            let mut pyramid = Pyramid::new(recorder.clone(), SIZE as u32, 1);
+            if let Some(max_zoom) = max_zoom {
+                pyramid = pyramid.writing_up_to(max_zoom);
+            }
+            for &tile in &top {
+                pyramid.add(tile, &pixels_of(tile)).unwrap();
+            }
+            let counts = pyramid.finish().unwrap();
+            assert!(*recorder.finished.borrow());
+            (recorder, counts)
+        };
+        let (all, all_counts) = run(None);
+
+        for max_zoom in 1..=4u8 {
+            let (some, counts) = run(Some(max_zoom));
+            // The same tiles, of the same bytes, in the same order, without
+            // those above the highest zoom written.
+            let expected: Given = all
+                .tiles
+                .borrow()
+                .iter()
+                .filter(|((z, _, _), _)| *z <= max_zoom)
+                .cloned()
+                .collect();
+            assert_eq!(*some.tiles.borrow(), expected, "up to zoom {max_zoom}");
+            // What is counted is what is written.
+            let mut zooms = all_counts.zooms.clone();
+            zooms.retain(|z, _| *z <= max_zoom);
+            assert_eq!(counts.zooms, zooms, "up to zoom {max_zoom}");
+            assert_eq!(counts.written(), expected.len() as u64);
+        }
+    }
+
+    #[test]
+    fn a_blank_parent_above_the_highest_zoom_written_is_not_counted() {
+        let empty_tiles = |max_zoom: u8| {
+            let recorder = Recorder::default();
+            let mut pyramid = Pyramid::new(recorder.clone(), 2, 0).writing_up_to(max_zoom);
+            // One pixel that is all but transparent: its parent, at zoom 1,
+            // comes out blank, as above.
+            let mut faint = flat(2, [0, 0, 0, 0]);
+            faint[..4].copy_from_slice(&[200, 200, 200, 1]);
+            pyramid.add(tile(2, 1, 1), &faint).unwrap();
+            (recorder.addresses(), pyramid.finish().unwrap().empty)
+        };
+        assert_eq!(empty_tiles(2), (vec![(2, 1, 1)], 1));
+        assert_eq!(empty_tiles(1), (vec![], 1));
+        assert_eq!(empty_tiles(0), (vec![], 0));
+    }
+
+    #[test]
+    fn two_storeys_that_write_up_to_a_zoom_make_the_same_tiles_as_one() {
+        const SIZE: usize = 4;
+        let tiles = in_id_order(4, |x, y| x >= 3 && y >= 2 && x + y < 22 && (x, y) != (9, 9));
+        let pixels_of = |tile: TileCoord| -> Vec<u8> {
+            flat(SIZE, [tile.x() as u8 * 16, tile.y() as u8 * 16, 90, 255])
+        };
+        let whole = Recorder::default();
+        let mut pyramid = Pyramid::new(whole.clone(), SIZE as u32, 0);
+        for &tile in &tiles {
+            pyramid.add(tile, &pixels_of(tile)).unwrap();
+        }
+        let whole_counts = pyramid.finish().unwrap();
+
+        // The blocks' own tiles are at zoom 2. The highest zoom written lies
+        // above them, at them, and below them.
+        for max_zoom in 0..=4u8 {
+            let below = Recorder::default();
+            let mut lower = Pyramid::new(below.clone(), SIZE as u32, 0).writing_up_to(max_zoom);
+            let block_of = |tile: &TileCoord| (tile.x() >> 2, tile.y() >> 2);
+            for block in tiles.chunk_by(|a, b| block_of(a) == block_of(b)) {
+                let made = Recorder::default();
+                let mut upper =
+                    Pyramid::for_block(made.clone(), SIZE as u32, 2).writing_up_to(max_zoom);
+                for &tile in block {
+                    upper.add(tile, &pixels_of(tile)).unwrap();
+                }
+                let finished = upper.finish_block().unwrap();
+                for ((z, x, y), png) in made.tiles.borrow().iter() {
+                    assert!(*z <= max_zoom, "up to zoom {max_zoom}: zoom {z}");
+                    lower.write(tile(*z, *x, *y), png).unwrap();
+                }
+                // The block's own tile is kept, written or not.
+                let (x, y) = block_of(&block[0]);
+                let pixels = finished.lowest.expect("the block has something in it");
+                lower.add_written(tile(2, x, y), &pixels).unwrap();
+            }
+            let counts = lower.finish().unwrap();
+
+            let sorted = |tiles: &Given| {
+                let mut tiles = tiles.clone();
+                tiles.sort();
+                tiles
+            };
+            let mut expected = sorted(&whole.tiles.borrow());
+            expected.retain(|((z, _, _), _)| *z <= max_zoom);
+            assert_eq!(
+                sorted(&below.tiles.borrow()),
+                expected,
+                "up to zoom {max_zoom}"
+            );
+            let mut zooms = whole_counts.zooms.clone();
+            zooms.retain(|z, _| *z <= max_zoom);
+            assert_eq!(counts.zooms, zooms, "up to zoom {max_zoom}");
         }
     }
 

@@ -183,15 +183,18 @@ is <https://www.faa.gov/air_traffic/flight_info/aeronav/digital_products/vfr/>,
 and each zip file there holds the chart as a `.tif` file. The FAA's lookup
 service, which needs no credentials, gives the address of the zip file of the
 edition in effect. `vigeo charts` lists the charts that viGeo knows, one to a
-line, with tabs between four parts: a short name, the chart file's name, the zip
-file's name and the address that asks the lookup service. This is the line for
-Washington, with the tabs shown as spaces:
+line, with tabs between six parts: a short name, the chart file's name, the zip
+file's name, the address that asks the lookup service for the edition in effect,
+the kind of chart (`sectional`, `terminal-area` or `enroute-low`) and the
+address that asks for the next edition. This is the line for Washington, with
+the tabs shown as spaces:
 
 ```
-washington  Washington SEC.tif  Washington  https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff
+washington  Washington SEC.tif  Washington  https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff  sectional  https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=next&format=tiff
 ```
 
-Send a request to that address, with the header `Accept: application/json`:
+Send a request to the first of the two addresses, with the header
+`Accept: application/json`:
 
 ```sh
 curl -s -H 'Accept: application/json' 'https://external-api.faa.gov/apra/vfr/sectional/chart?geoname=Washington&edition=current&format=tiff'
@@ -217,6 +220,7 @@ zip file's name, the third part of the line, and `.zip`
 ```
 vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
            [--description <text>] [--attribution <text>]
+           [--max-zoom <zoom>]
 ```
 
 - **Keep the FAA's file name.** viGeo finds a chart's crop boundary by the
@@ -264,11 +268,24 @@ vigeo tile <file>... <output> [--tile-size <pixels>] [--threads <number>]
 - **Several charts** are merged into one set of tiles when you name them
   all: `vigeo tile <chart> <chart> both.pmtiles`. Each chart is reprojected and
   cropped by itself. Where two overlap, each pixel comes from the chart named
-  later, and nothing is mixed. The charts must have their full detail at the
-  same zoom, so a sectional and a terminal area chart are refused, and so is a
-  chart that crosses the 180° meridian ([docs/neighbors.md](docs/neighbors.md)).
+  later, and nothing is mixed. A chart that crosses the 180° meridian is not
+  merged ([docs/neighbors.md](docs/neighbors.md)).
+- **Charts of different scales**, such as a sectional and a terminal area
+  chart, have their full detail at different zooms. They are merged only up to
+  the lowest of those zooms, which `--max-zoom` must give. They are joined at
+  the highest of the zooms, where each pixel of a chart of coarser scale counts
+  as 2 by 2 pixels, or 4 by 4, and the zooms are averaged from that. No tile of
+  repeated pixels is written. Without `--max-zoom`, or with a higher one, the
+  run is refused.
 - **`--description <text>` and `--attribution <text>`** put texts into a
   PMTiles file's metadata. Without them the file holds the chart's name only.
+- **`--max-zoom <zoom>`** sets the highest zoom that is written. The zooms
+  above it are made all the same, because each zoom is averaged from the one
+  above it, but their tiles are not written. The tiles that are written are the
+  same bytes as without the option. The zoom must be one of the run's: at least
+  its lowest zoom, and at most its full-detail zoom, or the lowest full-detail
+  zoom of charts of different scales. The chart cycle makes a region's
+  overview file with it ([docs/regions.md](docs/regions.md)).
 
 ## Look at the tiles
 
@@ -374,9 +391,9 @@ file that you make yourself says nothing of this unless you give
 
 A GitHub workflow of this repo, the chart cycle, makes tiles of every FAA chart
 that viGeo has a boundary for, and publishes them. This version of viGeo has a
-boundary for 56 charts: `vigeo charts` lists them. The workflow asks the FAA for
-each chart's edition in effect, tiles the chart, compares the tiles with GDAL's,
-and publishes a set only if every chart passes.
+boundary for 125 charts: `vigeo charts` lists them. The workflow asks the FAA
+for each chart's edition in effect, tiles the chart, compares the tiles with
+GDAL's, and publishes a set only if every chart passes.
 
 A set is one release of this repo with a tag that starts with `charts-` and
 holds the date of the edition, such as `charts-2026-10-29`. A number after the
@@ -391,6 +408,18 @@ in the new form will have tiles of 512 pixels, and smaller files: see
 [releases page](https://github.com/AlexJVig/viGeo/releases).
 These releases are tile sets, not releases of the program.
 
+A set made by this version of viGeo also holds one more file for each region.
+A region is a set of charts that are shown as one map, and there are two:
+`lower-48`, the 37 sectionals of the lower 48 states, and
+`lower-48-enroute-low`, the 37 IFR enroute low charts of the same states. A
+region's file, `lower-48-overview.pmtiles` or
+`lower-48-enroute-low-overview.pmtiles`, holds its 37 charts merged, at the
+zooms 2 to 7 only, for the view of the whole country. From zoom 8 up a reader
+draws the charts' own files over one another, in the order that the manifest's
+`regions` list gives. [docs/regions.md](docs/regions.md) says how to put the
+parts together, what the line between two charts looks like, and where the low
+charts leave thin gaps between their sheets.
+
 Each tile file says in its metadata which chart and edition it is, that it is
 not for navigation, what of the sheet is left out, and where the FAA's full
 sheet is. The files are for download and for apps. GitHub's file server answers
@@ -404,7 +433,10 @@ yourself, on a server that answers byte range requests
 ## Compared with GDAL
 
 Every change to viGeo is checked against GDAL on the seven charts of the sample
-set, and on the Washington and New York sectionals merged: eight comparisons.
+set, and on two pairs of them merged: the Washington and New York sectionals,
+and the Washington sectional with the Baltimore-Washington terminal area chart,
+which is of another scale. That makes nine comparisons. The ninth is new, and
+has run on a Mac only.
 Both programs cut tiles from the same chart file, and the checks compare the
 positions, the set of tiles and every pixel. viGeo's tiles are read back out of
 the PMTiles file by an independent reader, the `pmtiles` crate. These are the
@@ -451,7 +483,9 @@ and about 21 MB with tiles of 512. So by itself the program takes at most 16
 threads with tiles of 256 pixels, and 8 with 512, the default: half as many for
 each doubling of the tile size. Over the seven sample charts, on 8 threads, the
 most held was 168.9 to 195.4 MB, and 198.6 MB for the two sectionals merged. A
-test requires each comparison run to stay under the budget.
+test requires each comparison run to stay under the budget. The 37 sectionals
+of the lower 48 states, merged, held 222.1 MB
+([docs/regions.md](docs/regions.md)).
 
 The budget is promised for tiles of 256 and of 512 pixels only. With `--threads`
 above what the program takes by itself it does not hold: the Washington
@@ -491,7 +525,7 @@ tiles of 256 pixels. CI has not run on the present form yet.
 
 | System | What was tried | Result |
 |---|---|---|
-| macOS on Arm, a Mac | All tests. The eight comparisons with GDAL. All 56 charts of the cycle's set, tiled again | In the earlier form, the same bytes as the published files, 56 of 56. Now, the same pixels as the earlier form, 56 of 56 |
+| macOS on Arm, a Mac | All tests. The nine comparisons with GDAL. All 56 charts of the cycle's set, tiled again | In the earlier form, the same bytes as the published files, 56 of 56. Now, the same pixels as the earlier form, 56 of 56 |
 | Linux on x86-64, GitHub's `ubuntu-latest` | All tests and the eight comparisons, on every change | They passed in the earlier form |
 | Linux on Arm, GitHub's `ubuntu-24.04-arm` | All tests, and Washington tiled and held against the snapshot, on every change. Also 56 charts tiled in a container, with musl | They passed in the earlier form. Then Washington took 12.2 s on 4 threads and held 56.9 MB. 56 of 56 the same bytes |
 | A web browser: the program built for `wasm32-wasip1`, run by a bare page | Washington in Chrome 159, Safari 27.3 and Firefox 140 on a Mac. Washington in Node 24.24.0 on GitHub | In the earlier form, the same SHA-256 as the desktop. One thread: 53.0 to 69.6 s in the browsers, 103.0 s in Node. In the present form only Bun ran it, on the Mac: the same SHA-256 as the desktop |
@@ -557,10 +591,11 @@ notices do not cover it.
   the milestones.
 - The other pages in [docs](docs): [sample-set.md](docs/sample-set.md),
   [comparison.md](docs/comparison.md), [cropping.md](docs/cropping.md),
-  [neighbors.md](docs/neighbors.md), [zoom-levels.md](docs/zoom-levels.md),
-  [speed.md](docs/speed.md), [platforms.md](docs/platforms.md),
-  [chart-cycle.md](docs/chart-cycle.md), [crates.md](docs/crates.md),
-  [elevation.md](docs/elevation.md) and [release.md](docs/release.md).
+  [neighbors.md](docs/neighbors.md), [regions.md](docs/regions.md),
+  [zoom-levels.md](docs/zoom-levels.md), [speed.md](docs/speed.md),
+  [platforms.md](docs/platforms.md), [chart-cycle.md](docs/chart-cycle.md),
+  [crates.md](docs/crates.md), [elevation.md](docs/elevation.md) and
+  [release.md](docs/release.md).
 
 To work on viGeo, clone the repo. It has a `rust-toolchain.toml` that names Rust
 1.100.1: if rustup does not install it by itself, run `rustup toolchain install`

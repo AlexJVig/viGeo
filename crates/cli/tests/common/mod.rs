@@ -13,7 +13,8 @@ pub struct Sample {
     pub folder: &'static str,
     /// The chart file in that folder.
     pub file: &'static str,
-    /// The edition the saved references belong to.
+    /// The edition the saved references belong to. Merged charts of two
+    /// editions have none of their own: each part has its own.
     pub edition: u32,
     /// GDAL's reference positions, made by `scripts/gdal-positions.sh`.
     pub positions: &'static str,
@@ -27,7 +28,7 @@ pub struct Sample {
 
 /// The sample charts that are tiled and compared, and after them the
 /// charts that are tiled into one set of tiles.
-pub const SAMPLES: [Sample; 8] = [
+pub const SAMPLES: [Sample; 9] = [
     Sample {
         name: "washington",
         folder: "Washington",
@@ -99,6 +100,17 @@ pub const SAMPLES: [Sample; 8] = [
         positions: "",
         snapshot: "tests/reference/washington-and-new-york-ed99.tiles.txt",
         parts: &["washington", "new-york"],
+    },
+    // Two charts of different scales: the terminal area chart has its full
+    // detail one zoom further in than the sectional, and lies on top.
+    Sample {
+        name: "washington+baltimore-washington-tac",
+        folder: "",
+        file: "",
+        edition: 0,
+        positions: "",
+        snapshot: "tests/reference/washington-ed99-and-baltimore-washington-tac-ed6.tiles.txt",
+        parts: &["washington", "baltimore-washington-tac"],
     },
 ];
 

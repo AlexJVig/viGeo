@@ -32,14 +32,11 @@ impl<S: RasterSource> Held<S> {
     /// Reads a window and holds it, in place of what was held before. The
     /// memory this takes is the window's pixels.
     pub fn hold(&mut self, window: Window) -> Result<(), S::Error> {
-        // The buffer of the window held before is used again.
-        let mut pixels = self
-            .held
-            .take()
-            .map(|(_, pixels)| pixels)
-            .unwrap_or_default();
-        pixels.clear();
-        pixels.resize(window.pixel_count() as usize * self.bytes_per_pixel(), 0);
+        // What was held goes first, so that two windows are never in memory
+        // at once. Its buffer is not used again: it would stay as large as
+        // the largest window so far.
+        self.held = None;
+        let mut pixels = vec![0; window.pixel_count() as usize * self.bytes_per_pixel()];
         self.source.read_window(window, &mut pixels)?;
         self.held = Some((window, pixels));
         Ok(())
@@ -351,6 +348,23 @@ mod tests {
         let old = Window::new(2, 2, 4, 4);
         assert_eq!(read(&mut source, old), expected(old));
         assert_eq!(source.source.reads, 3);
+    }
+
+    #[test]
+    fn a_small_window_after_a_large_one_does_not_keep_its_room() {
+        let mut source = raster();
+        let large = Window::new(0, 0, 40, 30);
+        source.hold(large).unwrap();
+        assert_eq!(read(&mut source, large), expected(large));
+        let small = Window::new(20, 10, 3, 2);
+        source.hold(small).unwrap();
+        assert_eq!(read(&mut source, small), expected(small));
+        // Each came from memory, after one read of the raster.
+        assert_eq!(source.source.reads, 2);
+        // What is held now takes far less room than the large window did.
+        let large_bytes = large.pixel_count() as usize * 2;
+        let room = source.held.as_ref().unwrap().1.capacity();
+        assert!(room < large_bytes / 10, "{room} bytes of room");
     }
 
     #[test]

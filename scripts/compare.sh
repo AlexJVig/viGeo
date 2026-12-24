@@ -17,6 +17,12 @@
 # washington+new-york is two charts merged into one set of tiles, with the
 # New York sectional on top. Both sides merge them, and viGeo also tiles
 # each chart by itself, for the checks of the merging.
+# washington+baltimore-washington-tac is the same for two charts of different
+# scales, with the terminal area chart on top: the sectional's full detail is
+# at zoom 11 and the other's at zoom 12. They are joined at zoom 12, and
+# viGeo writes up to the lower of the two, with --max-zoom. GDAL's tiles of
+# zoom 12 are kept beside the others, in gdal-above/, for the checks of the
+# merging.
 #
 # VIGEO_EDITION names another edition of a chart than the pinned one: a
 # folder in testdata/ with a folder for each chart, by its name here. The
@@ -55,6 +61,7 @@ file_of() {
 # sample, of which the second lies on top.
 case "${name}" in
   washington+new-york) parts=(washington new-york) ;;
+  washington+baltimore-washington-tac) parts=(washington baltimore-washington-tac) ;;
   *) parts=("${name}") ;;
 esac
 cd "${root}"
@@ -76,8 +83,8 @@ for part in "${parts[@]}"; do
     if ! file="$(file_of "${part}")"; then
       echo "usage: scripts/compare.sh [<chart>]" >&2
       echo "  washington, point-barrow, hawaiian-islands, baltimore-washington-tac, enr-l34," >&2
-      echo "  new-york, western-aleutian-islands-east, or washington+new-york for the two" >&2
-      echo "  merged" >&2
+      echo "  new-york, western-aleutian-islands-east, or washington+new-york or" >&2
+      echo "  washington+baltimore-washington-tac for two charts merged" >&2
       echo "  With VIGEO_EDITION, any chart that \"vigeo charts\" lists." >&2
       exit 2
     fi
@@ -98,11 +105,55 @@ out="${root}/out/${edition:-compare}/${name}"
 
 # Both tile sets are made fresh every time.
 rm -rf "${out}/vigeo.pmtiles" "${out}/vigeo-256.pmtiles" "${out}/vigeo.txt" "${out}/vigeo" \
-  "${out}/gdal" "${out}/positions.txt"
+  "${out}/gdal" "${out}/gdal-above" "${out}/positions.txt"
 for part in "${parts[@]}"; do
   rm -f "${out}/vigeo-${part}.pmtiles"
 done
 mkdir -p "${out}"
+
+# The highest zoom in viGeo's last line of output, or nothing.
+highest_zoom() {
+  printf '%s\n' "$1" | sed -n 's/^zooms [0-9]* to \([0-9]*\),.*/\1/p'
+}
+
+# Merged charts are first tiled each by itself: the merged tiles must be
+# those tiles laid over one another. The last line of each run names the
+# chart's own full-detail zoom.
+part_zooms=()
+if [[ ${#parts[@]} -gt 1 ]]; then
+  for index in "${!parts[@]}"; do
+    own="$(target/release/vigeo tile "${charts[index]}" "${out}/vigeo-${parts[index]}.pmtiles")"
+    echo "${own}"
+    own_zoom="$(highest_zoom "${own}")"
+    if [[ -z "${own_zoom}" ]]; then
+      echo "error: vigeo did not say which zooms it chose for ${parts[index]}" >&2
+      exit 1
+    fi
+    part_zooms+=("${own_zoom}")
+  done
+fi
+
+# Charts whose full detail is at different zooms are of different scales.
+# They are joined at the highest of those zooms, and viGeo writes no higher
+# than the lowest: it refuses the run without --max-zoom. Tiles of 256 pixels
+# have the pixels of the default tiles one zoom finer. For charts of one
+# zoom, and for one chart, these two lists stay empty.
+lowest_own=""
+highest_own=""
+for zoom in ${part_zooms[@]+"${part_zooms[@]}"}; do
+  if [[ -z "${lowest_own}" || "${zoom}" -lt "${lowest_own}" ]]; then
+    lowest_own="${zoom}"
+  fi
+  if [[ -z "${highest_own}" || "${zoom}" -gt "${highest_own}" ]]; then
+    highest_own="${zoom}"
+  fi
+done
+merged_zoom=()
+small_zoom=()
+if [[ "${lowest_own}" != "${highest_own}" ]]; then
+  merged_zoom=(--max-zoom "${lowest_own}")
+  small_zoom=(--max-zoom "$((lowest_own + 1))")
+fi
 
 # viGeo writes one PMTiles file. Its last line of output names the zooms it
 # chose, and GDAL is given the same ones. It works with 8 threads here,
@@ -121,7 +172,7 @@ if [[ -n "${edition}" && -f "${stamp}" ]]; then
   done
 fi
 summary="$(target/release/vigeo tile "${charts[@]}" "${out}/vigeo.pmtiles" --threads 8 \
-  ${about[@]+"${about[@]}"})"
+  ${merged_zoom[@]+"${merged_zoom[@]}"} ${about[@]+"${about[@]}"})"
 echo "${summary}"
 # The line is kept for the memory ceiling test, which reads from it how much
 # memory this run held at most.
@@ -139,28 +190,26 @@ if [[ -z "${tile_size}" ]]; then
   exit 1
 fi
 
-# Merged charts are also tiled each by itself: the merged tiles must be
-# those tiles laid over one another.
-if [[ ${#parts[@]} -gt 1 ]]; then
-  for index in "${!parts[@]}"; do
-    target/release/vigeo tile "${charts[index]}" "${out}/vigeo-${parts[index]}.pmtiles"
-  done
-fi
-
 # The same chart or charts again in tiles of 256 pixels, which the program
 # still makes on request. GDAL is not given them: the test holds this set
 # against the one above, each tile of which must be four of these laid two
 # by two. They belong to the pinned edition, as the snapshot does.
 if [[ -z "${edition}" ]]; then
   echo "256-pixel tiles, for the check of the two tile sizes:"
-  target/release/vigeo tile "${charts[@]}" "${out}/vigeo-256.pmtiles" --tile-size 256
+  target/release/vigeo tile "${charts[@]}" "${out}/vigeo-256.pmtiles" --tile-size 256 \
+    ${small_zoom[@]+"${small_zoom[@]}"}
 fi
 
 # viGeo crops a chart it knows to its boundary, and reports that boundary as
 # polygons on the web map: a pixel is kept when its center is inside every
 # one of them. GDAL crops its raster to the same polygons. It is given the
 # first chart and that chart's boundary, and after a "+" each further chart
-# and its boundary.
+# and its boundary. A chart whose own zoom is lower than the highest one is
+# made at its own zoom, and GDAL is told it with "zoom=".
+gdal_zoom="${zooms#* }"
+if [[ -n "${highest_own}" && "${highest_own}" -gt "${gdal_zoom}" ]]; then
+  gdal_zoom="${highest_own}"
+fi
 given=()
 for index in "${!charts[@]}"; do
   boundary=()
@@ -174,9 +223,20 @@ for index in "${!charts[@]}"; do
   if [[ ${index} -gt 0 ]]; then
     given+=("+" "${charts[index]}")
   fi
+  if [[ ${#parts[@]} -gt 1 && "${part_zooms[index]}" -lt "${gdal_zoom}" ]]; then
+    given+=("zoom=${part_zooms[index]}")
+  fi
   given+=("${boundary[@]}")
 done
-scripts/gdal-tiles.sh "${charts[0]}" "${zooms% *}" "${zooms#* }" "${tile_size}" "${out}/gdal" "${given[@]}"
+scripts/gdal-tiles.sh "${charts[0]}" "${zooms% *}" "${gdal_zoom}" "${tile_size}" "${out}/gdal" "${given[@]}"
+
+# GDAL's tiles of the zooms above the highest one that viGeo writes go to a
+# folder of their own, so that gdal/ holds the zooms viGeo wrote and no
+# others.
+for ((zoom = ${zooms#* } + 1; zoom <= gdal_zoom; zoom++)); do
+  mkdir -p "${out}/gdal-above"
+  mv "${out}/gdal/${zoom}" "${out}/gdal-above/${zoom}"
+done
 
 # Another edition has no saved reference positions, so GDAL makes them now.
 if [[ -n "${edition}" ]]; then

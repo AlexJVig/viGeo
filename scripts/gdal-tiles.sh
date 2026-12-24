@@ -20,6 +20,9 @@
 # - several charts merged with nothing mixed: each is reprojected and cropped
 #   by itself, and where they overlap a chart named later lies over one
 #   named earlier,
+# - a chart whose own full detail is at a lower zoom than the highest, as
+#   "zoom=<number>" says, made at that zoom and then brought to the highest
+#   zoom's grid by repeating each of its pixels, before the merging,
 # - a chart that crosses the 180 degree meridian, with its box taken past the
 #   web map's east edge and its tiles made in two parts: see below.
 #
@@ -42,12 +45,23 @@
 # into the same folder. No tile is written by both, as the edge is a tile
 # line at every zoom. A chart that crosses is not merged with others.
 #
+# A chart of another scale may have its own full detail at a lower zoom than
+# the highest zoom. "zoom=<number>", among that chart's arguments, names it.
+# The chart's box, its exact reprojection and its crop are then made at that
+# zoom, as they would be for the chart by itself. After the crop its raster is
+# brought to the highest zoom's pixel grid with nearest neighbor, which
+# repeats each pixel 2 by 2 for each zoom in between, and mixes nothing. The
+# crop comes first, so that it keeps pixels by their centers at the chart's
+# own zoom, as viGeo does. A zoom above the highest one is refused, and so is
+# a zoom for a chart that crosses the 180 degree meridian.
+#
 # The boundary is one or more polygons on the web map (EPSG:3857) in
 # well-known text, as "vigeo info" prints them for a chart it knows. A "+"
-# starts another chart, with its own boundary after it.
+# starts another chart, with its own zoom, if it needs one, and its own
+# boundary after it.
 #
 # Usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <tile size> <folder>
-#            [<polygon>...] [+ <chart.tif> [<polygon>...]]...
+#            [zoom=<number>] [<polygon>...] [+ <chart.tif> [zoom=<number>] [<polygon>...]]...
 # The zooms and the tile size are the ones "vigeo tile" prints in its last
 # line. The tile size is in pixels, and has no default.
 # Needs: bash and a running Docker. The folder must be new or empty.
@@ -59,7 +73,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 usage() {
   echo "usage: scripts/gdal-tiles.sh <chart.tif> <lowest zoom> <highest zoom> <tile size> <folder>" >&2
-  echo "           [<polygon>...] [+ <chart.tif> [<polygon>...]]..." >&2
+  echo "           [zoom=<number>] [<polygon>...] [+ <chart.tif> [zoom=<number>] [<polygon>...]]..." >&2
   exit 2
 }
 if [[ $# -lt 5 || ! -f "$1" || ! "$2" =~ ^[0-9]+$ || ! "$3" =~ ^[0-9]+$ || "$2" -gt "$3" ||
@@ -71,9 +85,11 @@ min_zoom="$2"
 zoom="$3"
 tile_size="$4"
 folder="$5"
-# The charts, and each one's boundary: its polygons, one to a line.
+# The charts, each one's boundary: its polygons, one to a line, and each
+# one's own zoom, empty for a chart that is made at the highest zoom.
 charts=("$1")
 boundaries=("")
+own_zooms=("")
 shift 5
 while [[ $# -gt 0 ]]; do
   if [[ "$1" == "+" ]]; then
@@ -82,7 +98,23 @@ while [[ $# -gt 0 ]]; do
     fi
     charts+=("$2")
     boundaries+=("")
+    own_zooms+=("")
     shift 2
+  elif [[ "$1" == zoom=* ]]; then
+    value="${1#zoom=}"
+    if [[ ! "${value}" =~ ^(0|[1-9][0-9]*)$ ]]; then
+      usage
+    fi
+    if [[ -n "${own_zooms[${#own_zooms[@]} - 1]}" ]]; then
+      echo "error: a chart is given a zoom of its own twice" >&2
+      exit 2
+    fi
+    if [[ "${value}" -gt "${zoom}" ]]; then
+      echo "error: zoom=${value} is above the highest zoom, ${zoom}" >&2
+      exit 2
+    fi
+    own_zooms[${#own_zooms[@]} - 1]="${value}"
+    shift
   else
     boundaries[${#boundaries[@]} - 1]+="$1"$'\n'
     shift
@@ -107,6 +139,9 @@ for index in "${!charts[@]}"; do
     --env "CHART_${number}=/data${number}/$(basename "${charts[index]}")"
     --env "BOUNDARY_${number}=${boundaries[index]}"
   )
+  if [[ -n "${own_zooms[index]}" ]]; then
+    given+=(--env "ZOOM_${number}=${own_zooms[index]}")
+  fi
 done
 
 # The tiles belong to whoever runs this, not to the container's root.
@@ -129,6 +164,9 @@ number=1
 while [ "${number}" -le "${CHARTS}" ]; do
   eval "CHART=\"\${CHART_${number}}\""
   eval "BOUNDARY=\"\${BOUNDARY_${number}}\""
+  eval "OWN_ZOOM=\"\${ZOOM_${number}:-}\""
+  # The zoom that this chart's raster is made at: its own, if it has one.
+  chart_zoom="${OWN_ZOOM:-${ZOOM}}"
   reference="/tmp/reference-${number}.tif"
 
   operation="$(no_shift_operation "${CHART}")"
@@ -146,7 +184,7 @@ while [ "${number}" -le "${CHARTS}" ]; do
       for (j = 0; j <= h; j++) { print 0, j; print w, j }
     }' |
     gdaltransform -output_xy -t_srs EPSG:3857 -ct "${operation}" "${CHART}" |
-    awk -v zoom="${ZOOM}" -v tile_size="${TILE_SIZE}" '
+    awk -v zoom="${chart_zoom}" -v tile_size="${TILE_SIZE}" '
       # Half the equator, as GDAL has it: 6378137 times pi.
       BEGIN { half = 6378137 * atan2(0, -1) }
       NR == 1 { minx = maxx = $1; miny = maxy = $2
@@ -175,12 +213,16 @@ while [ "${number}" -le "${CHARTS}" ]; do
     echo "error: GDAL could not place the chart's outline on the web map grid" >&2
     exit 1
   fi
-  echo "GDAL's raster on the grid: ${box#* } pixels at zoom ${ZOOM}" >&2
+  echo "GDAL's raster on the grid: ${box#* } pixels at zoom ${chart_zoom}" >&2
   # A box that runs past the web map's east edge: its east side lies beyond
   # half the equator. A box that ends at the edge, on a tile line, does not.
   if echo "${box% *}" | awk -F, 'BEGIN { half = 6378137 * atan2(0, -1) } { exit !($3 > half) }'; then
     if [ "${CHARTS}" -ne 1 ]; then
       echo "error: a chart that crosses the 180 degree meridian is not merged with others" >&2
+      exit 1
+    fi
+    if [ -n "${OWN_ZOOM}" ]; then
+      echo "error: a chart that crosses the 180 degree meridian takes no zoom of its own" >&2
       exit 1
     fi
     crossing="${box}"
@@ -224,6 +266,18 @@ while [ "${number}" -le "${CHARTS}" ]; do
       echo "GDAL's raster is cropped to a polygon of the boundary" >&2
     fi
   done
+
+  # A chart made at a lower zoom is brought to the highest zoom's grid, over
+  # the same box, with nearest neighbor: each of its pixels is repeated.
+  factor=$((1 << (ZOOM - chart_zoom)))
+  if [ "${factor}" -gt 1 ]; then
+    grid="${box#* }"
+    gdal raster reproject "${reference}" /tmp/finer.tif --resampling nearest --error-threshold 0 \
+      --bbox "${box% *}" --size "$((${grid%,*} * factor)),$((${grid#*,} * factor))" \
+      --co COMPRESS=LZW --co TILED=YES >&2
+    mv /tmp/finer.tif "${reference}"
+    echo "GDAL's raster was made at zoom ${chart_zoom}, and each pixel is repeated ${factor} by ${factor} to reach zoom ${ZOOM}" >&2
+  fi
 
   boxes="${boxes} ${box% *}"
   references="${references} ${reference}"

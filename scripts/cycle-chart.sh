@@ -19,6 +19,11 @@
 #    is the chart's entry for the manifest. If a check fails, nothing is
 #    left there and the script fails.
 #
+# The entry holds the chart's kind, the edition's date as effectiveDate and
+# the next edition's date as expiryDate, as editions.json gives them. An
+# editions.json without them was written by an earlier form of
+# scripts/cycle-look.sh. The script then stops before it fetches anything.
+#
 # Usage: scripts/cycle-chart.sh <chart>
 # Needs: bash, cargo, curl, unzip, jq, od, a running Docker, and sha256sum
 #        or shasum.
@@ -57,6 +62,13 @@ file="$(jq --raw-output '.file' <<<"${entry}")"
 number="$(jq --raw-output '.editionNumber' <<<"${entry}")"
 date="$(jq --raw-output '.editionDate' <<<"${entry}")"
 url="$(jq --raw-output '.url' <<<"${entry}")"
+kind="$(jq --raw-output '.kind // empty' <<<"${entry}")"
+effective="$(jq --raw-output '.effectiveDate // empty' <<<"${entry}")"
+expiry="$(jq --raw-output '.expiryDate // empty' <<<"${entry}")"
+if [[ -z "${kind}" || -z "${effective}" || -z "${expiry}" ]]; then
+  echo "error: out/current/editions.json has no kind or no dates for ${name}: run scripts/cycle-look.sh again" >&2
+  exit 1
+fi
 
 # An earlier run's tiles for this chart must not be taken for this run's.
 rm -f "${tiles}/${name}.pmtiles" "${tiles}/${name}.json"
@@ -154,6 +166,7 @@ jq --null-input \
   --arg date "${date}" --arg url "${url}" --arg zip_sha256 "${zip_sha256}" \
   --arg file "${file}" --arg chart_sha256 "${chart_sha256}" \
   --arg tiles "${name}.pmtiles" \
+  --arg kind "${kind}" --arg effective "${effective}" --arg expiry "${expiry}" \
   --argjson bytes "$(wc -c <"${tiles}/${name}.pmtiles" | tr -d ' ')" \
   --arg tiles_sha256 "$(sha256 "${tiles}/${name}.pmtiles")" \
   --argjson min_zoom "$(in_summary 1)" --argjson max_zoom "$(in_summary 2)" \
@@ -163,7 +176,9 @@ jq --null-input \
   --arg positions "${positions}" --arg structure "${structure}" \
   --arg pixels "${pixels}" --arg boundary "${boundary}" \
   --arg memory "${memory}" '{
-    name: $name, chart: $chart, editionNumber: $number, editionDate: $date,
+    name: $name, chart: $chart, kind: $kind,
+    editionNumber: $number, editionDate: $date,
+    effectiveDate: $effective, expiryDate: $expiry,
     source: { url: $url, sha256: $zip_sha256, file: $file, fileSha256: $chart_sha256 },
     tiles: {
       file: $tiles, bytes: $bytes, sha256: $tiles_sha256, format: "png",
