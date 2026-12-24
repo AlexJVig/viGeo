@@ -3612,6 +3612,32 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     the six ids that were pushed first are on no branch on GitHub. That go
     is for that one push. He has still not said that Auto-fix holds for
     this pull request. This record is the last commit before that push.
+  - The merge of pull request 10, made by the owner on 2026-12-24. The
+    forced push went to GitHub at 19:29 UTC, with the branch at `7f35562`,
+    and all 15 checks started again. 14 passed. The iOS build did not run:
+    GitHub gave it no macOS machine, and cancelled it after 15 minutes with
+    no step started. Claude started that one job again, without asking,
+    which changes nothing in the repo, and the same happened a second
+    time. So Claude did not merge, told him, recommended the merge without
+    that check, and asked: "Do you want me to merge pull request 10 into
+    main now with "Rebase and merge", without the iOS build check?" He
+    answered: "I merged it". He merged it himself on GitHub, at 20:01:00
+    UTC (15:01 US Eastern time), with "Rebase and merge".
+  - Since then `main` is at `f1b1f36`, with the files of the branch at
+    `7f35562`, and each of the seven commits is the same change under a new
+    id: `786025d`, `fad55ea`, `daf5d7f`, `bf54f2f`, `579d4b1`, `801ccef`
+    and `f1b1f36`, for `03e1739`, `1b3c0ca`, `bee9cdb`, `b79b954`,
+    `fdfe6cf`, `0aa0b97` and `7f35562`. GitHub removed the branch. No
+    repair was pushed to it under Auto-fix.
+  - What is known about the check that did not run: the iOS build had
+    passed on `main` at `b1285f1`, and the pull request changed three
+    documents only. CI started on `main` at `f1b1f36` at 20:01 UTC, and is
+    "not checked" until it has been read. At that time no run of the cycle
+    had started since the one of 11:28 UTC.
+  - This record is a local commit on the branch
+    `claude/record-merge-of-pr10`, cut from `main` at `f1b1f36`, in the
+    work tree `.scratch/records/work` of the main checkout. It is not on
+    GitHub. Its way to `main` needs the owner's go.
 
 ## Commands
 
