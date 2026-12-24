@@ -2629,10 +2629,24 @@ middle that a 9-pixel line would have, about 80 m on L-35. It is on the black
 either way. Whether the extra black is part of the frame, or print that stands
 against it, the measuring cannot tell.
 
-**Lines that run into the frame.** On L-9's right side, L-12's top side and
-L-27's top side, a black airway line runs into the frame at a small angle and
-makes the dark run wider over 150 to 180 pixels. The stations there are left
-out of the fit, and the cut runs straight on.
+**Print against the frame.** Where black print lies against the frame's line,
+the second check finds the middle of the black off the cut. On six sides it
+does so over 100 pixels or more in one stretch: L-9's right side (181
+pixels), L-12's top side (160), L-27's top side (153), L-20's bottom side
+(125), L-25's top side (118) and L-14's left side (100). On the first four a
+black line of the chart runs into the frame at a small angle, from inside
+the body. On the last two the line under a frequency, which is printed beside
+the frame, outside the body, lies against it. The stations there are left out
+of the fit, and the cut runs straight on.
+
+**Names outside the frame.** Names of points are printed just outside the
+frame, most of them beside a place where a route meets it. The cut leaves
+them out, as it leaves out the part of a label that hangs over a sectional's
+border line. A count of blue print from 8 to 98 pixels outside the middle of
+the frame's line, in pieces of 150 blue pixels or more, found 274 such places
+on 33 of the 36 charts, and none on L-4, L-5 and L-6 South. Names that are
+printed in black are not in the count. One program made the count, and no
+second one made it again. L-34's sheet was not looked at for such names.
 
 **Inside the frames.** Boxed notes and boxes of radio aids are printed inside
 the frames, on the chart's ground. They stay, as chart (Claude's choice). A
@@ -2648,8 +2662,9 @@ columns of the file, or nearly, and are 120 pixels or longer.
 
 **L-23's inset.** L-23's sheet prints the Wilmington-Bimini inset left of the
 body, outside the frame, in a frame of its own. The boundary leaves it out,
-with the rest of the sheet outside the frame. The inset's own file in the zip
-file is not tiled, so that map is in no tiles.
+with the rest of the sheet outside the frame. Between the two frames there is
+no map, only notes and names of points. The inset's own file in the zip file
+is not tiled, so that map is in no tiles.
 
 **L-6.** Its zip file holds two charts, North and South. Each is a chart of the
 list, with its own boundary and its own tile file, `enr-l06n` and `enr-l06s`.
