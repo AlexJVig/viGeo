@@ -3104,6 +3104,26 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     itself. Before his answer, CI had passed on `main` at `891c1c0`, with
     all 15 jobs (run 51636130857), the iOS build among them. At 17:47 UTC
     no run of the cycle had started since the one of 11:28 UTC.
+  - The push of these records, decided by the owner on 2026-12-24, at about
+    12:50 US Eastern time. Claude asked: "Do you want me to push the branch
+    claude/record-merge-of-pr5 to GitHub and open a pull request into main
+    for it, with the other session's record commit f2ce383 carried in it?"
+    He answered: "Yes, push it". So the branch
+    `claude/record-merge-of-pr5`, cut from `main` at `891c1c0`, goes to
+    GitHub in a pull request into `main`, ready for review and not a
+    draft, with four commits of documents: `ffac25c`, `0e0a10a`, the other
+    session's record, and this one. The other session's record is the
+    bullet above this one. Its commit `f2ce383` is `04b08e1` here, with no
+    word changed: it and Claude's record added their text at the same two
+    places, and both texts are kept whole, with that session's first. What
+    it says about a local commit that is not on GitHub was true before
+    this push. That session left the app's list of sessions after the
+    merge, and an answer to it could not be delivered.
+  - He asked for that push and that pull request, and for nothing else.
+    The merge needs his go, or he makes it himself. His decisions on
+    Auto-fix were for pull requests 1 to 5 only: until he says that it
+    holds for this one, no repair is pushed to the branch without asking.
+    This record is the last commit before that push.
 
 ## Commands
 
