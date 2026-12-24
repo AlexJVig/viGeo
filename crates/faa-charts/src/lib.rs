@@ -15,6 +15,11 @@
 //! its file, [`charts`] gives the whole list, and [`parse`] reads the same
 //! format from any text.
 //!
+//! The list also holds regions. A [`Region`] is a set of charts that are
+//! shown as one map, with the order in which they lie over one another.
+//! [`regions`] gives the built-in ones, and [`parse_with_regions`] reads the
+//! charts and the regions of any text.
+//!
 //! Positions are longitudes and latitudes in degrees on the chart's own
 //! geographic system, with west and south negative.
 
@@ -26,6 +31,9 @@ const CHARTS: &str = include_str!("../charts.txt");
 /// The FAA's lookup service for chart editions. It answers without
 /// credentials.
 const LOOKUP_SERVICE: &str = "https://external-api.faa.gov/apra";
+
+/// The highest zoom that a region's overview may reach.
+const MOST_ZOOM: u8 = 30;
 
 /// One chart of the list.
 #[derive(Clone, Debug, PartialEq)]
@@ -196,6 +204,41 @@ impl fmt::Display for Sheet {
     }
 }
 
+/// A set of charts that are shown as one map.
+///
+/// The charts lie over one another in the order of [`charts`](Region::charts):
+/// the first lies at the bottom, and each later one over those before it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Region {
+    /// The region's name: lower case letters, digits and dashes, starting
+    /// with a letter. For example `lower-48`.
+    pub name: String,
+    /// The top zoom of the region's overview file, a file that holds the
+    /// region's charts merged, at the low zooms. From 0 to 30.
+    pub overview: u8,
+    /// The names of the region's charts, the bottom one first. Each is the
+    /// name of a chart of the list, as [`Chart::name`] has it.
+    pub charts: Vec<String>,
+}
+
+impl Region {
+    /// The short names of the region's charts, the bottom one first, as
+    /// [`Served::short_name`] gives them for the charts of `list`. `None` if
+    /// `list` lacks one of the region's charts, or does not say where one is
+    /// served. A region lacks nothing in the list that was read with it.
+    pub fn short_names(&self, list: &[Chart]) -> Option<Vec<String>> {
+        self.charts
+            .iter()
+            .map(|name| {
+                let chart = list
+                    .iter()
+                    .find(|chart| chart.name.eq_ignore_ascii_case(name))?;
+                Some(chart.served.as_ref()?.short_name())
+            })
+            .collect()
+    }
+}
+
 /// The part of a chart file that is the chart's main body.
 ///
 /// It is the area between up to four limits and, if one is given, within
@@ -253,9 +296,28 @@ pub fn chart_named(name: &str) -> Option<Chart> {
         .find(|chart| chart.name.eq_ignore_ascii_case(name))
 }
 
-/// Reads a chart list in the format that `charts.txt` describes.
+/// The regions that are built into the crate.
+pub fn regions() -> Vec<Region> {
+    parse_with_regions(CHARTS)
+        .expect("a test reads the built-in list")
+        .1
+}
+
+/// Reads a chart list in the format that `charts.txt` describes, and gives
+/// its charts. Its regions are read too, so that a mistake in one is an
+/// error, but [`parse_with_regions`] is what gives them.
 pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
+    parse_with_regions(text).map(|(charts, _)| charts)
+}
+
+/// Reads a chart list in the format that `charts.txt` describes, and gives
+/// its charts and its regions, each in the order of the text.
+pub fn parse_with_regions(text: &str) -> Result<(Vec<Chart>, Vec<Region>), Error> {
     let mut charts: Vec<Chart> = Vec::new();
+    let mut regions: Vec<Draft> = Vec::new();
+    // Whether the lines that follow belong to the last region, and not to
+    // the last chart.
+    let mut in_region = false;
     for (index, line) in text.lines().enumerate() {
         let fail = |message: String| Error {
             line: index + 1,
@@ -285,7 +347,33 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
                 sheet: None,
                 boundary: Boundary::default(),
             });
+            in_region = false;
             continue;
+        }
+        if word == "region" {
+            region_name(rest).map_err(fail)?;
+            if regions.iter().any(|region| region.name == rest) {
+                return Err(fail(format!("the region {rest} is listed twice")));
+            }
+            regions.push(Draft {
+                line: index + 1,
+                name: rest.to_string(),
+                overview: None,
+                charts: Vec::new(),
+            });
+            in_region = true;
+            continue;
+        }
+        if in_region && let Some(region) = regions.last_mut() {
+            region.read(word, rest, index + 1).map_err(fail)?;
+            continue;
+        }
+        if word == "overview" || word == "charts" {
+            return Err(fail(if charts.is_empty() {
+                format!("\"{word}\" comes before any region")
+            } else {
+                format!("\"{word}\" is a region's line, not a chart's")
+            }));
         }
         let Some(chart) = charts.last_mut() else {
             return Err(fail(format!("\"{word}\" comes before any chart")));
@@ -366,7 +454,115 @@ pub fn parse(text: &str) -> Result<Vec<Chart>, Error> {
             _ => return Err(fail(format!("\"{word}\" is not a word of this format"))),
         }
     }
-    Ok(charts)
+    let regions = regions
+        .into_iter()
+        .map(|region| region.finish(&charts))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((charts, regions))
+}
+
+/// A region as far as it has been read. Its charts are looked up when the
+/// whole text has been read, because their entries may come after it.
+struct Draft {
+    /// The line it starts on.
+    line: usize,
+    name: String,
+    overview: Option<u8>,
+    /// Each chart's name as the region has it, and the line it is on.
+    charts: Vec<(String, usize)>,
+}
+
+impl Draft {
+    /// Reads one line of the region's entry.
+    fn read(&mut self, word: &str, rest: &str, line: usize) -> Result<(), String> {
+        match word {
+            "overview" => {
+                if self.overview.replace(zoom(rest)?).is_some() {
+                    return Err("the overview is given twice".to_string());
+                }
+            }
+            "charts" => {
+                for name in rest.split(',').map(str::trim) {
+                    if name.is_empty() {
+                        return Err("\"charts\" needs names of charts, with commas between them"
+                            .to_string());
+                    }
+                    if self
+                        .charts
+                        .iter()
+                        .any(|(other, _)| other.eq_ignore_ascii_case(name))
+                    {
+                        return Err(format!("the chart {name} is named twice in the region"));
+                    }
+                    self.charts.push((name.to_string(), line));
+                }
+            }
+            "served" | "sheet" | "west" | "south" | "east" | "north" | "body" | "cutout" => {
+                return Err(format!("\"{word}\" is a chart's line, not a region's"));
+            }
+            _ => return Err(format!("\"{word}\" is not a word of this format")),
+        }
+        Ok(())
+    }
+
+    /// The region, once `charts` holds every chart of the text.
+    fn finish(self, charts: &[Chart]) -> Result<Region, Error> {
+        let fail = |line: usize, message: String| Error { line, message };
+        let Some(overview) = self.overview else {
+            let message = format!("the region {} has no overview", self.name);
+            return Err(fail(self.line, message));
+        };
+        if self.charts.len() < 2 {
+            let message = format!("the region {} needs two charts or more", self.name);
+            return Err(fail(self.line, message));
+        }
+        let mut names = Vec::with_capacity(self.charts.len());
+        for (name, line) in self.charts {
+            let Some(chart) = charts
+                .iter()
+                .find(|chart| chart.name.eq_ignore_ascii_case(&name))
+            else {
+                return Err(fail(line, format!("the chart {name} is not in the list")));
+            };
+            // A region's files are named by its charts' short names.
+            if chart.served.is_none() {
+                let message = format!(
+                    "the chart {} has no \"served\" line, which a region's chart needs",
+                    chart.name
+                );
+                return Err(fail(line, message));
+            }
+            names.push(chart.name.clone());
+        }
+        Ok(Region {
+            name: self.name,
+            overview,
+            charts: names,
+        })
+    }
+}
+
+/// Checks a region's name: lower case letters, digits and dashes, starting
+/// with a letter.
+fn region_name(text: &str) -> Result<(), String> {
+    if text.is_empty() {
+        return Err("a region needs a name".to_string());
+    }
+    let lower = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
+    if !text.starts_with(|c: char| c.is_ascii_lowercase()) || !text.chars().all(lower) {
+        return Err(format!(
+            "the region's name \"{text}\" is not lower case letters, digits and dashes, starting with a letter"
+        ));
+    }
+    Ok(())
+}
+
+/// The top zoom of an overview file.
+fn zoom(text: &str) -> Result<u8, String> {
+    match text.parse::<u8>() {
+        Ok(zoom) if zoom <= MOST_ZOOM => Ok(zoom),
+        _ => Err(format!("\"{text}\" is not a zoom from 0 to {MOST_ZOOM}")),
+    }
 }
 
 /// Where a chart is served: the lookup, the zip file's name and, if there is
@@ -470,7 +666,10 @@ fn corners(text: &str, what: &str) -> Result<Vec<[f64; 2]>, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Boundary, Chart, Kind, Served, Sheet, chart_named, charts, parse};
+    use super::{
+        Boundary, Chart, Kind, Region, Served, Sheet, chart_named, charts, parse,
+        parse_with_regions, regions,
+    };
 
     #[test]
     fn the_built_in_list_has_the_washington_sectional() {
@@ -1308,6 +1507,264 @@ cutout -1 -2,-3 -4,-5 -6,-7 -8
             assert_eq!(error.line, line, "{text}");
             assert!(error.message.contains(part), "{text}: {}", error.message);
             assert!(error.to_string().starts_with(&format!("line {line}: ")));
+        }
+    }
+
+    #[test]
+    fn the_built_in_list_has_the_region_of_the_lower_48_states() {
+        let regions = regions();
+        assert_eq!(regions.len(), 1);
+        assert_eq!(regions[0].name, "lower-48");
+        assert_eq!(regions[0].overview, 7);
+        // The bottom one first, in the order that the owner accepted.
+        assert_eq!(
+            regions[0].charts,
+            [
+                "Brownsville SEC",
+                "Miami SEC",
+                "Los Angeles SEC",
+                "San Francisco SEC",
+                "Las Vegas SEC",
+                "Denver SEC",
+                "Phoenix SEC",
+                "El Paso SEC",
+                "San Antonio SEC",
+                "Houston SEC",
+                "New Orleans SEC",
+                "Jacksonville SEC",
+                "Albuquerque SEC",
+                "Dallas-Ft Worth SEC",
+                "Memphis SEC",
+                "Atlanta SEC",
+                "Charlotte SEC",
+                "Wichita SEC",
+                "Kansas City SEC",
+                "St Louis SEC",
+                "Cincinnati SEC",
+                "Washington SEC",
+                "Klamath Falls SEC",
+                "Seattle SEC",
+                "Salt Lake City SEC",
+                "Great Falls SEC",
+                "Cheyenne SEC",
+                "Billings SEC",
+                "Omaha SEC",
+                "Chicago SEC",
+                "Detroit SEC",
+                "New York SEC",
+                "Twin Cities SEC",
+                "Green Bay SEC",
+                "Lake Huron SEC",
+                "Montreal SEC",
+                "Halifax SEC",
+            ]
+        );
+    }
+
+    #[test]
+    fn washington_lies_below_new_york_in_the_lower_48() {
+        let region = &regions()[0];
+        let place = |name: &str| {
+            let found = region.charts.iter().position(|chart| chart == name);
+            found.expect(name)
+        };
+        assert!(place("Washington SEC") < place("New York SEC"));
+    }
+
+    #[test]
+    fn the_sectionals_outside_the_lower_48_are_alaskas_and_hawaiis() {
+        let charts = charts();
+        let region = &regions()[0];
+        let sectional =
+            |chart: &Chart| chart.served.as_ref().and_then(Served::kind) == Some(Kind::Sectional);
+        for name in &region.charts {
+            let chart = charts.iter().find(|chart| &chart.name == name);
+            assert!(sectional(chart.expect(name)), "{name}");
+        }
+        let mut outside: Vec<&str> = charts
+            .iter()
+            .filter(|chart| sectional(chart) && !region.charts.contains(&chart.name))
+            .map(|chart| chart.name.as_str())
+            .collect();
+        outside.sort_unstable();
+        assert_eq!(
+            outside,
+            [
+                "Anchorage SEC",
+                "Bethel SEC",
+                "Cape Lisburne SEC",
+                "Cold Bay SEC",
+                "Dawson SEC",
+                "Dutch Harbor SEC",
+                "Fairbanks SEC",
+                "Hawaiian Islands SEC",
+                "Juneau SEC",
+                "Ketchikan SEC",
+                "Kodiak SEC",
+                "McGrath SEC",
+                "Nome SEC",
+                "Point Barrow SEC",
+                "Seward SEC",
+                "Western Aleutian Islands East SEC",
+                "Western Aleutian Islands West SEC",
+            ]
+        );
+        let sectionals = charts.iter().filter(|chart| sectional(chart)).count();
+        assert_eq!(sectionals, region.charts.len() + outside.len());
+    }
+
+    #[test]
+    fn a_region_gives_its_charts_short_names_in_order() {
+        let charts = charts();
+        let region = &regions()[0];
+        let names = region.short_names(&charts).expect("each chart is served");
+        assert_eq!(names.len(), 37);
+        assert_eq!(names[..3], ["brownsville", "miami", "los-angeles"]);
+        assert_eq!(names[34..], ["lake-huron", "montreal", "halifax"]);
+        // A list that lacks a chart of the region gives no names, and neither
+        // does one that does not say where the charts are served.
+        assert_eq!(region.short_names(&charts[..1]), None);
+        let mut unserved = charts.clone();
+        for chart in &mut unserved {
+            chart.served = None;
+        }
+        assert_eq!(region.short_names(&unserved), None);
+    }
+
+    #[test]
+    fn a_region_is_read_whether_its_charts_come_before_or_after_it() {
+        let text = "\
+chart A SEC
+served kind/chart?geoname=A A_Zip
+region two-of-2
+overview 0
+charts b sec, A SEC
+charts C SEC
+chart B SEC
+served kind/chart?geoname=B Zip b-name
+chart C SEC
+served kind/chart?geoname=C C_Zip
+region other
+charts A SEC, C SEC
+overview 30
+";
+        let (charts, regions) = parse_with_regions(text).unwrap();
+        let names: Vec<&str> = charts.iter().map(|chart| chart.name.as_str()).collect();
+        assert_eq!(names, ["A SEC", "B SEC", "C SEC"]);
+        // A chart is named as its own entry names it, whatever the case the
+        // region has.
+        assert_eq!(
+            regions,
+            vec![
+                Region {
+                    name: "two-of-2".to_string(),
+                    overview: 0,
+                    charts: vec![
+                        "B SEC".to_string(),
+                        "A SEC".to_string(),
+                        "C SEC".to_string(),
+                    ],
+                },
+                Region {
+                    name: "other".to_string(),
+                    overview: 30,
+                    charts: vec!["A SEC".to_string(), "C SEC".to_string()],
+                },
+            ]
+        );
+        assert_eq!(
+            regions[0].short_names(&charts).unwrap(),
+            ["b-name", "a-zip", "c-zip"]
+        );
+        assert_eq!(parse(text).unwrap(), charts);
+        assert_eq!(parse_with_regions("").unwrap(), (vec![], vec![]));
+    }
+
+    #[test]
+    fn a_mistake_in_a_region_is_reported_with_its_line() {
+        // Two charts that a region can name, on the first four lines.
+        let two = "chart A\nserved a?b A\nchart B\nserved a?b B\n";
+        let after_two = [
+            (
+                "region r\noverview 7\ncharts A, C",
+                7,
+                "the chart C is not in the list",
+            ),
+            ("region r\noverview 7\ncharts A, A", 7, "named twice"),
+            (
+                "region r\noverview 7\ncharts A, B\ncharts a",
+                8,
+                "named twice",
+            ),
+            (
+                "chart C\nregion r\noverview 7\ncharts A, C",
+                8,
+                "no \"served\" line",
+            ),
+            (
+                "region r\noverview 7\ncharts A, B\nregion r",
+                8,
+                "listed twice",
+            ),
+            ("region", 5, "needs a name"),
+            ("region Lower", 5, "starting with a letter"),
+            ("region 48-lower", 5, "starting with a letter"),
+            ("region -r", 5, "starting with a letter"),
+            ("region lower 48", 5, "starting with a letter"),
+            ("region lower_48", 5, "starting with a letter"),
+            ("region r\ncharts A, B", 5, "has no overview"),
+            ("region r\noverview 7\noverview 7", 7, "given twice"),
+            ("region r\noverview seven", 6, "not a zoom"),
+            ("region r\noverview 31", 6, "not a zoom"),
+            ("region r\noverview -1", 6, "not a zoom"),
+            ("region r\noverview 7.5", 6, "not a zoom"),
+            ("region r\noverview 7 8", 6, "not a zoom"),
+            ("region r\noverview", 6, "not a zoom"),
+            ("region r\noverview 7", 5, "two charts or more"),
+            ("region r\noverview 7\ncharts A", 5, "two charts or more"),
+            ("region r\noverview 7\ncharts", 7, "needs names of charts"),
+            (
+                "region r\noverview 7\ncharts A,, B",
+                7,
+                "needs names of charts",
+            ),
+            (
+                "region r\noverview 7\ncharts A, B,",
+                7,
+                "needs names of charts",
+            ),
+            ("overview 7", 5, "a region's line, not a chart's"),
+            ("charts A, B", 5, "a region's line, not a chart's"),
+            ("region r\nnorthwest 3", 6, "not a word"),
+        ];
+        let mut cases: Vec<(String, usize, &str)> = after_two
+            .into_iter()
+            .map(|(rest, line, part)| (format!("{two}{rest}"), line, part))
+            .collect();
+        // Before any entry.
+        cases.push(("overview 7".to_string(), 1, "before any region"));
+        cases.push(("# none\n\ncharts A, B".to_string(), 3, "before any region"));
+        // A chart's lines, in a region.
+        for chart_line in [
+            "served a?b c",
+            "sheet 3 2, 1 2, 3 4, 5 6, 7 8",
+            "west 1",
+            "south 1",
+            "east 1",
+            "north 1",
+            "body 1 2, 3 4, 5 6",
+            "cutout 1 2, 3 4, 5 6",
+        ] {
+            let text = format!("{two}region r\n{chart_line}");
+            cases.push((text, 6, "a chart's line, not a region's"));
+        }
+        for (text, line, part) in cases {
+            let error = parse_with_regions(&text).expect_err(&text);
+            assert_eq!(error.line, line, "{text}");
+            assert!(error.message.contains(part), "{text}: {}", error.message);
+            assert!(error.to_string().starts_with(&format!("line {line}: ")));
+            // The charts alone are not given either.
+            assert_eq!(parse(&text), Err(error), "{text}");
         }
     }
 }

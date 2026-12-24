@@ -1,12 +1,12 @@
-# FAA charts: where each is served, and its crop boundary.
+# FAA charts: where each is served, its crop boundary, and regions of charts.
 #
 # A chart file shows more than the chart: a legend, tables and notes around
 # it, and sometimes an inset map printed over it. A boundary says which part
 # of the file is the chart's main body.
 #
-# An entry starts with a "chart" line. It gives the chart's name, which is
-# the name of its file as the FAA publishes it, without the ending. The
-# lines after it belong to that chart:
+# A chart's entry starts with a "chart" line. It gives the chart's name,
+# which is the name of its file as the FAA publishes it, without the ending.
+# The lines after it belong to that chart:
 #
 #   served
 #       Where the FAA serves the chart, as two words and, if need be, a
@@ -50,6 +50,26 @@
 #       or past the sheet. A side runs straight from corner to corner on the
 #       web map, so a long side that is straight on the sheet needs corners
 #       along the way.
+#
+# A region is a set of charts that are shown as one map. Its entry starts
+# with a "region" line, which gives its name: lower case letters, digits and
+# dashes, starting with a letter. No two regions may have the same name. The
+# lines after it belong to that region:
+#
+#   overview
+#       The top zoom of the region's overview file, a file that holds the
+#       region's charts merged, at the low zooms. A whole number from 0 to
+#       30. A region has one such line.
+#   charts
+#       Charts of the region, with commas between them, each by the name on
+#       its "chart" line. The first chart named lies at the bottom, and each
+#       later one lies over those before it. A region may have several such
+#       lines, and the order runs on from one to the next. In all it names
+#       two charts or more, each of them once and each with a "served" line.
+#       A chart's entry may come before or after the region.
+#
+# A chart's lines do not belong in a region's entry, nor a region's lines in
+# a chart's.
 #
 # Positions are on the chart's own geographic system, with west and south
 # negative. Lines that start with "#" and empty lines are skipped.
@@ -3005,3 +3025,31 @@ sheet 6056 7626, -123.704511 46.599998, -122.037195 46.603634, -122.049529 45.15
 # kept, as on the Baltimore-Washington chart. This one has no black line round
 # it, and stands against the frame's west side.
 body -123.19122 46.01615, -123.06629 46.01667, -122.94137 46.01707, -122.81644 46.01735, -122.69151 46.01752, -122.56658 46.01756, -122.44165 46.01748, -122.31672 46.01729, -122.19180 46.01697, -122.06687 46.01654, -122.06764 45.92592, -122.06840 45.83529, -122.06917 45.74463, -122.06993 45.65396, -122.07069 45.56326, -122.07145 45.47255, -122.07220 45.38182, -122.07295 45.29108, -122.07371 45.20031, -122.19706 45.20073, -122.32042 45.20103, -122.44377 45.20122, -122.56713 45.20128, -122.69049 45.20123, -122.81384 45.20106, -122.93720 45.20077, -123.06055 45.20036, -123.18391 45.19983, -123.18471 45.29061, -123.18551 45.38136, -123.18632 45.47210, -123.18713 45.56282, -123.18795 45.65353, -123.18876 45.74421, -123.18958 45.83488, -123.19040 45.92552
+
+# A region is a set of charts that are shown as one map. The first chart
+# named lies at the bottom, and each later one lies over those before it.
+# lower-48 holds the 37 sectionals of the lower 48 states.
+#
+# The order follows one rule: the chart whose own ground it is lies on top. A
+# sectional prints a strip of its neighbor's ground past its own north and
+# east sides, and the neighbor lies over that strip, as the owner chose for
+# Washington and New York.
+#
+# Six pairs of charts have ground of both charts in their overlap, so that no
+# order can put the right chart on top everywhere there: Los Angeles and Las
+# Vegas, Albuquerque and Denver, Klamath Falls and Seattle, Salt Lake City
+# and Great Falls, Cheyenne and Billings, and Omaha and Twin Cities. Both
+# charts print the same ground there.
+#
+# "overview" is the top zoom of the region's overview file.
+region lower-48
+overview 7
+charts Brownsville SEC, Miami SEC, Los Angeles SEC, San Francisco SEC
+charts Las Vegas SEC, Denver SEC, Phoenix SEC, El Paso SEC, San Antonio SEC
+charts Houston SEC, New Orleans SEC, Jacksonville SEC, Albuquerque SEC
+charts Dallas-Ft Worth SEC, Memphis SEC, Atlanta SEC, Charlotte SEC
+charts Wichita SEC, Kansas City SEC, St Louis SEC, Cincinnati SEC
+charts Washington SEC, Klamath Falls SEC, Seattle SEC, Salt Lake City SEC
+charts Great Falls SEC, Cheyenne SEC, Billings SEC, Omaha SEC, Chicago SEC
+charts Detroit SEC, New York SEC, Twin Cities SEC, Green Bay SEC
+charts Lake Huron SEC, Montreal SEC, Halifax SEC

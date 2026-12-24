@@ -13,6 +13,16 @@ part of the file is the chart's main body.
 - `chart_named` finds a chart by the name of its file, without the ending.
 - `charts` gives the whole list, and `parse` reads the same format from any
   text.
+- `regions` gives the regions, and `parse_with_regions` reads the charts and
+  the regions of any text.
+
+A region is a set of charts that are shown as one map. Its entry in
+`charts.txt` gives its name, the order in which its charts lie over one
+another, the first one at the bottom, and the top zoom of its overview file,
+which holds the charts merged at the low zooms. `Region::short_names` gives
+the charts' short names in that order. There is one region, `lower-48`: the
+37 sectionals of the lower 48 states. The crate only holds these words. It
+merges nothing.
 
 A boundary is the area between up to four limits, each a longitude or a
 latitude, inside a body if it names one, less any number of cut-outs. A
