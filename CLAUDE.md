@@ -4711,6 +4711,25 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     vigeo-format-geotiff --locked` from `main` after the merge, a tag for
     the version (for 0.1.1 he said "Tag it", and that was for that
     version), and a later version of the program.
+  - The pull request, asked for by the owner on 2026-12-25, at about 18:58
+    UTC, with the app's "Create PR", for a pull request that is ready for
+    review and not a draft. Claude had asked, at the end of its report:
+    "Do you want me to push the branch claude/reader-0.1.2 to GitHub and
+    open a pull request into main for it?" The app's request named the
+    branch of the main checkout, `claude/m19-ifr-low-one-map`, because the
+    app does not know of the work tree. Claude's reading, which is not his
+    words: he asked for the pull request of this session's changes, as the
+    question had it. So the branch `claude/reader-0.1.2` goes to GitHub,
+    in a pull request into `main`, and the main checkout's branch is not
+    pushed. Just before the push `main` on GitHub was still at `b0fa8b6`,
+    with no pull request open, so the branch needed no rebase. This record
+    is the last commit before that push.
+  - He asked for the pull request, and for nothing else. The merge needs
+    his go, or he makes it himself. The publish, a tag and a later version
+    of the program are asked for apart. His decisions on Auto-fix were for
+    earlier pull requests only: until he says that it holds for this one,
+    no repair is pushed to the branch without asking. What the bullets
+    above say about nothing being pushed was true before this push.
 
 ## Commands
 
