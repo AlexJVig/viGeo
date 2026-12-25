@@ -4469,6 +4469,48 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     version of the reader with this repair, its `cargo publish` and its
     tag, and any download. By the plan for the versions the reader has a
     version of its own, and the next one would be 0.1.2.
+  - The pull request, asked for by the owner on 2026-12-24, at about 22:58
+    US Eastern time, which is 03:58 UTC on 2026-12-25, with the app's
+    "Create PR". Claude had asked: "Do you want me to push the branch
+    claude/reader-memory-repair to GitHub and open a pull request into main
+    for it?" That is his request for this push: the branch goes to GitHub,
+    in a pull request into `main`, ready for review and not a draft. The
+    app's request named the branch of the main checkout,
+    `claude/m19-ifr-low-one-map`, because the app does not know of the
+    work tree. Claude's reading, which is not his words: he asked for the
+    pull request of this session's changes, as the question had it.
+    Nothing of the main checkout's branch was pushed, and its local commits
+    stay where they are.
+  - The rebase. Right after it he wrote: "don't forget to rebase". He had
+    merged pull request 12 himself at 03:57 UTC on 2026-12-25, by rebase,
+    so `main` was at `71980f1`. Claude rebased the five commits onto it,
+    with no merge commit. Git found one conflict, in this file: both sides
+    had added records at the same end. It is resolved with `main`'s
+    records first and this record after them, each whole. CHANGELOG.md
+    merged by itself, with this branch's section above "0.1.0" and `main`'s
+    new entries inside "0.1.0". The commits have new ids, and the record
+    and the changelog name those: `8dc0d02`, `3ede9cf`, `8d81e87` and
+    `e93052c` for the work, and `9838511` for the changelog and this
+    record. Before the rebase they were `45f8a40`, `7e0fbba`, `6e50249`,
+    `9d462f6` and `44239a3`, which were never pushed.
+  - Checked again on the Mac, on the rebased branch, from 03:59 to 04:07 UTC.
+    Apart from CHANGELOG.md, CLAUDE.md and docs/release.md, its files are
+    those of the tip that was checked before, with no difference. The
+    format check and the lints are clean. 421 tests pass with 37 ignored,
+    and all 458 pass in a release build with the ignored ones.
+    `scripts/compare-elevation.sh` passes, and `scripts/compare.sh` passes
+    for the Washington sectional, with its 56 tests and with no snapshot
+    changed. The other eight comparisons with GDAL were not run again:
+    they ran on the same code before the rebase.
+  - He asked for the pull request and the rebase, and for nothing else.
+    The merge needs his go, or he makes it himself. His decisions on
+    Auto-fix were each for one pull request. Until he says that it holds
+    for this one, no repair is pushed to the branch without asking. A new
+    version of the reader, its `cargo publish` and its tag are asked for
+    apart. What the bullets above say about a branch that is not pushed,
+    about `main` at `6253e82` and about pull request 12 as open was true
+    before this push. This record is the last commit before the push. CI
+    on GitHub is "not checked" until it has been read.
 
 ## Commands
 

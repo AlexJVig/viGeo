@@ -202,7 +202,8 @@ They count memory with an allocator of their own, and refuse a request above
 
 Not checked.
 
-- Anything on GitHub: the branch is on the Mac only, so CI has not run on it.
+- Anything on GitHub. When this entry was written the branch was on the Mac
+  only, so CI had not run on it.
 - x86-64, the phones' targets, a big-endian machine, Node and a browser.
 - Memory that the system refuses while a buffer grows. The code gives
   `Error::Io` of the kind `OutOfMemory` there, and no test makes it happen.
@@ -243,13 +244,32 @@ What stays as it is.
 - The crate's version is 0.1.1 on this branch. A new version of the reader,
   its publish and its tag are the owner's to decide.
 
-Where it is: the branch `claude/reader-memory-repair`, cut from `main` at
-`6253e82`. Four commits hold the work: `8dc0d02`, the open, `3ede9cf`, the
+Where it is: the branch `claude/reader-memory-repair`. It was cut from `main`
+at `6253e82`, and rebased onto `main` at `71980f1` before its push, on the
+owner's word. Four commits hold the work: `8dc0d02`, the open, `3ede9cf`, the
 read, `8d81e87`, the test of the last row, and `e93052c`, the documents. The
-commit of this entry and of the record follows them. Nothing is pushed. Two
-helpers on Sonnet built the two repairs, each in a work tree of its own, and
-Claude read each change whole, changed three places, and ran every check
-above itself.
+commit of this entry and of the record follows them, `9838511`, and the
+record of the push after it. Two helpers on Sonnet built the two repairs,
+each in a work tree of its own, and Claude read each change whole, changed
+three places, and ran every check above itself.
+
+Checked again on the Mac after the rebase, from 03:59 to 04:07 UTC on
+2026-12-25. The checks above ran on the commits as they were before it.
+`main` at `71980f1` differs from `main` at `6253e82` in CHANGELOG.md,
+CLAUDE.md and docs/release.md only, so the code is what was checked above,
+file for file.
+
+- The format check and the lints are clean. 421 tests pass, with 37 ignored,
+  and all 458 pass in a release build with the ignored ones.
+- `scripts/compare-elevation.sh` passes: on the four elevation files no bit
+  differs from GDAL's.
+- `scripts/compare.sh` passes for the Washington sectional, with its 56
+  tests, and no snapshot changed. The other eight samples were not compared
+  again.
+
+The branch goes to GitHub as a pull request into `main`, on the owner's
+request of 2026-12-24. This entry was last changed just before that push,
+when CI had not run on the branch.
 
 ## 0.1.0
 
