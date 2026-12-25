@@ -4168,6 +4168,78 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - This record, the changelog's entry and the lines of `docs/release.md`
     are a local commit on the branch `claude/record-merge-of-pr11`, the
     eighth there. None is on GitHub.
+- The public page on the web, decided by the owner on 2026-12-24, at about
+  22:00 US Eastern time. It is the second go of the plan's seventh step.
+  After the report of the Pages setting Claude asked: "Do you want me to
+  start the workflow "Public page" on GitHub now, from main, which puts the
+  page on the web at https://alexjvig.github.io/viGeo/?" He answered: "Do
+  step 7, then stop: The public page: run the workflow "Public page" from
+  main, which deploys the page". That go is for that one run. Each later
+  run of the page's workflow needs a go of its own. CHANGELOG.md has the
+  entry, under "The public page".
+  - The run: 51713519284, started by hand at 03:00:15 UTC on 2026-12-25,
+    from `main` at `6253e82`. It was the workflow's first run, and it ended
+    with success at 03:05:04 UTC. The build job took the sample chart from
+    the cache, and its comparison with GDAL passed with 56 tests. The site
+    that Pages took is 372,718,392 bytes. The deploy job ran from 03:04:35
+    to 03:05:03 UTC, and its deploy step took 25 seconds. GitHub lists one
+    deployment to `github-pages`, from `main` at `6253e82`.
+  - At the public address, from 03:05:47 UTC. Every part answers with
+    status 200: the page, `facts.json`, the tile file, a tile of GDAL's,
+    the tiling page with its three files, and the notices. The tile file
+    as served has 148,954,035 bytes and the SHA-256 that the README states:
+    Claude hashed it as it streamed, and saved nothing. `facts.json` names
+    the commit `6253e82` and a clean tree. The homepage address that every
+    crate names answers 200 since then.
+  - The first of the three risks is settled: the deploy took 25 seconds of
+    the 10 minutes.
+  - The second risk, as seen. With `curl`, a range request that accepts
+    gzip gets bytes of a compressed stream, of 147,851,634 bytes for the
+    tile file and of 403,321 bytes for the `.wasm` file. A range request
+    that does not accept gzip gets the file's own bytes. So Pages
+    compresses both kinds of file by itself. Chromium 156, in the Claude
+    app's browser: a request with a range got status 206, no encoding and
+    the file's own bytes, at the start and at byte 100,000,000, and the
+    page drew both maps with no message in its console. Safari, in the
+    simulator of an iPhone 18 Pro with iOS 27.3: the page drew both maps.
+    So the fallback, viGeo's tiles on the page as a folder as well, is not
+    taken. Firefox is on the Mac, and Claude's tools cannot drive it: not
+    checked.
+  - The third risk, the one origin for all Pages sites of the account, is
+    as it was.
+  - The tiling page at the public address, in Chromium. It tiled `Western
+    Aleutian Islands West SEC.tif` of edition 99, a file of 8,499,144
+    bytes: cropped to the chart's boundary, 1,548 tiles, 23,248,519 bytes,
+    in 37.6 s on one thread, with 34.2 MB at most by the program's count.
+    The SHA-256 that the page shows is that of the file that the program
+    makes on the Mac, built from the same code, in 26.0 s on 8 threads.
+    Claude's choice of chart: the tool that hands a file to a page takes
+    10 MB at most, and the Washington sectional is larger. Claude then
+    removed the tile file from the browser's storage with the page's own
+    button. In Safari the tiling page loads, and shows 41,232 MB of
+    storage on offer. No chart was tiled there.
+  - Found: `facts.json` gives GDAL's 1,827 tiles as 225,040,635 bytes, one
+    byte more than `scripts/page.sh` counted on the Mac on 2026-12-22.
+    Which tile differs was not looked for. Claude's guess, which was not
+    checked: the two builds of GDAL, for x86-64 on GitHub and for Arm on
+    the Mac.
+  - For the look in Safari Claude booted the simulator of an iPhone 18 Pro,
+    which was off, and closed its panel afterwards.
+  - Not checked: the page in Firefox, on a phone and in Safari on a Mac, a
+    chart tiled by the tiling page in Safari, the Washington sectional in
+    the tiling page at the public address, and the look of single pixels
+    on the two maps. The iPhone's timing, for which M14's plan put the
+    tiling page on this site, is not made.
+  - What it means for M14. The stranger's check has passed, the page is
+    public, and the README and the notices are there. Of what the brief's
+    M14 builds, the tagged release is not there yet. Claude's reading,
+    which is not his words: whether M14 is closed is his to say.
+  - Still to ask for, each apart: the tag `v0.1.0` with its release, the
+    push of these records, the "About" box, and any later run of the
+    page's workflow.
+  - This record, the changelog's entry and the lines of `docs/release.md`
+    are a local commit on the branch `claude/record-merge-of-pr11`, the
+    ninth there. None is on GitHub.
 
 ## Commands
 
