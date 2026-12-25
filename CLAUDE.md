@@ -4328,6 +4328,48 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - What the bullets above say about records that are not on GitHub was
     true before this push. This record is the eleventh commit of the
     branch, and the last before the push.
+- The merge of pull request 12, made by the owner on 2026-12-24, shortly
+  before 23:00 US Eastern time. The pull request of these records was
+  number 12 of AlexJVig/viGeo, opened at 03:36:28 UTC on 2026-12-25, with
+  the branch `claude/record-merge-of-pr11` at `59895a9`, eleven commits. He
+  merged it himself on GitHub, at 03:57:41 UTC, with "Rebase and merge",
+  and told Claude: "merged". Since then `main` holds these records, at
+  `71980f1`. The files are those of the branch at `59895a9`: the two trees
+  are the same. Each of the eleven commits is the same change under a new
+  id, and no document names the branch's ids. GitHub removed the branch.
+  The tag `v0.1.0` stays on `6253e82`, which is in `main`'s history. That
+  is the first half of the plan's ninth step.
+  - The checks. CI ran on the pull request at `59895a9` (run 51718177734),
+    with 15 checks. 14 passed: all nine comparisons with GDAL, the
+    elevation files, the format check with the lints and the tests, the
+    Arm Linux machine, the Android build and the browser's build. The iOS
+    build did not run: GitHub gave it no machine, and cancelled it at
+    03:51:32 UTC, 15 minutes after it was queued, with no step started. So
+    GitHub counts that run as failed. The pull request changed documents
+    only. CI started on `main` at `71980f1` with the merge (run
+    51720745490), and was queued at 03:58 UTC.
+  - Auto-fix for pull request 12. The app showed Auto-fix as on for the
+    pull request when it was opened, and as set to archive this session
+    when the pull request is merged or closed. Claude had set neither. So
+    Claude asked: "Do you want Auto-fix to hold for pull request 12 of
+    AlexJVig/viGeo, so that I push repairs to the branch
+    claude/record-merge-of-pr11 without asking each time?" He answered:
+    "Yes, Auto-fix holds". His answer reached Claude in the minute of the
+    merge, and no event came and no repair was made under it. It was for
+    that pull request, and is over.
+  - The chart cycle builds viGeo from `main`. The eleven commits change
+    three documents and no code, so the cycle makes the sets that it made
+    before.
+  - Step 8's second check is still open: the first run of the cycle on the
+    schedule after the release. At 03:58 UTC on 2026-12-25 none had
+    started since the run of 02:34 UTC.
+  - Claude's reading, which is not his words: he decided the merge, and
+    nothing else. Still to ask for, each apart: the "About" box, which is
+    the last thing in the plan's ninth step, the push of this record, and
+    any later run of the page's workflow.
+  - This record is a local commit on the branch
+    `claude/record-merge-of-pr12`, cut from `main` at `71980f1`, in the
+    records work tree. It is not on GitHub.
 - The reader's second repair, for memory: the test that found two faults,
   the owner's go, and what was built. All of it on the evening of
   2026-12-24, US Eastern time, which is the night of 2026-12-25 in UTC.
