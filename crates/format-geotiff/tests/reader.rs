@@ -922,6 +922,40 @@ fn a_tile_that_hangs_over_the_last_column_there_can_be_is_read() {
     assert!(error.to_string().contains("tile 0 is shorter"), "{error}");
 }
 
+#[test]
+fn a_tile_that_hangs_over_the_last_row_there_can_be_is_read() {
+    // The same, turned: an image as high as the largest number, in tiles of
+    // one pixel by 2^20. The bottom edge of its last tile is one more than a
+    // u32 holds. Version 0.1.0 added that edge up in a u32. Built with
+    // overflow checks, it ended the program here. Built without them, it
+    // said that the read was good and wrote nothing into the buffer.
+    let mut tiff = TestTiff::new(1, 4096 * 16);
+    tiff.tile = Some((1, 16));
+    tiff.lzw = false;
+    let mut file = tiff.build();
+    let tile: Vec<u8> = (0..1u32 << 20).map(|y| (y % 251) as u8).collect();
+    let end = file.len() as u32;
+    set_last_long(&mut file, TILE_OFFSETS, end);
+    set_last_long(&mut file, TILE_BYTE_COUNTS, tile.len() as u32);
+    file.extend_from_slice(&tile);
+    set_long(&mut file, IMAGE_LENGTH, u32::MAX);
+    set_long(&mut file, TILE_LENGTH, 1 << 20);
+
+    let mut reader = open_bytes(file);
+    assert_eq!(reader.size(), (1, u32::MAX));
+    // The image's last four rows are the tile's rows before its last. The
+    // buffer starts with a value that those rows do not have.
+    let window = Window::new(0, u32::MAX - 4, 1, 4);
+    let mut last = vec![0xAA; 4];
+    reader.read_window(window, &mut last).unwrap();
+    assert_eq!(last, tile[(1 << 20) - 5..(1 << 20) - 1]);
+    assert_eq!(last, [144, 145, 146, 147]);
+    // A tile before it still has only 16 bytes.
+    let error = read(&mut reader, Window::new(0, 0, 1, 4)).unwrap_err();
+    assert!(matches!(error, Error::Malformed(_)), "{error}");
+    assert!(error.to_string().contains("tile 0 is shorter"), "{error}");
+}
+
 // A work buffer for LZW data starts at a megabyte at most, and grows as the
 // data fills it. The tests below read across that length and past it.
 
