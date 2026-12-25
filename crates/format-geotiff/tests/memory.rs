@@ -252,6 +252,114 @@ fn a_size_that_the_data_cannot_fill_takes_no_memory() {
     }
 }
 
+/// The value of a tag of one LONG value, in a little-endian file as
+/// `TestTiff` builds it.
+fn long_of(file: &[u8], tag: u16) -> u32 {
+    let short = |at: usize| u16::from_le_bytes(file[at..at + 2].try_into().unwrap());
+    let long = |at: usize| u32::from_le_bytes(file[at..at + 4].try_into().unwrap());
+    let directory = long(4) as usize;
+    let entry = (0..usize::from(short(directory)))
+        .map(|entry| directory + 2 + entry * 12)
+        .find(|at| short(*at) == tag)
+        .unwrap();
+    long(entry + 8)
+}
+
+/// One tile of floats whose header then claims 4,096 by 4,096, and one strip
+/// whose header then claims rows of 64 MB. Both have so much stored data that
+/// it could decode to that size, but it decodes to far less. With each come
+/// the bytes of one of its pixels and the error that a read of it gives.
+fn files_whose_data_falls_short() -> [(Vec<u8>, usize, &'static str); 2] {
+    // Data of 19,667 bytes or more could decode to 64 MB.
+    let mut tile = TestTiff::float(160, 160, (160, 160)).build();
+    assert!(long_of(&tile, 325) >= 19_700);
+    set_long(&mut tile, 322, 4096);
+    set_long(&mut tile, 323, 4096);
+    let mut strip = TestTiff::new(256, 256);
+    strip.rows_per_strip = 256;
+    let mut strip = strip.build();
+    assert!(long_of(&strip, 279) >= 19_700);
+    set_long(&mut strip, 256, 1 << 26);
+    [
+        (tile, 4, "malformed TIFF: tile 0 ends before it is complete"),
+        (
+            strip,
+            1,
+            "malformed TIFF: strip 0 ends before row 0 is complete",
+        ),
+    ]
+}
+
+/// Reads one row of 8 pixels from a file whose data falls short of the size in
+/// its header, and holds the error and what the read allocated.
+fn read_takes_memory_for_what_the_data_gives((file, pixel, ends): (Vec<u8>, usize, &str)) {
+    let mut reader = GeoTiffReader::new(Cursor::new(file)).unwrap();
+    let mut buf = vec![0u8; 8 * pixel];
+    let (result, peak) = peak_during(|| reader.read_window(Window::new(0, 0, 8, 1), &mut buf));
+    assert_eq!(result.unwrap_err().to_string(), ends);
+    // The work buffer's first megabyte, and the stored data.
+    assert!(peak < 1_248_576, "{ends}: the read allocated {peak} bytes");
+}
+
+#[test]
+fn a_tile_whose_data_falls_short_takes_memory_for_what_it_gives() {
+    let _guard = ONE_AT_A_TIME.lock().unwrap();
+
+    let [tile, _] = files_whose_data_falls_short();
+    read_takes_memory_for_what_the_data_gives(tile);
+}
+
+#[test]
+fn a_row_whose_data_falls_short_takes_memory_for_what_it_gives() {
+    let _guard = ONE_AT_A_TIME.lock().unwrap();
+
+    let [_, strip] = files_whose_data_falls_short();
+    read_takes_memory_for_what_the_data_gives(strip);
+}
+
+#[test]
+fn reading_data_that_falls_short_again_takes_almost_nothing() {
+    let _guard = ONE_AT_A_TIME.lock().unwrap();
+
+    for (file, pixel, ends) in files_whose_data_falls_short() {
+        let mut reader = GeoTiffReader::new(Cursor::new(file)).unwrap();
+        let mut buf = vec![0u8; 8 * pixel];
+        let window = Window::new(0, 0, 8, 1);
+        let first = reader.read_window(window, &mut buf).unwrap_err();
+        let (second, peak) = peak_during(|| reader.read_window(window, &mut buf));
+        assert_eq!(first.to_string(), ends);
+        assert_eq!(second.unwrap_err().to_string(), ends);
+        assert!(peak < 32_000, "{ends}: the read allocated {peak} bytes");
+    }
+}
+
+#[test]
+fn a_tile_of_four_megabytes_takes_the_memory_that_its_buffer_grows_through() {
+    let _guard = ONE_AT_A_TIME.lock().unwrap();
+
+    let tiff = TestTiff::float(1024, 1024, (1024, 1024));
+    let file = tiff.build();
+    let stored = long_of(&file, 325) as usize;
+    let mut reader = GeoTiffReader::new(Cursor::new(file)).unwrap();
+    let window = Window::new(0, 0, 1024, 1024);
+    let mut buf = vec![0u8; 1024 * 1024 * 4];
+    let (result, peak) = peak_during(|| reader.read_window(window, &mut buf));
+    result.unwrap();
+    assert!(buf == tiff.pixels);
+
+    // The stored data, and the buffer of 4 MB. While it grows for the last
+    // time, the 2 MB that it grows from are there too.
+    let bound = stored + 6 * (1 << 20) + 200_000;
+    assert!(peak < bound, "the read allocated {peak} bytes");
+
+    // The buffer is kept for the next tile.
+    buf.fill(0);
+    let (result, peak) = peak_during(|| reader.read_window(window, &mut buf));
+    result.unwrap();
+    assert!(buf == tiff.pixels);
+    assert!(peak < 32_000, "the second read allocated {peak} bytes");
+}
+
 #[test]
 #[ignore = "needs the Washington chart: run scripts/fetch-sample.sh"]
 fn reading_the_washington_chart_allocates_a_small_fixed_amount() {
