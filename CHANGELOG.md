@@ -16,8 +16,42 @@ The first release of viGeo. It holds every entry below, from M0 to M20.
   `v0.1.0` goes on that commit. When this heading was written, on 2026-12-24,
   that publish and the tag were still to come. The publish was made later that
   day, from `6253e82` ("The publish of the seven crates" below). The tag was
-  still to come then.
+  still to come then. It was made on 2026-12-25 ("The tag and the release"
+  below).
 - [docs/release.md](docs/release.md) has the steps of the release, in order.
+
+### The tag and the release
+
+On 2026-12-25, at 03:28 UTC, on the owner's word, the tag `v0.1.0` was made on
+`main` at `6253e82`, the commit that the seven crates were published from,
+with the GitHub release "viGeo 0.1.0". It is the eighth step of the release,
+and it changes no code.
+
+- **The command** is the one of [docs/release.md](docs/release.md):
+  `gh release create v0.1.0 --target <commit> --latest`, with a title and a
+  file of notes. Before it, `main` on GitHub was at `6253e82`, CI had passed
+  there, and no tag started with `v0`.
+- **Read back.** The tag is on `6253e82`. The release is published, is no
+  draft and no prerelease, and holds no file: GitHub adds the source.
+  `releases/latest` answers `v0.1.0`, so the "Latest" label moved there from
+  `sample-chart-washington-99`. The tag started no workflow.
+- **The notes** say what viGeo is and that its output is not certified for
+  navigation. They give the install line, the two pages' addresses, the
+  comparison with GDAL in three lines with the README's numbers, what the
+  release holds, and the crates. They link to the README at the tag and to
+  this changelog. Each link answers.
+- **The two crates that were published earlier.** The notes say that
+  `vigeo-core` 0.1.0 and `vigeo-format-geotiff` 0.1.1 were published earlier,
+  "from earlier commits", and not "of `main`" as the release's steps word it:
+  `vigeo-core` came from `e0f51e3`, a commit of a pull request's branch, which
+  is on `main` under another id. The notes add that their files are the same
+  at the tag. That was checked with git: `crates/core` and the workspace's
+  `Cargo.toml` are the same at `e0f51e3` and at `6253e82`, and
+  `crates/format-geotiff` and that file at `b1285f1` and at `6253e82`.
+
+Not checked when this was written: the next run of the chart cycle on the
+schedule after the release, which the eighth step asks for. Its slot is 04:17
+UTC, and none had started at 03:28 UTC. Still to come then: the "About" box.
 
 ### The public page
 

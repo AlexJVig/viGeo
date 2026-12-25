@@ -269,6 +269,9 @@ read back after every release step:
 At the release the second line must print `v0.1.0`. Today it prints
 `sample-chart-washington-99`, which holds one file, `Washington.zip`.
 
+Since the release, on 2026-12-25 at 03:28 UTC, it prints `v0.1.0`. The label
+moved with `--latest`, as wanted, and it was read back right after.
+
 ## The public page
 
 The page needs a host that answers requests for a part of a file (a PMTiles file
@@ -451,8 +454,15 @@ Aleutian Islands West sectional into the bytes that the program makes on the
 Mac. The homepage address that every crate names answers with status 200 since
 then. [CHANGELOG.md](../CHANGELOG.md) has the rest, under "The public page".
 
-Not tried: the tag, the release, the page in Firefox and on a phone, a chart
-tiled by the tiling page in Safari, and a chart tiled on Windows. The words of
+Made on 2026-12-25, at 03:28 UTC: step 8. The tag `v0.1.0` is on `main` at
+`6253e82`, with the GitHub release "viGeo 0.1.0", which holds its notes and no
+file. `releases/latest` answers `v0.1.0`. The tag started no workflow.
+[CHANGELOG.md](../CHANGELOG.md) has the rest, under "The tag and the release".
+Step 8's second check, the next run of the cycle on the schedule after the
+release, was not read yet when this was written.
+
+Not tried: the page in Firefox and on a phone, a chart tiled by the tiling
+page in Safari, and a chart tiled on Windows. The words of
 Cargo's refusal for an old Rust were not run. The `curl` and `unzip` lines of
 the README's example were not run on the Mac. The install was not tried on a
 machine without a C compiler. GitHub's machines have one, so the workflow
