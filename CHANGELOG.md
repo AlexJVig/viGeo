@@ -19,6 +19,19 @@ The first release of viGeo. It holds every entry below, from M0 to M20.
   still to come then.
 - [docs/release.md](docs/release.md) has the steps of the release, in order.
 
+### GitHub Pages turned on
+
+On 2026-12-25, at 02:50 UTC, on the owner's word, GitHub Pages was turned on
+for the repo, with GitHub Actions as its source. It is the first half of the
+seventh step of the release. It changes no code, and it publishes nothing.
+
+- The site's address is `https://alexjvig.github.io/viGeo/`, with https
+  enforced and no domain of its own. GitHub made the environment
+  `github-pages` with the setting, and only the branch `main` may deploy to it.
+- No workflow ran with the setting, and the address still answers with status
+  404. The page comes with the first run of the workflow "Public page", which
+  needs the owner's go and has never run.
+
 ### The stranger's run from crates.io
 
 On 2026-12-25, at 02:15 UTC, on the owner's word, the stranger's workflow ran
