@@ -4597,6 +4597,38 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - This record is a local commit on the branch. It is not a repair, so
     Claude does not push it by itself. It goes to GitHub with the next push
     to the branch, and Claude told him so.
+  - The merge, made by the owner on 2026-12-25. He merged pull request 13
+    himself on GitHub, at 05:16 UTC (00:16 US Eastern time), with "Rebase
+    and merge". CI had passed on the pull request with all 15 checks, at
+    `bf7e866` (run 51722117870, which ended at 04:19 UTC). Since then
+    `main` holds the reader's second repair, at `b0fa8b6`. The files are
+    those of the branch at `bf7e866`, and each of the six commits is the
+    same change under a new id: `c60d7e9`, `4d1c202`, `89a2499`, `f5f3e46`,
+    `875cf53` and `b0fa8b6`, for `8dc0d02`, `3ede9cf`, `8d81e87`,
+    `e93052c`, `9838511` and `bf7e866`. The ids that the bullets above
+    name are the branch's: CHANGELOG.md has both ids. GitHub removed the
+    branch, and the pull request's page keeps its commits. Auto-fix was
+    for that pull request, and is over. No repair was pushed under it.
+  - What CI's run on the pull request adds to the checks on the Mac. The
+    tests ran on Linux on x86-64 and on Linux on Arm, and all nine chart
+    comparisons and the elevation files ran against GDAL on x86-64. The
+    program was built for the browser and run in Node, and built for
+    Android and for iOS. CI started on `main` at `b0fa8b6` (run
+    51730619878) and was running at 05:19 UTC.
+  - The record of pull request 13 and of Auto-fix, in the two bullets
+    before "The merge", was the local commit `90f32fe` at the merge. It
+    was never pushed, so it is not on `main` by itself. It is `3dd9997` on
+    the branch `claude/record-merge-of-pr13`, which is cut from `main` at
+    `b0fa8b6`, with this record after it. That branch is on the Mac only,
+    and its push needs his go.
+  - The repair changed neither the chart cycle's workflow nor its scripts
+    nor the chart list, and no snapshot, so the cycle makes the sets that
+    it made before.
+  - Claude's reading, which is not his words: he decided the merge, and
+    nothing else. The reader's manifest on `main` still says 0.1.1, which
+    is the version on crates.io without this repair. A new version of the
+    reader with it, which would be 0.1.2, its `cargo publish` and its tag
+    are asked for apart, as before.
 
 ## Commands
 
