@@ -921,3 +921,125 @@ fn a_tile_that_hangs_over_the_last_column_there_can_be_is_read() {
     assert!(matches!(error, Error::Malformed(_)), "{error}");
     assert!(error.to_string().contains("tile 0 is shorter"), "{error}");
 }
+
+// A work buffer for LZW data starts at a megabyte at most, and grows as the
+// data fills it. The tests below read across that length and past it.
+
+/// Reads the windows and holds every sample against the image's, and then
+/// does the same again with the same reader.
+fn reads_as_the_image(tiff: &TestTiff, windows: &[Window]) {
+    let pixel = tiff.samples as usize * if tiff.float { 4 } else { 1 };
+    let mut reader = open(tiff);
+    for time in ["first", "second"] {
+        for &w in windows {
+            let mut got = vec![0xAB; w.pixel_count() as usize * pixel];
+            reader.read_window(w, &mut got).unwrap();
+            let mut want = Vec::new();
+            for y in w.y_off..w.y_off + w.y_size {
+                let start = (y * tiff.width + w.x_off) as usize * pixel;
+                want.extend_from_slice(&tiff.pixels[start..start + w.x_size as usize * pixel]);
+            }
+            assert!(
+                got == want,
+                "{} by {}, tiles of {:?}, {w:?}, {time} time",
+                tiff.width,
+                tiff.height,
+                tiff.tile
+            );
+        }
+    }
+}
+
+/// The last pixels of the image, its last pixel and the whole of it, in this
+/// order: a new reader meets the far corner first.
+fn far_corner_and_all(tiff: &TestTiff) -> [Window; 3] {
+    let (width, height) = (tiff.width, tiff.height);
+    [
+        Window::new(width - 8, height - 2, 8, 2),
+        Window::new(width - 1, height - 1, 1, 1),
+        Window::new(0, 0, width, height),
+    ]
+}
+
+#[test]
+fn a_float_tile_of_four_megabytes_is_read_in_either_byte_order() {
+    for big_endian in [false, true] {
+        let mut tiff = TestTiff::float(1024, 1024, (1024, 1024));
+        tiff.big_endian = big_endian;
+        reads_as_the_image(&tiff, &far_corner_and_all(&tiff));
+    }
+}
+
+#[test]
+fn a_color_tile_of_three_megabytes_is_read() {
+    let tiff = TestTiff::tiled_color(1024, 1024, (1024, 1024));
+    reads_as_the_image(&tiff, &far_corner_and_all(&tiff));
+}
+
+#[test]
+fn tiles_about_as_large_as_the_first_buffer_are_read() {
+    // Floats a row below a megabyte, at it and a row above it.
+    for height in [511, 512, 513] {
+        let tiff = TestTiff::float(512, height, (512, height));
+        reads_as_the_image(&tiff, &far_corner_and_all(&tiff));
+    }
+    // Bytes one below a megabyte, at it and one above it.
+    for (width, height) in [(1025, 1023), (1024, 1024), (61681, 17)] {
+        let mut tiff = TestTiff::new(width, height);
+        tiff.tile = Some((width, height));
+        reads_as_the_image(&tiff, &far_corner_and_all(&tiff));
+    }
+}
+
+#[test]
+fn rows_longer_than_the_first_buffer_are_read() {
+    // One strip for each row, and one strip for all of them, where the data
+    // of one row goes on into the next.
+    for rows_per_strip in [1, 3] {
+        let mut tiff = TestTiff::new(1_500_000, 3);
+        tiff.rows_per_strip = rows_per_strip;
+        reads_as_the_image(&tiff, &far_corner_and_all(&tiff));
+    }
+}
+
+#[test]
+fn large_tiles_are_read_one_after_another() {
+    // Four tiles of 576 by 576 floats, each more than a megabyte. The last
+    // three use the buffer that the first one made.
+    let tiff = TestTiff::float(1100, 1100, (576, 576));
+    let mut windows = vec![Window::new(570, 570, 12, 12)];
+    windows.extend(far_corner_and_all(&tiff));
+    reads_as_the_image(&tiff, &windows);
+}
+
+#[test]
+fn data_that_ends_where_the_buffer_would_grow_is_an_error() {
+    let ends = |file: Vec<u8>, what: &str| {
+        // So much stored data could decode to the size that the header claims,
+        // so the error is not from the check against that.
+        assert!(file.len() > 4_000, "{} bytes", file.len());
+        let mut reader = open_bytes(file);
+        for _ in 0..2 {
+            let error = read(&mut reader, Window::new(0, 0, 8, 1)).unwrap_err();
+            assert!(matches!(error, Error::Malformed(_)), "{error}");
+            assert_eq!(error.to_string(), format!("malformed TIFF: {what}"));
+        }
+    };
+    // A tile of 1 MB, the length that a work buffer starts with, and one of
+    // 2 MB, the length that it grows to first. The header then claims a tile
+    // twice as high.
+    for (width, height) in [(1024, 1024), (2048, 1024)] {
+        let mut tiff = TestTiff::new(width, height);
+        tiff.tile = Some((width, height));
+        let mut file = tiff.build();
+        set_long(&mut file, TILE_LENGTH, 2 * height);
+        ends(file, "tile 0 ends before it is complete");
+    }
+    // The same for a row: one strip of 1 MB, and a header that claims rows of
+    // 2 MB.
+    let mut tiff = TestTiff::new(1024, 1024);
+    tiff.rows_per_strip = 1024;
+    let mut file = tiff.build();
+    set_long(&mut file, IMAGE_WIDTH, 2 << 20);
+    ends(file, "strip 0 ends before row 0 is complete");
+}

@@ -123,27 +123,52 @@ pub struct GeoTiffReader<R> {
     decoded: Vec<u8>,
 }
 
+/// The length that a work buffer starts with when the length that it must
+/// reach is larger. A megabyte holds a tile of 512 by 512 floats.
+const FIRST_FILL: usize = 1 << 20;
+
 /// Why a block of LZW data could not be decoded to its full length.
 enum LzwFailure {
     /// The data ended first.
     Short,
     /// The data is not LZW.
     Bad(String),
+    /// The system did not give the memory for the decoded data.
+    NoMemory,
 }
 
-/// Decodes LZW data until `out` is full, and moves `input` past what was
-/// used. Data beyond that is left alone: some files, FAA charts among them,
-/// carry stray data after the last row.
-fn lzw_fill(lzw: &mut LzwDecoder, input: &mut &[u8], out: &mut [u8]) -> Result<(), LzwFailure> {
+/// Decodes LZW data until the first `len` bytes of `out` are full, and moves
+/// `input` past what was used. Data beyond that is left alone: some files, FAA
+/// charts among them, carry stray data after the last row.
+///
+/// `len` comes from the header, and the data may fall far short of it. So
+/// `out` grows only as the data fills it: it starts with `FIRST_FILL` bytes at
+/// most, then doubles, and never goes past `len`. A buffer that is long enough
+/// is used as it is.
+fn lzw_fill(
+    lzw: &mut LzwDecoder,
+    input: &mut &[u8],
+    out: &mut Vec<u8>,
+    len: usize,
+) -> Result<(), LzwFailure> {
     let mut filled = 0;
-    while filled < out.len() {
-        let step = lzw.decode_bytes(input, &mut out[filled..]);
+    while filled < len {
+        if filled == out.len() {
+            let longer = len.min(FIRST_FILL.max(out.len().saturating_mul(2)));
+            out.try_reserve_exact(longer - out.len())
+                .map_err(|_| LzwFailure::NoMemory)?;
+            out.resize(longer, 0);
+        }
+        let end = len.min(out.len());
+        let step = lzw.decode_bytes(input, &mut out[filled..end]);
         *input = &input[step.consumed_in..];
         filled += step.consumed_out;
-        if filled == out.len() {
+        if filled == len {
             break;
         }
         let stalled = step.consumed_in == 0 && step.consumed_out == 0;
+        // A step that filled the buffer goes on in a longer one, unless it
+        // came to the end of the data or to data that is bad.
         match step.status {
             Ok(LzwStatus::Ok) if !stalled => {}
             Ok(_) => return Err(LzwFailure::Short),
@@ -166,12 +191,14 @@ fn lzw_most(stored: u32) -> u64 {
     u64::from(stored) * 8 / 9 * 3839
 }
 
+/// The error for memory that cannot be had.
+fn no_memory<E>(_: E) -> Error {
+    Error::Io(std::io::ErrorKind::OutOfMemory.into())
+}
+
 /// Makes a work buffer `len` bytes long. Memory that the system does not give
 /// is an error here, where `Vec::resize` would end the program.
 fn set_len(buf: &mut Vec<u8>, len: u64) -> Result<(), Error> {
-    fn no_memory<E>(_: E) -> Error {
-        Error::Io(std::io::ErrorKind::OutOfMemory.into())
-    }
     let len = usize::try_from(len).map_err(no_memory)?;
     buf.try_reserve(len.saturating_sub(buf.len()))
         .map_err(no_memory)?;
@@ -567,18 +594,19 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         let stored = self.byte_counts[strip];
         // A row is as long as the header says that the image is wide. A
         // strip whose data cannot fill one row is refused before memory is
-        // taken for the row.
+        // taken for the row. The row's buffer then grows only as the data
+        // fills it.
         let row_bytes = u64::from(self.width) * u64::from(self.samples);
         if row_bytes > lzw_most(stored) {
             return Err(Error::Malformed(format!(
                 "strip {strip} ends before row {first_row} is complete"
             )));
         }
+        let row_len = usize::try_from(row_bytes).map_err(no_memory)?;
         set_len(&mut self.compressed, u64::from(stored))?;
         self.reader
             .seek(SeekFrom::Start(u64::from(self.offsets[strip])))?;
         self.reader.read_exact(&mut self.compressed)?;
-        set_len(&mut self.decoded, row_bytes)?;
         self.lzw.reset();
 
         let first = window.x_off as usize * samples;
@@ -587,7 +615,7 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         // Rows before the wanted ones still have to be decoded, because an
         // LZW stream can only be read from its start.
         for row in first_row..rows.end {
-            match lzw_fill(&mut self.lzw, &mut input, &mut self.decoded) {
+            match lzw_fill(&mut self.lzw, &mut input, &mut self.decoded, row_len) {
                 Ok(()) => {}
                 Err(LzwFailure::Short) => {
                     return Err(Error::Malformed(format!(
@@ -599,6 +627,7 @@ impl<R: Read + Seek> GeoTiffReader<R> {
                         "strip {strip} has bad LZW data in row {row}: {why}"
                     )));
                 }
+                Err(LzwFailure::NoMemory) => return Err(no_memory(())),
             }
             if row >= rows.start {
                 let start = (row - window.y_off) as usize * wanted;
@@ -614,7 +643,8 @@ impl<R: Read + Seek> GeoTiffReader<R> {
     ///
     /// A tile's size comes from the header, and can be any two numbers. A
     /// tile whose data cannot fill that size is refused before memory is
-    /// taken for it.
+    /// taken for it. LZW data may also fall short of a size that it could
+    /// have filled, so an LZW tile's buffer grows only as the data fills it.
     fn read_tile(
         &mut self,
         tile: usize,
@@ -638,7 +668,13 @@ impl<R: Read + Seek> GeoTiffReader<R> {
                 Compression::Lzw => format!("tile {tile} ends before it is complete"),
             }));
         };
-        set_len(&mut self.decoded, tile_bytes)?;
+        let tile_len = usize::try_from(tile_bytes).map_err(no_memory)?;
+        // An uncompressed tile's buffer is made at once: its stored bytes can
+        // fill it, as was just seen. An LZW tile's buffer grows as it is
+        // decoded.
+        if self.compression == Compression::None {
+            set_len(&mut self.decoded, tile_bytes)?;
+        }
         self.reader
             .seek(SeekFrom::Start(u64::from(self.offsets[tile])))?;
         match self.compression {
@@ -648,7 +684,7 @@ impl<R: Read + Seek> GeoTiffReader<R> {
                 self.reader.read_exact(&mut self.compressed)?;
                 self.lzw.reset();
                 let mut input = &self.compressed[..];
-                match lzw_fill(&mut self.lzw, &mut input, &mut self.decoded) {
+                match lzw_fill(&mut self.lzw, &mut input, &mut self.decoded, tile_len) {
                     Ok(()) => {}
                     Err(LzwFailure::Short) => {
                         return Err(Error::Malformed(format!(
@@ -660,6 +696,7 @@ impl<R: Read + Seek> GeoTiffReader<R> {
                             "tile {tile} has bad LZW data: {why}"
                         )));
                     }
+                    Err(LzwFailure::NoMemory) => return Err(no_memory(())),
                 }
             }
         }
@@ -822,5 +859,101 @@ mod tests {
         assert_eq!(lzw_most(2), 3839);
         assert_eq!(lzw_most(9), 8 * 3839);
         assert_eq!(lzw_most(u32::MAX), 3_817_748_706 * 3839);
+    }
+
+    /// `bytes` as the LZW data of a TIFF.
+    fn packed(bytes: &[u8]) -> Vec<u8> {
+        weezl::encode::Encoder::with_tiff_size_switch(BitOrder::Msb, 8)
+            .encode(bytes)
+            .unwrap()
+    }
+
+    /// Fills `out` up to `len` from LZW data, and names what went wrong.
+    fn fill(data: &[u8], out: &mut Vec<u8>, len: usize) -> Result<(), String> {
+        let mut lzw = LzwDecoder::with_tiff_size_switch(BitOrder::Msb, 8);
+        lzw_fill(&mut lzw, &mut &data[..], out, len).map_err(|failure| match failure {
+            LzwFailure::Short => "short".to_string(),
+            LzwFailure::Bad(why) => format!("bad: {why}"),
+            LzwFailure::NoMemory => "no memory".to_string(),
+        })
+    }
+
+    #[test]
+    fn a_work_buffer_starts_small_and_doubles_as_the_data_fills_it() {
+        // A length to reach that is no multiple of the first one.
+        let len = 5 * FIRST_FILL + 3;
+        // The bytes that the data gives, and the buffer's length after them.
+        for (given, length) in [
+            (0, FIRST_FILL),
+            (FIRST_FILL - 1, FIRST_FILL),
+            (FIRST_FILL + 1, 2 * FIRST_FILL),
+            (2 * FIRST_FILL + 1, 4 * FIRST_FILL),
+            (4 * FIRST_FILL + 1, len),
+        ] {
+            let mut out = Vec::new();
+            let short = Err("short".to_string());
+            assert_eq!(fill(&packed(&vec![7; given]), &mut out, len), short);
+            assert_eq!(out.len(), length, "{given} bytes given");
+        }
+        // Data that does fill the length, below and above the first one.
+        for len in [1, 1000, FIRST_FILL - 1, FIRST_FILL, FIRST_FILL + 1, len] {
+            let bytes = vec![7; len];
+            let mut out = Vec::new();
+            fill(&packed(&bytes), &mut out, len).unwrap();
+            assert!(out == bytes, "{len}");
+        }
+    }
+
+    #[test]
+    fn a_work_buffer_that_is_long_enough_is_used_as_it_is() {
+        let bytes: Vec<u8> = (0..1000u32).map(|i| (i % 7) as u8).collect();
+        let mut out = vec![0xAA; 1500];
+        let at = out.as_ptr();
+        // The data gives more than is asked for, and the rest is left alone.
+        fill(&packed(&bytes), &mut out, 600).unwrap();
+        assert_eq!((out.as_ptr(), out.len()), (at, 1500));
+        assert_eq!(out[..600], bytes[..600]);
+        assert!(out[600..].iter().all(|byte| *byte == 0xAA));
+    }
+
+    #[test]
+    fn a_buffer_that_grows_gets_what_a_long_one_gets() {
+        // A run of one value, whose codes stand for longer and longer
+        // strings, and then noise of three values.
+        let mut state = 1u32;
+        let mut bytes = vec![7u8; 1500];
+        bytes.extend((0..1500).map(|_| {
+            state = state.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (state >> 16) as u8 % 3
+        }));
+        let whole = packed(&bytes);
+        // Data that ends early, and data that goes bad near its end.
+        let cut = whole[..whole.len() / 2].to_vec();
+        let mut bad = whole[..whole.len() - 3].to_vec();
+        bad.extend_from_slice(&[0xff; 4]);
+        let more = bytes.len() + 500;
+
+        for (data, len, outcome) in [
+            (&whole, bytes.len(), ""),
+            (&whole, 2000, ""),
+            (&whole, more, "short"),
+            (&cut, bytes.len(), "short"),
+            (&bad, more, "bad: "),
+        ] {
+            let mut long = vec![0; len];
+            let expected = fill(data, &mut long, len);
+            match &expected {
+                Ok(()) => assert!(outcome.is_empty() && long == bytes[..len]),
+                Err(why) => assert!(!outcome.is_empty() && why.starts_with(outcome), "{why}"),
+            }
+            // A buffer of `split` bytes is made longer when it is full. So
+            // each `split` cuts the decoding at another place, most of them
+            // inside the string of one code.
+            for split in 1..len {
+                let mut out = vec![0; split];
+                assert_eq!(fill(data, &mut out, len), expected, "{split}");
+                assert!(expected.is_err() || out == long, "{split}");
+            }
+        }
     }
 }
