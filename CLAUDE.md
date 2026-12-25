@@ -4629,6 +4629,88 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     is the version on crates.io without this repair. A new version of the
     reader with it, which would be 0.1.2, its `cargo publish` and its tag
     are asked for apart, as before.
+- The reader's version 0.1.2, prepared on the Mac on the owner's word, on
+  2026-12-25. At about 05:25 UTC he asked a session in the main checkout:
+  "What's the next step in viGeo". Claude read the repo, GitHub and
+  crates.io, and recommended version 0.1.2 of the reader: its second repair
+  is on `main` since he merged pull request 13, and crates.io has 0.1.1
+  without it. Claude asked: "Do you want me to prepare version 0.1.2 of
+  vigeo-format-geotiff as one pull request into main, with the records of
+  pull requests 12 and 13?" He answered, at about 06:02 UTC: "Yes, prepare
+  it".
+  - Claude's reading, which is not his words: "prepare" is the work on the
+    Mac, and the number 0.1.2 is his with it. The push with its pull
+    request, the merge, `cargo publish` and a tag are asked for apart, as
+    before. Nothing is pushed.
+  - Where it is: the branch `claude/reader-0.1.2`, cut from `main` at
+    `b0fa8b6`, in a work tree of its own, `.scratch/reader-0.1.2/work` of
+    the main checkout. It has five commits: three records, the version, and
+    this record.
+  - The three records were on the Mac only, each on the branch of the
+    session that wrote it. They are carried here with `git cherry-pick`:
+    `b9fa0b3` for `e08862d` of `claude/record-merge-of-pr12`, and `ac3df75`
+    and `7c85cd6` for `3dd9997` and `e528ca0` of
+    `claude/record-merge-of-pr13`. In this file they are the bullet "The
+    merge of pull request 12" and, under the second repair, the bullets
+    from "The pull request is number 13" to the one before this record. The
+    first met a conflict in this file, because the second repair's record
+    stood where it was to go. Both are kept whole, the older one first, and
+    its 42 lines are the commit's lines. The other two came over with no
+    change. Each says of itself that it is a local commit on its own
+    branch, and that its push needs his go. That was true before this
+    branch. The two branches and their work trees were read and not
+    touched. The sessions that wrote them were not among the sessions that
+    the app listed, so Claude could not tell them.
+  - The version is commit `75c06e8`. It changes the version in the reader's
+    manifest and in the lock file, the paragraphs of the crate's README and
+    of `docs/elevation.md` that name a version, one note in
+    `docs/release.md`, and the changelog: the entry of the second repair is
+    headed "vigeo-format-geotiff 0.1.2", as the first repair's entry names
+    0.1.1 since his "The changelog's heading", and it has a paragraph for
+    the version. That the later entry gets its version in the heading too
+    is Claude's reading. No code and no test changed: the reader's source, its
+    tests and `crates/core` are `main`'s files at `b0fa8b6`, where CI
+    passed with all 15 checks (run 51730619878). `vigeo-core` stays at
+    0.1.0, and nothing changed in it since it was published.
+  - Checked on the Mac, from 06:05 to 06:11 UTC, without the network: the
+    format check and the lints are clean, and 421 tests pass with 37
+    ignored. `cargo package -p vigeo-format-geotiff --locked --offline`,
+    from the committed tree, packs 22 files and builds the package against
+    `vigeo-core` 0.1.0 as crates.io has it, out of cargo's cache. Not run
+    again: the tests in a release build with the ignored ones, the chart
+    comparisons, the elevation comparison, and a dry run of the publish
+    with the network. Nothing ran on GitHub for this branch.
+  - Found, and his to decide. The program's files did not change: its
+    manifest asks for 0.1.1 or later of the reader, so on `main` it is
+    built with 0.1.2. The program of 0.1.0 as crates.io has it keeps 0.1.1
+    in the lock file that it was published with, and the README's install
+    line, `cargo install vigeo --locked`, builds with that one. So an
+    installed program does not have the second repair until the program
+    has a later version. The repair is for damaged files, and no pixel of
+    a good file changed.
+  - Found, and corrected in that commit, by Claude's choice:
+    `docs/elevation.md` still said that the other viGeo crates on crates.io
+    were at 0.0.2. They are at 0.1.0 since 2026-12-24.
+  - The documents name 0.1.2 as the reader's version on crates.io, as they
+    did for 0.1.1 before its publish. That is so only once it is published.
+    So the publish is to follow the merge closely, and Claude says so in
+    the question for it.
+  - Claude's choices, besides those: the new first line of the changelog's
+    section "After 0.1.0", which no longer says that its changes are in no
+    published version, the README's sentence "That is the reader since
+    version 0.1.2", and the words of the note in `docs/release.md`.
+  - Also read for his question, on GitHub only: the cycle's run on the
+    schedule of 02:34 UTC on 2026-12-25 (51710309213) asked the FAA, ended
+    with `new=false`, and published nothing. The lines of its log that
+    Claude read give low charts as edition 6 of 10/29/2026, with
+    2026-12-24 as the day they expire. So by that run the FAA's files of
+    12/24/2026 were not in effect, and the first run on them has not
+    happened. Claude did not ask the FAA. No pull request was open.
+  - Still to ask for, each apart, when it comes: the push of this branch
+    with a pull request into `main`, the merge, `cargo publish -p
+    vigeo-format-geotiff --locked` from `main` after the merge, a tag for
+    the version (for 0.1.1 he said "Tag it", and that was for that
+    version), and a later version of the program.
 
 ## Commands
 
