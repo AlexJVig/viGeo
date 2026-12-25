@@ -13,7 +13,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
-use common::{TestTiff, set_long};
+use common::{TestTiff, give_count, set_long, set_values};
 use vigeo_core::{RasterSource, Window};
 use vigeo_format_geotiff::GeoTiffReader;
 
@@ -73,6 +73,104 @@ fn measure(path: &PathBuf, sizes: &[u32]) -> (usize, Vec<usize>) {
         read_peaks.push(peak);
     }
     (open_peak, read_peaks)
+}
+
+#[test]
+fn opening_takes_memory_for_the_values_that_are_used_only() {
+    let _guard = ONE_AT_A_TIME.lock().unwrap();
+
+    // A tag's entry says how many values the tag has, and a damaged one can
+    // name millions. Each case here gives one tag three million values that
+    // lie inside the file.
+    const LARGE: u32 = 3_000_000;
+    let mut strips = TestTiff::new(8, 8);
+    strips.rows_per_strip = 2;
+    let tiles = TestTiff::tiled_color(8, 8, (4, 4));
+    let mut keys = TestTiff::new(8, 8);
+    keys.georeferenced = true;
+    let mut floats = TestTiff::float(8, 8, (16, 16));
+    floats.geographic = true;
+    floats.no_data = Some(b"-999999\0".to_vec());
+    let mut matrix = TestTiff::new(8, 8);
+    matrix.georeferenced = true;
+    matrix.matrix = Some([1.0; 16]);
+
+    // What was measured: the case, whether the file opened, and the peak.
+    let mut peaks = Vec::new();
+    let mut measure_open = |what: &'static str, file: Vec<u8>| {
+        let (opened, peak) = peak_during(|| GeoTiffReader::new(Cursor::new(&file[..])).is_ok());
+        peaks.push((what, opened, peak));
+    };
+
+    // A "no data" text, with other bytes behind its number and with zeros.
+    let mut file = floats.build();
+    let mut text = b"-999999".to_vec();
+    text.resize(LARGE as usize, 0x8A);
+    set_values(&mut file, 42113, LARGE, &text);
+    measure_open("no data, junk", file);
+
+    for (what, tiff, tag) in [
+        ("no data, zeros", &floats, 42113),
+        // Tags of one value.
+        ("rows per strip", &strips, 278),
+        ("compression", &tiles, 259),
+        ("image width", &floats, 256),
+        // Bits per sample, of which three are read at most.
+        ("bits per sample", &tiles, 258),
+        // The tables of the strips and tiles, and the color map.
+        ("tile offsets", &tiles, 324),
+        ("tile byte counts", &tiles, 325),
+        ("strip offsets", &strips, 273),
+        ("strip byte counts", &strips, 279),
+        ("color map", &strips, 320),
+        // The georeferencing.
+        ("key directory", &keys, 34735),
+        ("key doubles", &keys, 34736),
+        ("key text", &keys, 34737),
+        ("elevation key directory", &floats, 34735),
+        ("elevation key doubles", &floats, 34736),
+        ("elevation key text", &floats, 34737),
+        ("pixel scale", &keys, 33550),
+        ("tiepoint", &keys, 33922),
+        ("matrix", &matrix, 34264),
+    ] {
+        let mut file = tiff.build();
+        give_count(&mut file, tag, LARGE);
+        measure_open(what, file);
+    }
+
+    // Two damaged fields at once: an image that needs four million strips,
+    // and a table that names three million. A table of another length than
+    // the image needs is refused, and none of it is read.
+    let mut file = strips.build();
+    set_long(&mut file, 257, 8_000_000);
+    give_count(&mut file, 273, LARGE);
+    measure_open("strip offsets of a longer image", file);
+
+    println!("(case, opened, peak): {peaks:#?}");
+    for &(what, _, peak) in &peaks {
+        assert!(peak < 200_000, "opening allocated {peak} bytes: {what}");
+    }
+    // A table of another length is refused, and a "no data" text of this
+    // length. The other files open.
+    let refused: Vec<&str> = peaks
+        .iter()
+        .filter(|(_, opened, _)| !opened)
+        .map(|(what, _, _)| *what)
+        .collect();
+    assert_eq!(
+        refused,
+        [
+            "no data, junk",
+            "no data, zeros",
+            "tile offsets",
+            "tile byte counts",
+            "strip offsets",
+            "strip byte counts",
+            "color map",
+            "strip offsets of a longer image",
+        ]
+    );
 }
 
 #[test]

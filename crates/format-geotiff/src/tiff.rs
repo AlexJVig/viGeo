@@ -120,8 +120,15 @@ impl<R: Read + Seek> Tiff<R> {
         self.entries.iter().any(|e| e.tag == tag)
     }
 
-    /// The raw bytes of a tag's value and its field type.
-    fn data(&mut self, tag: u16) -> Result<Option<(u16, Vec<u8>)>, Error> {
+    /// How many values a tag has, as its entry says.
+    pub(crate) fn count(&self, tag: u16) -> Option<u32> {
+        self.entries.iter().find(|e| e.tag == tag).map(|e| e.count)
+    }
+
+    /// The raw bytes of a tag's first values, `most` of them at most, and its
+    /// field type. Where the values lie, and that all of them lie inside the
+    /// file, goes by the entry's whole count.
+    fn data(&mut self, tag: u16, most: u32) -> Result<Option<(u16, Vec<u8>)>, Error> {
         let Some(entry) = self.entries.iter().find(|e| e.tag == tag) else {
             return Ok(None);
         };
@@ -138,8 +145,9 @@ impl<R: Read + Seek> Tiff<R> {
         };
         let field_type = entry.field_type;
         let total = size * u64::from(entry.count);
+        let wanted = size * u64::from(entry.count.min(most));
         if total <= 4 {
-            return Ok(Some((field_type, entry.value[..total as usize].to_vec())));
+            return Ok(Some((field_type, entry.value[..wanted as usize].to_vec())));
         }
         let offset = u64::from(self.order.u32(entry.value));
         if offset + total > self.len {
@@ -147,17 +155,19 @@ impl<R: Read + Seek> Tiff<R> {
                 "the value of tag {tag} lies outside the file"
             )));
         }
-        // `total` is at most the file's length, so this cannot be made to
-        // allocate more than the file holds.
-        let mut bytes = vec![0u8; total as usize];
+        // The entry's count is the file's word, and can be damaged. The read
+        // takes memory for the values that are wanted only, which are never
+        // more than the file holds.
+        let mut bytes = vec![0u8; wanted as usize];
         self.reader.seek(SeekFrom::Start(offset))?;
         self.reader.read_exact(&mut bytes)?;
         Ok(Some((field_type, bytes)))
     }
 
-    /// A tag holding unsigned whole numbers: BYTE, SHORT or LONG.
-    pub(crate) fn unsigned(&mut self, tag: u16) -> Result<Option<Vec<u32>>, Error> {
-        let Some((field_type, bytes)) = self.data(tag)? else {
+    /// A tag holding unsigned whole numbers: BYTE, SHORT or LONG. The other
+    /// reads below take the first `most` values too.
+    pub(crate) fn unsigned(&mut self, tag: u16, most: u32) -> Result<Option<Vec<u32>>, Error> {
+        let Some((field_type, bytes)) = self.data(tag, most)? else {
             return Ok(None);
         };
         let order = self.order;
@@ -181,8 +191,8 @@ impl<R: Read + Seek> Tiff<R> {
     }
 
     /// A tag that must hold SHORT values.
-    pub(crate) fn shorts(&mut self, tag: u16) -> Result<Option<Vec<u16>>, Error> {
-        let Some((field_type, bytes)) = self.data(tag)? else {
+    pub(crate) fn shorts(&mut self, tag: u16, most: u32) -> Result<Option<Vec<u16>>, Error> {
+        let Some((field_type, bytes)) = self.data(tag, most)? else {
             return Ok(None);
         };
         if field_type != SHORT {
@@ -200,8 +210,8 @@ impl<R: Read + Seek> Tiff<R> {
     }
 
     /// A tag that must hold DOUBLE values.
-    pub(crate) fn doubles(&mut self, tag: u16) -> Result<Option<Vec<f64>>, Error> {
-        let Some((field_type, bytes)) = self.data(tag)? else {
+    pub(crate) fn doubles(&mut self, tag: u16, most: u32) -> Result<Option<Vec<f64>>, Error> {
+        let Some((field_type, bytes)) = self.data(tag, most)? else {
             return Ok(None);
         };
         if field_type != DOUBLE {
@@ -219,8 +229,8 @@ impl<R: Read + Seek> Tiff<R> {
     }
 
     /// A tag that must hold ASCII text. The bytes are returned as stored.
-    pub(crate) fn ascii(&mut self, tag: u16) -> Result<Option<Vec<u8>>, Error> {
-        let Some((field_type, bytes)) = self.data(tag)? else {
+    pub(crate) fn ascii(&mut self, tag: u16, most: u32) -> Result<Option<Vec<u8>>, Error> {
+        let Some((field_type, bytes)) = self.data(tag, most)? else {
             return Ok(None);
         };
         if field_type != ASCII {
@@ -232,7 +242,7 @@ impl<R: Read + Seek> Tiff<R> {
     /// The first value of a whole-number tag, or `default` when the tag is
     /// absent.
     pub(crate) fn first(&mut self, tag: u16, default: u32) -> Result<u32, Error> {
-        match self.unsigned(tag)? {
+        match self.unsigned(tag, 1)? {
             None => Ok(default),
             Some(values) => values
                 .first()

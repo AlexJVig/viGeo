@@ -62,6 +62,23 @@ const PREDICTOR_NONE: u32 = 1;
 const PREDICTOR_FLOATING_POINT: u32 = 3;
 const RASTER_PIXEL_IS_POINT: u16 = 2;
 
+/// The most BitsPerSample values that are read. No pixel that is read has more
+/// than three samples, BitsPerSample has one value for each sample, and no more
+/// of them are read.
+const MOST_SAMPLES: u32 = 3;
+
+/// A color map's values: a red, a green and a blue one for each of the 256
+/// palette indices.
+const COLOR_MAP_VALUES: u32 = 3 * 256;
+
+/// The most bytes of GDAL_NODATA text that are read as a number. The shortest
+/// plain decimal text that gives a 64-bit float back has 327 characters at
+/// most.
+const NO_DATA_MOST: u32 = 1024;
+
+/// The most characters of a GDAL_NODATA text that an error quotes.
+const NO_DATA_QUOTED: usize = 32;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Compression {
     None,
@@ -200,19 +217,36 @@ fn check_float_pixels(
 }
 
 /// The value of the GDAL_NODATA tag, or `None` when the file names none. The
-/// tag is text, and text that is no number is refused.
+/// tag is text, and text that is no number is refused. So is a tag that is
+/// longer than any number, before its text is looked at.
 fn no_data_value<R: Read + Seek>(tiff: &mut Tiff<R>) -> Result<Option<f64>, Error> {
-    let Some(bytes) = tiff.ascii(GDAL_NODATA)? else {
+    let Some(bytes) = tiff.ascii(GDAL_NODATA, NO_DATA_MOST)? else {
         return Ok(None);
     };
+    if let Some(count) = tiff
+        .count(GDAL_NODATA)
+        .filter(|count| *count > NO_DATA_MOST)
+    {
+        return Err(Error::Malformed(format!(
+            "the GDAL_NODATA tag holds {count} bytes, and a number has {NO_DATA_MOST} at most"
+        )));
+    }
     let text = String::from_utf8_lossy(&bytes);
     let text = text.trim_matches(|c: char| c == '\0' || c.is_whitespace());
     if text.is_empty() {
         return Ok(None);
     }
     text.parse().map(Some).map_err(|_| {
+        // A long text is quoted in part, so that the message stays short.
+        let mut characters = text.chars();
+        let start: String = characters.by_ref().take(NO_DATA_QUOTED).collect();
+        let quoted = match characters.count() {
+            0 => format!("{start:?}"),
+            1 => format!("{start:?} and 1 more character"),
+            more => format!("{start:?} and {more} more characters"),
+        };
         Error::Malformed(format!(
-            "the GDAL_NODATA tag holds {text:?}, which is not a number"
+            "the GDAL_NODATA tag holds {quoted}, which is not a number"
         ))
     })
 }
@@ -249,7 +283,9 @@ impl<R: Read + Seek> GeoTiffReader<R> {
 
         // Pixels: one palette index, or red, green and blue, a byte each, or
         // one 32-bit float.
-        let bits = tiff.unsigned(BITS_PER_SAMPLE)?.unwrap_or_else(|| vec![1]);
+        let bits = tiff
+            .unsigned(BITS_PER_SAMPLE, MOST_SAMPLES)?
+            .unwrap_or_else(|| vec![1]);
         let samples = tiff.first(SAMPLES_PER_PIXEL, 1)?;
         let photometric = tiff.required(PHOTOMETRIC_INTERPRETATION, "PhotometricInterpretation")?;
         let sample_format = tiff.first(SAMPLE_FORMAT, 1)?;
@@ -367,29 +403,38 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         } else {
             ("StripOffsets", "StripByteCounts")
         };
+        // A table of another length than the image needs is refused, and then
+        // none of its values are read: both numbers are the file's word.
+        let listed = |tag| tiff.count(tag).map_or(0, u64::from);
+        let (offsets_listed, counts_listed) = (listed(offsets_tag), listed(counts_tag));
+        let fits = offsets_listed == blocks && counts_listed == blocks;
+        let most = if fits {
+            u32::try_from(blocks).unwrap_or(0)
+        } else {
+            0
+        };
         let offsets = tiff
-            .unsigned(offsets_tag)?
+            .unsigned(offsets_tag, most)?
             .ok_or_else(|| Error::Malformed(format!("the {offsets_name} tag is missing")))?;
         let byte_counts = tiff
-            .unsigned(counts_tag)?
+            .unsigned(counts_tag, most)?
             .ok_or_else(|| Error::Malformed(format!("the {counts_name} tag is missing")))?;
-        if offsets.len() as u64 != blocks || byte_counts.len() as u64 != blocks {
+        if !fits {
             return Err(Error::Malformed(format!(
-                "the image needs {blocks} {what}s, but the file lists {} offsets and {} byte counts",
-                offsets.len(),
-                byte_counts.len()
+                "the image needs {blocks} {what}s, but the file lists {offsets_listed} offsets \
+                 and {counts_listed} byte counts"
             )));
         }
 
         // The color table of a palette image.
         let color_table = if photometric == PHOTOMETRIC_PALETTE {
             let color_map = tiff
-                .shorts(COLOR_MAP)?
+                .shorts(COLOR_MAP, COLOR_MAP_VALUES)?
                 .ok_or_else(|| Error::Malformed("the ColorMap tag is missing".to_string()))?;
-            if color_map.len() != 3 * 256 {
+            let count = tiff.count(COLOR_MAP).unwrap_or(0);
+            if count != COLOR_MAP_VALUES {
                 return Err(Error::Malformed(format!(
-                    "the ColorMap tag has {} values, but 768 are expected",
-                    color_map.len()
+                    "the ColorMap tag has {count} values, but 768 are expected"
                 )));
             }
             Some(color_table_from_color_map(
@@ -405,9 +450,12 @@ impl<R: Read + Seek> GeoTiffReader<R> {
         let keys = GeoKeys::read(&mut tiff)?;
         let pixel_is_point = keys.as_ref().and_then(|k| k.short(geokeys::GT_RASTER_TYPE))
             == Some(RASTER_PIXEL_IS_POINT);
-        let pixel_scale = tiff.doubles(MODEL_PIXEL_SCALE)?;
-        let tiepoints = tiff.doubles(MODEL_TIEPOINT)?;
-        let matrix = tiff.doubles(MODEL_TRANSFORMATION)?;
+        // The first three values of the pixel scale and the first six of the
+        // tiepoints are all that are used. A matrix is used only when it has
+        // sixteen values, and a seventeenth tells that it has more.
+        let pixel_scale = tiff.doubles(MODEL_PIXEL_SCALE, 3)?;
+        let tiepoints = tiff.doubles(MODEL_TIEPOINT, 6)?;
+        let matrix = tiff.doubles(MODEL_TRANSFORMATION, 17)?;
         let geo_transform =
             geo_transform(pixel_scale.as_deref(), tiepoints.as_deref(), pixel_is_point)
                 .or_else(|| geo_transform_from_matrix(matrix.as_deref(), pixel_is_point));
