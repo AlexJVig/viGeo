@@ -127,13 +127,44 @@ length of a row in a file in strips. Nothing that could be read is refused:
 data made by hand to expand as far as LZW allows reached 2,518 times its
 length, and the limit is 3,412 times.
 
+Stored data that could fill a tile may still decode to less. So the memory
+for a decoded tile is taken as the data fills it: a megabyte at most at
+first, and then twice as much each time that the data goes on, up to the
+tile's size. A tile of 512 by 512 floats is a megabyte, so the four files
+below take the memory that they took before. With the header of
+`USGS_1_n40w078.tif` changed to tiles of 16,384 by 16,384, a gigabyte each,
+and its stored data as it is, a read of one sample gives the same error and
+takes 1,959,309 bytes: the first megabyte, and the tile's 910,669 stored
+bytes.
+
 Memory that the system does not give for a tile is an error too, and does
-not end the program: `Error::Io`, of the kind `OutOfMemory`.
+not end the program: `Error::Io`, of the kind `OutOfMemory`. On a 32-bit
+system, such as wasm, a tile of 4 GiB or more by the header gives that error
+at once, before any of its data is decoded: such a tile cannot be held
+there. A 64-bit system decodes the data, and gives the error that the data
+leads to.
+
+The number of values of a tag is the file's word too. An open reads of each
+tag only the values that it uses: three of BitsPerSample, the table of the
+tiles only when it has as many entries as the image has tiles, and of the
+GeoTIFF keys' tags only what the keys point to. A "no data" text has 1,024
+bytes at most. A longer one is refused, with a message that gives its length:
+"the GDAL_NODATA tag holds 50331656 bytes, and a number has 1024 at most". A
+text that is no number is quoted up to its 32nd character. With one byte of
+`USGS_1_n40w078.tif` changed, so that its "no data" tag names 50 million
+bytes, an open takes 2,053 bytes and gives that message.
 
 Version 0.1.0 does none of this. With a tile size of 2^31 by 2^31 in the
 header, a read panics there. With a tile size that is large and not that
 large, it takes as much memory as the header names, before it finds that the
 data ends early.
+
+Version 0.1.1 has the check against the stored data. It does not have the
+buffer that grows, or the open that reads only the values that it uses: no
+version on crates.io has those yet. The read of the changed file with tiles
+of a gigabyte took 1,074,652,557 bytes there. The open of the file with the
+changed "no data" tag took 356,516,776 bytes, and its error's text was
+142,332,531 bytes long.
 
 One thing stays as it is. A file whose data does expand a few thousand times
 is a valid file, and the reader takes the memory for its tile. The reader

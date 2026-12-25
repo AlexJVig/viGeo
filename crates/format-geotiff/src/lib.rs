@@ -24,7 +24,14 @@
 //! and the reader has only the file's word for them. A read holds them
 //! against the strip's or the tile's stored data first. Where the data cannot
 //! fill them, the read gives [`Error::Malformed`], and takes no memory for
-//! the row or the tile.
+//! the row or the tile. LZW data that could fill them may still decode to
+//! less. So the memory for decoded LZW data is taken as the data fills it: a
+//! megabyte at most at first, and then twice as much each time that the data
+//! goes on, up to the length of the row or the size of the tile.
+//!
+//! The number of values of a tag is the file's word too. An open reads of
+//! each tag only the values that it uses, however many the tag names. A
+//! "no data" text of more than 1,024 bytes is refused.
 
 mod color;
 mod error;
