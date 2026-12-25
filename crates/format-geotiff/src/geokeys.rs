@@ -56,28 +56,35 @@ pub(crate) struct GeoKeys {
 
 impl GeoKeys {
     /// Reads the key directory, or returns `None` when the image has none.
+    ///
+    /// Of each of the three tags it reads as far as the keys reach, whatever
+    /// count the tag's entry names.
     pub(crate) fn read<R: Read + Seek>(tiff: &mut Tiff<R>) -> Result<Option<Self>, Error> {
-        let Some(directory) = tiff.shorts(GEO_KEY_DIRECTORY)? else {
+        // The header is four values, and the last of them counts the keys.
+        let Some(header) = tiff.shorts(GEO_KEY_DIRECTORY, 4)? else {
             return Ok(None);
         };
-        if directory.len() < 4 {
+        if header.len() < 4 {
             return Err(Error::Malformed(
                 "the GeoTIFF key directory has no header".to_string(),
             ));
         }
-        if directory[0] != 1 {
+        if header[0] != 1 {
             return Err(Error::Unsupported(format!(
                 "GeoTIFF key directory version {} is not read",
-                directory[0]
+                header[0]
             )));
         }
-        let count = usize::from(directory[3]);
+        let count = usize::from(header[3]);
+        let directory = tiff
+            .shorts(GEO_KEY_DIRECTORY, 4 + 4 * u32::from(header[3]))?
+            .unwrap_or_default();
         if directory.len() < 4 + count * 4 {
             return Err(Error::Malformed(
                 "the GeoTIFF key directory is shorter than its key count".to_string(),
             ));
         }
-        let keys = directory[4..4 + count * 4]
+        let keys: Vec<Key> = directory[4..4 + count * 4]
             .as_chunks::<4>()
             .0
             .iter()
@@ -88,10 +95,25 @@ impl GeoKeys {
                 value: k[3],
             })
             .collect();
+        // As far as `double` and `ascii` below look, at the most.
+        let doubles = keys
+            .iter()
+            .filter(|k| k.location == GEO_DOUBLE_PARAMS && k.count != 0)
+            .map(|k| u32::from(k.value) + 1)
+            .max()
+            .unwrap_or(0);
+        let ascii = keys
+            .iter()
+            .filter(|k| k.location == GEO_ASCII_PARAMS)
+            .map(|k| u32::from(k.value) + u32::from(k.count))
+            .max()
+            .unwrap_or(0);
         Ok(Some(GeoKeys {
             keys,
-            doubles: tiff.doubles(GEO_DOUBLE_PARAMS)?.unwrap_or_default(),
-            ascii: tiff.ascii(GEO_ASCII_PARAMS)?.unwrap_or_default(),
+            doubles: tiff
+                .doubles(GEO_DOUBLE_PARAMS, doubles)?
+                .unwrap_or_default(),
+            ascii: tiff.ascii(GEO_ASCII_PARAMS, ascii)?.unwrap_or_default(),
         }))
     }
 

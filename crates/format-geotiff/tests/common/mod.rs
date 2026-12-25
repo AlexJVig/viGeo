@@ -509,6 +509,65 @@ pub fn set_last_long(file: &mut [u8], tag: u16, value: u32) {
     file[at..at + 4].copy_from_slice(&value.to_le_bytes());
 }
 
+/// Writes another count into a tag's entry and leaves the rest of the entry
+/// as it is, in a little-endian file as `TestTiff` builds it.
+pub fn set_count(file: &mut [u8], tag: u16, count: u32) {
+    let at = value_field(file, tag) - 4;
+    file[at..at + 4].copy_from_slice(&count.to_le_bytes());
+}
+
+/// Writes another field type into a tag's entry.
+pub fn set_field_type(file: &mut [u8], tag: u16, field_type: u16) {
+    let at = value_field(file, tag) - 6;
+    file[at..at + 2].copy_from_slice(&field_type.to_le_bytes());
+}
+
+/// The bytes of one value of a tag, from the field type in its entry.
+fn value_size(file: &[u8], tag: u16) -> usize {
+    let at = value_field(file, tag) - 6;
+    match u16::from_le_bytes(file[at..at + 2].try_into().unwrap()) {
+        1 | 2 => 1,
+        3 => 2,
+        4 => 4,
+        12 => 8,
+        other => panic!("tag {tag} has field type {other}"),
+    }
+}
+
+/// The values of a tag, byte for byte as the file has them.
+pub fn values(file: &[u8], tag: u16) -> Vec<u8> {
+    let field = value_field(file, tag);
+    let long = |at: usize| u32::from_le_bytes(file[at..at + 4].try_into().unwrap()) as usize;
+    let len = long(field - 4) * value_size(file, tag);
+    let at = if len <= 4 { field } else { long(field) };
+    file[at..at + len].to_vec()
+}
+
+/// Gives a tag `count` values: the bytes given here first, then zeros. Values
+/// of more than four bytes go to the end of the file, and the entry points
+/// there, so that a count of any size lies inside the file.
+pub fn set_values(file: &mut Vec<u8>, tag: u16, count: u32, first: &[u8]) {
+    let len = count as usize * value_size(file, tag);
+    let mut all = first.to_vec();
+    all.resize(len, 0);
+    set_count(file, tag, count);
+    let field = value_field(file, tag);
+    if len <= 4 {
+        file[field..field + 4].fill(0);
+        file[field..field + len].copy_from_slice(&all);
+    } else {
+        let end = file.len() as u32;
+        file[field..field + 4].copy_from_slice(&end.to_le_bytes());
+        file.extend_from_slice(&all);
+    }
+}
+
+/// Gives a tag another count and keeps the values that it has at the front.
+pub fn give_count(file: &mut Vec<u8>, tag: u16, count: u32) {
+    let old = values(file, tag);
+    set_values(file, tag, count, &old);
+}
+
 /// The Washington sectional in `testdata/`, for the tests that need the real
 /// chart. Their expected values belong to edition 99, so any other edition
 /// is refused.
