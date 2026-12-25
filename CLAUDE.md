@@ -4240,6 +4240,64 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - This record, the changelog's entry and the lines of `docs/release.md`
     are a local commit on the branch `claude/record-merge-of-pr11`, the
     ninth there. None is on GitHub.
+- The tag `v0.1.0` and its GitHub release, decided by the owner on
+  2026-12-24, at about 22:25 US Eastern time. It is the plan's eighth step.
+  After the report of the public page Claude asked: "Do you want me to make
+  the tag v0.1.0 on commit 6253e82, with its GitHub release, now?" He
+  answered: "Do step 8, then stop: The tag v0.1.0 and its GitHub release, on
+  commit 6253e82". That go is for that tag and that release. CHANGELOG.md
+  has the entry, under "The tag and the release".
+  - Before it, at 03:28:21 UTC on 2026-12-25: `main` on GitHub was at
+    `6253e82`, CI had passed there (run 51674079374), and no tag started
+    with `v0`. The workflows start on a push to `main`, on a pull request,
+    on the schedule or by hand, so a tag starts none. The cycle finds its
+    sets by the `charts-` at the start of a tag.
+  - The command, as `docs/release.md` has it: `gh release create v0.1.0
+    --target 6253e8272f7013dbf8bf78dfad5c3c67b6d63d4e --latest --title
+    "viGeo 0.1.0" --notes-file <file>`. It ended with status 0 at 03:28:26
+    UTC, and GitHub gives 03:28:25 UTC as the time of publishing.
+  - Read back at 03:28:38 UTC. The tag `v0.1.0` points at the commit
+    `6253e82`. It is a lightweight tag, as the reader's is. The release is
+    "viGeo 0.1.0", no draft and no prerelease, with no file.
+    `releases/latest` answers `v0.1.0`: the "Latest" label moved there from
+    `sample-chart-washington-99`. No run started. Each of the four
+    addresses in the notes answered 200, and so did the source archive of
+    the tag.
+  - The notes are Claude's words, made from the README's, with the content
+    that M14's plan and the versions plan list: what viGeo is, that the
+    output is not certified for navigation, the install line with Rust
+    1.100, the two pages' addresses, the comparison with GDAL in three
+    lines with the README's numbers, that the release holds no built
+    program and no tiles, the seven crates of this commit, and the two that
+    were published earlier. They link to the README at the tag and to the
+    changelog on `main`. The title, "viGeo 0.1.0", is Claude's choice. The
+    owner did not read the notes before they were published. They can be
+    changed afterwards, and the tag cannot be moved without a trace.
+  - One departure from step 8's words. Step 8 has the two earlier crates
+    "from earlier commits of `main`". The notes say "from earlier commits":
+    `vigeo-core` 0.1.0 was published from `e0f51e3`, a commit of pull
+    request 4's branch, which is on `main` under another id. The notes add
+    that their files are the same at this tag. Claude checked that with
+    git: `crates/core` and the workspace's `Cargo.toml` are the same at
+    `e0f51e3` and at `6253e82`, and `crates/format-geotiff` and that file at
+    `b1285f1` and at `6253e82`. The packed crates on crates.io were not
+    fetched and compared.
+  - The notes' file is in the session's scratch folder, and is not in the
+    repo. GitHub has the text.
+  - Step 8's second check is still open: the next run of the cycle on the
+    schedule after the release. Its slot is 04:17 UTC, GitHub starts these
+    runs late, and none had started at 03:28:38 UTC. It is to be read from
+    GitHub's log, with no question to the FAA.
+  - What it means for M14. Of what the brief's M14 builds, all is there
+    now: the README, the public page and a tagged release. Its "done when"
+    check passed with the stranger's run from crates.io. Claude's reading,
+    which is not his words: whether M14 is closed is his to say.
+  - Still to ask for, each apart: the push of these records, which is the
+    plan's ninth step, the "About" box, and any later run of the page's
+    workflow.
+  - This record, the changelog's entry and the lines of `docs/release.md`
+    are a local commit on the branch `claude/record-merge-of-pr11`, the
+    tenth there. None is on GitHub.
 
 ## Commands
 
