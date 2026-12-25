@@ -4730,6 +4730,47 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     earlier pull requests only: until he says that it holds for this one,
     no repair is pushed to the branch without asking. What the bullets
     above say about nothing being pushed was true before this push.
+  - The pull request is number 14 of AlexJVig/viGeo, opened at 18:58:59
+    UTC on 2026-12-25, with the branch at `0a83621`, six commits. GitHub
+    showed it as mergeable, with no conflict. CI started on it with 15
+    checks (run 51832940983). At 19:04 UTC twelve had passed: the format
+    check with the lints and the tests, the elevation files, seven of the
+    nine chart comparisons, the browser's build, the Arm machine and the
+    Android build. Three were still running: the two comparisons of merged
+    charts and the iOS build. So CI is not read to its end yet.
+  - Auto-fix for pull request 14, decided by the owner on 2026-12-25, at
+    about 19:04 UTC. The app showed Auto-fix as on for the pull request
+    when it was opened, and as set to archive this session when the pull
+    request is merged or closed. Claude had set neither. Claude asked: "Do
+    you want Auto-fix to hold for pull request 14 of AlexJVig/viGeo, so
+    that I push repairs for a failing CI check or a review comment to the
+    branch claude/reader-0.1.2 without asking each time?" He answered:
+    "Yes, Auto-fix holds". It covers a failing CI check and a review
+    comment on the pull request. For those, Claude repairs, checks, commits
+    and pushes to the branch `claude/reader-0.1.2` without asking first.
+    This is an exception to working rule 5 ("Ask me before each push"), and
+    it holds for this pull request only. It does not merge: the merge still
+    needs his go. A push to the branch that is not such a repair, every
+    push elsewhere, the publish, any tag and a later version of the
+    program are asked for apart, as before.
+  - A conflict with `main` is not among the repairs that are pushed
+    without asking, as for pull request 13. The question did not name it.
+    The app's own way with a conflict is to merge `main` into the branch,
+    and a merge commit keeps a pull request from "Rebase and merge", which
+    is how he merges. Claude's reading, which is not his words: on a
+    conflict Claude rebases the branch onto `main`, checks it, and asks him
+    before the forced push. Claude told him so with its answer.
+  - Claude's own limit, which is Claude's choice and not his words: a
+    repair that would change what the reader gives for a file, what a test
+    checks, a threshold of the comparison, a chart's boundary, a snapshot's
+    checksum, the pinned checksum of an elevation file, the version's
+    number, or any decision of the owner's is not made. Claude stops and
+    asks him. If a machine on GitHub gives another result than the Mac,
+    that is a finding for him. He said nothing on the switch that archives
+    this session, and Claude left it as the app set it.
+  - This record is a local commit on the branch. It is not a repair, so
+    Claude does not push it by itself. It goes to GitHub with the next push
+    to the branch, or with the record of the merge.
 
 ## Commands
 
