@@ -36,9 +36,13 @@ run from `main`, and for nothing of the FAA's. `main` holds M14 since
   on crates.io at 0.0.2 since 2026-11-28, and `vigeo-format-pmtiles` and
   `vigeo-faa-charts`, which are new there. The program depends on both, so both
   must be published for it to install. The program's manifest asks for 0.1.1 or
-  later of the reader, and the lock file has 0.1.1. This 0.1.0 holds every
-  milestone up to M20: the versions that the plans of M15 to M19 named are not
-  made. [crates.md](crates.md) says what each crate does.
+  later of the reader, and the lock file has 0.1.1. (The reader's manifest
+  went on to 0.1.2 on 2026-12-25, for a second repair, and since then the
+  lock file on `main` has 0.1.2. The program of 0.1.0 keeps 0.1.1 in the lock
+  file that it was published with, which `cargo install vigeo --locked`
+  builds with.) This 0.1.0 holds every milestone up to M20: the versions that
+  the plans of M15 to M19 named are not made. [crates.md](crates.md) says
+  what each crate does.
 - **The program, from crates.io.** `cargo install vigeo --locked` is the one
   way to install it. The crates name Rust 1.100 as the lowest version, which is
   the oldest version that was tested (see "The Rust version" below).
