@@ -4328,6 +4328,147 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - What the bullets above say about records that are not on GitHub was
     true before this push. This record is the eleventh commit of the
     branch, and the last before the push.
+- The reader's second repair, for memory: the test that found two faults,
+  the owner's go, and what was built. All of it on the evening of
+  2026-12-24, US Eastern time, which is the night of 2026-12-25 in UTC.
+  - The test. At 23:17 UTC on 2026-12-24 (18:17 US Eastern time) a brief
+    reached a viGeo session, as pasted text with no words of the owner's
+    beside it. It was written for another session. It asked for a test of
+    the reader's repair of that day (`2d378d8` of `main`, which is
+    `vigeo-format-geotiff` 0.1.1) by a session that had not built it, with
+    nothing changed in the viGeo folder and nothing written to GitHub.
+    Claude ran what needs only the reader, in the session's scratch folder
+    outside the repo, with no network, and told him where the brief had
+    arrived. One case of the brief is about code that is not viGeo's, and
+    was not run.
+  - What the test found. No damaged file made the reader panic, and every
+    good file on the Mac was read as versions 0.1.0 and 0.1.1 read it. Two
+    faults on memory, which CHANGELOG.md has with their numbers. A read took
+    a tile's whole size by the header, up to 3,412 times the tile's stored
+    data, before it decoded LZW data that falls short. And an open read
+    every value that a tag names, and quoted a whole "no data" text in its
+    error.
+  - His go. Claude asked, at 00:01 UTC on 2026-12-25 (19:01 US Eastern time
+    on 2026-12-24): "Do you want me to repair findings 1 and 2 in the reader
+    now, on a new branch on the Mac, with nothing pushed?" He answered, at
+    02:07 UTC (21:07 US Eastern time): "Repair both". Claude's reading,
+    which is not his words: that is his go for the repair of the two faults
+    on the Mac, and for nothing else. It is a repair and not a milestone, as
+    the first repair was. The brief's line that nothing in the viGeo folder
+    changes was for the test: the question named the new branch, and his
+    answer is newer.
+  - Where it is: the branch `claude/reader-memory-repair`, cut from `main` at
+    `6253e82`, in a work tree of its own, `.scratch/reader-memory/work` of
+    the main checkout. The main checkout and the other sessions' work trees
+    were not touched. Four commits hold the work: `8dc0d02`, the open,
+    `3ede9cf`, the read, `8d81e87`, a test of the last row, and `e93052c`,
+    the documents. The commit of the changelog and this record follows
+    them. Nothing is pushed.
+  - What is built. The buffer for decoded LZW data grows as the data fills
+    it: a megabyte at most at first, and then twice as much each time that
+    the data goes on, up to the row's length or the tile's size. An open
+    reads of each tag only the values that it uses. A "no data" tag of more
+    than 1,024 bytes is refused, and a text that is no number is quoted up
+    to its 32nd character. The read that took 1,074,652,557 bytes takes
+    1,959,309, and the open that took 356,516,776 bytes takes 2,053. No
+    public item changed, nothing is ported, and there is no new dependency.
+    The crate's version is still 0.1.1 on the branch.
+  - His answers that reached this session through another one. He has a
+    session that manages the reader's repair, "Manage the viGeo reader
+    repair", and it told this session what he answered there, between 02:24
+    and 02:36 UTC on 2026-12-25. The questions and the answers in the next
+    three bullets are as that session reported them. This session did not
+    see them asked or answered, and none of them is a go for a push, a
+    version or a publish. What this session did on them is on the branch,
+    where he sees it before any push.
+  - The fault of the last row, by that report. That session found that the
+    reader of 0.1.0 has the fault of the right edge at the bottom edge too
+    (`reader.rs:577`), that 0.1.1 repaired it, and that neither the
+    changelog's list nor a test names it. Its question ended: "Do you want
+    the second repair to add this fault to the changelog, with a test for
+    the last row?" His answer: "Yes, with a test (Recommended)". So the
+    branch has the test, and CHANGELOG.md tells the fault. Claude ran the
+    same case against the reader of 0.1.0, from cargo's cache on the Mac:
+    the build with overflow checks panics at that line, and the build
+    without them gives `Ok` and writes nothing into the buffer.
+  - The label, by that report. The record of his "Leave it" for the
+    reader's 0.1.0 is another session's, on the branch
+    `claude/record-merge-of-pr11`. He had added: "But do correct the
+    labeling so that it doesn't appear as 0.1.0 anymore". Asked which
+    label, he answered: "The changelog's heading". So the first repair's
+    entry in CHANGELOG.md is now headed "vigeo-format-geotiff 0.1.1: the
+    reader holds a tile's size against its data", and the one sentence that
+    named it by its title has the new title. Nothing else was renamed.
+  - No limit, by that report. That session's question: "Does the reader get
+    an upper limit of its own for a tile's size?" His answer: "No limit".
+    That settles what the record of the first repair has as open, and his
+    to decide. The reader has no upper limit of its own, and the documents
+    keep their sentence that a caller that wants one checks `block_size()`
+    after open. Do not propose a limit again.
+  - Also reported, and not this session's work: the tag
+    `vigeo-format-geotiff-v0.1.1`, on `b1285f1`, and the two merged
+    branches of the reader that were deleted on GitHub on his "Delete
+    both". This session read the tag with `git ls-remote`, and did nothing
+    on GitHub.
+  - A correction to the test's report. Claude wrote there that the two
+    faults need "a limit of its own" in the reader. That was wrong for the
+    read: the buffer that grows needs no limit. He has the correction with
+    the report of the repair.
+  - These are Claude's choices, and the owner has not reviewed them yet.
+    The first megabyte and the doubling. Three values of BitsPerSample,
+    1,024 bytes of a "no data" text, and 32 quoted characters. A table of
+    offsets or of byte counts of another length than the image needs is not
+    read at all. On a 32-bit system a tile of 4 GiB or more by the header
+    still gives `Error::Io` of the kind `OutOfMemory` at once. A valid tile
+    or row of LZW data of more than a megabyte takes more memory at its
+    first read than before, for a moment: no file that viGeo reads today
+    has one. The changelog has a new section above "0.1.0", "After 0.1.0",
+    for changes that are in no published version yet.
+  - What changes for a caller, besides the memory. A "no data" text of more
+    than 1,024 bytes is refused, also when it is a number. The error for a
+    "no data" text that is no number is shorter. A BitsPerSample tag is
+    judged by its first three values, so a file with another value after
+    them is read, where it was refused. And where the system does not give
+    the memory for a tile, and the tile's data is also bad or falls short,
+    a read gives `Error::Malformed` where it gave `Error::Io`. CHANGELOG.md
+    lists these.
+  - Checked on the Mac, by Claude's own runs on the committed branch.
+    CHANGELOG.md has each check. The format check and the lints are clean.
+    421 tests pass with 37 ignored, where 391 passed before, and all 458
+    pass in a release build with the ignored ones.
+    `scripts/compare-elevation.sh` passes: on the four elevation files no
+    bit differs from GDAL's. `scripts/compare.sh` passes for all nine
+    samples, each with 56 tests, and no snapshot changed. Three readers in
+    one program, versions 0.1.0 and 0.1.1 and this branch, give the same
+    samples for the four elevation files and the same pixels for all 179
+    chart files on the Mac. No damaged file made the reader panic: 177
+    fixed cases, 51,712 single bits of three files' headers, and 47 million
+    random tries, on the Mac, on Linux on Arm and as wasm. The new memory
+    tests fail on the code of 0.1.1.
+  - Not checked: anything on GitHub, so CI has not run on the branch.
+    x86-64, the phones' targets, a big-endian machine, Node and a browser.
+    Memory that the system refuses while a buffer grows. Valid LZW data that
+    does expand to a gigabyte. Any time: the Mac was busy with other work
+    throughout.
+  - Two helpers on Sonnet at extra-high effort built the two repairs, each
+    in a work tree of its own, with no network and no commit. Claude read
+    each change whole, changed three places, wrote the test of the last row
+    and the documents, and ran the checks itself. The test's programs and
+    their results are in `.scratch/reader-memory/probe/` of the main
+    checkout, which git ignores.
+  - Another branch changes the same two places. The records of the session
+    that holds `claude/record-merge-of-pr11` add their text at the end of
+    this file's records and at the top of the changelog's "0.1.0" section,
+    and this branch adds its record at the same end and a section just
+    above "0.1.0". That branch is pull request 12 into `main`, which was
+    open at 03:51 UTC on 2026-12-25, with `main` at `6253e82`. So the one
+    of the two that reaches `main` second needs a rebase first, and both
+    texts are kept whole.
+  - Still to ask for, each apart, when it comes: the push of the branch
+    `claude/reader-memory-repair` with a pull request into `main`, a new
+    version of the reader with this repair, its `cargo publish` and its
+    tag, and any download. By the plan for the versions the reader has a
+    version of its own, and the next one would be 0.1.2.
 
 ## Commands
 

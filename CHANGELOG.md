@@ -2,14 +2,263 @@
 
 Each finished milestone from docs/BRIEF.md gets an entry here.
 
+## After 0.1.0
+
+Changes that are in no published version yet. Since 0.1.0 each crate has a
+version of its own, so an entry here names the crate that it changes.
+
+### vigeo-format-geotiff, after 0.1.1: memory for what a file holds, not for what its header names
+
+This is a repair, not a milestone. On 2026-12-24 the owner had the reader of
+0.1.1 tested once more, with files damaged in many ways, by a session that
+had not built its repair. No file made the reader panic, and every good file
+was read as before. The test found two places where the reader still took the
+memory that a header names. The owner said to repair both ("Repair both").
+
+- A read. Version 0.1.1 holds a tile's size against the tile's stored data:
+  LZW data can decode to 3,412 times its length, and no more. A size within
+  that was taken whole, and filled with zeros, before the data was decoded.
+  So a header that names a tile of up to 3,412 times its stored data made a
+  read take that much, also when the data decodes to far less. The file
+  `USGS_1_n40w078.tif` was given four other fields in its header, so that
+  the image is 131,072 samples a side and a tile 16,384: a gigabyte for each
+  tile, with the stored data as it was. A read of one sample of the tile with
+  the most stored bytes, 910,669, took 1,074,652,557 bytes, and then gave
+  "tile 36 ends before it is complete". The reader kept that buffer for as
+  long as it lived. The same held for the length of a row in a file in
+  strips. The crate's own documentation said that such a read "takes no
+  memory for the row or the tile", which was wrong for this case.
+- An open. For each tag that it reads, the reader read every value of the
+  tag, as many as the tag's count names, wherever they lie inside the file.
+  It uses one value of most tags. And the error for a "no data" text that is
+  no number quoted the whole text. With one byte of the same file changed,
+  its GDAL_NODATA tag names 50,331,656 bytes in place of 8. The open took
+  356,516,776 bytes, and the text of its error was 142,332,531 bytes long.
+  Version 0.1.0 has the same code.
+
+The repair is in `crates/format-geotiff/src`.
+
+- `reader.rs`: the buffer for decoded LZW data grows as the data fills it.
+  It starts with a megabyte, or with the row's length or the tile's size
+  where that is less. Each time that the data reaches the buffer's end, the
+  buffer gets twice as long, up to that length or size. A buffer that is long
+  enough from an earlier read is used as it is. Memory that the system does
+  not give while the buffer grows is an `Error::Io` of the kind
+  `OutOfMemory`, as it was. The buffer of a tile with no compression is made
+  at once, as before: its stored bytes are as many as its size.
+- `tiff.rs`: a read of a tag's values takes the most values that it may
+  read. The check that a tag's values lie inside the file is made on the
+  tag's whole count, as before.
+- `reader.rs` and `geokeys.rs`: what an open reads of each tag. One value of
+  a tag that has one. Three of BitsPerSample. The 768 of a ColorMap, which
+  must have 768, as before. Three of the pixel scale, six of the tiepoint,
+  and seventeen of the matrix, which is used only when it has sixteen. The
+  table of offsets and the table of byte counts only when each has as many
+  entries as the image has strips or tiles: otherwise the file is refused,
+  as before, and nothing of either table is read. Of the three tags of the
+  GeoTIFF keys: the directory as far as its own count of keys goes, and the
+  numbers and the text as far as the keys point.
+- `reader.rs`: a "no data" text has 1,024 bytes at most. A longer tag is
+  refused, with its length: "the GDAL_NODATA tag holds 50331656 bytes, and a
+  number has 1024 at most". A text that is no number is quoted up to its 32nd
+  character, with the number of characters that follow.
+
+The same two files after the repair. The read of one sample of the tile of a
+gigabyte takes 1,959,309 bytes: the first megabyte, and the tile's 910,669
+stored bytes. A second read of the same tile takes 64 bytes. The open of the
+file with the changed tag takes 2,053 bytes, and its error has 87 bytes.
+
+What changes for a caller, besides the memory. No public item changed.
+
+- A BitsPerSample tag is judged by its first three values, and a value
+  after the third is not looked at. A file with a value there that is not 8
+  was refused, and is read now when the image is otherwise one that is
+  read. No pixel that is read has more than three samples.
+- A GDAL_NODATA tag of more than 1,024 bytes is refused, also when its text
+  is a number, written with that many digits or with blanks or NUL bytes
+  after it, which was read before. The shortest text that gives a 64-bit
+  float back has 327 characters at most.
+- The error for a "no data" text that is no number is short. Its words are
+  the same up to the quoted text.
+- A valid tile or row of LZW data of more than a megabyte takes more memory
+  than before at the reader's first read of it, for a moment: while a buffer
+  grows, the shorter one is still there. For a tile of 4 MB that is 6 MB and
+  the stored bytes, where it was 4 MB and the stored bytes. After that read
+  the buffer is as long as it was before the change. A tile or a row of a
+  megabyte or less takes what it took: every FAA chart and every USGS file
+  of 1 arc-second is of that kind.
+- One error is another in one rare case. Where the system does not give the
+  memory for a tile, and the tile's data is also bad or falls short, the
+  read gave `Error::Io`, and gives `Error::Malformed` now, because it finds
+  the fault in the data first.
+
+A fault of version 0.1.0 that the entry of 0.1.1 below does not name. Its
+list of faults names a tile whose right edge lies at column 2^32. The same
+holds for the bottom edge. In the reader of 0.1.0 the line is `reader.rs:577`:
+`let y1 = (window.y_off + window.y_size).min(tile_y + tile_height);`. For a
+tile whose bottom edge lies at row 2^32 the sum does not fit in a 32-bit
+number. In a build with overflow checks the read panics there ("attempt to
+add with overflow"). In a build without them the sum wraps, no row is copied,
+and the read gives `Ok` with the caller's buffer not written. Version 0.1.1
+repaired it with the right edge. The list did not say so, and no test read
+the last row. The owner said to add it here, with a test.
+The test is `a_tile_that_hangs_over_the_last_row_there_can_be_is_read`, in
+`tests/reader.rs`: an image one pixel wide and 4,294,967,295 rows high, in
+tiles of 1,048,576 rows, whose last tile has all its data. It was run against
+the reader of 0.1.0 as crates.io has it, in a scratch program: the build with
+overflow checks panics at that line, and the build without them gives `Ok`
+and leaves the buffer as it was.
+
+The tests that are new, 30 in all, are in `crates/format-geotiff`.
+
+- `tests/open.rs`, with 15 tests, is new. It holds what an open reads of each
+  tag: a tag of one value gives the same file whatever its count, the
+  georeferencing is the same whatever the counts of its tags, a table of
+  another length than the image needs is refused, a key that points past its
+  tag gets nothing, a tag whose values lie outside the file is refused, a
+  "no data" text of 1,024 bytes is read and one of 1,025 is refused, and a
+  long text is quoted in part.
+- `tests/memory.rs`, with five more tests. An open of a file with a damaged
+  count takes less than 200,000 bytes, for each of sixteen tags. A read of a
+  tile, and of a row, of 64 MB by the header whose data falls short takes
+  less than 1,248,576 bytes, and a second such read less than 32,000. A read
+  of a valid tile of 4 MB takes less than 6 MB, its stored bytes and 200,000
+  bytes.
+- `tests/reader.rs`, with seven more tests: tiles and rows of more than a
+  megabyte are read right, in either byte order and one after another, data
+  that ends where the buffer would grow is an error, and the test of the
+  last row.
+- Three unit tests of the function that fills the buffer.
+
+Checked on the Mac, on the branch as it is committed.
+
+- The format check and the lints are clean. 421 tests pass, with 37 ignored.
+  Before the repair they were 391.
+- All 458 tests pass in a release build with the ignored ones, which read
+  the real Washington chart.
+- The new tests against the code of 0.1.1, in a scratch copy of that code
+  with the new test files. Four tests of `tests/open.rs` fail there, the four
+  that hold the "no data" tag and the three values of BitsPerSample. The
+  memory tests of the tile and of the row fail there with 67,132,999 and
+  67,155,243 bytes taken, and the open's memory test with 42,000,423 bytes.
+  The other new tests pass there, the test of the last row among them:
+  version 0.1.1 has that repair.
+- The first commit's tree and the second commit's tree, each by itself in a
+  work tree of its own: the format check and the crate's lints are clean, and
+  the crate's tests pass. The third commit adds one test function, and the
+  fourth changes documents.
+- `scripts/compare-elevation.sh`: on the four elevation files no bit differs
+  from GDAL's, read whole and in windows, and every fact agrees.
+- `scripts/compare.sh` for all nine samples of the set: each passes, with
+  its 56 tests, and no snapshot changed.
+- The reader's tests when they are built for `wasm32-wasip1` and run under
+  Bun with the repo's host: the 16 unit tests, the 39 of `tests/reader.rs`,
+  the 15 of `tests/open.rs`, and 6 of the 8 of `tests/memory.rs` that are not
+  ignored. The other two write a file into a folder that the host does not
+  give, and are older than this change.
+
+Checked with scratch programs, which are not in the repo. They are the
+programs of the test that found the two faults, built against this branch.
+They count memory with an allocator of their own, and refuse a request above
+64 MiB.
+
+- Three readers in one program, version 0.1.0, version 0.1.1 and this
+  branch, on every good file on the Mac. The four elevation files, read whole,
+  in bands and in 2,000 windows each: 557,566,008 samples, and none differs.
+  The 179 chart files, in bands and in 200 windows each: 27,936,581,483
+  pixels, and none differs. The size, the block size, the position, the
+  system and the "no data" value are the same for each file.
+- A good elevation file takes the memory that it took. An open of
+  `USGS_1_n40w078.tif` takes 58,119 bytes, where version 0.1.1 took 58,120.
+  In the program that puts faults into the reading, a read of that file
+  takes 2,774,868 bytes at most with version 0.1.1 and with this branch, the
+  program's own buffer among them.
+- 177 fixed cases of damaged files, in a build with overflow checks, one
+  without, a debug build, and on Linux on Arm in GDAL's container: no panic,
+  and the same results in each. Two results differ from version 0.1.1, both
+  as told above: the "no data" tag of 65,535 bytes is refused, and a tile
+  with bad data whose memory the test's allocator refused gives
+  `Error::Malformed`.
+- Random damage to small files: 30 million tries in builds with overflow
+  checks, 10 million without, a million in a debug build, 3 million on Linux
+  on Arm and 3 million as wasm. No panic. The most that one try took was
+  1,051,497 bytes. With version 0.1.1 one run of 5 million took up to
+  6,687,206 bytes for a file of 2,204 bytes, and in the ten runs on the Mac
+  432 tries took more than 1,000 times the file's length. With this branch
+  no try does.
+- Every bit of the header of three elevation files, flipped one at a time:
+  51,712 tries, and no panic. An open took 1,524,504 bytes at most. That was
+  a changed address of the directory, so that the open read a directory of
+  thousands of entries from another place of the file. For
+  `USGS_1_n29w090.tif` the same program ran against version 0.1.1 too: the
+  results are of the same kinds but for the "no data" tag.
+- Two elevation files cut at 19,631 lengths in all, 6,000 single bits of
+  the stored data of `USGS_1_n40w078.tif` flipped, and 25 faults put into
+  the reading itself for each of the two files: no panic, and the same kinds
+  of results as with version 0.1.1.
+- The tile of a gigabyte, made of each of the four elevation files as told
+  above: a read takes 1,959,309, 2,002,540 and 1,956,959 bytes for the three
+  files that have data there, and 64 bytes for `USGS_1_n29w090.tif`.
+
+Not checked.
+
+- Anything on GitHub: the branch is on the Mac only, so CI has not run on it.
+- x86-64, the phones' targets, a big-endian machine, Node and a browser.
+- Memory that the system refuses while a buffer grows. The code gives
+  `Error::Io` of the kind `OutOfMemory` there, and no test makes it happen.
+- Valid LZW data that does expand to a gigabyte.
+- More than one thread.
+- Any time: the Mac's load average was between 25 and 233.
+
+These are Claude's choices.
+
+- The first megabyte, and the doubling. A tile or a row of a megabyte or less
+  takes one buffer, as before, and that is every file that viGeo reads today.
+- Three values of BitsPerSample, the 1,024 bytes of a "no data" text, and the
+  32 characters of a quoted one.
+- A table of offsets or of byte counts of another length than the image needs
+  is not read at all. The helper's first version read as much of it as the
+  image needs.
+- GDAL reads a "no data" text up to its first NUL byte. The reader does not:
+  it reads the tag's whole text, as before, up to 1,024 bytes.
+- On a 32-bit system a tile of 4 GiB or more by the header still gives
+  `Error::Io` of the kind `OutOfMemory` at once, as in version 0.1.1, where a
+  64-bit system decodes the data first. As wasm, two of the fixed cases give
+  that error, and the Mac gives "ends before it is complete" for them.
+- This section, "After 0.1.0", is new in this file.
+
+What stays as it is.
+
+- The reader has no upper limit of its own for a tile's size. The owner
+  decided that on 2026-12-24 ("No limit"). A file whose data does expand a few
+  thousand times is a valid file, and the reader takes the memory for its
+  tile. A caller that wants a limit checks `block_size()` after open.
+- The tables of offsets and of byte counts take 4 bytes for each strip or
+  tile, which is in proportion to the file: the tables must lie inside it.
+- A directory with a damaged count of entries, or one that is read from a
+  wrong place, makes an open take up to about 1.6 MB, and two damaged fields
+  of the GeoTIFF keys up to about 512 kB.
+- A failing memory test makes the memory tests that run after it fail too,
+  because they share one lock.
+- The crate's version is 0.1.1 on this branch. A new version of the reader,
+  its publish and its tag are the owner's to decide.
+
+Where it is: the branch `claude/reader-memory-repair`, cut from `main` at
+`6253e82`. Four commits hold the work: `8dc0d02`, the open, `3ede9cf`, the
+read, `8d81e87`, the test of the last row, and `e93052c`, the documents. The
+commit of this entry and of the record follows them. Nothing is pushed. Two
+helpers on Sonnet built the two repairs, each in a work tree of its own, and
+Claude read each change whole, changed three places, and ran every check
+above itself.
+
 ## 0.1.0
 
 The first release of viGeo. It holds every entry below, from M0 to M20.
 
 - `vigeo-core` 0.1.0 and `vigeo-format-geotiff` 0.1.1 are on crates.io since
   2026-12-24, from earlier commits of `main`. The entries "M20 Elevation files
-  in the reader" and "The reader holds a tile's size against its data" say
-  which.
+  in the reader" and "vigeo-format-geotiff 0.1.1: the reader holds a tile's
+  size against its data" say which.
 - The other seven crates are published at 0.1.0 in one round, from one commit
   of `main`: `vigeo` (the program), `vigeo-proj`, `vigeo-warp`, `vigeo-tiles`,
   `vigeo-format-png`, `vigeo-format-pmtiles` and `vigeo-faa-charts`. The tag
@@ -316,7 +565,7 @@ that commit, not from crates.io, and ran the README's own commands.
 - Not checked by this run: the install from crates.io, which is the "done when"
   of M14, an older Rust than 1.101.0, and a machine with no C compiler.
 
-### The reader holds a tile's size against its data
+### vigeo-format-geotiff 0.1.1: the reader holds a tile's size against its data
 
 This is a repair, not a milestone. On 2026-12-24 the owner gave Claude a
 report of a fault in `vigeo-format-geotiff` 0.1.0. The reader takes TileWidth
@@ -355,6 +604,10 @@ has them too.
   rows per strip that a header can give. The strip's rows have more bytes
   than a 64-bit number holds, and a read panics at `reader.rs:457` in a build
   with overflow checks. Without them it gives the right error, by chance.
+
+A fourth, which this list did not name, was repaired with them: a tile whose
+bottom edge lies at row 2^32. The entry "vigeo-format-geotiff, after 0.1.1"
+above tells it, and has its test.
 
 The repair is in `crates/format-geotiff/src/reader.rs`, in commit `ac478dd`.
 
