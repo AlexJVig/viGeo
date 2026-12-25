@@ -4298,6 +4298,36 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - This record, the changelog's entry and the lines of `docs/release.md`
     are a local commit on the branch `claude/record-merge-of-pr11`, the
     tenth there. None is on GitHub.
+- The pull request for these records, asked for by the owner on
+  2026-12-24, at about 22:35 US Eastern time, with the app's "Create PR".
+  It is the first half of the plan's ninth step. After the report of the
+  tag Claude had asked: "Do you want me to push the branch
+  claude/record-merge-of-pr11 to GitHub and open a pull request into main
+  for its ten record commits?" His answer was the app's "Create PR", for a
+  pull request that is ready for review and not a draft. That is his
+  request for this push.
+  - The app's request named the branch of the main checkout,
+    `claude/m19-ifr-low-one-map`, because the app does not know of the
+    second work tree. Claude's reading, which is not his words: he asked
+    for the pull request of this session's changes, which are the records
+    on `claude/record-merge-of-pr11`, as the question had it. The branch
+    `claude/m19-ifr-low-one-map` was not pushed. It is merged since pull
+    request 5, and what its two local commits record is on `main` already,
+    under other ids.
+  - Before the push, at 03:35 UTC on 2026-12-25: `main` on GitHub was at
+    `6253e82`, the branch was ten commits ahead of it and none behind, and
+    no pull request was open. The branch changes three documents,
+    `CLAUDE.md`, `CHANGELOG.md` and `docs/release.md`, and no code. Its
+    text names none of its own commits by id, so a merge by rebase loses
+    nothing.
+  - He asked for the pull request, and for nothing else. The merge needs
+    his go, or he makes it himself. His decisions on Auto-fix were each for
+    one pull request. Until he says that it holds for this one, no repair
+    is pushed to the branch without asking. The "About" box and any later
+    run of the page's workflow are asked for apart, as before.
+  - What the bullets above say about records that are not on GitHub was
+    true before this push. This record is the eleventh commit of the
+    branch, and the last before the push.
 
 ## Commands
 
