@@ -267,9 +267,30 @@ file for file.
   tests, and no snapshot changed. The other eight samples were not compared
   again.
 
-The branch goes to GitHub as a pull request into `main`, on the owner's
-request of 2026-12-24. This entry was last changed just before that push,
-when CI had not run on the branch.
+The branch went to GitHub as pull request 13 into `main`, on the owner's
+request of 2026-12-24. The paragraphs above were last changed just before
+that push, when CI had not run on the branch.
+
+On GitHub, CI passed on the pull request with all 15 checks, at the record
+of the push, `bf7e866`. That covers some of what the list above has as not
+checked: the tests ran on Linux on x86-64 and on Arm, the nine chart
+comparisons and the elevation files ran against GDAL on x86-64, and the
+program was built for the browser and run in Node, and built for Android
+and iOS. The owner merged the pull request on 2026-12-25, with "Rebase and
+merge". So `main` holds each commit under a new id: `git patch-id --stable`
+gives the same value for both commits of each row.
+
+| On the branch | On `main` | What |
+|---|---|---|
+| `8dc0d02` | `c60d7e9` | the open |
+| `3ede9cf` | `4d1c202` | the read |
+| `8d81e87` | `89a2499` | the test of the last row |
+| `e93052c` | `f5f3e46` | the documents |
+| `9838511` | `875cf53` | this entry and the record |
+| `bf7e866` | `b0fa8b6` | the record of the push |
+
+The reader's version on crates.io is still 0.1.1, which does not have this
+repair.
 
 ## 0.1.0
 
