@@ -4076,6 +4076,57 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     did not change. This record is a local commit on the branch
     `claude/record-merge-of-pr11`, the sixth there. None is on GitHub, and
     their way to `main` needs his go.
+- The stranger's run from crates.io, on the evening of 2026-12-24, US
+  Eastern time. It is the sixth step of the plan for the versions. He had
+  asked: "What's the next step to work on in viGeo?" Claude named this
+  step, and asked: "Do you want me to start the Stranger workflow on GitHub
+  now, with the source crates.io?" He answered, at about 21:15 US Eastern
+  time: "Start the workflow". That go is for that one run. CHANGELOG.md has
+  the entry.
+  - The run: 51707882753, started by hand at 02:15:37 UTC on 2026-12-25,
+    from `main` at `6253e82`, with the source `crates.io` and Rust
+    `stable`. It is the first time that the README's install line, `cargo
+    install vigeo --locked`, ran as it stands.
+  - The first attempt ended at 02:30:40 UTC as failed, because GitHub gave
+    the macOS job no machine. It cancelled that job at 02:30:39 UTC, 15
+    minutes after it was queued, with no step started. GitHub's words on
+    the job: "The job was not acquired by Runner of type hosted even after
+    multiple attempts", with a notice that macOS machines on Arm are short.
+    The iOS build of CI had met the same on 2026-12-24. Linux on x86-64 and
+    Linux on Arm had passed within a minute, and Windows had failed.
+  - The second attempt. Claude started that one job again, in the same run,
+    at 02:31:24 UTC, and did not ask first: it is the run that he said to
+    start, it reads the repo and writes nothing, and the other three
+    results stay. Claude told him at once, and told him that it would not
+    try a third time by itself. The job got a machine at 02:41:28 UTC and
+    passed at 02:42:18 UTC, and the run ended with success.
+  - What the three required machines show. Each got Rust 1.101.0 with the
+    README's own line, and installed `vigeo 0.1.0` from crates.io: the
+    program and `vigeo-core`, `vigeo-proj`, `vigeo-warp`, `vigeo-tiles`,
+    `vigeo-format-png`, `vigeo-format-pmtiles` and `vigeo-faa-charts` at
+    0.1.0, `vigeo-format-geotiff` at 0.1.1, and `adler2` 2.0.1,
+    `miniz_oxide` 0.9.1 and `weezl` 0.2.1, which are versions of the lock
+    file. Each tiled the Washington sectional of edition 99 into
+    148,954,035 bytes with the SHA-256 that the README states. The zip file
+    has the SHA-256 that the README states for it. No machine fetched Rust
+    1.100.1 during the install. The program held 98.2 MB on Linux on
+    x86-64, 100.4 MB on Linux on Arm, both on 4 threads, and 78.8 MB on
+    macOS, on 3 threads.
+  - Windows was tried, and failed at the README's second line, as in both
+    runs before: its Git Bash has no `unzip`. The program was installed
+    from crates.io there.
+  - Claude read the log of each of the four machines.
+  - What it means for M14. Its "done when" in the brief is: "a stranger can
+    install it and tile a chart from the README alone". By
+    `docs/release.md` this run is that check, and it passed. Claude's
+    reading, which is not his words: the brief's M14 also builds a public
+    page and a tagged release, and neither is there yet. Whether M14 is
+    closed is his to say.
+  - Still to ask for, each apart: turning GitHub Pages on, each run of the
+    page's workflow, the tag `v0.1.0` with its release, the push of these
+    records, and the "About" box.
+  - This record and the changelog's entry are a local commit on the branch
+    `claude/record-merge-of-pr11`, the seventh there. None is on GitHub.
 
 ## Commands
 

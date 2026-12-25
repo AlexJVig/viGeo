@@ -411,11 +411,24 @@ built from its package against `vigeo-core` 0.1.0 and `vigeo-format-geotiff`
 0.1.1 as crates.io has them, out of cargo's cache on the Mac. The lock file did
 not change.
 
-Not tried: the dry run of step 4, which needs the network, the publish of the
-seven, the tag, the release, the page on the web, the stranger's workflow with
-the source `crates.io`, and a chart tiled on Windows. The words of
-Cargo's refusal for an old Rust were not run. The `curl` and `unzip` lines of
-the README's example were not run on the Mac. The install was not tried on
-a machine without a C compiler. GitHub's machines have one, so the workflow
-cannot show that part. Whether docs.rs builds the eight libraries with its newer
-compiler is not known.
+Made on 2026-12-24, at `main` at `6253e82`, which holds the release commit:
+steps 3 to 5. The stranger's workflow with the source `commit` passed on the
+three required machines (run 51679025344). The dry run of step 4, with the
+network, ended with exit status 0. The seven were published at 22:36 UTC, and
+the upload did not stop. docs.rs built the six libraries among them by itself.
+
+Made on 2026-12-25, at 02:15 UTC: step 6, the stranger's workflow with the
+source `crates.io`, from `main` at `6253e82` (run 51707882753). Linux on
+x86-64, Linux on Arm and macOS on Arm passed: each got Rust 1.101.0, installed
+`vigeo 0.1.0` with the README's install line as it stands, and made a tile file
+of 148,954,035 bytes with the README's SHA-256. GitHub gave the macOS job no
+machine in the first attempt, and the job passed when it was started again.
+Windows failed at `unzip`, as before, with the program installed from
+crates.io. [CHANGELOG.md](../CHANGELOG.md) has each of these, under "0.1.0".
+
+Not tried: the tag, the release, the page on the web, and a chart tiled on
+Windows. The words of Cargo's refusal for an old Rust were not run. The `curl`
+and `unzip` lines of the README's example were not run on the Mac. The install
+was not tried on a machine without a C compiler. GitHub's machines have one, so
+the workflow cannot show that part. Whether docs.rs built `vigeo-core` and
+`vigeo-format-geotiff`, which were published earlier, was not read.
