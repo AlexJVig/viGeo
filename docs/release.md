@@ -312,6 +312,8 @@ arithmetic from those prices.
 1. Whether a file of 149 MB, in a site of 0.38 GB, deploys within the 10
    minutes: **not verified.** A test deploy would be public. The first deploy
    shows it (step 7). If it fails, the answer is R2, and the plan changes.
+   (Seen on 2026-12-25: the first deploy took 25 seconds, for a site of
+   372,718,392 bytes as Pages took it.)
 2. Pages compresses a compressible file when the browser accepts gzip, and then
    answers a range request with bytes of the compressed stream. That was seen
    with `curl`, on a Pages site that serves such a file. Chromium does not ask
@@ -319,7 +321,13 @@ arithmetic from those prices.
    Claude app's browser. Safari and Firefox: **not verified.** What Pages does
    to a `.pmtiles` file or a `.wasm` file by name was not tested. If one browser
    fails, viGeo's tiles go on the page as a folder as well, which needs no
-   ranges.
+   ranges. (Seen on 2026-12-25, at the public address. Pages does the same to
+   the `.pmtiles` file and to the `.wasm` file: a range request that accepts
+   gzip gets bytes of a compressed stream of 147,851,634 bytes, and one that
+   does not gets the file's own bytes. Chromium 156, in the Claude app's
+   browser, got the file's own bytes, and drew both maps. Safari drew both
+   maps too, in the simulator of an iPhone with iOS 27.3. So the folder is
+   not added. Firefox: still **not verified.**)
 3. All Pages sites of one GitHub account share one origin, `alexjvig.github.io`.
    The browser's private storage belongs to the origin, so a tile file that the
    tiling page leaves there could be read by a page of another repo of the same
@@ -432,10 +440,22 @@ GitHub's API. GitHub made the environment `github-pages` with it, and only
 `main` may deploy to that. No workflow ran, and the address still answered with
 status 404.
 
-Not tried: the tag, the release, the workflow "Public page", the page on the
-web, and a chart tiled on Windows. The words of Cargo's refusal for an old Rust
-were not run. The `curl` and `unzip` lines of the README's example were not run
-on the Mac. The install was not tried on a machine without a C compiler.
-GitHub's machines have one, so the workflow cannot show that part. Whether
+Made on 2026-12-25, at 03:00 UTC: the second half of step 7. The workflow
+"Public page" ran by hand from `main` at `6253e82` (run 51713519284), for the
+first time, and ended with success in under five minutes. The comparison with
+GDAL passed in its build job, and the deploy step took 25 seconds. Checked at
+`https://alexjvig.github.io/viGeo/`: every part of the site answers. The tile
+file as served has 148,954,035 bytes and the README's SHA-256. Both maps draw
+in Chromium and in Safari. The tiling page, in Chromium, tiled the Western
+Aleutian Islands West sectional into the bytes that the program makes on the
+Mac. The homepage address that every crate names answers with status 200 since
+then. [CHANGELOG.md](../CHANGELOG.md) has the rest, under "The public page".
+
+Not tried: the tag, the release, the page in Firefox and on a phone, a chart
+tiled by the tiling page in Safari, and a chart tiled on Windows. The words of
+Cargo's refusal for an old Rust were not run. The `curl` and `unzip` lines of
+the README's example were not run on the Mac. The install was not tried on a
+machine without a C compiler. GitHub's machines have one, so the workflow
+cannot show that part. Whether
 docs.rs built `vigeo-core` and `vigeo-format-geotiff`, which were published
 earlier, was not read.

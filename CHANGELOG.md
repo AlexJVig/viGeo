@@ -19,6 +19,46 @@ The first release of viGeo. It holds every entry below, from M0 to M20.
   still to come then.
 - [docs/release.md](docs/release.md) has the steps of the release, in order.
 
+### The public page
+
+On 2026-12-25, at 03:00 UTC, on the owner's word, the workflow "Public page"
+ran by hand from `main` at `6253e82` (run 51713519284). It was its first run.
+It ended with success at 03:05 UTC, and the page is on the web at
+<https://alexjvig.github.io/viGeo/>. It is the second half of the seventh step
+of the release, and it changes no code.
+
+- **The build.** The comparison of the Washington sectional with GDAL passed
+  in the build job, with 56 tests. The site that Pages took is 372,718,392
+  bytes. The deploy step took 25 seconds, where Pages allows 10 minutes.
+- **At the public address,** every part answers: the page, the tile file,
+  GDAL's tiles, the tiling page with the program for the browser, and the
+  notices. The tile file as served has 148,954,035 bytes and the SHA-256 that
+  the README states. The homepage address that every crate names answers with
+  status 200 since then.
+- **Range requests.** Pages compresses the `.pmtiles` file and the `.wasm`
+  file for a client that accepts gzip, and then answers a range request with
+  bytes of the compressed stream: that was seen with `curl`. Chromium 156, in
+  the Claude app's browser, asked without gzip, got the file's own bytes, and
+  drew both maps with no message in its console. Safari drew both maps too,
+  in the simulator of an iPhone with iOS 27.3. So viGeo's tiles are not put on
+  the page as a folder as well.
+- **The tiling page,** at the public address, in Chromium: it tiled the
+  Western Aleutian Islands West sectional of edition 99, cropped to its
+  boundary, into 23,248,519 bytes in 37.6 seconds on one thread. The program
+  built from the same code on the Mac makes the same bytes. That chart was
+  taken because its file is 8.5 MB, and the tool that hands a file to the page
+  takes 10 MB at most. In Safari the tiling page loads, and no chart was tiled
+  there.
+- **Found.** GDAL's 1,827 tiles on the page are 225,040,635 bytes in all, one
+  byte more than `scripts/page.sh` counted on the Mac on 2026-12-22. Which
+  tile differs was not looked for. GitHub's machine runs GDAL's build for
+  x86-64, and the Mac its build for Arm.
+
+Not checked: the page in Firefox, on a phone and in Safari on a Mac, a chart
+tiled by the tiling page in Safari, and the Washington sectional in the tiling
+page at the public address. Still to come when this was written: the tag
+`v0.1.0` and the "About" box.
+
 ### GitHub Pages turned on
 
 On 2026-12-25, at 02:50 UTC, on the owner's word, GitHub Pages was turned on
