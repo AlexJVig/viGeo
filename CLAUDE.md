@@ -4029,6 +4029,53 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     "About" box.
   - This record and the changelog's entry are a local commit on the branch
     `claude/record-merge-of-pr11`, the fourth there. None is on GitHub.
+- The reader's tag, and no yank of its 0.1.0: two decisions of the owner's
+  that another session reported, recorded here on his word, on 2026-12-24,
+  at about 21:30 US Eastern time. By that session's report he gave both to
+  it at about 02:25 UTC on 2026-12-25, which is 21:25 US Eastern time on
+  2026-12-24. It is the session "Manage the viGeo reader repair", which he
+  opened as his one place to manage the reader's repair. It wrote to the
+  session that holds this branch of records, and asked it to record the
+  two. This session did not take his words from another session's message.
+  It told him what was reported, and asked: "Do you want me to record these
+  two decisions in CLAUDE.md on the branch claude/record-merge-of-pr11, as
+  the other session reported them?" He answered: "Yes, record them". So the
+  questions and the answers below are as that session reported them. This
+  session did not see them asked or answered.
+  - The tag. That session's question: "Reader version 0.1.1 has no tag. The
+    versions plan that you accepted says: "A tag follows the program's
+    version." Do you want a tag of its own for vigeo-format-geotiff 0.1.1?"
+    His answer: "Tag it". The option's text was: "I make the tag
+    vigeo-format-geotiff-v0.1.1 on commit b1285f1 on GitHub. That is a
+    push, and a tag stays in practice." That session had recommended no
+    tag. By its report it made one push, of `b1285f1` to
+    `refs/tags/vigeo-format-geotiff-v0.1.1`, at 02:26:13 UTC, with no local
+    ref and no change in any work tree, and the push started no workflow.
+  - Read on GitHub by this session, between 02:26 and 02:29 UTC: the tag
+    `vigeo-format-geotiff-v0.1.1` is there, on `b1285f1`, the commit that
+    the reader's 0.1.1 was published from. It is a lightweight tag, as the
+    repo's other tags are, and it has no GitHub release. No tag whose name
+    starts with `v` is there.
+  - That session's reading, which is not his words: it is the owner saying
+    otherwise than the seventh decision of the plan for the versions, for
+    this version of this crate. It changes nothing of the tag `v0.1.0`,
+    which is still to ask for, and which goes on `6253e82`.
+  - No yank. That session's question: "vigeo-format-geotiff 0.1.0 is still
+    on crates.io, with the faults. Your other project and the program vigeo
+    both ask for 0.1.1 now. Do you want me to yank vigeo-format-geotiff
+    0.1.0 on crates.io?" His answer: "Leave it, since a project that asks
+    for it gets 0.1.1 anyway. But do correct the labeling so that it
+    doesn't appear as 0.1.0 anymore". So 0.1.0 of the reader stays on
+    crates.io, and is not yanked. What "the labeling" is, that session did
+    not know when it wrote, and it asks him. Nothing was changed for it
+    here.
+  - Not recorded here: that session also reported an answer of his on a
+    second repair of the reader, which another session builds on the branch
+    `claude/reader-memory-repair`. Its record belongs with that work.
+  - He said to record the two decisions, and nothing else. The changelog
+    did not change. This record is a local commit on the branch
+    `claude/record-merge-of-pr11`, the sixth there. None is on GitHub, and
+    their way to `main` needs his go.
 
 ## Commands
 
