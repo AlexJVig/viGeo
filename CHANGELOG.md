@@ -19,6 +19,36 @@ The first release of viGeo. It holds every entry below, from M0 to M20.
   still to come then.
 - [docs/release.md](docs/release.md) has the steps of the release, in order.
 
+### The stranger's run from crates.io
+
+On 2026-12-25, at 02:15 UTC, on the owner's word, the stranger's workflow ran
+with the program from crates.io (run 51707882753, from `main` at `6253e82`).
+It is the sixth step of the release, and it changes no code. It is the first
+time that the README's install line, `cargo install vigeo --locked`, ran as it
+stands.
+
+- **Linux on x86-64, Linux on Arm and macOS on Arm passed.** Each got Rust
+  1.101.0 with the README's own line. Each installed `vigeo 0.1.0` from
+  crates.io, with `vigeo-format-geotiff` 0.1.1, the other seven crates at
+  0.1.0, and the three crates from outside at the versions of the program's
+  lock file. Each tiled the Washington sectional of edition 99 into
+  148,954,035 bytes with the SHA-256 that the README states. The zip file has
+  the SHA-256 that the README states for it. No machine fetched Rust 1.100.1
+  during the install. The program held 78.8 to 100.4 MB, by its own count.
+- **The macOS machine came at the second try.** In the first attempt GitHub
+  gave the macOS job no machine, and cancelled it after 15 minutes with no
+  step started, so that attempt ended as failed. That one job was started
+  again in the same run, got a machine ten minutes later, and passed. The
+  results of the other three machines are those of the first attempt.
+- **Windows** was tried, and failed at the README's second line, as in both
+  runs before: the machine's Git Bash has no `unzip`. The program was
+  installed from crates.io there. Nothing is repaired for Windows in 0.1.
+
+So the "done when" of M14 passed on the three systems that are required: a
+stranger can install the program and tile a chart from the README alone. Still
+to come when this was written: the public page, the tag `v0.1.0` and the
+"About" box.
+
 ### The publish of the seven crates
 
 On 2026-12-24, on the owner's word, the seven crates went to crates.io at
