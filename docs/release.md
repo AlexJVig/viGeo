@@ -426,9 +426,16 @@ machine in the first attempt, and the job passed when it was started again.
 Windows failed at `unzip`, as before, with the program installed from
 crates.io. [CHANGELOG.md](../CHANGELOG.md) has each of these, under "0.1.0".
 
-Not tried: the tag, the release, the page on the web, and a chart tiled on
-Windows. The words of Cargo's refusal for an old Rust were not run. The `curl`
-and `unzip` lines of the README's example were not run on the Mac. The install
-was not tried on a machine without a C compiler. GitHub's machines have one, so
-the workflow cannot show that part. Whether docs.rs built `vigeo-core` and
-`vigeo-format-geotiff`, which were published earlier, was not read.
+Made on 2026-12-25, at 02:50 UTC: the first half of step 7. GitHub Pages is on
+for the repo, with "GitHub Actions" as its source, set with one call to
+GitHub's API. GitHub made the environment `github-pages` with it, and only
+`main` may deploy to that. No workflow ran, and the address still answered with
+status 404.
+
+Not tried: the tag, the release, the workflow "Public page", the page on the
+web, and a chart tiled on Windows. The words of Cargo's refusal for an old Rust
+were not run. The `curl` and `unzip` lines of the README's example were not run
+on the Mac. The install was not tried on a machine without a C compiler.
+GitHub's machines have one, so the workflow cannot show that part. Whether
+docs.rs built `vigeo-core` and `vigeo-format-geotiff`, which were published
+earlier, was not read.

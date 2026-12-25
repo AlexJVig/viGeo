@@ -4127,6 +4127,47 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     records, and the "About" box.
   - This record and the changelog's entry are a local commit on the branch
     `claude/record-merge-of-pr11`, the seventh there. None is on GitHub.
+- GitHub Pages turned on, decided by the owner on 2026-12-24, at about
+  21:50 US Eastern time. It is the first of the two goes of the plan's
+  seventh step, the public page. After the report of the stranger's run
+  Claude asked: "Do you want me to turn GitHub Pages on for the repository
+  AlexJVig/viGeo now, with GitHub Actions as its source?" He answered: "Do
+  step 1, then stop: The public page: turn GitHub Pages on, with GitHub
+  Actions as its source". That go is for the setting only. The run of the
+  page's workflow, which is what puts the page on the web, needs a go of
+  its own.
+  - What was done, at 02:50:25 UTC on 2026-12-25: one call to GitHub's API,
+    which made the Pages site of the repo with the build type `workflow`
+    (`gh api -X POST repos/AlexJVig/viGeo/pages -f build_type=workflow`).
+    Before it the repo had no Pages site and no environment, and `main`
+    was at `6253e82`.
+  - Read back after it. The setting: the build type `workflow`, the address
+    `https://alexjvig.github.io/viGeo/`, https enforced, and no domain of
+    its own. GitHub made the environment `github-pages` by itself in that
+    second, with one rule: only the branch `main` may deploy to it. That
+    agrees with the page's workflow, whose two jobs run from `main` only.
+    No workflow run started with the setting, and the repo has no
+    deployment. At 02:50:56 UTC the address still answered with status 404.
+    So nothing is published, and the homepage address that every crate
+    names answers 404 until the page's workflow has run.
+  - Not checked: the page's workflow, which has never run. The three things
+    about GitHub Pages that `docs/release.md` has as not verified are still
+    so: whether a file of 149 MB deploys within the 10 minutes, range
+    requests in Safari and in Firefox, and what Pages does to a `.pmtiles`
+    file or a `.wasm` file by its name.
+  - Claude's choice: the call to the API, in place of a click in the repo's
+    settings, which sets the same thing. Claude changed no other setting.
+  - The cycle, read on GitHub at the same time. Its run on the schedule of
+    02:34 UTC (51710309213) was the first from `main` at `6253e82`. It
+    asked the FAA, found nothing new against the set `charts-2026-10-29-7`,
+    with no warning, and published nothing. Claude read the run's log, and
+    did not ask the FAA.
+  - Still to ask for, each apart: the run of the page's workflow, the tag
+    `v0.1.0` with its release, the push of these records, and the "About"
+    box.
+  - This record, the changelog's entry and the lines of `docs/release.md`
+    are a local commit on the branch `claude/record-merge-of-pr11`, the
+    eighth there. None is on GitHub.
 
 ## Commands
 
