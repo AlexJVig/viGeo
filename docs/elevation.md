@@ -24,21 +24,24 @@ viGeo has no new dependency.
 ## Reading a file
 
 This needs the crates `vigeo-core` and `vigeo-format-geotiff`. Both are on
-crates.io since 2026-12-24: `vigeo-core` at version 0.1.0, and the reader at
-0.1.1. Version 0.1.0 of each is the first that reads these files:
+crates.io since 2026-12-24: `vigeo-core` at version 0.1.0, and the reader,
+which is at 0.1.2 now. Version 0.1.0 of each is the first that reads these
+files:
 
 ```toml
 [dependencies]
 vigeo-core = "0.1.0"
-vigeo-format-geotiff = "0.1.1"
+vigeo-format-geotiff = "0.1.2"
 ```
 
-The other viGeo crates on crates.io are still at 0.0.2. Their types are those
-of `vigeo-core` 0.0.2, so they do not take a reader of 0.1.0 or later.
+The other viGeo crates are on crates.io at 0.1.0, with the types of
+`vigeo-core` 0.1.0. Their versions of 0.0.2 have the types of `vigeo-core`
+0.0.2, and do not take a reader of 0.1.0 or later.
 
-Version 0.1.0 of the reader has a fault, which shows only on a file whose
-header gives a size that its data does not have: see "A damaged file" below.
-Version 0.1.1 has the repair, and changes nothing else for a caller.
+Versions 0.1.0 and 0.1.1 of the reader have faults that show only on a
+damaged file, one whose header gives a size or a count that its data does
+not have: see "A damaged file" below. Version 0.1.2 has the repairs. No
+public item changed since 0.1.0.
 
 Then:
 
@@ -160,8 +163,8 @@ large, it takes as much memory as the header names, before it finds that the
 data ends early.
 
 Version 0.1.1 has the check against the stored data. It does not have the
-buffer that grows, or the open that reads only the values that it uses: no
-version on crates.io has those yet. The read of the changed file with tiles
+buffer that grows, or the open that reads only the values that it uses:
+those came with version 0.1.2. The read of the changed file with tiles
 of a gigabyte took 1,074,652,557 bytes there. The open of the file with the
 changed "no data" tag took 356,516,776 bytes, and its error's text was
 142,332,531 bytes long.

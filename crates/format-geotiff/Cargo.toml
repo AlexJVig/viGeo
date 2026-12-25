@@ -3,7 +3,7 @@ name = "vigeo-format-geotiff"
 description = "viGeo: a small GeoTIFF reader with windowed reads."
 # The reader has a version of its own since 0.1.1, which holds a tile's size
 # against its data. The other crates take the workspace's version.
-version = "0.1.1"
+version = "0.1.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

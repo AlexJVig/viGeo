@@ -4,10 +4,11 @@ Each finished milestone from docs/BRIEF.md gets an entry here.
 
 ## After 0.1.0
 
-Changes that are in no published version yet. Since 0.1.0 each crate has a
-version of its own, so an entry here names the crate that it changes.
+Changes since 0.1.0. Since 0.1.0 each crate has a version of its own, so an
+entry here names the crate that it changes, and the crate's version once the
+change has one.
 
-### vigeo-format-geotiff, after 0.1.1: memory for what a file holds, not for what its header names
+### vigeo-format-geotiff 0.1.2: memory for what a file holds, not for what its header names
 
 This is a repair, not a milestone. On 2026-12-24 the owner had the reader of
 0.1.1 tested once more, with files damaged in many ways, by a session that
@@ -291,6 +292,38 @@ gives the same value for both commits of each row.
 
 The reader's version on crates.io is still 0.1.1, which does not have this
 repair.
+
+Added on 2026-12-25, with the version. The owner said to prepare the reader's
+new version ("Yes, prepare it"). It is 0.1.2 of `vigeo-format-geotiff`, and
+this entry's heading names it, where it said "after 0.1.1". No public item
+changed since 0.1.0, and the list above has what changes for a caller.
+`vigeo-core` stays at 0.1.0, as nothing changed in it since it was published,
+and the other crates stay as they are. The crate's README,
+[docs/elevation.md](docs/elevation.md) and
+[docs/release.md](docs/release.md) name the version.
+
+- The program's files did not change. Its manifest asks for 0.1.1 or later
+  of the reader, so on `main` it is built with 0.1.2. The program of 0.1.0 as
+  crates.io has it keeps 0.1.1 in the lock file that it was published with,
+  and the README's install line, `cargo install vigeo --locked`, builds with
+  that one. So a program that is installed by that line does not have this
+  repair until the program has a later version. Whether it gets one for this
+  is the owner's to decide.
+- One sentence of [docs/elevation.md](docs/elevation.md) was out of date
+  since the seven crates were published on 2026-12-24, and is corrected. It
+  said that the other viGeo crates on crates.io were still at 0.0.2.
+- Checked on the Mac, on `main` at `b0fa8b6` with this change, without the
+  network: the format check and the lints are clean, 421 tests pass with 37
+  ignored, and `cargo package` packs 22 files and builds the package against
+  `vigeo-core` 0.1.0 as crates.io has it, out of cargo's cache. The reader's
+  source, its tests and `crates/core` are `main`'s files, with no difference,
+  and CI passed on `main` at `b0fa8b6` with all 15 checks.
+- Not run again for this on the Mac: the tests in a release build with the
+  ignored ones, the chart comparisons and the elevation comparison. The
+  change is a version number and words. A dry run of the publish with the
+  network was not made.
+- The documents name 0.1.2 as the reader's version on crates.io. That is so
+  only once it is published. The publish itself is not in this entry.
 
 ## 0.1.0
 
@@ -647,8 +680,8 @@ has them too.
   with overflow checks. Without them it gives the right error, by chance.
 
 A fourth, which this list did not name, was repaired with them: a tile whose
-bottom edge lies at row 2^32. The entry "vigeo-format-geotiff, after 0.1.1"
-above tells it, and has its test.
+bottom edge lies at row 2^32. The entry "vigeo-format-geotiff 0.1.2" above
+tells it, and has its test.
 
 The repair is in `crates/format-geotiff/src/reader.rs`, in commit `ac478dd`.
 

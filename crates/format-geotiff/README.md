@@ -23,10 +23,11 @@ memory for the row or the tile. The memory for decoded LZW data is taken as
 the data fills it, and an open reads of each tag only the values that it
 uses.
 
-Version 0.1.0 does none of that: there, such a read can panic, or take as
-much memory as the header names. Version 0.1.1 has the first part only. For
-LZW data that could fill a tile and decodes to less, it still takes the
-tile's whole size, and at open it reads every value that a tag names.
+That is the reader since version 0.1.2. Version 0.1.0 does none of it:
+there, such a read can panic, or take as much memory as the header names.
+Version 0.1.1 has the first part only. For LZW data that could fill a tile
+and decodes to less, it still takes the tile's whole size, and at open it
+reads every value that a tag names.
 
 USGS 3DEP elevation files of 1 arc-second use the 32-bit float form. Each
 sample comes back with every bit kept, and `no_data_value()` gives the file's
