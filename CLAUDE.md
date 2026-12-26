@@ -4843,6 +4843,27 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     the main checkout. It has two local commits: the record above, carried
     over from `0497765` of the branch `claude/reader-0.1.2`, and this one.
     Neither is on GitHub.
+- The tag for the reader's 0.1.2, decided by the owner on 2026-12-26. With
+  its report of the publish Claude asked: "Do you want me to make the tag
+  vigeo-format-geotiff-v0.1.2 on commit a2a22af and push it to GitHub?" He
+  answered: "Tag it", between 04:48 and 04:51 UTC.
+  - The tag `vigeo-format-geotiff-v0.1.2` is on GitHub since 04:51 UTC on
+    2026-12-26, on `a2a22af`, the commit that the version was published
+    from. It is made as the tag for 0.1.1 was: a plain tag on the commit,
+    with no message, pushed by the commit's id, with no tag of that name
+    made on the Mac. It has no GitHub release. So the release "viGeo
+    0.1.0", on the tag `v0.1.0`, keeps the Latest label.
+  - No workflow starts on a tag: CI starts on a push to `main` and on a
+    pull request, and the other three by hand or on the schedule. No run
+    started with the push of the tag.
+  - Claude's reading, which is not his words: he decided the tag for this
+    version of this crate, and nothing else. A tag for a later version is
+    asked for then. What the bullet above says about a tag that was not
+    made was true before this.
+  - Still to ask for, each apart, when it comes: the push of this record,
+    a later version of the program, and the "About" box.
+  - This record is the third local commit on the branch
+    `claude/record-reader-0.1.2`. It is not on GitHub.
 
 ## Commands
 

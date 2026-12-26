@@ -351,6 +351,11 @@ was true before that. No tag was made. The program on crates.io did not
 change: installed with `--locked`, it is still built with the reader's 0.1.1.
 [CLAUDE.md](CLAUDE.md) has the record.
 
+Added on 2026-12-26, with the tag. The owner said to tag the version ("Tag
+it"). The tag `vigeo-format-geotiff-v0.1.2` is on GitHub since 04:51 UTC that
+day, on `a2a22af`, the commit that the version was published from. It is a
+plain tag, as the one for 0.1.1 is, and has no GitHub release.
+
 ## 0.1.0
 
 The first release of viGeo. It holds every entry below, from M0 to M20.
