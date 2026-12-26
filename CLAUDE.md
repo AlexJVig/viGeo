@@ -4771,6 +4771,78 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - This record is a local commit on the branch. It is not a repair, so
     Claude does not push it by itself. It goes to GitHub with the next push
     to the branch, or with the record of the merge.
+- The merge of pull request 14, and the publish of the reader's 0.1.2, on
+  2026-12-25 and 2026-12-26.
+  - The merge, as read on GitHub. Pull request 14 was merged at 19:09:54
+    UTC on 2026-12-25, with "Rebase and merge", after CI had passed on it
+    with all 15 checks at `0a83621` (run 51832940983, which ended at 19:07
+    UTC). Since then `main` holds the reader's version 0.1.2, at `a2a22af`.
+    The files are those of the branch at `0a83621`, and each of the six
+    commits is the same change under a new id: CHANGELOG.md has both ids.
+    GitHub removed the branch. Auto-fix was for that pull request, and is
+    over. CI passed on `main` at `a2a22af` with all 15 checks (run
+    51834283624), the iOS build among them.
+  - Who merged it. GitHub names the owner's account, which is also the
+    account that Claude's `gh` uses. The record above went to that branch
+    before the merge and does not have it, and neither do Claude's notes.
+    Claude's reading, which is not his words: he merged it himself, as he
+    merged pull requests 12 and 13. Claude told him of this reading.
+  - His question, and his go. On 2026-12-26, at 04:38 UTC (23:38 US Eastern
+    time on 2026-12-25), he asked, in a session in the main checkout:
+    "What's the next step in viGeo?" Claude read the repo, GitHub and
+    crates.io. crates.io still had the reader at 0.1.1, while the documents
+    on `main` named 0.1.2 as the version there. Claude told him that the
+    publish was the next step, and asked: "Do you want me to publish
+    vigeo-format-geotiff 0.1.2 to crates.io now, from main at commit
+    a2a22af, after a dry run?" He answered: "Yes, publish", between 04:39
+    and 04:45 UTC.
+  - Before the publish, in a clean tree at `a2a22af`, which was `main` on
+    GitHub then, with no pull request open: the format check and the
+    reader's lints are clean, the reader's 78 tests pass, with 6 ignored,
+    and the dry run of the publish packs 22 files and builds the package
+    against `vigeo-core` 0.1.0 as crates.io has it. The chart comparisons
+    and the elevation comparison were not run again on the Mac: CI ran
+    them on `main` at that commit.
+  - The publish: `cargo publish -p vigeo-format-geotiff --locked`, at
+    04:46:02 UTC on 2026-12-26, by crates.io's own time. His `cargo login`
+    was stored on the Mac, and Claude did not read or handle the token.
+  - Checked after it. crates.io lists 0.1.2 as the reader's newest version,
+    with 0.1.1 and 0.1.0 not yanked. The checksum that crates.io and its
+    index give for 0.1.2, `06e9a447…baec6d8`, is the SHA-256 of the package
+    that `cargo package --locked` made in that tree: 72,186 bytes, 22
+    files, with `a2a22af` as the commit that the package names. At 04:48
+    UTC docs.rs had built the documentation of 0.1.2.
+  - Found on the way. The work tree's `target/package` still held the
+    package of the trial of 2026-12-25, which names the branch's commit
+    `75c06e8`. `cargo publish` does not take a package from there: it makes
+    its own. Claude removed that folder, which cargo had made, and made the
+    package again for the checksum.
+  - Not checked: a program built against 0.1.2 as crates.io has it, which
+    would fetch the crate to the Mac.
+  - What this changes. The reader on crates.io has both repairs.
+    `vigeo-core` stays at 0.1.0, and no other crate changed. The program of
+    0.1.0 on crates.io is as it was: `cargo install vigeo --locked` builds
+    it with the reader's 0.1.1, from the lock file that the program was
+    published with. Without `--locked`, cargo's rule takes the newest
+    reader that the program's manifest allows, which is 0.1.2 now. That was
+    not tried.
+  - Also read for his question, on GitHub only. The cycle's run on the
+    schedule of 02:20 UTC on 2026-12-26 (51883138359) asked the FAA, ended
+    with `new=false`, and published nothing. Its log gives the files of
+    10/29/2026 as the ones in effect for all 125 charts, each with
+    2026-12-24 as the day it expires. So by that run the FAA's files of
+    12/24/2026 were not in effect two days after their date, and the first
+    run on them has not happened. Claude did not ask the FAA. The newest
+    set is still `charts-2026-10-29-7`. The repo's "About" box is empty.
+  - He decided the publish, and nothing else. No tag was made. Still to ask
+    for, each apart, when it comes: a tag for the reader's 0.1.2 (for 0.1.1
+    he said "Tag it", and that was for that version), the push of this
+    record, a later version of the program, and the "About" box.
+  - Where this record is: the branch `claude/record-reader-0.1.2`, cut from
+    `main` at `a2a22af`, in the work tree `.scratch/reader-0.1.2/work` of
+    the main checkout. It has two local commits: the record above, carried
+    over from `0497765` of the branch `claude/reader-0.1.2`, and this one.
+    Neither is on GitHub.
 
 ## Commands
 
