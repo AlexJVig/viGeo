@@ -374,6 +374,23 @@ The first release of viGeo. It holds every entry below, from M0 to M20.
   below).
 - [docs/release.md](docs/release.md) has the steps of the release, in order.
 
+### The "About" box
+
+On 2026-12-26, at 05:22 UTC, on the owner's word ("Set the About box"), the
+repo's "About" box on GitHub got its text and its homepage. It is the last
+part of the ninth step of the release, and it changes no file of the repo.
+
+- **The text** is the one of the release plan of 2026-12-21: "A Rust tiler
+  that turns FAA raster charts (GeoTIFF) into PMTiles map tiles. Not for
+  navigation." The homepage is the public page,
+  <https://alexjvig.github.io/viGeo/>.
+- **Read back** from GitHub: both are as set. Before, both were empty. No
+  topics were set, because the plan names none.
+- **The cycle after the release.** The first run of the chart cycle on the
+  schedule after the tag started at 11:31 UTC on 2026-12-25, and passed with
+  nothing new to publish. That is the second check of the eighth step, which
+  "The tag and the release" below left open. Its log was not read.
+
 ### The tag and the release
 
 On 2026-12-25, at 03:28 UTC, on the owner's word, the tag `v0.1.0` was made on

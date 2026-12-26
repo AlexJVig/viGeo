@@ -4969,6 +4969,50 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     commits. Their push needs his go.
   - Still to ask for, each apart, when it comes: the push of these three
     records, a later version of the program, and the "About" box.
+- The "About" box, decided by the owner on 2026-12-26. In a new session in
+  the main checkout he asked: "Any more steps left in viGeo?" Claude read
+  the state on the Mac and on GitHub, from 05:07 UTC, and listed what is
+  left. Claude asked: "Do you want me to set the "About" box of the viGeo
+  repo on GitHub to "A Rust tiler that turns FAA raster charts (GeoTIFF)
+  into PMTiles map tiles. Not for navigation.", with the public page's
+  address as its homepage?" He answered: "Set the About box".
+  - The text is the one of the release plan's seventeenth decision, which
+    he accepted on 2026-12-21. The homepage is the public page,
+    `https://alexjvig.github.io/viGeo/`. That address answered with status
+    200 just before.
+  - It was set at 05:22:46 UTC on 2026-12-26, with `gh repo edit` and its
+    options `--description` and `--homepage`. Before it, GitHub gave an
+    empty description and an empty homepage. Read back from GitHub: the
+    description is the text, the homepage is the address, and the repo's
+    `updated_at` is 05:22:47 UTC. No topics were set: the plan names none.
+  - It is the last part of the ninth step of the release
+    (`docs/release.md`). It changes no file of the repo, and nothing that
+    is published. It can be changed back.
+  - Also read then, on GitHub only. `main` is at `322a752`, and no pull
+    request is open. CI passed on `main` at `322a752`, with all 15 jobs
+    (run 51900262608, read at 05:23 UTC). The first run of the cycle on the
+    schedule after the release of `v0.1.0` started at 11:31 UTC on
+    2026-12-25 (51778223885, from `main` at `b0fa8b6`) and passed: its job
+    that asks the FAA passed, and the other three were skipped, as in a run
+    with nothing new. So the second check of the release's eighth step is
+    made. That run's log was not read. The two runs after it passed the
+    same way. The last one, of 02:20 UTC on 2026-12-26, gave the files of
+    10/29/2026 for all 125 charts, as a record above tells. Claude did not
+    ask the FAA.
+  - Where this record is. It is a local commit on the branch
+    `claude/record-about-box`, cut from `claude/record-merge-of-pr15` at
+    `f1e2cc5`, in a work tree of its own, `.scratch/about/work` of the main
+    checkout. So the branch holds the three records of pull request 15 and
+    this one. The other session's branch and its work tree were not
+    touched. The push needs his go.
+  - He decided the "About" box, and nothing else. Of the plan of
+    2026-12-24, only the push of the records is left. Still to ask for,
+    each apart, when it comes: that push, a later version of the program,
+    any run of the cycle by hand, any later run of the page's workflow, any
+    download and any upload. Still open, with nothing to do but read it:
+    the first run of the cycle on the FAA's files of 12/24/2026, which also
+    settles the verify item of M17's first block. Whether
+    `charts-2026-10-29-6` is deleted or corrected is still his to decide.
 
 ## Commands
 
