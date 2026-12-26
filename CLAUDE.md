@@ -4864,6 +4864,29 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     a later version of the program, and the "About" box.
   - This record is the third local commit on the branch
     `claude/record-reader-0.1.2`. It is not on GitHub.
+- The pull request for these records, asked for by the owner on
+  2026-12-26, at about 04:52 UTC, with the app's "Create PR", for a pull
+  request that is ready for review and not a draft. Claude had asked, at
+  the end of its report of the tag: "Do you want me to push the branch
+  claude/record-reader-0.1.2 to GitHub and open a pull request into main
+  for it?"
+  - The app's request named the branch of the main checkout,
+    `claude/m19-ifr-low-one-map`, because the app does not know of the
+    work tree. Claude's reading, which is not his words: he asked for the
+    pull request of this session's changes, as the question had it. So the
+    branch `claude/record-reader-0.1.2` goes to GitHub, in a pull request
+    into `main`, and the main checkout's branch is not pushed.
+  - Just before the push `main` on GitHub was still at `a2a22af`, with no
+    pull request open, so the branch needed no rebase. It is four commits
+    of documents, CHANGELOG.md and CLAUDE.md, and this record is the last
+    of them. Nothing in them changes the program, a test, a script, a
+    workflow or the chart list.
+  - He asked for the pull request, and for nothing else. The merge needs
+    his go, or he makes it himself. His decisions on Auto-fix were for
+    earlier pull requests only: until he says that it holds for this one,
+    no repair is pushed to the branch without asking. What the bullets
+    above say about records that are not on GitHub was true before this
+    push.
 
 ## Commands
 
