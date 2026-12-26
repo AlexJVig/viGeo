@@ -4887,6 +4887,46 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     no repair is pushed to the branch without asking. What the bullets
     above say about records that are not on GitHub was true before this
     push.
+  - The pull request is number 15 of AlexJVig/viGeo, opened at 04:53:13
+    UTC on 2026-12-26, with the branch at `cf883c7`, four commits. GitHub
+    showed it as mergeable, with no conflict. CI started on it with 15
+    checks (run 51899349880). At 04:54 UTC three had passed, twelve were
+    running and none had failed. So CI is not read to its end yet.
+  - Auto-fix for pull request 15, decided by the owner on 2026-12-26, at
+    about 04:54 UTC. The app showed Auto-fix as on for the pull request
+    when it was opened, and as set to archive this session when the pull
+    request is merged or closed. Claude had set neither. Claude asked: "Do
+    you want Auto-fix to hold for pull request 15 of AlexJVig/viGeo, so
+    that I push repairs for a failing CI check or a review comment to the
+    branch claude/record-reader-0.1.2 without asking each time?" He
+    answered: "Yes, Auto-fix holds". It covers a failing CI check and a
+    review comment on the pull request. For those, Claude repairs, checks,
+    commits and pushes to the branch `claude/record-reader-0.1.2` without
+    asking first. This is an exception to working rule 5 ("Ask me before
+    each push"), and it holds for this pull request only. It does not
+    merge: the merge still needs his go. A push to the branch that is not
+    such a repair, every push elsewhere, each publish, any tag and a later
+    version of the program are asked for apart, as before.
+  - A conflict with `main` is not among the repairs that are pushed
+    without asking, as for pull requests 13 and 14. The question did not
+    name it, and Claude told him so before he answered. The app's own way
+    with a conflict is to merge `main` into the branch, and a merge commit
+    keeps a pull request from "Rebase and merge", which is how he merges.
+    Claude's reading, which is not his words: on a conflict Claude rebases
+    the branch onto `main`, checks it, and asks him before the forced
+    push.
+  - Claude's own limit, which is Claude's choice and not his words: the
+    branch is records only. A repair that would change what a record says
+    of his words or of a decision of his, what a test checks, a threshold
+    of the comparison, a chart's boundary, a snapshot's checksum, the
+    pinned checksum of an elevation file, or a version's number is not
+    made. Claude stops and asks him. If a machine on GitHub gives another
+    result than the Mac, that is a finding for him. He said nothing on the
+    switch that archives this session, and Claude left it as the app set
+    it.
+  - This record is a local commit on the branch. It is not a repair, so
+    Claude does not push it by itself. It goes to GitHub with the next push
+    to the branch, or with the record of the merge.
 
 ## Commands
 
