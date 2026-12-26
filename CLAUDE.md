@@ -4927,6 +4927,19 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
   - This record is a local commit on the branch. It is not a repair, so
     Claude does not push it by itself. It goes to GitHub with the next push
     to the branch, or with the record of the merge.
+  - The merge of pull request 15, decided by the owner on 2026-12-26,
+    between 04:55 and 04:57 UTC. Claude asked: "Do you want me to merge
+    pull request 15 with "Rebase and merge" once all 15 checks have
+    passed?" He answered: "Yes, merge it". So Claude merges the pull
+    request as it is on GitHub, at `cf883c7`, with "Rebase and merge",
+    once all 15 checks have passed there, and not if one fails, is
+    cancelled or does not run: then Claude tells him. At 04:56 UTC ten of
+    the 15 had passed, five were running and none had failed. That go is
+    for that merge only. The record above this one and this record are
+    local commits. They are not pushed to the branch before the merge,
+    because a push would start the checks again, and they are not
+    repairs. They go to `main` with a later push of records, which needs
+    his go.
 
 ## Commands
 
