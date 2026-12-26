@@ -325,6 +325,32 @@ and the other crates stay as they are. The crate's README,
 - The documents name 0.1.2 as the reader's version on crates.io. That is so
   only once it is published. The publish itself is not in this entry.
 
+Added on 2026-12-26, after the merge and the publish. The version went to
+GitHub as pull request 14 into `main`, on the owner's request of 2026-12-25,
+and CI passed on it with all 15 checks. The pull request was merged that day,
+at 19:09 UTC, with "Rebase and merge". So `main` holds each commit under a new
+id, and `a2a22af` has the files of `0a83621`:
+
+| On the branch | On `main` | What |
+|---|---|---|
+| `b9fa0b3` | `947fd7e` | the record of pull request 12's merge |
+| `ac3df75` | `2525380` | the record of pull request 13 |
+| `7c85cd6` | `d2e8988` | the record of pull request 13's merge |
+| `75c06e8` | `b131f5b` | the version |
+| `ad0e513` | `6ce8ada` | the record of the version |
+| `0a83621` | `a2a22af` | the record of the push |
+
+CI passed on `main` at `a2a22af` with all 15 checks. The owner then said to
+publish ("Yes, publish"). So `vigeo-format-geotiff` 0.1.2 is on crates.io
+since 2026-12-26, 04:46 UTC, published from `a2a22af`, after the reader's
+tests and a dry run of the publish had passed there. The checksum that
+crates.io gives for it is that of the package made from that commit. The
+reader on crates.io now has this repair, and what the paragraphs above say
+about a version that is still 0.1.1, and about a publish that is not made,
+was true before that. No tag was made. The program on crates.io did not
+change: installed with `--locked`, it is still built with the reader's 0.1.1.
+[CLAUDE.md](CLAUDE.md) has the record.
+
 ## 0.1.0
 
 The first release of viGeo. It holds every entry below, from M0 to M20.
