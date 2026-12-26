@@ -4940,6 +4940,35 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     because a push would start the checks again, and they are not
     repairs. They go to `main` with a later push of records, which needs
     his go.
+- The merge of pull request 15, as read on GitHub on 2026-12-26. Claude did
+  not make it.
+  - CI ended on the pull request at 05:01:23 UTC, with all 15 checks
+    passed at `cf883c7` (run 51899349880). The pull request was merged at
+    05:02:07 UTC, with "Rebase and merge", under the owner's account.
+    Claude waited for the run with a task in the background. When that
+    task gave the result back and Claude read GitHub, at 05:02:50 UTC, the
+    pull request was merged already. Claude's reading, which is not his
+    words: he merged it himself, as he merged pull requests 12 and 13. He
+    had said "Yes, merge it" to Claude's question, so the merge is what he
+    decided either way.
+  - Since then `main` is at `322a752`, with the files of the branch at
+    `cf883c7`. Each of the four commits is the same change under a new id,
+    and `git patch-id --stable` gives the same value for both of each
+    pair: `8b08c80` for `0e04ff3`, `7e88ebc` for `6bcb9c4`, `bb49da0` for
+    `462abbc`, and `322a752` for `cf883c7`. GitHub removed the branch.
+    Auto-fix was for that pull request, and is over.
+  - The merge changed CHANGELOG.md and CLAUDE.md only. The chart cycle
+    builds viGeo from `main` and makes the same sets as before. CI started
+    on `main` at `322a752` (run 51900262608) and was waiting for a machine
+    at 05:03 UTC. So CI on `main` is not read yet.
+  - Two records were local commits and were not in the pull request: its
+    number with Auto-fix, and his go for the merge. They are carried over
+    to the branch `claude/record-merge-of-pr15`, cut from `main` at
+    `322a752`, in the work tree `.scratch/reader-0.1.2/work` of the main
+    checkout, and this record follows them there. The three are local
+    commits. Their push needs his go.
+  - Still to ask for, each apart, when it comes: the push of these three
+    records, a later version of the program, and the "About" box.
 
 ## Commands
 
