@@ -5013,6 +5013,28 @@ ways: nothing of theirs in here, and no trace of this project in theirs.
     the first run of the cycle on the FAA's files of 12/24/2026, which also
     settles the verify item of M17's first block. Whether
     `charts-2026-10-29-6` is deleted or corrected is still his to decide.
+- The pull request for these records, asked for by the owner on
+  2026-12-26. Claude had asked: "Do you want me to push the branch
+  claude/record-about-box to GitHub and open a pull request into main for
+  its four record commits?" He answered with the app's "Create PR", for a
+  pull request that is ready for review and not a draft. That is his
+  request for this push: the branch `claude/record-about-box` goes to
+  GitHub, in a pull request into `main`.
+  - The app's request named the branch of the main checkout,
+    `claude/m19-ifr-low-one-map`, because the app does not know of the
+    other work tree. Claude's reading, which is not his words: he asked for
+    the pull request of this session's changes, as the question had it.
+    That branch was not pushed. Its two local commits are records whose
+    text is on `main` already.
+  - Before the push, at 05:25 UTC, `main` on GitHub was at `322a752`, no
+    pull request was open, and the branch `claude/record-merge-of-pr15`
+    was still at `f1e2cc5`. The branch changes CHANGELOG.md and CLAUDE.md
+    only, so the chart cycle makes the same sets as before.
+  - He asked for the pull request, and for nothing else. The merge needs
+    his go, or he makes it himself. His decisions on Auto-fix were each for
+    one pull request. Until he says that it holds for this one, no repair
+    is pushed to the branch without asking. This record is the last commit
+    before the push.
 
 ## Commands
 
